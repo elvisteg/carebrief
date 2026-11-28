@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareBrief – US Healthcare News</title>
+<meta name="description" content="US healthcare policy and industry headlines from official and trade sources, updated every 30 minutes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:wght@500;600;700&display=swap">
+<style>
+:root{--ink:#1b1f24;--muted:#4a5260;--line:#e3e4e0;--bg:#FAFAF7;--card:#fff;--accent:#C2410C;--biz:#F5EBD3;--tech:#E3E0F5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.4}
+a{color:inherit;text-decoration:none}a:hover{color:var(--accent)}
+button,input{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;padding:14px 0}
+.logo{font:700 30px Newsreader,Georgia,serif;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+.logo i{width:12px;height:12px;background:var(--accent);border-radius:3px;display:inline-block}
+.search{flex:1 1 260px;max-width:460px;height:44px;padding:0 16px;border:1px solid #cfd2d6;border-radius:22px;background:var(--bg);font-size:15px;color:var(--ink)}
+.updated{margin-left:auto;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.updated i{width:8px;height:8px;border-radius:50%;background:#2f7d4f;display:inline-block}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px;padding-bottom:8px}
+.tab{height:44px;padding:0 18px;border-radius:22px;font-size:15px;font-weight:500;border:1px solid transparent;background:transparent;color:var(--ink);cursor:pointer}
+.tab[aria-pressed=true]{background:var(--ink);color:#fff}
+main.wrap{display:flex;flex-wrap:wrap;gap:40px;padding-top:28px;padding-bottom:56px}
+.col{flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:36px}
+aside{flex:1 1 280px;max-width:360px;min-width:0;display:flex;flex-direction:column;gap:28px}
+.lead{display:flex;flex-wrap:wrap;gap:28px}
+.hero{flex:3 1 380px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.hero .img{height:300px;border-radius:8px;background:var(--biz);overflow:hidden}
+.img img{width:100%;height:100%;object-fit:cover;display:block}
+.kicker{font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.6px}
+.hero h1{margin:0;font:600 38px/1.15 Newsreader,Georgia,serif}
+.hero p{margin:0;font-size:17px;line-height:1.55;color:#3b424d}
+.top-list{flex:2 1 280px;min-width:0}
+h2.label{margin:0 0 4px;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.row{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.row .img{flex:0 0 76px;height:76px;border-radius:6px;overflow:hidden;background:var(--biz)}
+.row b{display:block;font:600 18px/1.25 Newsreader,Georgia,serif}
+.meta{font-size:13px;color:var(--muted);margin-top:6px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:16px}
+.sec-head h2{margin:0;font:700 26px Newsreader,Georgia,serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.card:hover{border-color:#b9bdc4}
+.card .img{height:130px;background:var(--biz)}
+.card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font:600 19px/1.25 Newsreader,Georgia,serif}
+.note{background:#FFF4E5;border-radius:6px;padding:10px 12px;font-size:14px;line-height:1.5;color:#3b424d}
+.note b{color:var(--accent)}
+.nl-input{width:100%;height:44px;padding:0 14px;border:1px solid #cfd2d6;border-radius:22px;background:var(--bg);font-size:15px;margin-bottom:10px}
+.btn{height:44px;width:100%;border-radius:22px;border:0;background:var(--ink);color:#fff;font-size:15px;font-weight:500;cursor:pointer}
+.more{margin:24px auto 0;display:block;height:44px;padding:0 24px;border-radius:22px;border:1px solid var(--ink);background:#fff;font-size:15px;font-weight:500;cursor:pointer}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 14px;border-radius:20px;background:#F1F1EC;font-size:14px;border:0;cursor:pointer;color:var(--ink)}
+.src{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #eeeeea;font-size:15px}
+.src span+span{color:var(--muted);font-size:13px}
+.empty{padding:32px;text-align:center;color:var(--muted)}
+footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="logo" href="./"><i></i><span id="site-name">CareBrief</span></a>
+  <label for="q" style="position:absolute;left:-9999px">Search headlines</label>
+  <input id="q" class="search" type="search" placeholder="Search headlines and sources">
+  <div class="updated"><i></i><span id="updated">Loading…</span></div>
+</div></header>
+<nav aria-label="Categories"><div class="wrap" id="tabs"></div></nav>
+<main class="wrap">
+  <div class="col">
+    <section class="lead" id="lead" aria-label="Top stories"></section>
+    <section aria-label="Latest">
+      <div class="sec-head"><h2 id="latest-title">Latest</h2><span class="meta" style="margin:0">Newest first</span></div>
+      <div class="grid" id="grid"></div>
+      <button class="more" id="more" hidden>Load more</button>
+    </section>
+  </div>
+  <aside>
+    <section class="panel"><h2 class="label" style="margin-bottom:8px">Daily briefing</h2>
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">The day's top US healthcare headlines in one short email.</p>
+      <form id="nl" method="post" target="_blank">
+        <label for="nl-email" style="position:absolute;left:-9999px">Email address</label>
+        <input id="nl-email" class="nl-input" name="email" type="email" required placeholder="you@work.com">
+        <input type="hidden" name="embed" value="1">
+        <button class="btn" type="submit">Subscribe free</button>
+      </form>
+      <div id="nl-msg" class="meta" role="status"></div></section>
+    <section class="panel"><h2 class="label" style="margin-bottom:14px">Trending topics</h2><div class="chips" id="trending"></div></section>
+    <section class="panel"><h2 class="label" style="margin-bottom:8px">Sources</h2><div id="sources"></div></section>
+    <section class="panel"><h2 class="label" style="margin-bottom:8px">Advertise</h2><p style="margin:0;font-size:15px;line-height:1.5;color:#3b424d">Reach US healthcare professionals. Contact <span id="contact"></span>.</p></section>
+  </aside>
+</main>
+<footer><div class="wrap">Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice.</div></footer>
+
+<script>
+(function () {
+  var state = { items: [], sources: [], cat: 'All', q: '', shown: 24 };
+  var $ = function (id) { return document.getElementById(id); };
+  var SITE = { name: 'CareBrief', newsletterUrl: '', contact: '[YOUR EMAIL]' };
+  var CATS = ['All', 'Policy', 'Hospitals', 'Health Tech', 'Insurance', 'Drugs'];
+  var TONES = { Policy: '#DCE8F5', Hospitals: '#D9EEE4', 'Health Tech': '#E3E0F5', Insurance: '#F5EBD3', Drugs: '#F8DFD6' };
+  var STOP = new Set('the a an and or of to in on for with from at by is are was were be as it its this that these those after over new says say will has have had how why what who not but more than into up out about their his her they you your our us we can could would may just amid via vs'.split(' '));
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : '#'; }
+  function ago(iso) {
+    var m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
+    if (m < 60) return m + ' min ago';
+    var h = Math.round(m / 60);
+    if (h < 24) return h + ' h ago';
+    return Math.round(h / 24) + ' d ago';
+  }
+  function img(item, cls) {
+    var bg = ' style="background:' + (TONES[item.category] || '#E6EEE9') + '"';
+    var inner = item.image
+      ? '<img src="' + esc(safeUrl(item.image)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
+      : '';
+    return '<div class="img"' + bg + '>' + inner + '</div>';
+  }
+  function note(item) {
+    var n = state.picks && state.picks[item.url];
+    return n ? '<div class="note"><b>Why it matters:</b> ' + esc(n) + '</div>' : '';
+  }
+  function filtered() {
+    var q = state.q.trim().toLowerCase();
+    return state.items.filter(function (i) {
+      if (state.cat !== 'All' && i.category !== state.cat) return false;
+      if (!q) return true;
+      return (i.title + ' ' + i.source + ' ' + i.summary).toLowerCase().indexOf(q) !== -1;
+    });
+  }
+  function renderTabs() {
+    $('tabs').innerHTML = CATS.map(function (c) {
+      return '<button class="tab" data-cat="' + c + '" aria-pressed="' + (c === state.cat) + '">' + (c === 'All' ? 'Top stories' : c) + '</button>';
+    }).join('');
+  }
+  function renderMain() {
+    var list = filtered();
+    var heroIdx = list.findIndex(function (i) { return i.image; });
+    var hero = list[heroIdx >= 0 ? heroIdx : 0];
+    var rest = list.filter(function (i) { return i !== hero; });
+    var side = rest.slice(0, 4), grid = rest.slice(4, 4 + state.shown);
+
+    if (!hero) {
+      $('lead').innerHTML = '<div class="empty">No stories match. Try another search or category.</div>';
+      $('grid').innerHTML = ''; $('more').hidden = true; return;
+    }
+    $('lead').innerHTML =
+      '<article class="hero">' + img(hero) +
+      '<div class="kicker">' + esc(hero.category) + ' · ' + esc(hero.source) + ' · ' + ago(hero.published) + '</div>' +
+      '<h1><a href="' + esc(safeUrl(hero.url)) + '" target="_blank" rel="noopener">' + esc(hero.title) + '</a></h1>' +
+      '<p>' + esc(hero.summary) + '</p>' + note(hero) + '</article>' +
+      '<div class="top-list"><h2 class="label">Also trending</h2>' +
+      side.map(function (i) {
+        return '<a class="row" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + img(i) +
+          '<span><b>' + esc(i.title) + '</b><div class="meta">' + esc(i.category) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</div></span></a>';
+      }).join('') + '</div>';
+
+    $('latest-title').textContent = state.cat === 'All' ? 'Latest' : 'Latest in ' + state.cat;
+    $('grid').innerHTML = grid.map(function (i) {
+      return '<article class="card">' + img(i) + '<div class="body"><div class="kicker">' + esc(i.category) + '</div>' +
+        '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
+        '<div class="meta" style="margin:0">' + esc(i.source) + ' · ' + ago(i.published) + '</div>' + note(i) + '</div></article>';
+    }).join('');
+    $('more').hidden = rest.length <= 4 + state.shown;
+  }
+  function renderSide() {
+    $('sources').innerHTML = state.sources.map(function (s) {
+      return '<div class="src"><span>' + esc(s.name) + '</span><span>' + (s.ok ? s.count + ' stories' : 'unavailable') + '</span></div>';
+    }).join('');
+    var freq = {};
+    state.items.forEach(function (i) {
+      var seen = {};
+      (i.title.toLowerCase().match(/[a-z][a-z0-9'-]{3,}/g) || []).forEach(function (w) {
+        if (STOP.has(w) || seen[w]) return;
+        seen[w] = 1; freq[w] = (freq[w] || 0) + 1;
+      });
+    });
+    var top = Object.keys(freq).filter(function (w) { return freq[w] > 1; })
+      .sort(function (a, b) { return freq[b] - freq[a]; }).slice(0, 8);
+    $('trending').innerHTML = top.length
+      ? top.map(function (w) { return '<button class="chip" data-q="' + esc(w) + '">' + esc(w) + '</button>'; }).join('')
+      : '<span class="meta" style="margin:0">Not enough stories yet.</span>';
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-cat],[data-q],#more');
+    if (!t) return;
+    if (t.dataset.cat) { state.cat = t.dataset.cat; state.shown = 24; renderTabs(); }
+    else if (t.dataset.q) { state.q = t.dataset.q; $('q').value = t.dataset.q; state.shown = 24; }
+    else { state.shown += 24; }
+    renderMain();
+  });
+  $('q').addEventListener('input', function (e) { state.q = e.target.value; state.shown = 24; renderMain(); });
+
+  document.title = SITE.name + ' – US Healthcare News';
+  $('site-name').textContent = SITE.name;
+  $('contact').textContent = SITE.contact;
+  var form = $('nl');
+  if (SITE.newsletterUrl) form.action = SITE.newsletterUrl;
+  form.addEventListener('submit', function (e) {
+    if (!SITE.newsletterUrl) {
+      e.preventDefault();
+      $('nl-msg').textContent = 'Signup is not connected yet. See the README to connect an email service.';
+    } else {
+      $('nl-msg').textContent = 'Thanks! Check your email to confirm.';
+    }
+  });
+  renderTabs();
+  var newsP = fetch('news.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
+  var picksP = fetch('picks.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; });
+  Promise.all([newsP, picksP])
+    .then(function (res) {
+      var d = res[0]; state.picks = res[1] || {};
+      state.items = d.items || []; state.sources = d.sources || [];
+      var live = state.sources.filter(function (s) { return s.ok; }).length;
+      $('updated').textContent = 'Updated ' + new Date(d.generated_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · ' + live + ' sources';
+      renderSide(); renderMain();
+    })
+    .catch(function () {
+      $('updated').textContent = 'Could not load news';
+      $('lead').innerHTML = '<div class="empty">News data is not available yet. Run fetch_news.py to generate site/news.json.</div>';
+    });
+})();
+</script>
+</body>
+</html>

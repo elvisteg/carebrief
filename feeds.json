@@ -1,0 +1,12 @@
+[
+  {"name": "KFF Health News", "category": "Policy", "url": "https://kffhealthnews.org/feed/"},
+  {"name": "HHS News", "category": "Policy", "url": "https://www.hhs.gov/rss/news.xml"},
+  {"name": "CMS Newsroom", "category": "Insurance", "url": "https://www.cms.gov/newsroom/rss.xml"},
+  {"name": "CDC Newsroom", "category": "Policy", "url": "https://tools.cdc.gov/api/v2/resources/media/132608.rss"},
+  {"name": "FDA Press Releases", "category": "Drugs", "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml"},
+  {"name": "Healthcare Dive", "category": "Hospitals", "url": "https://www.healthcaredive.com/feeds/news/"},
+  {"name": "Fierce Healthcare", "category": "Hospitals", "url": "https://www.fiercehealthcare.com/rss/xml"},
+  {"name": "Fierce Pharma", "category": "Drugs", "url": "https://www.fiercepharma.com/rss/xml"},
+  {"name": "MedCity News", "category": "Health Tech", "url": "https://medcitynews.com/feed/"},
+  {"name": "Healthcare IT News", "category": "Health Tech", "url": "https://www.healthcareitnews.com/feed"}
+]
