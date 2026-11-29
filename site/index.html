@@ -68,6 +68,13 @@ h2.label{margin:0 0 4px;font-size:14px;font-weight:600;text-transform:uppercase;
 .arow h3{margin:0;font:600 20px/1.25 Newsreader,Georgia,serif}
 .arow p{margin:0;font-size:15px;line-height:1.5;color:#3b424d}
 .olink{font-size:14px;font-weight:500;text-decoration:underline}
+.obox{flex:1 1 100%;background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.ohead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.ohead h3{margin:0;font:600 22px Newsreader,Georgia,serif}
+.orow{display:block;padding:12px 0;border-top:1px solid var(--line)}
+.orow b{display:block;font:600 17px/1.3 Newsreader,Georgia,serif}
+#alert-note{margin-bottom:-22px!important}
+#kindbar{margin:0 0 -22px!important}
 .get-alerts{margin-left:auto;background:var(--accent);color:#fff;display:flex;align-items:center;text-decoration:none}
 .get-alerts:hover{color:#fff;background:#9a3412}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -103,6 +110,8 @@ main.wrap{padding-top:16px;padding-bottom:40px;gap:28px}
 .col{flex-basis:100%;gap:28px}
 aside{flex-basis:100%;max-width:none}
 .lead{gap:20px}
+#alert-note{margin-bottom:-14px!important}
+#kindbar{margin:0 0 -14px!important}
 .hero .img{height:200px}
 .hero h1{font-size:28px}
 .hero p{font-size:16px}
@@ -132,11 +141,11 @@ h1,h3,p,b{overflow-wrap:anywhere}
 <nav aria-label="Categories"><div class="wrap" id="tabs"></div><div class="wrap mnav" id="mnav"></div></nav>
 <main class="wrap">
   <div class="col">
+    <div id="alert-note" class="note" hidden style="margin-bottom:16px">Alerts are listed as each agency published them. Read the original notice for affected products, lot numbers and what to do. For a medical emergency, call 911.</div>
+      <div class="chips" id="kindbar" hidden style="margin-bottom:16px"></div>
     <section class="lead" id="lead" aria-label="Top stories"></section>
     <section aria-label="Latest">
       <div class="sec-head"><h2 id="latest-title">Latest</h2><span class="meta" style="margin:0">Newest first</span></div>
-      <div id="alert-note" class="note" hidden style="margin-bottom:16px">Alerts are listed as each agency published them. Read the original notice for affected products, lot numbers and what to do. For a medical emergency, call 911.</div>
-      <div class="chips" id="kindbar" hidden style="margin-bottom:16px"></div>
       <div class="grid" id="grid"></div>
       <button class="more" id="more" hidden>Load more</button>
     </section>
@@ -217,7 +226,10 @@ h1,h3,p,b{overflow-wrap:anywhere}
     var q = state.q.trim().toLowerCase();
     return state.items.filter(function (i) {
       if (state.cat !== 'All' && i.category !== state.cat) return false;
-      if (state.cat === 'Alerts' && state.kind && i.kind !== state.kind) return false;
+      if (state.cat === 'Alerts' && state.kind) {
+        if (state.kind === 'Outbreaks') { if (!isOutbreak(i)) return false; }
+        else if (i.kind !== state.kind) return false;
+      }
       if (!q) return true;
       return (i.title + ' ' + i.source + ' ' + i.summary).toLowerCase().indexOf(q) !== -1;
     });
@@ -236,15 +248,22 @@ h1,h3,p,b{overflow-wrap:anywhere}
         return '<option value="' + esc(c) + '"' + (c === state.cat ? ' selected' : '') + '>' + (c === 'All' ? 'All topics' : esc(c)) + '</option>';
       }).join('') + '</select>');
   }
+  var OUTBREAK_RE = /\b(outbreak|outbreaks|epidemic|pandemic|measles|cholera|ebola|marburg|mpox|avian influenza|h5n1|dengue|polio)\b/i;
+  function isOutbreak(i) { return i.category === 'Alerts' && (i.kind === 'Outbreak notice' || OUTBREAK_RE.test(i.title)); }
   function renderKinds() {
     var on = state.cat === 'Alerts';
     $('alert-note').hidden = !on;
     var bar = $('kindbar');
     if (!on) { bar.hidden = true; return; }
-    var kinds = [];
-    state.items.forEach(function (i) { if (i.category === 'Alerts' && i.kind && kinds.indexOf(i.kind) === -1) kinds.push(i.kind); });
-    bar.hidden = kinds.length < 2;
-    bar.innerHTML = [''].concat(kinds).map(function (k) {
+    var kinds = [], hasOut = false;
+    state.items.forEach(function (i) {
+      if (i.category !== 'Alerts') return;
+      if (isOutbreak(i)) hasOut = true;
+      if (i.kind && i.kind !== 'Outbreak notice' && kinds.indexOf(i.kind) === -1) kinds.push(i.kind);
+    });
+    var opts = [''].concat(hasOut ? ['Outbreaks'] : [], kinds);
+    bar.hidden = opts.length < 3;
+    bar.innerHTML = opts.map(function (k) {
       return '<button class="chip" data-kind="' + esc(k) + '" aria-pressed="' + (k === state.kind) + '">' + (k ? esc(k) : 'All alerts') + '</button>';
     }).join('');
   }
@@ -257,28 +276,47 @@ h1,h3,p,b{overflow-wrap:anywhere}
     if (diff === 1) return 'Yesterday';
     return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
   }
+  function alertRow(i) {
+    var when = new Date(i.published).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind || 'Alert') + '</span><span>' +
+      esc(i.source) + ' · ' + esc(when) + ' · ' + ago(i.published) + '</span></div>' +
+      '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
+      (i.summary ? '<p>' + esc(i.summary) + '</p>' : '') + note(i) +
+      '<div><a class="olink" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">View the original notice</a></div></article>';
+  }
   function renderAlertList() {
     var list = filtered();
-    $('latest-title').textContent = 'Latest alerts';
     $('grid').className = 'alist';
-    $('lead').innerHTML = '';
-    if (!list.length) {
-      $('grid').innerHTML = '<div class="empty">No alerts match. Try another search or kind.</div>';
+    var sectioned = !state.kind;
+    var outs = sectioned ? list.filter(isOutbreak) : [];
+    var rest = sectioned ? list.filter(function (i) { return !isOutbreak(i); }) : list;
+    var panel = '';
+    if (outs.length) {
+      panel = '<section class="obox" aria-label="Medical outbreaks"><div class="ohead"><h3>Medical outbreaks</h3><span class="meta" style="margin:0">' +
+        outs.length + (outs.length === 1 ? ' notice' : ' notices') + '</span></div>' +
+        '<p class="meta" style="margin:4px 0 6px">Listed as published by health agencies. If you have symptoms or may have been exposed, contact a healthcare provider or your local health department.</p>' +
+        outs.slice(0, 4).map(function (i) {
+          var d = new Date(i.published).toLocaleDateString([], { month: 'short', day: 'numeric' });
+          return '<a class="orow" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener"><b>' + esc(i.title) + '</b><span class="meta">' +
+            esc(i.source) + ' · ' + esc(d) + ' · ' + ago(i.published) + '</span></a>';
+        }).join('') +
+        (outs.length > 4 ? '<button class="chip" data-kind="Outbreaks" style="margin-top:8px">See all ' + outs.length + ' outbreak notices</button>' : '') +
+        '</section>';
+    }
+    $('lead').innerHTML = panel;
+    $('latest-title').textContent = state.kind === 'Outbreaks' ? 'Medical outbreaks' : (outs.length ? 'Recalls and safety notices' : 'Latest alerts');
+    if (!rest.length) {
+      $('grid').innerHTML = outs.length ? '<div class="empty">No recalls or safety notices right now.</div>' : '<div class="empty">No alerts match. Try another search or kind.</div>';
       $('more').hidden = true; return;
     }
     var html = '', last = '';
-    list.slice(0, state.shown).forEach(function (i) {
+    rest.slice(0, state.shown).forEach(function (i) {
       var day = dayLabel(i.published);
       if (day !== last) { html += '<h3 class="day">' + esc(day) + '</h3>'; last = day; }
-      var when = new Date(i.published).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      html += '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind || 'Alert') + '</span><span>' +
-        esc(i.source) + ' · ' + esc(when) + ' · ' + ago(i.published) + '</span></div>' +
-        '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
-        (i.summary ? '<p>' + esc(i.summary) + '</p>' : '') + note(i) +
-        '<div><a class="olink" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">View the original notice</a></div></article>';
+      html += alertRow(i);
     });
     $('grid').innerHTML = html;
-    $('more').hidden = list.length <= state.shown;
+    $('more').hidden = rest.length <= state.shown;
   }
   function renderMain() {
     renderKinds();

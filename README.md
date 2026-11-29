@@ -54,6 +54,7 @@ The Alerts tab gathers recalls, drug and device safety notices and health alerts
   WHO Disease Outbreak News). They are kept as alerts (`"fixed": true`) and stay visible for 30 to 60 days (`max_age_days`).
   Any other story whose headline contains words like "recall" or "safety alert" is also moved to Alerts by `CATEGORY_RULES`.
 - **Kinds:** each alert has a `kind` (Recall, Drug and device safety, Health alert, Outbreak notice). The tab shows a chip per kind.
+- **Medical outbreaks section:** at the top of the Alerts tab, a box lists the newest outbreak notices (the WHO outbreak feed, plus any alert whose headline names an outbreak, epidemic or a named disease such as measles or cholera; see `OUTBREAK_RE` in `site/index.html`). "See all" opens the full list, and an Outbreaks chip does the same. Outbreak items are not repeated in the list below the box.
 - **Show only what the agency says.** Do not add your own severity ratings. Link to the original notice.
 - **Not covered yet:** problems at a particular hospital (inspections, safety findings). There is no single free feed for this.
   Ideas for later: state health department inspection data, CMS data files, and The Joint Commission or Leapfrog announcements.
