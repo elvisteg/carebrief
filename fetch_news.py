@@ -23,7 +23,7 @@ USER_AGENT = "SaniviusBot/1.0 (news aggregator; links back to publishers)"
 MAX_PER_FEED = 15
 MAX_TOTAL = 150
 MAX_AGE_DAYS = 3
-SITE_URL = os.environ.get("SITE_URL", "https://elvisteg.github.io/carebrief/")
+SITE_URL = os.environ.get("SITE_URL", "https://sanivius.com/")
 SNIPPET_CHARS = 220
 
 # Simple keyword rules: the first match on the headline sets the tab.
