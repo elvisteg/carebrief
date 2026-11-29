@@ -6,13 +6,16 @@ Stores only headline, short snippet, thumbnail URL and link; never full article 
 """
 import argparse
 import hashlib
+import os
 import html
 import json
 import re
 import socket
 from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
+from xml.sax.saxutils import escape
 
 import feedparser
 
@@ -20,11 +23,13 @@ USER_AGENT = "SaniviusBot/1.0 (news aggregator; links back to publishers)"
 MAX_PER_FEED = 15
 MAX_TOTAL = 150
 MAX_AGE_DAYS = 3
+SITE_URL = os.environ.get("SITE_URL", "https://elvisteg.github.io/carebrief/")
 SNIPPET_CHARS = 220
 
 # Simple keyword rules: the first match on the headline sets the tab.
 # Anything that matches nothing keeps the feed's default category. Edit freely.
 CATEGORY_RULES = [
+    ("Alerts", r"\b(recall|recalls|recalled|safety alert|safety communication|warning letter|warning letters|market withdrawal)\b"),
     ("Insurance", r"\b(insurer|insurers|insurance|medicare|medicaid|payer|payers|premium|premiums|coverage|aca|marketplace)\b"),
     ("Drugs", r"\b(fda|drug|drugs|pharma|biotech|vaccine|vaccines|trial|approval|approves|gene therapy)\b"),
     ("Policy", r"\b(cms|hhs|congress|senate|house|bill|rule|rules|law|regulation|policy|court|budget)\b"),
@@ -87,6 +92,20 @@ def published_of(entry):
     return None
 
 
+def write_rss(path, title, desc, items):
+    parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0"><channel>',
+             f"<title>{escape(title)}</title>", f"<link>{escape(SITE_URL)}</link>",
+             f"<description>{escape(desc)}</description>"]
+    for i in items[:50]:
+        when = format_datetime(datetime.fromisoformat(i["published"]))
+        parts.append(
+            f"<item><title>{escape(i['title'])}</title><link>{escape(i['url'])}</link>"
+            f"<guid isPermaLink=\"false\">{i['id']}</guid><pubDate>{when}</pubDate>"
+            f"<description>{escape(i['source'] + ': ' + i['summary'])}</description></item>")
+    parts.append("</channel></rss>")
+    path.write_text("\n".join(parts), encoding="utf-8")
+
+
 def main():
     here = Path(__file__).parent
     ap = argparse.ArgumentParser()
@@ -97,13 +116,13 @@ def main():
     socket.setdefaulttimeout(20)
     feeds = json.loads(Path(args.feeds).read_text())
     now = datetime.now(timezone.utc)
-    cutoff = now - timedelta(days=MAX_AGE_DAYS)
 
     items, sources = [], []
     seen_urls, seen_titles = set(), set()
 
     for feed in feeds:
         count, ok = 0, True
+        cutoff = now - timedelta(days=feed.get("max_age_days", MAX_AGE_DAYS))
         try:
             parsed = feedparser.parse(feed["url"], agent=USER_AGENT)
             if parsed.bozo and not parsed.entries:
@@ -126,7 +145,8 @@ def main():
                     "title": title,
                     "url": url,
                     "source": feed["name"],
-                    "category": classify(title, feed["category"]),
+                    "category": feed["category"] if feed.get("fixed") else classify(title, feed["category"]),
+                    "kind": feed.get("kind", ""),
                     "published": when.isoformat(),
                     "summary": clean(e.get("summary") or e.get("description")),
                     "image": image_of(e),
@@ -135,11 +155,16 @@ def main():
         except Exception as exc:  # one bad feed must not stop the run
             ok = False
             print(f"[warn] {feed['name']}: {exc}")
-        sources.append({"name": feed["name"], "category": classify(title, feed["category"]), "count": count, "ok": ok})
+        sources.append({"name": feed["name"], "category": feed["category"], "count": count, "ok": ok})
         print(f"{feed['name']}: {count} items")
 
+    for i in items:
+        if i["category"] == "Alerts" and not i["kind"]:
+            i["kind"] = "Recall news"
     items.sort(key=lambda i: i["published"], reverse=True)
-    items = items[:MAX_TOTAL]
+    alerts = [i for i in items if i["category"] == "Alerts"][:60]
+    others = [i for i in items if i["category"] != "Alerts"][:MAX_TOTAL]
+    items = sorted(alerts + others, key=lambda i: i["published"], reverse=True)
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -147,6 +172,13 @@ def main():
         {"generated_at": now.isoformat(), "sources": sources, "items": items},
         ensure_ascii=False, indent=1))
     print(f"Wrote {len(items)} items to {out}")
+
+    # RSS feeds of alerts, so an email service can send them (see README).
+    write_rss(out.parent / "alerts.xml", "Sanivius alerts", "Recalls, safety notices and health alerts", alerts)
+    for kind in sorted({i["kind"] for i in alerts if i["kind"]}):
+        slug = re.sub(r"[^a-z0-9]+", "-", kind.lower()).strip("-")
+        write_rss(out.parent / f"alerts-{slug}.xml", f"Sanivius alerts: {kind}", kind,
+                  [i for i in alerts if i["kind"] == kind])
 
 
 if __name__ == "__main__":

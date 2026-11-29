@@ -1,7 +1,7 @@
 # Sanivius (working name): US healthcare news aggregator
 
 A Python script pulls headlines from free RSS feeds every 30 minutes and writes `site/news.json`.
-A static page (`site/index.html`) shows them in tabs: Policy, Hospitals, Health Tech, Insurance, Drugs.
+A static page (`site/index.html`) shows them in tabs: Alerts, Policy, Hospitals, Health Tech, Insurance, Drugs.
 There is no server and no database, and hosting on GitHub Pages is free.
 
 ## Run it locally
@@ -45,6 +45,30 @@ using the story's link as the key:
 - `fetch_news.py` also sorts stories into tabs by keywords in the headline (`CATEGORY_RULES`). Edit the rules to suit.
 - Several feed addresses were written from memory and not tested. Run `python fetch_news.py` once, then fix or
   remove any source it reports as failed. The sidebar also marks sources as unavailable.
+
+## Alerts tab
+
+The Alerts tab gathers recalls, drug and device safety notices and health alerts in one place.
+
+- **Sources:** four feeds in `feeds.json` marked `"category": "Alerts"` (FDA recalls, FDA MedWatch, CDC Health Alert Network,
+  WHO Disease Outbreak News). They are kept as alerts (`"fixed": true`) and stay visible for 30 to 60 days (`max_age_days`).
+  Any other story whose headline contains words like "recall" or "safety alert" is also moved to Alerts by `CATEGORY_RULES`.
+- **Kinds:** each alert has a `kind` (Recall, Drug and device safety, Health alert, Outbreak notice). The tab shows a chip per kind.
+- **Show only what the agency says.** Do not add your own severity ratings. Link to the original notice.
+- **Not covered yet:** problems at a particular hospital (inspections, safety findings). There is no single free feed for this.
+  Ideas for later: state health department inspection data, CMS data files, and The Joint Commission or Leapfrog announcements.
+  Check each one's terms first. The signup form shows this option as "coming soon".
+- **The feed addresses for the four alert sources were written from memory and not tested.** Run the fetcher once and fix any that fail.
+
+### Sending alerts by email
+
+The site is static, so it cannot send email by itself. Each run writes RSS files you can connect to an email service:
+`site/alerts.xml` (all alerts) and one file per kind, such as `site/alerts-recall.xml`.
+In Buttondown, Mailchimp, MailerLite or a similar service, create an "RSS to email" campaign that points at the file.
+Subscribers then get new alerts automatically. Set `SITE_URL` (an environment variable, or the default near the top of `fetch_news.py`) to your real site address.
+Put your service's signup form address in `SITE.alertsUrl` in `site/index.html`.
+
+Bug fix note: an earlier version could stop the whole run when one feed failed. That is fixed, and failed feeds are now just marked unavailable.
 
 ## Before you earn money from it
 

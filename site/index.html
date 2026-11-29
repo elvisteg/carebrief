@@ -55,6 +55,11 @@ h2.label{margin:0 0 4px;font-size:14px;font-weight:600;text-transform:uppercase;
 .note b{color:var(--accent)}
 .nl-input{width:100%;height:44px;padding:0 14px;border:1px solid #cfd2d6;border-radius:22px;background:var(--bg);font-size:15px;margin-bottom:10px}
 .btn{height:44px;width:100%;border-radius:22px;border:0;background:var(--ink);color:#fff;font-size:15px;font-weight:500;cursor:pointer}
+.get-alerts{margin-left:auto;background:var(--accent);color:#fff;display:flex;align-items:center;text-decoration:none}
+.get-alerts:hover{color:#fff;background:#9a3412}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px}
 .more{margin:24px auto 0;display:block;height:44px;padding:0 24px;border-radius:22px;border:1px solid var(--ink);background:#fff;font-size:15px;font-weight:500;cursor:pointer}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -79,11 +84,32 @@ footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;font-size
     <section class="lead" id="lead" aria-label="Top stories"></section>
     <section aria-label="Latest">
       <div class="sec-head"><h2 id="latest-title">Latest</h2><span class="meta" style="margin:0">Newest first</span></div>
+      <div id="alert-note" class="note" hidden style="margin-bottom:16px">Alerts are listed as each agency published them. Read the original notice for affected products, lot numbers and what to do. For a medical emergency, call 911.</div>
+      <div class="chips" id="kindbar" hidden style="margin-bottom:16px"></div>
       <div class="grid" id="grid"></div>
       <button class="more" id="more" hidden>Load more</button>
     </section>
   </div>
   <aside>
+    <section class="panel" id="alert-signup"><h2 class="label" style="margin-bottom:8px">Alert subscriptions</h2>
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">Get recalls, drug and device safety notices and health alerts by email.</p>
+      <form id="al" method="post" target="_blank">
+        <fieldset style="border:0;padding:0;margin:0 0 10px">
+          <legend class="meta" style="margin:0 0 4px;padding:0">Send me:</legend>
+          <label class="chk"><input type="checkbox" name="types" value="recalls" checked> Recalls</label>
+          <label class="chk"><input type="checkbox" name="types" value="drug-device-safety" checked> Drug and device safety</label>
+          <label class="chk"><input type="checkbox" name="types" value="health-alerts" checked> Health alerts</label>
+          <label class="chk"><input type="checkbox" name="types" value="outbreaks"> Outbreak notices</label>
+          <label class="chk" style="color:#4a5260"><input type="checkbox" disabled> Hospital safety reports (coming soon)</label>
+        </fieldset>
+        <label for="al-email" style="position:absolute;left:-9999px">Email address</label>
+        <input id="al-email" class="nl-input" name="email" type="email" required placeholder="you@work.com">
+        <input type="hidden" name="embed" value="1">
+        <button class="btn" type="submit">Subscribe to alerts</button>
+      </form>
+      <div id="al-msg" class="meta" role="status"></div>
+      <div class="meta"><a href="alerts.xml">Alerts RSS feed</a></div></section>
+    <section class="panel"><h2 class="label" style="margin-bottom:8px">Latest alerts</h2><div id="latest-alerts"></div></section>
     <section class="panel"><h2 class="label" style="margin-bottom:8px">Daily briefing</h2>
       <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">The day's top US healthcare headlines in one short email.</p>
       <form id="nl" method="post" target="_blank">
@@ -102,11 +128,11 @@ footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;font-size
 
 <script>
 (function () {
-  var state = { items: [], sources: [], cat: 'All', q: '', shown: 24 };
+  var state = { items: [], sources: [], cat: 'All', kind: '', q: '', shown: 24 };
   var $ = function (id) { return document.getElementById(id); };
-  var SITE = { name: 'Sanivius', newsletterUrl: '', contact: '[YOUR EMAIL]' };
-  var CATS = ['All', 'Policy', 'Hospitals', 'Health Tech', 'Insurance', 'Drugs'];
-  var TONES = { Policy: '#DCE8F5', Hospitals: '#D9EEE4', 'Health Tech': '#E3E0F5', Insurance: '#F5EBD3', Drugs: '#F8DFD6' };
+  var SITE = { name: 'Sanivius', newsletterUrl: '', alertsUrl: '', contact: '[YOUR EMAIL]' };
+  var CATS = ['All', 'Alerts', 'Policy', 'Hospitals', 'Health Tech', 'Insurance', 'Drugs'];
+  var TONES = { Alerts: '#FBE3DC', Policy: '#DCE8F5', Hospitals: '#D9EEE4', 'Health Tech': '#E3E0F5', Insurance: '#F5EBD3', Drugs: '#F8DFD6' };
   var STOP = new Set('the a an and or of to in on for with from at by is are was were be as it its this that these those after over new says say will has have had how why what who not but more than into up out about their his her they you your our us we can could would may just amid via vs'.split(' '));
 
   function esc(s) {
@@ -122,6 +148,7 @@ footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;font-size
     if (h < 24) return h + ' h ago';
     return Math.round(h / 24) + ' d ago';
   }
+  function label(i) { return i.category === 'Alerts' && i.kind ? 'Alert · ' + i.kind : i.category; }
   function img(item, cls) {
     var bg = ' style="background:' + (TONES[item.category] || '#E6EEE9') + '"';
     var inner = item.image
@@ -137,6 +164,7 @@ footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;font-size
     var q = state.q.trim().toLowerCase();
     return state.items.filter(function (i) {
       if (state.cat !== 'All' && i.category !== state.cat) return false;
+      if (state.cat === 'Alerts' && state.kind && i.kind !== state.kind) return false;
       if (!q) return true;
       return (i.title + ' ' + i.source + ' ' + i.summary).toLowerCase().indexOf(q) !== -1;
     });
@@ -144,9 +172,22 @@ footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;font-size
   function renderTabs() {
     $('tabs').innerHTML = CATS.map(function (c) {
       return '<button class="tab" data-cat="' + c + '" aria-pressed="' + (c === state.cat) + '">' + (c === 'All' ? 'Top stories' : c) + '</button>';
+    }).join('') + '<a class="tab get-alerts" href="#alert-signup">Get alerts</a>';
+  }
+  function renderKinds() {
+    var on = state.cat === 'Alerts';
+    $('alert-note').hidden = !on;
+    var bar = $('kindbar');
+    if (!on) { bar.hidden = true; return; }
+    var kinds = [];
+    state.items.forEach(function (i) { if (i.category === 'Alerts' && i.kind && kinds.indexOf(i.kind) === -1) kinds.push(i.kind); });
+    bar.hidden = kinds.length < 2;
+    bar.innerHTML = [''].concat(kinds).map(function (k) {
+      return '<button class="chip" data-kind="' + esc(k) + '" aria-pressed="' + (k === state.kind) + '">' + (k ? esc(k) : 'All alerts') + '</button>';
     }).join('');
   }
   function renderMain() {
+    renderKinds();
     var list = filtered();
     var heroIdx = list.findIndex(function (i) { return i.image; });
     var hero = list[heroIdx >= 0 ? heroIdx : 0];
@@ -159,18 +200,18 @@ footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;font-size
     }
     $('lead').innerHTML =
       '<article class="hero">' + img(hero) +
-      '<div class="kicker">' + esc(hero.category) + ' · ' + esc(hero.source) + ' · ' + ago(hero.published) + '</div>' +
+      '<div class="kicker">' + esc(label(hero)) + ' · ' + esc(hero.source) + ' · ' + ago(hero.published) + '</div>' +
       '<h1><a href="' + esc(safeUrl(hero.url)) + '" target="_blank" rel="noopener">' + esc(hero.title) + '</a></h1>' +
       '<p>' + esc(hero.summary) + '</p>' + note(hero) + '</article>' +
       '<div class="top-list"><h2 class="label">Also trending</h2>' +
       side.map(function (i) {
         return '<a class="row" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + img(i) +
-          '<span><b>' + esc(i.title) + '</b><div class="meta">' + esc(i.category) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</div></span></a>';
+          '<span><b>' + esc(i.title) + '</b><div class="meta">' + esc(label(i)) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</div></span></a>';
       }).join('') + '</div>';
 
     $('latest-title').textContent = state.cat === 'All' ? 'Latest' : 'Latest in ' + state.cat;
     $('grid').innerHTML = grid.map(function (i) {
-      return '<article class="card">' + img(i) + '<div class="body"><div class="kicker">' + esc(i.category) + '</div>' +
+      return '<article class="card">' + img(i) + '<div class="body"><div class="kicker">' + esc(label(i)) + '</div>' +
         '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
         '<div class="meta" style="margin:0">' + esc(i.source) + ' · ' + ago(i.published) + '</div>' + note(i) + '</div></article>';
     }).join('');
@@ -180,6 +221,10 @@ footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;font-size
     $('sources').innerHTML = state.sources.map(function (s) {
       return '<div class="src"><span>' + esc(s.name) + '</span><span>' + (s.ok ? s.count + ' stories' : 'unavailable') + '</span></div>';
     }).join('');
+    var al = state.items.filter(function (i) { return i.category === 'Alerts'; }).slice(0, 4);
+    $('latest-alerts').innerHTML = al.length ? al.map(function (i) {
+      return '<a class="src" style="display:block" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '<div class="meta">' + esc(label(i)) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</div></a>';
+    }).join('') : '<span class="meta" style="margin:0">No alerts right now.</span>';
     var freq = {};
     state.items.forEach(function (i) {
       var seen = {};
@@ -196,9 +241,10 @@ footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;font-size
   }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-cat],[data-q],#more');
+    var t = e.target.closest('[data-cat],[data-kind],[data-q],#more');
     if (!t) return;
-    if (t.dataset.cat) { state.cat = t.dataset.cat; state.shown = 24; renderTabs(); }
+    if (t.dataset.cat) { state.cat = t.dataset.cat; state.kind = ''; state.shown = 24; renderTabs(); }
+    else if ('kind' in t.dataset) { state.kind = t.dataset.kind; state.shown = 24; }
     else if (t.dataset.q) { state.q = t.dataset.q; $('q').value = t.dataset.q; state.shown = 24; }
     else { state.shown += 24; }
     renderMain();
@@ -208,16 +254,20 @@ footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;font-size
   document.title = SITE.name + ' – US Healthcare News';
   $('site-name').textContent = SITE.name;
   $('contact').textContent = SITE.contact;
-  var form = $('nl');
-  if (SITE.newsletterUrl) form.action = SITE.newsletterUrl;
-  form.addEventListener('submit', function (e) {
-    if (!SITE.newsletterUrl) {
-      e.preventDefault();
-      $('nl-msg').textContent = 'Signup is not connected yet. See the README to connect an email service.';
-    } else {
-      $('nl-msg').textContent = 'Thanks! Check your email to confirm.';
-    }
-  });
+  function wire(formId, msgId, url) {
+    var f = $(formId);
+    if (url) f.action = url;
+    f.addEventListener('submit', function (e) {
+      if (!url) {
+        e.preventDefault();
+        $(msgId).textContent = 'Signup is not connected yet. See the README to connect an email service.';
+      } else {
+        $(msgId).textContent = 'Thanks! Check your email to confirm.';
+      }
+    });
+  }
+  wire('nl', 'nl-msg', SITE.newsletterUrl);
+  wire('al', 'al-msg', SITE.alertsUrl || SITE.newsletterUrl);
   renderTabs();
   var newsP = fetch('news.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
   var picksP = fetch('picks.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; });
