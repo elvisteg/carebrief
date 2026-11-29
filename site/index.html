@@ -32,6 +32,7 @@ aside{flex:1 1 280px;max-width:360px;min-width:0;display:flex;flex-direction:col
 .lead{display:flex;flex-wrap:wrap;gap:28px}
 .hero{flex:3 1 380px;min-width:0;display:flex;flex-direction:column;gap:14px}
 .hero .img{height:300px;border-radius:8px;background:var(--biz);overflow:hidden}
+.img.ph{display:flex;align-items:center;justify-content:center}
 .img img{width:100%;height:100%;object-fit:cover;display:block}
 .kicker{font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.6px}
 .hero h1{margin:0;font:600 38px/1.15 Newsreader,Georgia,serif}
@@ -149,12 +150,14 @@ footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;font-size
     return Math.round(h / 24) + ' d ago';
   }
   function label(i) { return i.category === 'Alerts' && i.kind ? 'Alert · ' + i.kind : i.category; }
+  var ALERT_ICON = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".6" fill="#9a3412"/></svg>';
   function img(item, cls) {
     var bg = ' style="background:' + (TONES[item.category] || '#E6EEE9') + '"';
     var inner = item.image
       ? '<img src="' + esc(safeUrl(item.image)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
-      : '';
-    return '<div class="img"' + bg + '>' + inner + '</div>';
+      : (item.category === 'Alerts' ? ALERT_ICON : '');
+    var ph = (!item.image && item.category === 'Alerts') ? ' ph' : '';
+    return '<div class="img' + ph + '"' + bg + '>' + inner + '</div>';
   }
   function note(item) {
     var n = state.picks && state.picks[item.url];
