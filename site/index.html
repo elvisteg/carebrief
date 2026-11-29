@@ -32,7 +32,7 @@ aside{flex:1 1 280px;max-width:360px;min-width:0;display:flex;flex-direction:col
 .lead{display:flex;flex-wrap:wrap;gap:28px}
 .hero{flex:3 1 380px;min-width:0;display:flex;flex-direction:column;gap:14px}
 .hero .img{height:300px;border-radius:8px;background:var(--biz);overflow:hidden}
-.img.ph{display:flex;align-items:center;justify-content:center}
+.img.ph svg{display:block;width:100%;height:100%}
 .img img{width:100%;height:100%;object-fit:cover;display:block}
 .kicker{font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.6px}
 .hero h1{margin:0;font:600 38px/1.15 Newsreader,Georgia,serif}
@@ -150,7 +150,7 @@ footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;font-size
     return Math.round(h / 24) + ' d ago';
   }
   function label(i) { return i.category === 'Alerts' && i.kind ? 'Alert · ' + i.kind : i.category; }
-  var ALERT_ICON = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#9a3412" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".6" fill="#9a3412"/></svg>';
+  var ALERT_ICON = '<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true"><rect width="200" height="120" fill="#FBE3DC"/><circle cx="30" cy="100" r="46" fill="#F6CFC3"/><circle cx="178" cy="18" r="38" fill="#F6CFC3"/><path d="M100 22l34 12v28c0 22-15 36-34 44-19-8-34-22-34-44V34z" fill="#fff" stroke="#9a3412" stroke-width="3" stroke-linejoin="round"/><path d="M100 48v26" stroke="#9a3412" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="86" r="4" fill="#9a3412"/></svg>';
   function img(item, cls) {
     var bg = ' style="background:' + (TONES[item.category] || '#E6EEE9') + '"';
     var inner = item.image
