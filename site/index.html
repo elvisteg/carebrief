@@ -56,6 +56,15 @@ h2.label{margin:0 0 4px;font-size:14px;font-weight:600;text-transform:uppercase;
 .note b{color:var(--accent)}
 .nl-input{width:100%;height:44px;padding:0 14px;border:1px solid #cfd2d6;border-radius:22px;background:var(--bg);font-size:15px;margin-bottom:10px}
 .btn{height:44px;width:100%;border-radius:22px;border:0;background:var(--ink);color:#fff;font-size:15px;font-weight:500;cursor:pointer}
+.alist{display:flex;flex-direction:column}
+.day{margin:24px 0 4px;font:600 20px Newsreader,Georgia,serif}
+.day:first-child{margin-top:0}
+.arow{padding:16px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.ameta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--muted)}
+.abadge{padding:2px 8px;border-radius:4px;background:#FBE3DC;color:#7c2d12;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.arow h3{margin:0;font:600 20px/1.25 Newsreader,Georgia,serif}
+.arow p{margin:0;font-size:15px;line-height:1.5;color:#3b424d}
+.olink{font-size:14px;font-weight:500;text-decoration:underline}
 .get-alerts{margin-left:auto;background:var(--accent);color:#fff;display:flex;align-items:center;text-decoration:none}
 .get-alerts:hover{color:#fff;background:#9a3412}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -189,8 +198,42 @@ footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;font-size
       return '<button class="chip" data-kind="' + esc(k) + '" aria-pressed="' + (k === state.kind) + '">' + (k ? esc(k) : 'All alerts') + '</button>';
     }).join('');
   }
+  function dayLabel(iso) {
+    var d = new Date(iso), t = new Date();
+    var a = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    var b = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
+    var diff = Math.round((b - a) / 86400000);
+    if (diff <= 0) return 'Today';
+    if (diff === 1) return 'Yesterday';
+    return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+  function renderAlertList() {
+    var list = filtered();
+    $('latest-title').textContent = 'Latest alerts';
+    $('grid').className = 'alist';
+    $('lead').innerHTML = '';
+    if (!list.length) {
+      $('grid').innerHTML = '<div class="empty">No alerts match. Try another search or kind.</div>';
+      $('more').hidden = true; return;
+    }
+    var html = '', last = '';
+    list.slice(0, state.shown).forEach(function (i) {
+      var day = dayLabel(i.published);
+      if (day !== last) { html += '<h3 class="day">' + esc(day) + '</h3>'; last = day; }
+      var when = new Date(i.published).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      html += '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind || 'Alert') + '</span><span>' +
+        esc(i.source) + ' · ' + esc(when) + ' · ' + ago(i.published) + '</span></div>' +
+        '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
+        (i.summary ? '<p>' + esc(i.summary) + '</p>' : '') + note(i) +
+        '<div><a class="olink" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">View the original notice</a></div></article>';
+    });
+    $('grid').innerHTML = html;
+    $('more').hidden = list.length <= state.shown;
+  }
   function renderMain() {
     renderKinds();
+    if (state.cat === 'Alerts') { renderAlertList(); return; }
+    $('grid').className = 'grid';
     var list = filtered();
     var heroIdx = list.findIndex(function (i) { return i.image; });
     var hero = list[heroIdx >= 0 ? heroIdx : 0];
