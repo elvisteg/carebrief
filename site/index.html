@@ -81,6 +81,11 @@ h2.label{margin:0 0 4px;font-size:14px;font-weight:600;text-transform:uppercase;
 .src span+span{color:var(--muted);font-size:13px}
 .empty{padding:32px;text-align:center;color:var(--muted)}
 footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;font-size:13px;color:var(--muted)}
+nav .mnav{display:none}
+.seg{display:flex;gap:4px;padding:4px;background:#ECEAE4;border-radius:26px}
+.seg button{flex:1;height:44px;border:0;border-radius:22px;background:transparent;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.sel{width:100%;height:44px;padding:0 14px;border:1px solid #cfd2d6;border-radius:22px;background:#fff;font-size:16px;color:var(--ink)}
 .get-alerts-m{display:none}
 @media (max-width:640px){
 .wrap{padding-left:16px;padding-right:16px}
@@ -92,10 +97,8 @@ footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;font-size
 .get-alerts-m{display:inline-flex;align-items:center;margin-left:auto;background:var(--accent);color:#fff}
 .get-alerts-m:hover{color:#fff;background:#9a3412}
 .get-alerts{display:none}
-nav{position:sticky;top:0;z-index:20}
-nav .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-nav .wrap::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto}
+nav #tabs{display:none}
+nav .mnav{display:flex;flex-direction:column;gap:10px;padding-top:10px;padding-bottom:12px}
 main.wrap{padding-top:16px;padding-bottom:40px;gap:28px}
 .col{flex-basis:100%;gap:28px}
 aside{flex-basis:100%;max-width:none}
@@ -126,7 +129,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
   <div class="updated"><i></i><span id="updated">Loading…</span></div>
   <a class="tab get-alerts-m" href="#alert-signup">Get alerts</a>
 </div></header>
-<nav aria-label="Categories"><div class="wrap" id="tabs"></div></nav>
+<nav aria-label="Categories"><div class="wrap" id="tabs"></div><div class="wrap mnav" id="mnav"></div></nav>
 <main class="wrap">
   <div class="col">
     <section class="lead" id="lead" aria-label="Top stories"></section>
@@ -176,7 +179,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
 
 <script>
 (function () {
-  var state = { items: [], sources: [], cat: 'All', kind: '', q: '', shown: 24 };
+  var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24 };
   var $ = function (id) { return document.getElementById(id); };
   var SITE = { name: 'Sanivius', newsletterUrl: '', alertsUrl: '', contact: '[YOUR EMAIL]' };
   var CATS = ['All', 'Alerts', 'Policy', 'Hospitals', 'Health Tech', 'Insurance', 'Drugs'];
@@ -223,6 +226,15 @@ h1,h3,p,b{overflow-wrap:anywhere}
     $('tabs').innerHTML = CATS.map(function (c) {
       return '<button class="tab" data-cat="' + c + '" aria-pressed="' + (c === state.cat) + '">' + (c === 'All' ? 'Top stories' : c) + '</button>';
     }).join('') + '<a class="tab get-alerts" href="#alert-signup">Get alerts</a>';
+    var inAlerts = state.cat === 'Alerts';
+    var topics = CATS.filter(function (c) { return c !== 'Alerts'; });
+    $('mnav').innerHTML =
+      '<div class="seg" role="group" aria-label="Section">' +
+      '<button data-cat="' + esc(state.lastNews) + '" aria-pressed="' + (!inAlerts) + '">News</button>' +
+      '<button data-cat="Alerts" aria-pressed="' + inAlerts + '">Alerts</button></div>' +
+      (inAlerts ? '' : '<select id="topic" class="sel" aria-label="Topic">' + topics.map(function (c) {
+        return '<option value="' + esc(c) + '"' + (c === state.cat ? ' selected' : '') + '>' + (c === 'All' ? 'All topics' : esc(c)) + '</option>';
+      }).join('') + '</select>');
   }
   function renderKinds() {
     var on = state.cat === 'Alerts';
@@ -327,11 +339,16 @@ h1,h3,p,b{overflow-wrap:anywhere}
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-cat],[data-kind],[data-q],#more');
     if (!t) return;
-    if (t.dataset.cat) { state.cat = t.dataset.cat; state.kind = ''; state.shown = 24; renderTabs(); }
+    if (t.dataset.cat) { state.cat = t.dataset.cat; if (state.cat !== 'Alerts') state.lastNews = state.cat; state.kind = ''; state.shown = 24; renderTabs(); }
     else if ('kind' in t.dataset) { state.kind = t.dataset.kind; state.shown = 24; }
     else if (t.dataset.q) { state.q = t.dataset.q; $('q').value = t.dataset.q; state.shown = 24; }
     else { state.shown += 24; }
     renderMain();
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'topic') return;
+    state.cat = e.target.value; state.lastNews = state.cat; state.kind = ''; state.shown = 24;
+    renderTabs(); renderMain();
   });
   $('q').addEventListener('input', function (e) { state.q = e.target.value; state.shown = 24; renderMain(); });
 
