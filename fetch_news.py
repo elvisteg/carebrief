@@ -16,7 +16,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 import feedparser
 
-USER_AGENT = "CareBriefBot/1.0 (news aggregator; links back to publishers)"
+USER_AGENT = "SaniviusBot/1.0 (news aggregator; links back to publishers)"
 MAX_PER_FEED = 15
 MAX_TOTAL = 150
 MAX_AGE_DAYS = 3

@@ -1,4 +1,4 @@
-# CareBrief (working name): US healthcare news aggregator
+# Sanivius (working name): US healthcare news aggregator
 
 A Python script pulls headlines from free RSS feeds every 30 minutes and writes `site/news.json`.
 A static page (`site/index.html`) shows them in tabs: Policy, Hospitals, Health Tech, Insurance, Drugs.
