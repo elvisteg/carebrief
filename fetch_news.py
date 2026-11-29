@@ -11,10 +11,12 @@ import html
 import json
 import re
 import socket
+import time
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 from xml.sax.saxutils import escape
 
 import feedparser
@@ -44,6 +46,37 @@ def classify(title, default):
         if rx.search(title):
             return name
     return default
+
+
+META_RE = re.compile(r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)(?::secure_url)?["\'][^>]*>', re.I)
+CONTENT_RE = re.compile(r'content=["\']([^"\']+)["\']', re.I)
+OG_LOOKUPS = 60      # most article pages to open per run
+OG_SECONDS = 150     # stop looking up images after this long
+
+
+def https(url):
+    """Browsers block http images on an https page, so upgrade them."""
+    return "https:" + url[5:] if url and url.startswith("http:") else url
+
+
+def fetch_og_image(url):
+    """Read the article's own preview image (og:image) from the first part of its page."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            ctype = r.headers.get("Content-Type", "")
+            if ctype and "html" not in ctype:
+                return None
+            body = r.read(200000).decode("utf-8", "ignore")
+    except Exception:
+        return None
+    for m in META_RE.finditer(body):
+        c = CONTENT_RE.search(m.group(0))
+        if c:
+            found = urljoin(url, html.unescape(c.group(1)))
+            if found.lower().startswith(("http://", "https://")):
+                return found
+    return None
 
 
 TAG_RE = re.compile(r"<[^>]+>")
@@ -159,12 +192,25 @@ def main():
         print(f"{feed['name']}: {count} items")
 
     for i in items:
+        i["image"] = https(i["image"])
         if i["category"] == "Alerts" and not i["kind"]:
             i["kind"] = "Recall news"
     items.sort(key=lambda i: i["published"], reverse=True)
     alerts = [i for i in items if i["category"] == "Alerts"][:60]
     others = [i for i in items if i["category"] != "Alerts"][:MAX_TOTAL]
     items = sorted(alerts + others, key=lambda i: i["published"], reverse=True)
+
+    # Many feeds carry no picture, so open the newest articles and read their preview image.
+    started, looked = time.time(), 0
+    for i in items:
+        if i["image"] or i["category"] == "Alerts":
+            continue
+        if looked >= OG_LOOKUPS or time.time() - started > OG_SECONDS:
+            break
+        looked += 1
+        i["image"] = https(fetch_og_image(i["url"]))
+    with_img = sum(1 for i in items if i["image"])
+    print(f"Images: {with_img} of {len(items)} stories have one ({looked} article pages checked)")
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

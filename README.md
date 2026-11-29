@@ -70,6 +70,14 @@ Put your service's signup form address in `SITE.alertsUrl` in `site/index.html`.
 
 Bug fix note: an earlier version could stop the whole run when one feed failed. That is fixed, and failed feeds are now just marked unavailable.
 
+## Images
+
+Cards show the picture that comes with the feed. When a feed has none, the fetcher opens the newest articles and reads each
+page's own preview image (`og:image`). It checks up to 60 pages per run, and the log prints how many stories have an image.
+Insecure `http://` image links are upgraded to `https://`, because browsers block them on a secure page.
+Some publishers block pictures from other sites, and those cards show a plain coloured block instead.
+The pictures belong to the publishers. Show them small, always link to the story, and remove a source's pictures if asked.
+
 ## Before you earn money from it
 
 - Check each publisher's feed terms. Government sources (CDC, FDA, HHS, CMS) are the safest. Trade publications and
