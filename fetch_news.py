@@ -335,6 +335,10 @@ def main():
     items.sort(key=lambda i: i["published"], reverse=True)
     events = build_events(items, now)
     print(f"Events: {len(events)} grouped from outbreak notices and early signals")
+    for e in events:
+        figs = e["figures"] and ", ".join(f"{v:,} {k}" for k, v in e["figures"].items() if k in ("deaths", "cases")) or ""
+        print(f"  EVENT {e['level']:<12} {e['trend']:<8} {e['disease']:<20} {e['country'] or '(no country)':<30} {e['sources']}src {e['reports']}rep {figs}")
+        print(f"        e.g. {e['items'][0]['source']}: {e['items'][0]['title'][:90]}")
     alerts = [i for i in items if i["category"] == "Alerts"][:60]
     others = [i for i in items if i["category"] != "Alerts"][:MAX_TOTAL]
     items = sorted(alerts + others, key=lambda i: i["published"], reverse=True)
