@@ -78,6 +78,19 @@ h2.label{margin:0 0 4px;font-size:14px;font-weight:600;text-transform:uppercase;
 .orow b{display:block;font:600 17px/1.3 Newsreader,Georgia,serif}
 #alert-note{margin-bottom:-22px!important}
 #kindbar{margin:0 0 -22px!important}
+.evboard{flex:1 1 100%;background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+.evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.evt{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fbfbf8}
+.evtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.evtop h4{margin:0;font:600 19px Newsreader,Georgia,serif}
+.evbadges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.lv,.tg{padding:2px 9px;border-radius:999px;font:600 12px Inter,system-ui,sans-serif}
+.lv-confirmed{background:#DCEFE3;color:#1d5a37}.lv-corroborated{background:#F5EBD3;color:#7a5410}.lv-unconfirmed{background:#EDEDE8;color:#4a4a44}
+.tg{background:#fff;border:1px solid var(--line);color:#333}
+.evt details{margin-top:10px}.evt summary{cursor:pointer;font:600 14px Inter,system-ui,sans-serif;min-height:32px;display:flex;align-items:center}
+.evgrid{align-items:start}
+.evrep .meta{display:block;margin:2px 0 0}
+.evrep{display:block;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
 .get-alerts{margin-left:auto;background:var(--accent);color:#fff;display:flex;align-items:center;text-decoration:none}
 .get-alerts:hover{color:#fff;background:#9a3412}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -191,7 +204,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
 
 <script>
 (function () {
-  var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24 };
+  var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24, events: [], evAll: false };
   var $ = function (id) { return document.getElementById(id); };
   var SITE = { name: 'Sanivius', newsletterUrl: '', alertsUrl: '', contact: '[YOUR EMAIL]' };
   var CATS = ['All', 'Alerts', 'Policy', 'Hospitals', 'Health Tech', 'Insurance', 'Drugs', 'Voices'];
@@ -295,6 +308,26 @@ h1,h3,p,b{overflow-wrap:anywhere}
       (i.summary ? '<p>' + esc(i.summary) + '</p>' : '') + note(i) +
       '<div><a class="olink" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">View the original notice</a></div></article>';
   }
+  function renderEvents() {
+    var q = state.q.trim().toLowerCase();
+    var evs = (state.events || []).filter(function (e) { return !q || (e.disease + ' ' + e.country).toLowerCase().indexOf(q) !== -1; });
+    if (!evs.length) return '';
+    var shown = state.evAll ? evs : evs.slice(0, 6);
+    return '<section class="evboard" aria-label="Threat watch"><div class="ohead"><h3>Threat watch</h3><span class="meta" style="margin:0">' + evs.length + (evs.length === 1 ? ' event' : ' events') + '</span></div>' +
+      '<p class="meta" style="margin:4px 0 10px">Reports about the same outbreak or hazard, grouped from official agencies, blogs and local media. The label shows <b>how well supported</b> a report is, not how risky it is for you. Follow official guidance and ask a clinician about your own health.</p>' +
+      '<div class="evgrid">' + shown.map(function (e) {
+        var w = e.country ? (e.country === 'United States' ? e.country : e.country + ' · International') : 'Location unclear';
+        return '<article class="evt"><div class="evtop"><h4>' + esc(e.disease) + '</h4><span class="ctry' + (e.country && e.country !== 'United States' ? ' intl' : '') + '">' + esc(w) + '</span></div>' +
+          '<div class="evbadges"><span class="lv lv-' + esc(e.level.toLowerCase()) + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span></div>' +
+          '<p class="meta" style="margin:8px 0 0">' + esc(e.why) + '</p>' +
+          '<p class="meta" style="margin:4px 0 0">' + e.reports + (e.reports === 1 ? ' report' : ' reports') + ' · ' + e.sources + (e.sources === 1 ? ' source' : ' sources') + ' · updated ' + ago(e.last_seen) + '</p>' +
+          '<details><summary>See the reports</summary>' + e.items.map(function (r) {
+            return '<a class="evrep" href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.title) +
+              '<span class="meta">' + (r.official ? '<b>Official</b> · ' : 'Unverified · ') + esc(r.source) + ' · ' + ago(r.published) + (r.language ? ' · translated from ' + esc(r.language) : '') + '</span></a>';
+          }).join('') + '</details></article>';
+      }).join('') + '</div>' +
+      (evs.length > 6 ? '<button class="chip" data-ev="1" style="margin-top:10px">' + (state.evAll ? 'Show fewer events' : 'Show all ' + evs.length + ' events') + '</button>' : '') + '</section>';
+  }
   function renderAlertList() {
     var list = filtered();
     $('grid').className = 'alist';
@@ -316,7 +349,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
         (rows.length > 4 ? '<button class="chip" data-kind="' + kind + '" style="margin-top:8px">See all ' + rows.length + ' notices</button>' : '') +
         '</section>';
     }
-    var panel = '';
+    var panel = sectioned ? renderEvents() : '';
     if (outs.length) panel += box('Medical outbreaks', outs.length, 'Includes notices from around the world, with the country shown. Listed as published by health agencies. If you have symptoms or may have been exposed, contact a healthcare provider or your local health department.', outs, 'Outbreaks');
     if (sigs.length) panel += box('Early signals', sigs.length, '<b>Unverified.</b> Posts from blogs and local media that mention a possible outbreak or safety problem, sometimes before an official notice. Non-English posts are machine-translated. Treat them as leads and check official sources.', sigs, 'Early signal');
     $('lead').innerHTML = panel;
@@ -399,11 +432,12 @@ h1,h3,p,b{overflow-wrap:anywhere}
   }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-cat],[data-kind],[data-q],#more');
+    var t = e.target.closest('[data-cat],[data-kind],[data-q],[data-ev],#more');
     if (!t) return;
     if (t.dataset.cat) { state.cat = t.dataset.cat; if (state.cat !== 'Alerts') state.lastNews = state.cat; state.kind = ''; state.shown = 24; renderTabs(); }
     else if ('kind' in t.dataset) { state.kind = t.dataset.kind; state.shown = 24; }
     else if (t.dataset.q) { state.q = t.dataset.q; $('q').value = t.dataset.q; state.shown = 24; }
+    else if (t.dataset.ev) { state.evAll = !state.evAll; }
     else { state.shown += 24; }
     renderMain();
   });
@@ -437,7 +471,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
   Promise.all([newsP, picksP])
     .then(function (res) {
       var d = res[0]; state.picks = res[1] || {};
-      state.items = d.items || []; state.sources = d.sources || [];
+      state.events = d.events || []; state.items = d.items || []; state.sources = d.sources || [];
       var live = state.sources.filter(function (s) { return s.ok; }).length;
       $('updated').textContent = 'Updated ' + new Date(d.generated_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · ' + live + ' sources';
       renderSide(); renderMain();
