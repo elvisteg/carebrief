@@ -6,9 +6,9 @@ import hashlib
 import re
 from datetime import datetime, timedelta
 
-COUNTRIES = """Afghanistan|Albania|Algeria|Andorra|Angola|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Canada|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Côte d'Ivoire|Croatia|Cuba|Cyprus|Czechia|Democratic Republic of the Congo|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hong Kong|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kosovo|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Mauritania|Mauritius|Mexico|Moldova|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saudi Arabia|Senegal|Serbia|Sierra Leone|Singapore|Slovakia|Slovenia|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Uganda|Ukraine|United Arab Emirates|United Kingdom|Uruguay|Uzbekistan|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe""".split("|")
+COUNTRIES = """Afghanistan|Albania|Algeria|Andorra|Angola|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Canada|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Republic of the Congo|Costa Rica|Côte d'Ivoire|Croatia|Cuba|Cyprus|Czechia|Democratic Republic of the Congo|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hong Kong|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kosovo|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Mauritania|Mauritius|Mexico|Moldova|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saudi Arabia|Senegal|Serbia|Sierra Leone|Singapore|Slovakia|Slovenia|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Uganda|Ukraine|United Arab Emirates|United Kingdom|Uruguay|Uzbekistan|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe""".split("|")
 ALIASES = {
-    "DRC": "Democratic Republic of the Congo", "DR Congo": "Democratic Republic of the Congo",
+    "DRC": "Democratic Republic of the Congo", "Congo": "Democratic Republic of the Congo", "DR Congo": "Democratic Republic of the Congo",
     "Democratic Republic of Congo": "Democratic Republic of the Congo", "Congo-Kinshasa": "Democratic Republic of the Congo",
     "UK": "United Kingdom", "Britain": "United Kingdom", "England": "United Kingdom", "Scotland": "United Kingdom", "Wales": "United Kingdom",
     "UAE": "United Arab Emirates", "Ivory Coast": "Côte d'Ivoire", "Cote d'Ivoire": "Côte d'Ivoire", "Burma": "Myanmar",
@@ -84,6 +84,21 @@ EVENT_WINDOW_DAYS = 21
 
 FIG_RE = re.compile(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d+)\s+(?:new |suspected |confirmed |probable |additional |more )*"
                     r"(deaths?|fatalit(?:y|ies)|cases?|infections?|illnesses|(?:people )?(?:died|infected|sickened))\b", re.I)
+
+
+ENGLISH_WORDS = re.compile(r"\b(the|and|in|of|to|is|are|for|on|with|at|from|as|by|has|have|reports?|cases?|new)\b", re.I)
+
+
+def looks_english(text):
+    """Rough check used for social posts, which are not translated: at least two common English words."""
+    return len(ENGLISH_WORDS.findall(text or "")) >= 2
+
+
+def tidy_post(text):
+    """Make a social post usable as a headline: drop links, hashtag marks and extra spaces."""
+    text = re.sub(r"https?://\S+|www\.\s?\S+", " ", text or "")
+    text = text.replace("#", " ")
+    return re.sub(r"\s+", " ", text).strip(" :-–—")
 
 
 def disease_of(text):
@@ -172,6 +187,16 @@ def build_events(items, now):
                        "published": r["published"], "language": r.get("language", ""), "original_title": r.get("original_title", "")}
                       for r in rows[:8]],
         })
+    # Link country-level cards to an official notice for the same disease, for example a multi-country outbreak.
+    for e in events:
+        if e["level"] == "Confirmed":
+            continue
+        for o in events:
+            if o is not e and o["level"] == "Confirmed" and o["disease"] == e["disease"] and o["country"] in ("Global", e["country"]):
+                off = next((r for r in o["items"] if r["official"]), o["items"][0])
+                e["related"] = {"title": off["title"], "url": off["url"], "source": off["source"], "country": o["country"]}
+                break
+
     # Active events first (New, Rising, Ongoing before Quiet), then better supported, then most recent.
     rank = {"Confirmed": 0, "Corroborated": 1, "Unconfirmed": 2}
     active = {"New": 0, "Rising": 0, "Ongoing": 0, "Quiet": 1}

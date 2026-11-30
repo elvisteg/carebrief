@@ -22,7 +22,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from xml.sax.saxutils import escape
 
 import feedparser
-from signals import build_events, disease_of, find_countries, is_event_text
+from signals import build_events, disease_of, find_countries, is_event_text, looks_english, tidy_post
 try:
     from deep_translator import GoogleTranslator
 except ImportError:  # translation is optional
@@ -291,7 +291,8 @@ def main():
                     continue
                 if feed.get("social"):
                     # Ordinary people's posts: skip personal health stories, and keep only posts that name a disease.
-                    if PERSONAL_RE.search(title) or not disease_of(title):
+                    title = tidy_post(title)[:160]
+                    if PERSONAL_RE.search(title) or not disease_of(title) or not looks_english(title):
                         continue
                 lang = feed.get("lang", "en")
                 original, summary = "", clean(e.get("summary") or e.get("description"))

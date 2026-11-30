@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from signals import build_events, disease_of, figures_of, find_countries, is_event_text  # noqa: E402
+from signals import build_events, disease_of, figures_of, find_countries, is_event_text, looks_english, tidy_post  # noqa: E402
 
 NOW = datetime(2026, 11, 30, 6, 0, tzinfo=timezone.utc)
 
@@ -147,6 +147,22 @@ class Accuracy(unittest.TestCase):
         ev = build_events([item("Cholera - Peru", "WHO", 4, "Outbreak notice", True, ["Peru"]),
                            item("Cholera cases in Peru", "Mastodon", 3, countries=["Peru"], social=True, origin="a")], NOW)
         self.assertEqual((ev[0]["level"], ev[0]["reports"]), ("Confirmed", 2))
+
+    def test_congo_means_drc_but_republic_is_kept(self):
+        self.assertEqual(find_countries("Ebola in Congo"), ["Democratic Republic of the Congo"])
+        self.assertEqual(find_countries("Cases in the Republic of the Congo"), ["Republic of the Congo"])
+
+    def test_related_official_notice(self):
+        ev = build_events([item("Ebola disease: Multi-country outbreak 2026", "ECDC", 20, "Outbreak notice", True, ["Global"]),
+                           item("Ebola deaths rise in DR Congo", "A", 3, countries=["Democratic Republic of the Congo"]),
+                           item("Ebola in DR Congo worst outbreak", "B", 4, countries=["Democratic Republic of the Congo"])], NOW)
+        drc = [e for e in ev if e["country"].startswith("Democratic")][0]
+        self.assertEqual((drc["level"], drc["related"]["source"]), ("Corroborated", "ECDC"))
+
+    def test_post_tidying_and_language(self):
+        self.assertEqual(tidy_post("# Ebola deaths surpass 6,000 https://example.com/x"), "Ebola deaths surpass 6,000")
+        self.assertTrue(looks_english("Reports of a cholera outbreak in Peru"))
+        self.assertFalse(looks_english("Ebola no Congo: a guerra não é mau tempo"))
 
     def test_active_events_sort_before_quiet(self):
         ev = build_events([item("Cholera - Peru", "WHO", 24 * 15, "Outbreak notice", True, ["Peru"]),
