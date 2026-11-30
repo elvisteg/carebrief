@@ -370,19 +370,19 @@ class Guidance(unittest.TestCase):
 
     def _events(self):
         return [{"disease": "Measles", "level": "Confirmed"}, {"disease": "Measles", "level": "Corroborated"},
-                {"disease": "Dengue", "level": "Confirmed"}, {"disease": "Cholera", "level": "Confirmed"}]
+                {"disease": "Dengue", "level": "Confirmed"}, {"disease": "Cholera", "level": "Confirmed"}, {"disease": "Measles", "level": "Unconfirmed"}]
 
     def test_hidden_until_reviewed(self):
         ev = self._events()
         shown = signals.attach_guidance(ev, self.DOC)
         self.assertEqual(list(shown), ["Dengue"])
-        self.assertEqual([e["has_guidance"] for e in ev], [False, False, True, False])
+        self.assertEqual([e["has_guidance"] for e in ev], [False, False, True, False, False])
 
-    def test_publish_switch_shows_all_but_only_confirmed_cards(self):
+    def test_publish_switch_shows_all_but_confirmed_and_corroborated_cards(self):
         ev = self._events()
         shown = signals.attach_guidance(ev, {**self.DOC, "publish_unreviewed": True})
         self.assertEqual(set(shown), {"Measles", "Dengue"})
-        self.assertEqual([e["has_guidance"] for e in ev], [True, False, True, False])
+        self.assertEqual([e["has_guidance"] for e in ev], [True, True, True, False, False])
 
     def test_shipped_guidance_is_well_formed(self):
         import json

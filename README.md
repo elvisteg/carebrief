@@ -111,6 +111,6 @@ The pictures belong to the publishers. Show them small, always link to the story
 
 ## "What to do" guidance on Confirmed threats
 
-`data/guidance.json` holds short prevention, "if you are sick or exposed" and clinician bullets per disease, each summarised from the CDC page linked beside it. `data/state_health.json` gives the state health department link shown on state cards. The section appears only on Confirmed threat cards.
+`data/guidance.json` holds short prevention, "if you are sick or exposed" and clinician bullets per disease, each summarised from the CDC page linked beside it. `data/state_health.json` gives the state health department link shown on state cards. The section appears on Confirmed and Corroborated threat cards, never on Unconfirmed ones. Corroborated cards say the report is not yet confirmed by an official agency.
 
 It is hidden on the live site until a reviewer signs it off: put `{"by": "Name, MD", "on": "YYYY-MM-DD"}` in a disease's `reviewed` field, or set `publish_unreviewed` to `true` to show everything. The "Probe feeds" workflow checks that every link still opens.

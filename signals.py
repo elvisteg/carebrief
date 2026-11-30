@@ -417,8 +417,8 @@ def published_guidance(guidance):
 
 
 def attach_guidance(events, guidance):
-    """Flag Confirmed events that have 'What to do' guidance. Returns the guidance map to publish alongside the events."""
+    """Flag Confirmed and Corroborated events that have 'What to do' guidance. Returns the guidance map to publish alongside the events."""
     shown = published_guidance(guidance)
     for e in events:
-        e["has_guidance"] = bool(e.get("level") == "Confirmed" and e.get("disease") in shown)
+        e["has_guidance"] = bool(e.get("level") in ("Confirmed", "Corroborated") and e.get("disease") in shown)
     return shown

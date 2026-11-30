@@ -426,7 +426,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
     var links = (g.links || []).map(function (l) { return '<a href="' + esc(safeUrl(l.url)) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') +
       (hd ? '<a href="' + esc(safeUrl(hd)) + '" target="_blank" rel="noopener">' + esc(e.state) + ' health department</a>' : '');
     return '<details class="todo"><summary>What to do</summary><div class="tbody">' +
-      '<p class="meta" style="margin:6px 0 0">General guidance summarized from CDC pages for this confirmed threat. It is not medical advice and may not fit your situation. Follow your health department and ask a clinician about your own health.</p>' +
+      '<p class="meta" style="margin:6px 0 0">General guidance summarized from CDC pages' + (e.level === 'Confirmed' ? ' for this confirmed threat.' : ' for this disease. This report is corroborated by several independent sources but not yet confirmed by an official agency, so check official notices for details.') + ' It is not medical advice and may not fit your situation. Follow your health department and ask a clinician about your own health.</p>' +
       sec('Prevention', g.prevention) + sec('If you are sick or may have been exposed', g.sick) + sec('For clinicians', g.clinicians) +
       (links ? '<p class="tlinks"><b>Official guidance:</b> ' + links + '</p>' : '') +
       '<p class="meta" style="margin:8px 0 0">' + (g.reviewed && g.reviewed.by ? 'Reviewed by ' + esc(g.reviewed.by) + (g.reviewed.on ? ', ' + esc(g.reviewed.on) : '') + '. ' : 'Not yet reviewed by a clinician. ') + (state.guidanceUpdated ? 'Sources checked ' + esc(state.guidanceUpdated) + '.' : '') + '</p>' +
