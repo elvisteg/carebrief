@@ -218,5 +218,29 @@
     "name": "MedPage Today",
     "category": "Hospitals",
     "url": "https://www.medpagetoday.com/rss/headlines.xml"
+  },
+  {
+    "name": "ECDC Threats and Outbreaks",
+    "category": "Alerts",
+    "kind": "Outbreak notice",
+    "fixed": true,
+    "official": true,
+    "max_age_days": 45,
+    "url": "https://www.ecdc.europa.eu/en/taxonomy/term/1310/feed"
+  },
+  {
+    "name": "UK Health Security Agency",
+    "category": "Alerts",
+    "kind": "Outbreak notice",
+    "fixed": true,
+    "official": true,
+    "signal": true,
+    "max_age_days": 30,
+    "url": "https://www.gov.uk/government/organisations/uk-health-security-agency.atom"
+  },
+  {
+    "name": "Becker's Hospital Review",
+    "category": "Hospitals",
+    "url": "https://www.beckershospitalreview.com/feed/"
   }
 ]
