@@ -197,6 +197,39 @@ aside{flex-basis:100%;max-width:none}
 .day{font-size:18px}
 h1,h3,p,b{overflow-wrap:anywhere}
 }
+/* Minimal mobile layout: flat lists, fewer boxes, one column */
+@media (max-width:640px){
+.tagline,.hide-m,.strip-intro{display:none!important}
+header{border-bottom:0}
+.top{padding-top:10px;padding-bottom:4px;row-gap:8px}
+.search{height:40px;border:0;background:var(--line)}
+.updated{font-size:12px}
+.tool{border:0;background:transparent}
+.seg{background:transparent;padding:0;gap:6px}
+.seg button{height:40px;font-size:15px;border:1px solid var(--line)}
+.seg button[aria-pressed=true]{border-color:var(--ink)}
+main.wrap{gap:24px;padding-top:12px}
+.col{gap:22px}
+.evboard{border:0;background:transparent;padding:0;margin-bottom:0}
+.evboard h2{font-size:20px!important}
+.stripgrid{display:flex;flex-direction:column}
+.evmini{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:12px 0}
+.hero .img{height:170px}
+.hero h1{font-size:26px}
+.hero p{font-size:15px}
+.sec-head{border-bottom-width:1px;margin-bottom:4px}
+.sec-head h2{font-size:20px}
+.grid{gap:0}
+.card{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:14px 0}
+.card .img{flex:0 0 84px;min-height:84px;border-radius:6px;overflow:hidden}
+.card .body{padding:0 0 0 12px;gap:6px}
+.card h3{font-size:17px}
+.panel{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:20px 0 0}
+footer{background:transparent}
+[data-theme=dark] .evboard,[data-theme=dark] .panel,[data-theme=dark] footer{background:transparent;border-left:0;border-right:0;border-bottom:0}
+[data-theme=dark] .evboard{border-top:0}
+[data-theme=dark] .evmini,[data-theme=dark] .card{background:transparent;border-left:0;border-right:0;border-bottom:0}
+}
 </style>
 </head>
 <body>
@@ -224,7 +257,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
     </section>
   </div>
   <aside>
-    <section class="panel" id="watch"><h2 class="label" style="margin-bottom:8px">My watchlist</h2>
+    <section class="panel hide-m" id="watch"><h2 class="label" style="margin-bottom:8px">My watchlist</h2>
       <p style="margin:0 0 10px;font-size:15px;line-height:1.5;color:#3b424d">Follow a disease, state, country or any keyword. Matches collect under My feed and matching events are starred. Saved only in this browser.</p>
       <form id="wf"><label for="wi" style="position:absolute;left:-9999px">Disease or country to follow</label>
         <input id="wi" class="nl-input" list="wopts" placeholder="e.g. Measles or Michigan" autocomplete="off" maxlength="40">
@@ -248,7 +281,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
       </form>
       <div id="al-msg" class="meta" role="status"></div>
       <div class="meta"><a href="alerts.xml">Alerts RSS feed</a></div></section>
-    <section class="panel"><h2 class="label" style="margin-bottom:8px">Latest alerts</h2><div id="latest-alerts"></div></section>
+    <section class="panel hide-m"><h2 class="label" style="margin-bottom:8px">Latest alerts</h2><div id="latest-alerts"></div></section>
     <section class="panel"><h2 class="label" style="margin-bottom:8px">Daily briefing</h2>
       <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">The day's top US healthcare headlines in one short email.</p>
       <form id="nl" method="post" target="_blank">
@@ -258,7 +291,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
         <button class="btn" type="submit">Subscribe free</button>
       </form>
       <div id="nl-msg" class="meta" role="status"></div></section>
-    <section class="panel"><h2 class="label" style="margin-bottom:14px">Trending now</h2><div class="chips" id="trending"></div></section>
+    <section class="panel hide-m"><h2 class="label" style="margin-bottom:14px">Trending now</h2><div class="chips" id="trending"></div></section>
   </aside>
 </main>
 <footer><div class="wrap">Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a></div></footer>
@@ -542,7 +575,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
     el.innerHTML = '<div class="ohead"><h2 style="margin:0;font:600 22px Newsreader,Georgia,serif">US Threat watch</h2>' +
       (mine.length ? '<button class="chip" data-us="1">See all ' + mine.length + (mine.length === 1 ? ' event' : ' events') + '</button>' : '') + '</div>' +
       '<div class="evfilters" style="margin:8px 0 6px"><label class="sr" for="us-state">US state or territory</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' +
-      '<p class="meta" style="margin:0 0 10px">Outbreaks and safety signals reported in the United States, from agencies, news and blogs, grouped by event. Labels show how well supported a report is, not how risky it is for you.' +
+      '<p class="meta strip-intro" style="margin:0 0 10px">Outbreaks and safety signals reported in the United States, from agencies, news and blogs, grouped by event. Labels show how well supported a report is, not how risky it is for you.' +
       (newCount ? ' <b>' + newCount + (newCount === 1 ? ' event' : ' events') + ' updated since your last visit.</b>' : '') + '</p>' +
       (order.length ? '<div class="stripgrid">' + order.slice(0, 3).map(function (e) {
         return '<button class="evmini" data-evid="' + esc(e.id) + '"><b>' + esc(e.disease) + '</b><span class="ctry">' + esc(usLabel(e)) + '</span>' +
