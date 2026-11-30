@@ -44,7 +44,7 @@ using the story's link as the key:
 - Edit `feeds.json` to add or remove sources. Each needs a `name`, a default `category` and a `url`.
 - `fetch_news.py` also sorts stories into tabs by keywords in the headline (`CATEGORY_RULES`). Edit the rules to suit.
 - Several feed addresses were written from memory and not tested. Run `python fetch_news.py` once, then fix or
-  remove any source it reports as failed. The sidebar also marks sources as unavailable.
+  remove any source it reports as failed. Failed sources are listed in the update workflow log (they no longer appear on the home page).
 
 ## Alerts tab
 

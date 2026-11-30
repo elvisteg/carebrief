@@ -259,7 +259,6 @@ h1,h3,p,b{overflow-wrap:anywhere}
       </form>
       <div id="nl-msg" class="meta" role="status"></div></section>
     <section class="panel"><h2 class="label" style="margin-bottom:14px">Trending now</h2><div class="chips" id="trending"></div></section>
-    <section class="panel"><h2 class="label" style="margin-bottom:8px">Sources</h2><div id="sources"></div></section>
   </aside>
 </main>
 <footer><div class="wrap">Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a></div></footer>
@@ -727,16 +726,6 @@ h1,h3,p,b{overflow-wrap:anywhere}
     $('more').hidden = shownRest.length <= state.shown;
   }
   function renderSide() {
-    var grouped = {}, srcRows = [];
-    state.sources.forEach(function (s) {
-      if (!s.group) { srcRows.push(s); return; }
-      var g = grouped[s.group] || (grouped[s.group] = { name: s.group, count: 0, ok: false, stale: false, problem: '' });
-      g.count += s.count; g.ok = g.ok || s.ok; g.stale = g.stale || s.stale;
-    });
-    Object.keys(grouped).forEach(function (k) { srcRows.push(grouped[k]); });
-    $('sources').innerHTML = srcRows.map(function (s) {
-      return '<div class="src"' + (s.problem ? ' title="' + esc(s.problem) + '"' : '') + '><span>' + esc(s.name) + '</span><span>' + (s.stale ? 'saved copy' : s.ok ? (s.count ? s.count + ' stories' : 'none recent') : 'unavailable') + '</span></div>';
-    }).join('');
     var al = state.items.filter(function (i) { return i.category === 'Alerts'; }).slice(0, 4);
     $('latest-alerts').innerHTML = al.length ? al.map(function (i) {
       return '<a class="src" style="display:block" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '<div class="meta">' + esc(label(i)) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</div></a>';

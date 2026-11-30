@@ -22,6 +22,7 @@ h2{font:600 24px Newsreader,Georgia,serif;margin:32px 0 8px}
 p,li{font-size:16px;color:#2b313a}
 ul{padding-left:22px}
 footer{border-top:1px solid #e3e4e0;background:#fff;padding:20px 0;font-size:13px;color:#4a5260}
+.srclist{columns:2;column-gap:28px;padding-left:18px}.srclist li{margin:2px 0;break-inside:avoid}@media(max-width:560px){.srclist{columns:1}}
 </style>
 </head>
 <body>
@@ -40,8 +41,20 @@ footer{border-top:1px solid #e3e4e0;background:#fff;padding:20px 0;font-size:13p
 <li>Each card shows the headline, a short snippet, the source and the time. Selecting it takes you to the original article.</li>
 </ul>
 
-<h2>Sources and credit</h2>
-<p>Every story belongs to its publisher. Sanivius shows only a headline and a short excerpt and always links back. The full list of sources is in the sidebar of the home page.</p>
+<h2 id="sources">Sources and credit</h2>
+<p>Every story belongs to its publisher. Sanivius shows only a headline and a short excerpt and always links back. These are the sources we follow right now.</p>
+<ul id="srcs" class="srclist"><li>Loading the list…</li></ul>
+<script>
+fetch('news.json').then(function (r) { return r.json(); }).then(function (d) {
+  var seen = {}, names = [];
+  (d.sources || []).forEach(function (s) { var n = s.group || s.name; if (n && !seen[n]) { seen[n] = 1; names.push(n); } });
+  names.sort(function (a, b) { return a.localeCompare(b); });
+  var ul = document.getElementById('srcs');
+  ul.textContent = '';
+  names.forEach(function (n) { var li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
+  if (!names.length) ul.innerHTML = '<li>The list is not available right now.</li>';
+}).catch(function () { document.getElementById('srcs').innerHTML = '<li>The list is not available right now.</li>'; });
+</script>
 
 <h2>"Why it matters" notes</h2>
 <p>On some stories you will see a short note written by the Sanivius editor. These notes are the site's own commentary and are marked as such. Stories without a note are listed as the source published them.</p>
