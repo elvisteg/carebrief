@@ -410,7 +410,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
   }
   function renderSide() {
     $('sources').innerHTML = state.sources.map(function (s) {
-      return '<div class="src"><span>' + esc(s.name) + '</span><span>' + (s.ok ? s.count + ' stories' : 'unavailable') + '</span></div>';
+      return '<div class="src"' + (s.problem ? ' title="' + esc(s.problem) + '"' : '') + '><span>' + esc(s.name) + '</span><span>' + (s.ok ? (s.count ? s.count + ' stories' : 'none recent') : 'unavailable') + '</span></div>';
     }).join('');
     var al = state.items.filter(function (i) { return i.category === 'Alerts'; }).slice(0, 4);
     $('latest-alerts').innerHTML = al.length ? al.map(function (i) {

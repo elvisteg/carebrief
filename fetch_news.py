@@ -12,6 +12,7 @@ import json
 import re
 import socket
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
@@ -26,7 +27,7 @@ try:
 except ImportError:  # translation is optional
     GoogleTranslator = None
 
-USER_AGENT = "SaniviusBot/1.0 (news aggregator; links back to publishers)"
+USER_AGENT = "Mozilla/5.0 (compatible; SaniviusBot/1.0; +https://sanivius.com/about.html)"
 MAX_PER_FEED = 15
 MAX_TOTAL = 150
 MAX_AGE_DAYS = 3
@@ -50,7 +51,7 @@ OUTBREAK_RE = re.compile(r"\b(outbreaks?|epidemics?|measles|cholera|ebola|marbur
 
 
 SIGNAL_RE = re.compile(r"\b(outbreaks?|epidemics?|clusters?|mystery (illness|disease)|unknown (illness|disease)|poisoning|poisoned|contaminat\w*|recall\w*|adverse|side effects?|toxic|deaths?|died|sickened|hospitali[sz]ed|infections?|virus|bird flu|h5n1|measles|cholera|dengue|ebola|marburg|mpox|nipah|polio|salmonella|listeria|e\. coli|shortage|counterfeit|fake (drug|medicine)s?|warning|warns|alert)\b", re.I)
-TRANSLATE_BUDGET = 200   # new translations per run
+TRANSLATE_BUDGET = 120   # new translations per run
 LANG_NAMES = {"es": "Spanish", "pt": "Portuguese", "fr": "French", "de": "German", "ar": "Arabic", "zh": "Chinese", "ja": "Japanese",
               "hi": "Hindi", "id": "Indonesian", "it": "Italian", "ru": "Russian", "tr": "Turkish", "ko": "Korean", "sw": "Swahili"}
 _cache, _cache_path, _new = {}, None, [0]
@@ -74,24 +75,48 @@ def save_translation_cache():
     _cache_path.write_text(json.dumps(dict(items), ensure_ascii=False))
 
 
+_fails = [0]
+
+
 def translate(text, lang):
-    """Machine-translate to English. Returns None when it cannot."""
+    """Machine-translate to English. Returns None when it cannot.
+
+    The free endpoint allows about 5 requests a second, so calls are spaced out, and after 3 failures in
+    a row translation stops for the rest of the run instead of hammering the service.
+    """
     if not text or lang == "en":
         return text
     key = lang + "|" + text
     if key in _cache:
         return _cache[key]
-    if GoogleTranslator is None or _new[0] >= TRANSLATE_BUDGET:
+    if GoogleTranslator is None or _new[0] >= TRANSLATE_BUDGET or _fails[0] >= 3:
         return None
+    time.sleep(0.4)
     try:
         out = GoogleTranslator(source=lang, target="en").translate(text[:480])
         _new[0] += 1
+        _fails[0] = 0
     except Exception as exc:
-        print(f"[warn] translate ({lang}): {exc}")
+        _fails[0] += 1
+        print(f"[warn] translate ({lang}): {str(exc)[:80]}" + (" - pausing translation for this run" if _fails[0] >= 3 else ""))
         return None
     if out:
         _cache[key] = out
     return out
+
+
+def fetch_feed(url):
+    """Download a feed ourselves so we can report why it failed. Returns (status, content_type, bytes)."""
+    if not url.startswith("http"):
+        return 200, "file", Path(url).read_bytes()
+    req = urllib.request.Request(url, headers={
+        "User-Agent": USER_AGENT, "Accept-Language": "en",
+        "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status, r.headers.get("Content-Type", ""), r.read(4_000_000)
+    except urllib.error.HTTPError as exc:
+        return exc.code, exc.headers.get("Content-Type", "") if exc.headers else "", b""
 
 
 def classify(title, default):
@@ -208,12 +233,17 @@ def main():
     seen_urls, seen_titles = set(), set()
 
     for feed in feeds:
-        count, ok = 0, True
+        count, ok, problem, total_entries = 0, True, "", 0
         cutoff = now - timedelta(days=feed.get("max_age_days", MAX_AGE_DAYS))
         try:
-            parsed = feedparser.parse(feed["url"], agent=USER_AGENT)
+            status, ctype, body = fetch_feed(feed["url"])
+            if status != 200:
+                raise ValueError(f"HTTP {status}")
+            parsed = feedparser.parse(body)
             if parsed.bozo and not parsed.entries:
-                raise ValueError(str(parsed.bozo_exception))
+                kind_of = "an HTML page, not a feed" if body[:200].lstrip().lower().startswith((b"<!doctype html", b"<html")) else str(parsed.bozo_exception)
+                raise ValueError(f"not a readable feed ({kind_of}; content-type {ctype or 'unknown'})")
+            total_entries = len(parsed.entries)
             for e in parsed.entries[:MAX_PER_FEED]:
                 title = clean(e.get("title"), 200)
                 url = e.get("link")
@@ -256,10 +286,10 @@ def main():
                 })
                 count += 1
         except Exception as exc:  # one bad feed must not stop the run
-            ok = False
-            print(f"[warn] {feed['name']}: {exc}")
-        sources.append({"name": feed["name"], "category": feed["category"], "count": count, "ok": ok})
-        print(f"{feed['name']}: {count} items")
+            ok, problem = False, str(exc)[:160]
+            print(f"[warn] {feed['name']}: {problem}")
+        sources.append({"name": feed["name"], "category": feed["category"], "count": count, "ok": ok, "problem": problem})
+        print(f"{feed['name']}: {count} items kept of {total_entries} in feed" + ("" if ok else " (FAILED)"))
 
     save_translation_cache()
     for i in items:
