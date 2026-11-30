@@ -104,7 +104,8 @@ def translate(text, lang):
     key = lang + "|" + text
     if key in _cache:
         return _cache[key]
-    if GoogleTranslator is None or _new[0] >= TRANSLATE_BUDGET or _fails[0] >= 3:
+    key_deepl = os.environ.get("DEEPL_API_KEY", "").strip()
+    if (GoogleTranslator is None and not key_deepl) or _new[0] >= TRANSLATE_BUDGET or _fails[0] >= 3:
         return None
     key_deepl = os.environ.get("DEEPL_API_KEY", "").strip()
     if key_deepl:
