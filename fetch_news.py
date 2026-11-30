@@ -13,6 +13,7 @@ import re
 import socket
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
@@ -30,7 +31,7 @@ except ImportError:  # translation is optional
 USER_AGENT = "Mozilla/5.0 (compatible; SaniviusBot/1.0; +https://sanivius.com/about.html)"
 MAX_PER_FEED = 15
 MAX_TOTAL = 150
-MAX_AGE_DAYS = 3
+MAX_AGE_DAYS = 7
 SITE_URL = os.environ.get("SITE_URL", "https://sanivius.com/")
 SNIPPET_CHARS = 220
 
@@ -75,6 +76,20 @@ def save_translation_cache():
     _cache_path.write_text(json.dumps(dict(items), ensure_ascii=False))
 
 
+def deepl_translate(text, lang, api_key):
+    """DeepL API (the free plan allows 500,000 characters a month). Returns None on any failure."""
+    host = "api-free.deepl.com" if api_key.endswith(":fx") else "api.deepl.com"
+    body = urllib.parse.urlencode({"text": text, "source_lang": lang.upper()[:2], "target_lang": "EN-US"}).encode()
+    req = urllib.request.Request(f"https://{host}/v2/translate", data=body,
+                                 headers={"Authorization": "DeepL-Auth-Key " + api_key, "User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.loads(r.read())["translations"][0]["text"]
+    except Exception as exc:
+        print(f"[warn] DeepL ({lang}): {str(exc)[:80]}")
+        return None
+
+
 _fails = [0]
 
 
@@ -90,6 +105,16 @@ def translate(text, lang):
     if key in _cache:
         return _cache[key]
     if GoogleTranslator is None or _new[0] >= TRANSLATE_BUDGET or _fails[0] >= 3:
+        return None
+    key_deepl = os.environ.get("DEEPL_API_KEY", "").strip()
+    if key_deepl:
+        out = deepl_translate(text[:480], lang, key_deepl)
+        if out:
+            _new[0] += 1
+            _fails[0] = 0
+            _cache[key] = out
+            return out
+        _fails[0] += 1
         return None
     time.sleep(0.4)
     try:
@@ -233,7 +258,7 @@ def main():
     seen_urls, seen_titles = set(), set()
 
     for feed in feeds:
-        count, ok, problem, total_entries = 0, True, "", 0
+        count, ok, problem, total_entries, newest = 0, True, "", 0, None
         cutoff = now - timedelta(days=feed.get("max_age_days", MAX_AGE_DAYS))
         try:
             status, ctype, body = fetch_feed(feed["url"])
@@ -244,7 +269,10 @@ def main():
                 kind_of = "an HTML page, not a feed" if body[:200].lstrip().lower().startswith((b"<!doctype html", b"<html")) else str(parsed.bozo_exception)
                 raise ValueError(f"not a readable feed ({kind_of}; content-type {ctype or 'unknown'})")
             total_entries = len(parsed.entries)
-            for e in parsed.entries[:MAX_PER_FEED]:
+            # Some feeds list oldest first (CDC Newsroom has 1,800+ entries), so sort before trimming.
+            entries = sorted(parsed.entries, key=lambda e: published_of(e) or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+            newest = published_of(entries[0]) if entries else None
+            for e in entries[:MAX_PER_FEED]:
                 title = clean(e.get("title"), 200)
                 url = e.get("link")
                 if not title or not url:
@@ -289,7 +317,8 @@ def main():
             ok, problem = False, str(exc)[:160]
             print(f"[warn] {feed['name']}: {problem}")
         sources.append({"name": feed["name"], "category": feed["category"], "count": count, "ok": ok, "problem": problem})
-        print(f"{feed['name']}: {count} items kept of {total_entries} in feed" + ("" if ok else " (FAILED)"))
+        print(f"{feed['name']}: {count} items kept of {total_entries} in feed"
+              + (f", newest {newest:%Y-%m-%d}" if ok and newest else "") + ("" if ok else " (FAILED)"))
 
     save_translation_cache()
     for i in items:
