@@ -79,6 +79,7 @@ h2.label{margin:0 0 4px;font-size:14px;font-weight:600;text-transform:uppercase;
 .orow b{display:block;font:600 17px/1.3 Newsreader,Georgia,serif}
 #alert-note{margin-bottom:-22px!important}
 #kindbar{margin:0 0 -22px!important}
+#strip{flex:0 0 auto}
 .evboard{flex:1 1 100%;background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:16px}
 .evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .evt{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fbfbf8}
@@ -100,7 +101,7 @@ h2.label{margin:0 0 4px;font-size:14px;font-weight:600;text-transform:uppercase;
 .howto{margin:0 0 12px;border:1px solid var(--line);border-radius:8px;padding:2px 12px;background:#fbfbf8}
 .howto summary{cursor:pointer;font:600 14px Inter,system-ui,sans-serif;min-height:40px;display:flex;align-items:center}
 .howto dt{font-weight:600;margin-top:8px}.howto dd{margin:2px 0 0;font-size:15px;color:#3b424d}
-@media (max-width:640px){.evmini:nth-child(n+3){display:none}}
+@media (max-width:640px){.evmini:nth-child(n+3){display:none}.hero.noimg{padding-left:16px}.hero.noimg h1{font-size:28px}}
 body{zoom:var(--zoom,1)}
 .sr{position:absolute;left:-9999px}
 .skip{position:absolute;left:8px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:20}.skip:focus{top:8px}
@@ -135,6 +136,12 @@ body{zoom:var(--zoom,1)}
 .get-alerts{margin-left:auto;background:var(--accent);color:#fff;display:flex;align-items:center;text-decoration:none}
 .get-alerts:hover{color:#fff;background:#9a3412}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.hero.noimg{border-left:8px solid var(--tone,#DCE8F5);padding:6px 0 6px 22px;gap:12px}
+.hero.noimg h1{font-size:40px}
+.row.noimg{border-left:5px solid var(--tone,#DCE8F5);padding-left:12px}
+.card.noimg{border-left:5px solid var(--tone,#DCE8F5)}
+.cov{font-size:13px;color:var(--muted);line-height:1.4}.cov b{color:var(--ink)}.cov a{color:inherit;text-decoration:underline}
+.tg-new,.chip.onlynew{white-space:nowrap}
 .save{font:600 13px inherit;font-family:inherit;background:none;border:0;color:var(--muted);cursor:pointer;padding:4px 0;text-align:left;align-self:flex-start}
 .save:hover{color:var(--ink)}.save[aria-pressed=true]{color:var(--accent)}
 .mine-head{margin:0 0 14px}.mine-head h2{margin:0 0 6px;font:600 22px Newsreader,Georgia,serif}
@@ -209,7 +216,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
     <section id="strip" class="evboard" hidden aria-label="Threat watch summary"></section>
     <section class="lead" id="lead" aria-label="Top stories"><div class="skel" aria-hidden="true"><div class="sk sk-hero"></div><div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line s"></div></div></div></section>
     <section aria-label="Latest">
-      <div class="sec-head"><h2 id="latest-title">Latest</h2><span class="meta" style="margin:0">Newest first</span></div>
+      <div class="sec-head"><h2 id="latest-title">Latest</h2><span class="meta" id="latest-tools" style="margin:0">Newest first</span></div>
       <div class="grid" id="grid"></div>
       <button class="more" id="more" hidden>Load more</button>
     </section>
@@ -257,7 +264,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
 
 <script>
 (function () {
-  var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24, events: [], evAll: false, evf: '', watch: [], since: 0, focus: '', when: '', evDisease: '', evCountry: '', evState: '', usState: '', loaded: false, saved: [], mine: 'follow' };
+  var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24, events: [], evAll: false, evf: '', watch: [], since: 0, focus: '', when: '', evDisease: '', evCountry: '', evState: '', usState: '', loaded: false, saved: [], mine: 'follow', onlyNew: false };
   var mem = {};
   function load(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : (mem[k] || null); } catch (e) { return mem[k] || null; } }
   function save(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -487,6 +494,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
     if (outs.length) panel += box('Medical outbreaks', outs.length, 'Includes notices from around the world, with the country shown. Listed as published by health agencies. If you have symptoms or may have been exposed, contact a healthcare provider or your local health department.', outs, 'Outbreaks');
     if (sigs.length) panel += box('Early signals', sigs.length, '<b>Unverified.</b> Posts from blogs and local media that mention a possible outbreak or safety problem, sometimes before an official notice. Non-English posts are machine-translated. Treat them as leads and check official sources.', sigs, 'Early signal');
     $('lead').innerHTML = panel;
+    $('latest-tools').textContent = 'Newest first';
     $('latest-title').textContent = state.kind === 'Outbreaks' ? 'Medical outbreaks' : state.kind === 'Early signal' ? 'Early signals' : (outs.length || sigs.length ? 'Recalls and safety notices' : 'Latest alerts');
     if (!rest.length) {
       $('grid').innerHTML = (outs.length || sigs.length) ? '<div class="empty">No recalls or safety notices right now.</div>' : '<div class="empty">No alerts match. Try another search or kind.</div>';
@@ -542,6 +550,14 @@ h1,h3,p,b{overflow-wrap:anywhere}
     if (state.events.length) { renderStrip(); if (state.cat === 'Alerts' || state.cat === 'Mine') renderMain(); }
     renderTabs();
   }
+  function covLine(i, links) {
+    if (!(i.coverage > 1)) return '';
+    var also = (i.also || []).map(function (a) { return a.source; }).filter(function (s, k, arr) { return arr.indexOf(s) === k; });
+    var names = links ? (i.also || []).slice(0, 3).map(function (a) { return '<a href="' + esc(safeUrl(a.url)) + '" target="_blank" rel="noopener">' + esc(a.source) + '</a>'; }).join(', ')
+      : also.slice(0, 2).map(esc).join(', ');
+    var more = also.length - (links ? 3 : 2);
+    return '<div class="cov" title="Also reported by ' + esc(also.join(', ')) + '"><b>Reported by ' + i.coverage + ' outlets</b>' + (names ? ' · also ' + names + (more > 0 ? ' +' + more : '') : '') + '</div>';
+  }
   function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   function termRes() {
     return state.watch.map(function (w) { return { w: w.toLowerCase(), re: new RegExp('(^|[^A-Za-z0-9])' + escRe(w) + '(?![A-Za-z0-9])', 'i') }; });
@@ -594,6 +610,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
     if (!state.watch.some(function (w) { return w.toLowerCase() === term.toLowerCase(); })) toggleWatch(term);
   }
   function renderMine() {
+    $('latest-tools').textContent = 'Newest first';
     var lead = function (html) { $('lead').innerHTML = '<div style="flex:1 1 100%;min-width:0">' + html + '</div>'; };
     $('grid').className = 'grid';
     var tabs = '<div class="chips" style="margin:0 0 12px"><button class="chip" data-mine="follow" aria-pressed="' + (state.mine === 'follow') + '">Following</button>' +
@@ -643,34 +660,46 @@ h1,h3,p,b{overflow-wrap:anywhere}
     renderKinds();
     if (state.cat === 'Alerts') { renderAlertList(); return; }
     $('grid').className = 'grid';
-    var list = filtered();
-    var heroIdx = list.findIndex(function (i) { return i.image; });
-    var hero = list[heroIdx >= 0 ? heroIdx : 0];
-    var rest = list.filter(function (i) { return i !== hero; });
-    var side = rest.slice(0, 4), grid = rest.slice(4, 4 + state.shown);
+    var browsing = state.cat === 'All' && !state.q;
+    // One entry per story; recalls and outbreak notices have their own tab, the Threat watch and the sidebar.
+    var list = filtered().filter(function (i) { return !i.dup_of && !(browsing && i.category === 'Alerts'); });
+    var ranked = list.map(function (i, n) { return { i: i, n: n }; }).sort(function (a, b) { return ((b.i.score || 0) - (a.i.score || 0)) || (a.n - b.n); }).map(function (o) { return o.i; });
+    var hero = ranked[0];
+    var side = ranked.slice(1, 5);
+    var picked = {}; if (hero) picked[hero.id] = 1; side.forEach(function (i) { picked[i.id] = 1; });
+    var rest = list.filter(function (i) { return !picked[i.id]; });
+    var newCount = rest.filter(function (i) { return state.since && new Date(i.published).getTime() > state.since; }).length;
+    if (state.onlyNew && !newCount) state.onlyNew = false;
+    var shownRest = state.onlyNew ? rest.filter(function (i) { return new Date(i.published).getTime() > state.since; }) : rest;
+    var grid = shownRest.slice(0, state.shown);
 
     if (!hero) {
       $('lead').innerHTML = '<div class="empty">No stories match. Try another search or category.</div>';
       $('grid').innerHTML = ''; $('more').hidden = true; return;
     }
+    var tone = TONES[hero.category] || '#DCE8F5';
     $('lead').innerHTML =
-      '<article class="hero">' + img(hero) +
-      '<div class="kicker">' + esc(label(hero)) + ' · ' + esc(hero.source) + ' · ' + ago(hero.published) + '</div>' +
+      '<article class="hero' + (hero.image ? '' : ' noimg') + '"' + (hero.image ? '' : ' style="--tone:' + tone + '"') + '>' + (hero.image ? img(hero) : '') +
+      '<div class="kicker">' + (state.cat === 'All' ? 'Top story · ' : '') + esc(label(hero)) + ' · ' + esc(hero.source) + ' · ' + ago(hero.published) + '</div>' +
       '<h1><a href="' + esc(safeUrl(hero.url)) + '" target="_blank" rel="noopener">' + esc(hero.title) + '</a></h1>' +
-      '<p>' + esc(hero.summary) + '</p>' + note(hero) + saveBtn(hero) + '</article>' +
+      (hero.summary ? '<p>' + esc(hero.summary) + '</p>' : '') + covLine(hero, true) + note(hero) + saveBtn(hero) + '</article>' +
       '<div class="top-list"><h2 class="label">Also trending</h2>' +
       side.map(function (i) {
-        return '<a class="row" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + img(i) +
-          '<span><b>' + esc(i.title) + '</b><div class="meta">' + esc(label(i)) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</div></span></a>';
+        return '<a class="row' + (i.image || i.category === 'Alerts' ? '' : ' noimg') + '"' + (i.image || i.category === 'Alerts' ? '' : ' style="--tone:' + (TONES[i.category] || '#DCE8F5') + '"') + ' href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + (i.image || i.category === 'Alerts' ? img(i) : '') +
+          '<span><b>' + esc(i.title) + '</b><div class="meta" style="margin:0 0 2px">' + esc(label(i)) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</div>' + covLine(i, false) + '</span></a>';
       }).join('') + '</div>';
 
     $('latest-title').textContent = state.cat === 'All' ? 'Latest' : 'Latest in ' + state.cat;
+    $('latest-tools').innerHTML = newCount
+      ? '<button class="chip onlynew" data-onlynew="1" aria-pressed="' + state.onlyNew + '">New since your last visit (' + newCount + ')</button>'
+      : 'Newest first';
     $('grid').innerHTML = grid.map(function (i) {
-      return '<article class="card">' + img(i) + '<div class="body"><div class="kicker">' + esc(label(i)) + '</div>' +
+      var tone = TONES[i.category] || '#DCE8F5';
+      return '<article class="card' + (i.image ? '' : ' noimg') + '"' + (i.image ? '' : ' style="--tone:' + tone + '"') + '>' + (i.image ? img(i) : '') + '<div class="body"><div class="kicker">' + esc(label(i)) + '</div>' +
         '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
-        '<div class="meta" style="margin:0">' + esc(i.source) + ' · ' + ago(i.published) + '</div>' + note(i) + saveBtn(i) + '</div></article>';
+        '<div class="meta" style="margin:0">' + esc(i.source) + ' · ' + ago(i.published) + '</div>' + covLine(i, false) + note(i) + saveBtn(i) + '</div></article>';
     }).join('');
-    $('more').hidden = rest.length <= 4 + state.shown;
+    $('more').hidden = shownRest.length <= state.shown;
   }
   function renderSide() {
     var grouped = {}, srcRows = [];
@@ -711,13 +740,14 @@ h1,h3,p,b{overflow-wrap:anywhere}
   }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-cat],[data-kind],[data-q],[data-ev],[data-evf],[data-watch],[data-unwatch],[data-evid],[data-share],[data-when],[data-clear],[data-us],[data-global],[data-save],[data-mine],[data-follow],#more');
+    var t = e.target.closest('[data-cat],[data-kind],[data-q],[data-ev],[data-evf],[data-watch],[data-unwatch],[data-evid],[data-share],[data-when],[data-clear],[data-us],[data-global],[data-save],[data-mine],[data-follow],[data-onlynew],#more');
     if (!t) return;
     if (t.dataset.cat) { state.cat = t.dataset.cat; if (state.cat !== 'Alerts' && state.cat !== 'Mine') state.lastNews = state.cat; state.kind = ''; state.shown = 24; renderTabs(); }
     else if ('kind' in t.dataset) { state.kind = t.dataset.kind; state.shown = 24; }
     else if (t.dataset.q) { state.q = t.dataset.q; $('q').value = t.dataset.q; state.shown = 24; }
     else if (t.dataset.us) { state.cat = 'Alerts'; state.kind = ''; state.evf = 'United States'; state.evState = state.usState; state.when = ''; state.evDisease = ''; state.evCountry = ''; state.evAll = false; renderTabs(); renderMain(); window.scrollTo(0, 0); return; }
     else if (t.dataset.global) { state.cat = 'Alerts'; state.kind = ''; state.evf = 'International'; state.evState = ''; state.when = ''; state.evDisease = ''; state.evCountry = ''; state.evAll = false; renderTabs(); renderMain(); window.scrollTo(0, 0); return; }
+    else if (t.dataset.onlynew) { state.onlyNew = !state.onlyNew; state.shown = 24; }
     else if (t.dataset.save) { toggleSave(t.dataset.save); return; }
     else if (t.dataset.mine) { state.mine = t.dataset.mine; state.shown = 24; }
     else if (t.dataset.follow) { addWatchTerm(t.dataset.follow); return; }

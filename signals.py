@@ -304,3 +304,72 @@ def build_events(items, now):
     wide = [e for e in events if e["scope"] != "state"]
     local = [e for e in events if e["scope"] == "state"]
     return wide[:40] + local[:120]
+
+
+# ---- Top stories: group the same story from several outlets, then rank by importance -------------------------------
+
+STORY_STOP = set("""the and for with from that this these those after over says say said will has have had how why what who not
+but more than into about their his her they you your our can could would may just amid via vs new its are was were been being
+also still now out off one two three year years week weeks day days today first last next report reports reported
+""".split())
+WORD = re.compile(r"[a-z][a-z0-9'-]{2,}")
+CATEGORY_WEIGHT = {"Policy": 1.2, "Drugs": 1.1, "Hospitals": 1.0, "Health Tech": 1.0, "Insurance": 1.0, "Voices": 0.7, "Alerts": 0.6}
+
+
+def _story_words(title):
+    return {w.strip("'-") for w in WORD.findall(title.lower()) if w not in STORY_STOP}
+
+
+def cluster_stories(items, now, window_hours=72):
+    """Mark repeat coverage of one story and score each story.
+
+    Reports from different outlets are the same story when their headlines share most of their key words and were
+    published within three days. The first report in time stays visible; the others get `dup_of` and are listed
+    under it as `also`. Alerts are left alone because the event cards already group them.
+    Sets on each item: coverage (outlets reporting it), also (up to 4 other outlets), dup_of, score.
+    """
+    news = [i for i in items if i["category"] != "Alerts"]
+    words = {i["id"]: _story_words(i["title"]) for i in news}
+    stamp = {i["id"]: datetime.fromisoformat(i["published"]).timestamp() for i in news}
+    parent = {i["id"]: i["id"] for i in news}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    by_time = sorted(news, key=lambda i: stamp[i["id"]])
+    for n, a in enumerate(by_time):
+        wa = words[a["id"]]
+        for b in by_time[n + 1:]:
+            if stamp[b["id"]] - stamp[a["id"]] > window_hours * 3600:
+                break
+            if a["source"] == b["source"]:
+                continue
+            wb = words[b["id"]]
+            shared = len(wa & wb)
+            if shared >= 3 and shared / max(1, min(len(wa), len(wb))) >= 0.6:
+                parent[find(b["id"])] = find(a["id"])
+    groups = {}
+    for i in news:
+        groups.setdefault(find(i["id"]), []).append(i)
+    for i in items:
+        i["coverage"], i["also"], i["dup_of"] = 1, [], ""
+    for rows in groups.values():
+        rows.sort(key=lambda r: (not r.get("image"), stamp[r["id"]]))  # keep the one with a picture, else the first to report
+        lead = rows[0]
+        outlets = []
+        for r in rows:
+            if r["source"] not in outlets:
+                outlets.append(r["source"])
+        lead["coverage"] = len(outlets)
+        lead["also"] = [{"source": r["source"], "url": r["url"]} for r in rows[1:] if r["source"] != lead["source"]][:4]
+        for r in rows[1:]:
+            r["dup_of"] = lead["id"]
+            r["coverage"] = lead["coverage"]
+    for i in items:
+        age_h = max(0.0, (now.timestamp() - datetime.fromisoformat(i["published"]).timestamp()) / 3600)
+        recency = 0.5 ** (age_h / 18)
+        i["score"] = round((1 + 1.2 * (i["coverage"] - 1)) * (0.4 + recency) * CATEGORY_WEIGHT.get(i["category"], 1.0)
+                           + (0.15 if i.get("image") else 0) + (0.2 if i.get("official") else 0), 3)

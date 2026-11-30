@@ -22,7 +22,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from xml.sax.saxutils import escape
 
 import feedparser
-from signals import US_JURISDICTIONS, build_events, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
+from signals import US_JURISDICTIONS, build_events, cluster_stories, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
 try:
     from deep_translator import GoogleTranslator
 except ImportError:  # translation is optional
@@ -398,6 +398,8 @@ def main():
             i["country"] = i["countries"][0] if i["countries"] else ""
     items.sort(key=lambda i: i["published"], reverse=True)
     events = build_events(items, now)
+    cluster_stories(items, now)
+    print(f"Top stories: {sum(1 for i in items if i['dup_of'])} repeat reports folded into {sum(1 for i in items if i['coverage'] > 1 and not i['dup_of'])} stories")
     print(f"Events: {len(events)} grouped from outbreak notices and early signals")
     us = [e for e in events if e["country"] == "United States" and e["scope"] != "state"]
     local = [e for e in events if e["scope"] == "state"]

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from signals import US_JURISDICTIONS, build_events, disease_of, figures_of, find_countries, find_states, is_event_text, looks_english, tidy_post  # noqa: E402
+from signals import US_JURISDICTIONS, build_events, cluster_stories, disease_of, figures_of, find_countries, find_states, is_event_text, looks_english, tidy_post  # noqa: E402
 
 NOW = datetime(2026, 11, 30, 6, 0, tzinfo=timezone.utc)
 
@@ -253,6 +253,53 @@ class PerStateFeeds(unittest.TestCase):
         self.assertEqual(len({f["name"] for f in states}), 52)
         self.assertIn("%22New%20Mexico%22%20outbreak", [f["url"].split("q=")[1] for f in states][31])
         self.assertEqual(out[-1]["name"], "Plain")
+
+
+class TopStories(unittest.TestCase):
+    def story(self, id_, title, source, hours, category="Policy", image="", official=False):
+        return {"id": id_, "title": title, "source": source, "url": "https://x/" + id_, "category": category, "kind": "",
+                "published": (NOW - timedelta(hours=hours)).isoformat(), "image": image, "official": official}
+
+    def test_same_story_from_two_outlets_is_grouped(self):
+        a = self.story("a", "Federal agency proposes updated payment rule for outpatient care", "Policy Desk", 6)
+        b = self.story("b", "Agency proposes new outpatient care payment rule", "Health Wire", 3)
+        c = self.story("c", "Rural hospital opens a shared specialty clinic", "Hospital Weekly", 2, "Hospitals")
+        cluster_stories([a, b, c], NOW)
+        self.assertEqual(a["coverage"], 2)
+        self.assertEqual(b["dup_of"], "a")      # the first to report stays visible
+        self.assertEqual(a["dup_of"], "")
+        self.assertEqual(a["also"][0]["source"], "Health Wire")
+        self.assertEqual(c["coverage"], 1)
+
+    def test_unrelated_headlines_are_not_grouped(self):
+        a = self.story("a", "Insurers outline plans for next year coverage options", "A", 5, "Insurance")
+        b = self.story("b", "Regulators review a new therapy for a rare condition", "B", 5, "Drugs")
+        cluster_stories([a, b], NOW)
+        self.assertEqual((a["coverage"], b["coverage"], b["dup_of"]), (1, 1, ""))
+
+    def test_same_outlet_or_far_apart_in_time_is_not_grouped(self):
+        a = self.story("a", "State lawmakers weigh new price transparency rules", "Same", 5)
+        b = self.story("b", "State lawmakers weigh new price transparency rules again", "Same", 4)
+        c = self.story("c", "State lawmakers weigh new price transparency rules", "Other", 200)
+        cluster_stories([a, b, c], NOW)
+        self.assertTrue(a["dup_of"] == b["dup_of"] == c["dup_of"] == "")
+
+    def test_more_coverage_and_freshness_rank_higher(self):
+        wide = self.story("a", "Congress passes major hospital funding bill after long debate", "A", 10)
+        wide2 = self.story("b", "Hospital funding bill passes Congress after long debate", "B", 9)
+        wide3 = self.story("c", "Congress passes hospital funding bill following long debate", "C", 8)
+        solo = self.story("d", "Clinic adds weekend hours for patients in town", "D", 1)
+        stale = self.story("e", "Clinic updates waiting room furniture for patients in town", "E", 70)
+        cluster_stories([wide, wide2, wide3, solo, stale], NOW)
+        self.assertEqual(wide["coverage"], 3)
+        self.assertGreater(wide["score"], solo["score"])
+        self.assertGreater(solo["score"], stale["score"])
+
+    def test_alerts_are_left_alone(self):
+        a = self.story("a", "Sample recall one lot of generic pain reliever withdrawn", "FDA", 3, "Alerts")
+        b = self.story("b", "Sample recall one lot of generic pain reliever withdrawn nationwide", "Local", 2, "Alerts")
+        cluster_stories([a, b], NOW)
+        self.assertEqual((a["dup_of"], b["dup_of"], a["coverage"]), ("", "", 1))
 
 
 if __name__ == "__main__":
