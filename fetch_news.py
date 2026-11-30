@@ -41,6 +41,26 @@ CATEGORY_RULES = [
 RULES = [(name, re.compile(rx, re.I)) for name, rx in CATEGORY_RULES]
 
 
+COUNTRIES = ["Afghanistan","Algeria","Angola","Argentina","Australia","Bangladesh","Bolivia","Brazil","Burundi","Cambodia","Cameroon","Canada","Chad","Chile","China","Colombia","Congo","Democratic Republic of the Congo","Cuba","Ecuador","Egypt","Ethiopia","France","Germany","Ghana","Guinea","Haiti","Honduras","India","Indonesia","Iran","Iraq","Italy","Japan","Kenya","Laos","Lebanon","Liberia","Madagascar","Malawi","Malaysia","Mali","Mexico","Mozambique","Myanmar","Nepal","Nigeria","Pakistan","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Romania","Russia","Rwanda","Saudi Arabia","Senegal","Sierra Leone","Singapore","Somalia","South Africa","South Sudan","Spain","Sri Lanka","Sudan","Syria","Tanzania","Thailand","Uganda","Ukraine","United Kingdom","Vietnam","Yemen","Zambia","Zimbabwe","Gaza","Cote d'Ivoire","Cabo Verde","Dominican Republic","Guatemala","Venezuela","Turkey","Netherlands","Portugal","Greece","Bulgaria"]
+COUNTRY_RE = re.compile(r"\b(" + "|".join(sorted(map(re.escape, COUNTRIES), key=len, reverse=True)) + r")\b")
+US_RE = re.compile(r"\b(United States|U\.S\.|US|CDC|HHS|state health department)\b|\b(Texas|California|Florida|New York|Ohio|Michigan|Washington|Oregon|Colorado|Illinois|Arizona|Georgia)\b")
+OUTBREAK_RE = re.compile(r"\b(outbreaks?|epidemics?|measles|cholera|ebola|marburg|mpox|avian influenza|h5n1|dengue|polio|chikungunya|nipah)\b", re.I)
+
+
+def find_country(title, summary, source):
+    """Best-effort country for an outbreak notice; empty when unclear."""
+    if source == "CDC Travel Health Notices" or source.startswith("WHO") or source.startswith("ECDC"):
+        m = COUNTRY_RE.search(title) or COUNTRY_RE.search(summary or "")
+        if m:
+            return m.group(1)
+    m = COUNTRY_RE.search(title)
+    if m:
+        return m.group(1)
+    if US_RE.search(title):
+        return "United States"
+    return ""
+
+
 def classify(title, default):
     for name, rx in RULES:
         if rx.search(title):
@@ -180,6 +200,7 @@ def main():
                     "source": feed["name"],
                     "category": feed["category"] if feed.get("fixed") else classify(title, feed["category"]),
                     "kind": feed.get("kind", ""),
+                    "country": "",
                     "published": when.isoformat(),
                     "summary": clean(e.get("summary") or e.get("description")),
                     "image": image_of(e),
@@ -193,8 +214,12 @@ def main():
 
     for i in items:
         i["image"] = https(i["image"])
+        if i["category"] != "Alerts" and OUTBREAK_RE.search(i["title"]):
+            i["category"], i["kind"] = "Alerts", "Outbreak notice"
         if i["category"] == "Alerts" and not i["kind"]:
             i["kind"] = "Recall news"
+        if i["kind"] == "Outbreak notice":
+            i["country"] = find_country(i["title"], i["summary"], i["source"])
     items.sort(key=lambda i: i["published"], reverse=True)
     alerts = [i for i in items if i["category"] == "Alerts"][:60]
     others = [i for i in items if i["category"] != "Alerts"][:MAX_TOTAL]

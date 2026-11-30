@@ -72,6 +72,8 @@ h2.label{margin:0 0 4px;font-size:14px;font-weight:600;text-transform:uppercase;
 .ohead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .ohead h3{margin:0;font:600 22px Newsreader,Georgia,serif}
 .orow{display:block;padding:12px 0;border-top:1px solid var(--line)}
+.ctry{display:inline-block;margin:0 8px 0 0;padding:1px 8px;border-radius:999px;background:#eef2ee;font:600 12px Inter,system-ui,sans-serif;vertical-align:2px}
+.ctry.intl{background:#e6eef8}
 .orow b{display:block;font:600 17px/1.3 Newsreader,Georgia,serif}
 #alert-note{margin-bottom:-22px!important}
 #kindbar{margin:0 0 -22px!important}
@@ -249,6 +251,10 @@ h1,h3,p,b{overflow-wrap:anywhere}
       }).join('') + '</select>');
   }
   var OUTBREAK_RE = /\b(outbreak|outbreaks|epidemic|pandemic|measles|cholera|ebola|marburg|mpox|avian influenza|h5n1|dengue|polio)\b/i;
+  function where(i) {
+    if (!i.country) return '';
+    return i.country === 'United States' ? 'United States' : i.country + ' · International';
+  }
   function isOutbreak(i) { return i.category === 'Alerts' && (i.kind === 'Outbreak notice' || OUTBREAK_RE.test(i.title)); }
   function renderKinds() {
     var on = state.cat === 'Alerts';
@@ -278,7 +284,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
   }
   function alertRow(i) {
     var when = new Date(i.published).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind || 'Alert') + '</span><span>' +
+    return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind || 'Alert') + '</span>' + (i.country ? '<span class="abadge">' + esc(where(i)) + '</span>' : '') + '<span>' +
       esc(i.source) + ' · ' + esc(when) + ' · ' + ago(i.published) + '</span></div>' +
       '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
       (i.summary ? '<p>' + esc(i.summary) + '</p>' : '') + note(i) +
@@ -294,10 +300,11 @@ h1,h3,p,b{overflow-wrap:anywhere}
     if (outs.length) {
       panel = '<section class="obox" aria-label="Medical outbreaks"><div class="ohead"><h3>Medical outbreaks</h3><span class="meta" style="margin:0">' +
         outs.length + (outs.length === 1 ? ' notice' : ' notices') + '</span></div>' +
-        '<p class="meta" style="margin:4px 0 6px">Listed as published by health agencies. If you have symptoms or may have been exposed, contact a healthcare provider or your local health department.</p>' +
+        '<p class="meta" style="margin:4px 0 6px">Includes notices from around the world, with the country shown. Listed as published by health agencies. If you have symptoms or may have been exposed, contact a healthcare provider or your local health department.</p>' +
         outs.slice(0, 4).map(function (i) {
           var d = new Date(i.published).toLocaleDateString([], { month: 'short', day: 'numeric' });
-          return '<a class="orow" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener"><b>' + esc(i.title) + '</b><span class="meta">' +
+          var w = where(i);
+          return '<a class="orow" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener"><b>' + (w ? '<span class="ctry' + (i.country === 'United States' ? '' : ' intl') + '">' + esc(w) + '</span>' : '') + esc(i.title) + '</b><span class="meta">' +
             esc(i.source) + ' · ' + esc(d) + ' · ' + ago(i.published) + '</span></a>';
         }).join('') +
         (outs.length > 4 ? '<button class="chip" data-kind="Outbreaks" style="margin-top:8px">See all ' + outs.length + ' outbreak notices</button>' : '') +
