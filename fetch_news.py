@@ -279,6 +279,7 @@ def main():
         previous = []
     items, sources = [], []
     seen_urls, seen_titles = set(), set()
+    first_seen = {canonical(i["url"]): i["published"] for i in previous}
 
     for feed in feeds:
         count, ok, problem, total_entries, newest = 0, True, "", 0, None
@@ -304,7 +305,10 @@ def main():
                 url = e.get("link")
                 if not title or not url:
                     continue
-                when = published_of(e) or now
+                when = published_of(e)
+                if when is None:
+                    # Some agency feeds carry no dates. Keep the date we first saw the item so it does not look new every run.
+                    when = datetime.fromisoformat(first_seen[canonical(url)]) if canonical(url) in first_seen else now
                 if when < cutoff or when > now + timedelta(hours=1):
                     continue
                 if feed.get("social"):

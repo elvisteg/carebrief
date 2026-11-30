@@ -488,5 +488,57 @@
     "publisher": true,
     "country": "United States",
     "group": "US local and national news"
+  },
+  {
+    "name": "CDC Outbreak Investigations",
+    "category": "Alerts",
+    "kind": "Outbreak notice",
+    "fixed": true,
+    "official": true,
+    "country": "United States",
+    "max_age_days": 60,
+    "url": "https://tools.cdc.gov/api/v2/resources/media/285676.rss"
+  },
+  {
+    "name": "CDC Food Safety Alerts",
+    "category": "Alerts",
+    "kind": "Recall",
+    "fixed": true,
+    "official": true,
+    "max_age_days": 30,
+    "url": "https://www2c.cdc.gov/podcasts/createrss.asp?c=146"
+  },
+  {
+    "name": "CDC MMWR",
+    "category": "Alerts",
+    "kind": "Outbreak notice",
+    "fixed": true,
+    "official": true,
+    "signal": true,
+    "country": "United States",
+    "max_age_days": 30,
+    "url": "https://tools.cdc.gov/api/v2/resources/media/342778.rss"
+  },
+  {
+    "name": "Washington State Department of Health",
+    "category": "Alerts",
+    "kind": "Outbreak notice",
+    "fixed": true,
+    "official": true,
+    "signal": true,
+    "country": "United States",
+    "max_age_days": 30,
+    "url": "https://www.doh.wa.gov/Newsroom/RSS"
+  },
+  {
+    "name": "Wisconsin Department of Health Services",
+    "category": "Alerts",
+    "kind": "Outbreak notice",
+    "fixed": true,
+    "official": true,
+    "signal": true,
+    "country": "United States",
+    "max_age_days": 30,
+    "url": "https://www.dhs.wisconsin.gov/news/rss.xml"
   }
 ]

@@ -302,5 +302,26 @@ class TopStories(unittest.TestCase):
         self.assertEqual((a["dup_of"], b["dup_of"], a["coverage"]), ("", "", 1))
 
 
+class OfficialFeeds(unittest.TestCase):
+    def test_feeds_json_is_valid(self):
+        import json
+        feeds = json.loads((Path(__file__).resolve().parent.parent / "feeds.json").read_text())
+        names = [f["name"] for f in feeds]
+        self.assertEqual(len(names), len(set(names)), "duplicate feed names")
+        for f in feeds:
+            self.assertTrue(f["url"].startswith("http") or f["url"].startswith("/"), f["name"])
+            self.assertIn(f["category"], {"Alerts", "Policy", "Hospitals", "Health Tech", "Insurance", "Drugs", "Voices"}, f["name"])
+            if f.get("per_state"):
+                self.assertIn("{query}", f["url"])
+                self.assertIn("{}", f["query"])
+
+    def test_official_notice_makes_a_confirmed_state_card(self):
+        a = item("Wisconsin DHS reports measles outbreak in Dane County", "Wisconsin DHS", 5, kind="Outbreak notice", official=True, countries=["United States"])
+        a["states"] = ["Wisconsin"]
+        b = item("Measles cases rise in Madison", "Local News", 6, countries=["United States"]); b["states"] = ["Wisconsin"]
+        ev = {(e["scope"], e["state"]): e for e in build_events([a, b], NOW)}
+        self.assertEqual(ev[("state", "Wisconsin")]["level"], "Confirmed")
+
+
 if __name__ == "__main__":
     unittest.main()
