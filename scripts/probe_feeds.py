@@ -11,30 +11,45 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from fetch_news import fetch_feed, published_of  # noqa: E402
 
 CANDIDATES = {
-    "Public hashtags (Mastodon)": [
-        "https://mastodon.social/tags/outbreak.rss",
-        "https://mastodon.social/tags/measles.rss",
-        "https://mastodon.social/tags/h5n1.rss",
-        "https://mastodon.social/tags/cholera.rss",
+    "US federal and national": [
+        "https://tools.cdc.gov/api/v2/resources/media/132608.rss",
+        "https://www.cdc.gov/media/rss.htm",
+        "https://emergency.cdc.gov/han/rss.asp",
+        "https://www.cidrap.umn.edu/news/feed",
+        "https://www.cidrap.umn.edu/rss.xml",
+        "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/food-safety-recalls/rss.xml",
+        "https://www.usda.gov/rss/latest-releases.xml",
+        "https://www.fsis.usda.gov/fsis-content/rss/recalls.xml",
+        "https://www.aphis.usda.gov/rss/rss.xml",
     ],
-    "Personal blog tag feeds": [
-        "https://en.wordpress.com/tag/outbreak/feed/",
-        "https://wordpress.com/tag/measles/feed/",
-        "https://www.tumblr.com/tagged/outbreak/rss",
-        "https://medium.com/feed/tag/outbreak",
-        "https://medium.com/feed/tag/epidemiology",
-        "https://www.blogger.com/feeds/posts/default/-/outbreak",
+    "State health departments": [
+        "https://www.dshs.texas.gov/news-alerts/rss",
+        "https://www.dshs.texas.gov/news/rss.xml",
+        "https://www.cdph.ca.gov/Pages/NewsRoom.aspx?rss=1",
+        "https://health.ny.gov/press/releases/rss.xml",
+        "https://www.floridahealth.gov/newsroom/rss.xml",
+        "https://doh.wa.gov/news/rss",
+        "https://www.health.state.mn.us/news/rss.xml",
+        "https://www.michigan.gov/mdhhs/news/rss",
+        "https://dph.illinois.gov/news.rss",
+        "https://www.health.pa.gov/topics/Documents/rss.xml",
+        "https://www.nj.gov/health/news/rss.xml",
+        "https://www.dhs.wisconsin.gov/news/rss.xml",
+        "https://odh.ohio.gov/rss",
+        "https://www.mass.gov/orgs/department-of-public-health/rss",
+        "https://dphhs.mt.gov/rss",
+        "https://health.hawaii.gov/news/feed/",
+        "https://health.maryland.gov/newsroom/feed/",
+        "https://dhhr.wv.gov/News/Pages/rss.xml",
+        "https://www.nmhealth.org/news/feed/",
+        "https://coloradohealth.org/rss.xml",
     ],
-    "Individual expert newsletters": [
-        "https://yourlocalepidemiologist.substack.com/feed",
-        "https://www.outbreakoutlook.com/feed",
-        "https://erictopol.substack.com/feed",
-        "https://www.forceofinfection.com/feed",
-    ],
-    "Other social": [
-        "https://bsky.app/profile/cidrap.umn.edu/rss",
-        "https://www.reddit.com/r/epidemiology/.rss",
-        "https://lemmy.world/feeds/c/medicine.xml?sort=New",
+    "US local news that covers outbreaks": [
+        "https://news.google.com/rss/search?q=outbreak+health+department+when:3d&hl=en-US&gl=US&ceid=US:en",
+        "https://news.google.com/rss/search?q=measles+cases+state+health+when:7d&hl=en-US&gl=US&ceid=US:en",
+        "https://news.google.com/rss/search?q=salmonella+OR+listeria+outbreak+when:7d&hl=en-US&gl=US&ceid=US:en",
+        "https://www.statnews.com/category/health/feed/",
+        "https://www.beckershospitalreview.com/rss/",
     ],
 }
 

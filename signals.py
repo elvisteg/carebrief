@@ -15,7 +15,9 @@ ALIASES = {
     "Türkiye": "Turkey", "Cape Verde": "Cabo Verde", "Gaza": "Palestine", "West Bank": "Palestine", "Swaziland": "Eswatini",
     "Viet Nam": "Vietnam", "Lao PDR": "Laos", "Korea": "South Korea",
 }
-US_STATES = ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington State", "West Virginia", "Wisconsin", "Wyoming"]
+US_JURISDICTIONS = ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "District of Columbia", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Puerto Rico", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"]
+POSTAL = dict(zip("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA WA WV WI WY".split(), US_JURISDICTIONS))
+US_STATES = ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington State", "West Virginia", "Wisconsin", "Wyoming", "District of Columbia", "Puerto Rico"]
 
 
 def _alt(words):
@@ -27,6 +29,10 @@ COUNTRY_RE = re.compile(r"(?<![\w-])(" + _alt(COUNTRIES + list(ALIASES)) + r")(?
 TURKEY_BIRD_RE = re.compile(r"Turkey(?=\s+(farms?|flocks?|meat|producers?|plants?))")
 STATE_RE = re.compile(r"(?<![\w-])(" + _alt(US_STATES) + r")(?![\w-])")
 US_CUE_RE = re.compile(r"\b(United States|U\.S\.A?\.?|USA|CDC|HHS|FDA|state health department|county health)\b")
+AMBIGUOUS_CODES = {"IN", "OR", "ME", "OK", "HI", "ID", "LA", "PA", "DE", "AL", "MA", "OH"}
+POSTAL_RE = re.compile(r"(?:,|\()\s*(" + "|".join(POSTAL) + r")(?![A-Za-z])")
+DC_RE = re.compile(r"\bD\.?C\.?(?![A-Za-z])|District of Columbia")
+STATE_NAME_RE = re.compile(r"(?<![\w-])(" + _alt([n for n in US_JURISDICTIONS if n != "Washington"] + ["Washington State", "Washington state"]) + r")(?![\w-])")
 TRUSTED_PLACE_SOURCES = ("WHO", "ECDC", "CDC Travel")
 GLOBAL_RE = re.compile(r"\b(global|worldwide|multi-?country|multi-?region(al)?|several countries)\b", re.I)
 # Headlines about research, policy or conferences mention diseases and countries but are not events.
@@ -41,6 +47,36 @@ EVENT_TRUSTED = ("CDC Travel", "ECDC")  # their titles are event titles, so the 
 def is_event_text(title, source=""):
     """False for headlines about research, policy or conferences rather than an outbreak or hazard."""
     return source.startswith(EVENT_TRUSTED) or not NON_EVENT_RE.search(title or "")
+
+
+def find_states(title, summary="", official=False):
+    """US states, DC and Puerto Rico named in a report (50 states + DC + PR = 52), in order of appearance.
+
+    A bare 'Washington' is ignored because it usually means the capital or the government.
+    """
+    out = []
+
+    def scan(text):
+        hits = []
+        for m in STATE_NAME_RE.finditer(text or ""):
+            hits.append((m.start(), "Washington" if m.group(1).startswith("Washington") else m.group(1)))
+        for m in POSTAL_RE.finditer(text or ""):
+            code, before, after = m.group(1), (text or "")[:m.start()], (text or "")[m.end():]
+            if not re.search(r"[A-Z][a-z]+(?:\s[A-Z][a-z]+)*$", before):
+                continue  # a code must follow a capitalised place name: "Lubbock, TX"
+            if code in AMBIGUOUS_CODES and not re.match(r"\s*(?:$|[).,;:\]]|[-\u2013\u2014]\s)", after):
+                continue  # IN, OR, ME... only count at the end of a phrase: "Portland, OR"
+            hits.append((m.start(), POSTAL[code]))
+        for m in DC_RE.finditer(text or ""):
+            hits.append((m.start(), "District of Columbia"))
+        for _, name in sorted(hits):
+            if name not in out:
+                out.append(name)
+
+    scan(title)
+    if not out and official:
+        scan(summary)
+    return out[:6]
 
 
 def find_countries(title, summary="", source=""):
@@ -121,6 +157,14 @@ def figures_of(text):
     return out
 
 
+def _top_states(rows):
+    counts = {}
+    for r in rows:
+        for st in r.get("states") or []:
+            counts[st] = counts.get(st, 0) + 1
+    return [st for st, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))][:8]
+
+
 def build_events(items, now):
     """Group reports about the same disease and place into one event and label how well supported it is.
 
@@ -182,6 +226,7 @@ def build_events(items, now):
         events.append({
             "id": hashlib.sha1(f"{disease}|{country}".encode()).hexdigest()[:10],
             "disease": disease, "country": country, "level": level, "trend": trend, "why": why,
+            "states": _top_states(rows) if country == "United States" else [],
             "figures": figs, "reports": len(rows), "sources": len(names) + len(origins),
             "first_seen": first, "last_seen": rows[0]["published"],
             "items": [{"title": r["title"], "url": r["url"], "source": r["source"], "official": bool(r.get("official")),

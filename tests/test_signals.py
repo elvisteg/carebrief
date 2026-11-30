@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from signals import build_events, disease_of, figures_of, find_countries, is_event_text, looks_english, tidy_post  # noqa: E402
+from signals import US_JURISDICTIONS, build_events, disease_of, figures_of, find_countries, find_states, is_event_text, looks_english, tidy_post  # noqa: E402
 
 NOW = datetime(2026, 11, 30, 6, 0, tzinfo=timezone.utc)
 
@@ -164,6 +164,44 @@ class Accuracy(unittest.TestCase):
         self.assertEqual(tidy_post("Ebola deaths surpass 6,000 in DR Congo aljazeera.com/amp/news/2026/11 /29"), "Ebola deaths surpass 6,000 in DR Congo")
         self.assertTrue(looks_english("Reports of a cholera outbreak in Peru"))
         self.assertFalse(looks_english("Ebola no Congo: a guerra não é mau tempo"))
+
+    def test_there_are_52_jurisdictions(self):
+        self.assertEqual(len(US_JURISDICTIONS), 52)
+        self.assertEqual(len(set(US_JURISDICTIONS)), 52)
+
+    def test_every_jurisdiction_is_found_by_name(self):
+        for name in US_JURISDICTIONS:
+            if name == "Washington":
+                continue  # needs "Washington State"
+            self.assertEqual(find_states(f"Measles case in {name}"), [name], name)
+        self.assertEqual(find_states("Measles case in Washington State"), ["Washington"])
+
+    def test_bare_washington_is_not_a_state(self):
+        self.assertEqual(find_states("Washington announces new vaccine policy"), [])
+
+    def test_dc_and_puerto_rico(self):
+        self.assertEqual(find_states("Cases rise in Washington, D.C."), ["District of Columbia"])
+        self.assertEqual(find_states("Dengue emergency in Puerto Rico"), ["Puerto Rico"])
+
+    def test_postal_codes_and_order(self):
+        self.assertEqual(find_states("Measles in Lubbock, TX and Clovis, NM"), ["Texas", "New Mexico"])
+        self.assertEqual(find_states("Cases in Texas then Ohio"), ["Texas", "Ohio"])
+
+    def test_ambiguous_codes_at_end_of_phrase(self):
+        self.assertEqual(find_states("Measles case reported in Portland, OR"), ["Oregon"])
+        self.assertEqual(find_states("Outbreak in Fort Wayne, IN."), ["Indiana"])
+
+    def test_words_are_not_postal_codes(self):
+        self.assertEqual(find_states("Report, IN brief: measles, OR mumps, ME too"), [])
+
+    def test_us_events_collect_states(self):
+        a = item("Measles in Texas", "A", 3, countries=["United States"]); a["states"] = ["Texas"]
+        b = item("Measles in Texas and New Mexico", "B", 4, countries=["United States"]); b["states"] = ["Texas", "New Mexico"]
+        ev = build_events([a, b], NOW)
+        self.assertEqual(ev[0]["states"], ["Texas", "New Mexico"])
+
+    def test_non_us_events_have_no_states(self):
+        self.assertEqual(build_events([item("Cholera in Peru", "A", 3, countries=["Peru"])], NOW)[0]["states"], [])
 
     def test_active_events_sort_before_quiet(self):
         ev = build_events([item("Cholera - Peru", "WHO", 24 * 15, "Outbreak notice", True, ["Peru"]),

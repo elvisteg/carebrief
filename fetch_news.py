@@ -22,7 +22,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from xml.sax.saxutils import escape
 
 import feedparser
-from signals import build_events, disease_of, find_countries, is_event_text, looks_english, tidy_post
+from signals import build_events, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
 try:
     from deep_translator import GoogleTranslator
 except ImportError:  # translation is optional
@@ -356,7 +356,10 @@ def main():
         if i["category"] == "Alerts" and not i["kind"]:
             i["kind"] = "Recall news"
         if i["kind"] in ("Outbreak notice", "Early signal"):
+            i["states"] = find_states(i["title"], i["summary"], bool(i.get("official")))
             found = find_countries(i["title"], i["summary"], i["source"])
+            if i["states"] and "United States" not in found:
+                found = ["United States"] + found
             i["countries"] = found or ([i["country"]] if i["country"] else [])
             i["country"] = i["countries"][0] if i["countries"] else ""
     items.sort(key=lambda i: i["published"], reverse=True)
