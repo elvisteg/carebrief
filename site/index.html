@@ -749,7 +749,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
       picked.push(w);
     });
     $('trending').innerHTML = picked.length
-      ? picked.map(function (w) { return '<button class="chip" data-q="' + esc(w) + '">' + esc(w) + ' <span class="meta" style="margin:0 0 0 4px">' + score(w) + ' sources</span></button>'; }).join('')
+      ? picked.map(function (w) { return '<button class="chip" data-q="' + esc(w) + '">' + esc(w) + '</button>'; }).join('')
       : '<span class="meta" style="margin:0">Not enough stories yet.</span>';
   }
 
@@ -845,7 +845,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
       save('sanivius.visit', vis); state.since = vis.since || 0;
       state.events = d.events || []; state.guidance = d.guidance || {}; state.stateHealth = d.state_health || {}; state.guidanceUpdated = d.guidance_updated || ''; state.items = d.items || []; state.sources = d.sources || [];
       var live = state.sources.filter(function (s) { return s.ok; }).length;
-      $('updated').textContent = 'Updated ' + new Date(d.generated_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · ' + live + ' sources';
+      $('updated').textContent = 'Updated ' + new Date(d.generated_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '';
       renderSide(); renderWatch(); renderMain(); applyHash();
     })
     .catch(function () {
