@@ -11,33 +11,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from fetch_news import fetch_feed, published_of  # noqa: E402
 
 CANDIDATES = {
-    "WHO and regional offices": [
-        "https://www.who.int/rss-feeds/emergencies-english.xml",
-        "https://www.who.int/feeds/entity/emergencies/en/rss.xml",
-        "https://www.who.int/rss-feeds/news-english.xml",
-        "https://www.emro.who.int/rss-feeds/news.xml",
-        "https://www.who.int/europe/rss.xml",
-        "https://www.who.int/southeastasia/rss.xml",
+    "Public hashtags (Mastodon)": [
+        "https://mastodon.social/tags/outbreak.rss",
+        "https://mastodon.social/tags/measles.rss",
+        "https://mastodon.social/tags/h5n1.rss",
+        "https://mastodon.social/tags/cholera.rss",
     ],
-    "UK, Canada, Europe": [
-        "https://www.gov.uk/government/organisations/uk-health-security-agency.atom",
-        "https://www.canada.ca/en/public-health.atom.xml",
-        "https://www.ecdc.europa.eu/en/rss.xml",
-        "https://www.ecdc.europa.eu/en/taxonomy/term/1310/feed",
-        "https://www.eurosurveillance.org/rss/current",
+    "Personal blog tag feeds": [
+        "https://en.wordpress.com/tag/outbreak/feed/",
+        "https://wordpress.com/tag/measles/feed/",
+        "https://www.tumblr.com/tagged/outbreak/rss",
+        "https://medium.com/feed/tag/outbreak",
+        "https://medium.com/feed/tag/epidemiology",
+        "https://www.blogger.com/feeds/posts/default/-/outbreak",
     ],
-    "US food and outbreak": [
-        "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/outbreaks/rss.xml",
-        "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/food-safety-recalls/rss.xml",
-        "https://www.fsis.usda.gov/fsis-content/rss/recalls.xml",
-        "https://www.cdc.gov/foodsafety/rss/foodsafety-outbreaks.xml",
-        "https://tools.cdc.gov/api/v2/resources/media/316422.rss",
+    "Individual expert newsletters": [
+        "https://yourlocalepidemiologist.substack.com/feed",
+        "https://www.outbreakoutlook.com/feed",
+        "https://erictopol.substack.com/feed",
+        "https://www.forceofinfection.com/feed",
     ],
-    "Research and news": [
-        "https://www.cidrap.umn.edu/rss.xml",
-        "https://www.cidrap.umn.edu/news-perspective/feed",
-        "https://www.beckershospitalreview.com/feed/",
-        "https://www.healthaffairs.org/rss/site_updates.xml",
+    "Other social": [
+        "https://bsky.app/profile/cidrap.umn.edu/rss",
+        "https://www.reddit.com/r/epidemiology/.rss",
+        "https://lemmy.world/feeds/c/medicine.xml?sort=New",
     ],
 }
 
