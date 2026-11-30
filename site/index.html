@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){try{var t=localStorage.getItem("sanivius.theme");t=t?JSON.parse(t):(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <meta name="theme-color" content="#ffffff">
 <title>Sanivius – US Healthcare News</title>
 <meta name="description" content="The day's US healthcare policy and industry news, in one place. Updated every 30 minutes.">
@@ -22,7 +23,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;padding-top:14px;padding-bottom:14px}
 .logo{font:700 30px Newsreader,Georgia,serif;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
 .logo i{width:12px;height:12px;background:var(--accent);border-radius:3px;display:inline-block}
-.search{flex:1 1 260px;max-width:460px;height:44px;padding:0 16px;border:1px solid #cfd2d6;border-radius:22px;background:var(--bg);font-size:16px;color:var(--ink)}
+.search{flex:1 1 200px;max-width:400px;height:44px;padding:0 16px;border:1px solid #cfd2d6;border-radius:22px;background:var(--bg);font-size:16px;color:var(--ink)}
 .updated{margin-left:auto;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .updated i{width:8px;height:8px;border-radius:50%;background:#2f7d4f;display:inline-block}
 nav{background:#fff;border-bottom:1px solid var(--line)}
@@ -54,7 +55,7 @@ h2.label{margin:0 0 4px;font-size:14px;font-weight:600;text-transform:uppercase;
 .card .img{height:130px;background:var(--biz)}
 .card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
 .card h3{margin:0;font:600 19px/1.25 Newsreader,Georgia,serif}
-.tagline{font-size:14px;color:var(--muted)}
+.tagline{flex:1 1 160px;max-width:300px;font-size:14px;color:var(--muted)}
 .note{background:#FFF4E5;border-radius:6px;padding:10px 12px;font-size:14px;line-height:1.5;color:#3b424d}
 .note b{color:var(--accent)}
 .nl-input{width:100%;height:44px;padding:0 14px;border:1px solid #cfd2d6;border-radius:22px;background:var(--bg);font-size:16px;margin-bottom:10px}
@@ -100,6 +101,37 @@ h2.label{margin:0 0 4px;font-size:14px;font-weight:600;text-transform:uppercase;
 .howto summary{cursor:pointer;font:600 14px Inter,system-ui,sans-serif;min-height:40px;display:flex;align-items:center}
 .howto dt{font-weight:600;margin-top:8px}.howto dd{margin:2px 0 0;font-size:15px;color:#3b424d}
 @media (max-width:640px){.evmini:nth-child(n+3){display:none}}
+body{zoom:var(--zoom,1)}
+.sr{position:absolute;left:-9999px}
+.skip{position:absolute;left:8px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:20}.skip:focus{top:8px}
+.tools{display:inline-flex;gap:4px;margin-left:8px}
+.tool{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.tool:hover{border-color:var(--accent)}
+.evfilters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.evfilters .sel{width:auto;min-width:160px;flex:1 1 160px;max-width:240px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:24px;font-size:15px;z-index:30;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.skel{display:grid;grid-template-columns:1.4fr 1fr;gap:24px}
+.sk{background:linear-gradient(90deg,var(--line) 25%,var(--bg) 37%,var(--line) 63%);background-size:400% 100%;border-radius:8px;animation:sk 1.4s ease infinite}
+.sk-hero{height:260px}.sk-line{height:18px;margin:0 0 14px}.sk-line.s{width:60%}
+@keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+@media (max-width:640px){.skel{grid-template-columns:1fr}.sk-hero{height:180px}.evfilters .sel{max-width:none}}
+[data-theme=dark]{--ink:#e8eaed;--muted:#aab1bb;--line:#343a43;--bg:#14171b;--card:#1c2026;--soft:#232830;--accent:#f97316;color-scheme:dark}
+[data-theme=dark] header,[data-theme=dark] nav,[data-theme=dark] footer,[data-theme=dark] .obox,[data-theme=dark] .evboard,[data-theme=dark] .tg,[data-theme=dark] .more,[data-theme=dark] .sel{background:var(--card);color:var(--ink)}
+[data-theme=dark] .evt,[data-theme=dark] .evmini,[data-theme=dark] .howto{background:var(--soft)}
+[data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--ink);color:#14171b}
+[data-theme=dark] .chip,[data-theme=dark] .seg{background:#2a3038;color:var(--ink)}
+[data-theme=dark] .search,[data-theme=dark] .nl-input,[data-theme=dark] .sel{border-color:#4a525d}
+[data-theme=dark] .src{border-top-color:var(--line)}
+[data-theme=dark] .note{background:#3a2d1a;color:#f1dfc2}
+[data-theme=dark] .abadge{background:#4a2a1f;color:#ffc9b4}
+[data-theme=dark] .ctry{background:#2a3a30;color:#cfe8d8}[data-theme=dark] .ctry.intl{background:#25364d;color:#cfe0f5}[data-theme=dark] .ctry.tr{background:#4a3f2a;color:#f1e3c4}
+[data-theme=dark] .lv-confirmed{background:#1f4a33;color:#bfeed3}[data-theme=dark] .lv-corroborated{background:#4a3a14;color:#f6dd9c}[data-theme=dark] .lv-unconfirmed{background:#3a3f46;color:#d4d8de}
+[data-theme=dark] .tg{color:var(--ink)}[data-theme=dark] .tg-new{background:#4a2f17;border-color:#7a4a22;color:#ffd5ad}
+[data-theme=dark] [style*="color:#3b424d"],[data-theme=dark] [style*="color:#4a5260"]{color:var(--muted)!important}
+[data-theme=dark] .howto dd{color:var(--muted)}
+[data-theme=dark] a{color:inherit}
+[data-theme=dark] [style*="background:#"]{filter:brightness(.55) saturate(.8)}
 .get-alerts{margin-left:auto;background:var(--accent);color:#fff;display:flex;align-items:center;text-decoration:none}
 .get-alerts:hover{color:#fff;background:#9a3412}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -123,7 +155,7 @@ nav .mnav{display:none}
 .wrap{padding-left:16px;padding-right:16px}
 .top{gap:10px 16px;padding-top:12px;padding-bottom:12px}
 .logo{font-size:26px}
-.tagline{flex:1 1 100%;order:3}
+.tagline{flex:1 1 100%;max-width:none;order:3}
 .search{flex:1 1 100%;max-width:none;order:4}
 .updated{margin-left:0;order:5;font-size:13px}
 .get-alerts-m{display:inline-flex;align-items:center;margin-left:auto;background:var(--accent);color:#fff}
@@ -155,21 +187,23 @@ h1,h3,p,b{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
+<a class="skip" href="#lead">Skip to stories</a>
 <header><div class="wrap top">
   <a class="logo" href="./"><i></i><span id="site-name">Sanivius</span></a>
   <span class="tagline">The day's US healthcare policy and industry news, in one place.</span>
   <label for="q" style="position:absolute;left:-9999px">Search headlines</label>
   <input id="q" class="search" type="search" placeholder="Search headlines and sources">
-  <div class="updated"><i></i><span id="updated">Loading…</span></div>
+  <div class="updated"><i></i><span id="updated">Loading…</span><span class="tools"><button id="theme" class="tool" type="button" aria-label="Switch to dark mode" title="Light or dark"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="tsize" class="tool" type="button" aria-label="Change text size" title="Text size">Aa</button></span></div>
   <a class="tab get-alerts-m" href="#alert-signup">Get alerts</a>
 </div></header>
 <nav aria-label="Categories"><div class="wrap" id="tabs"></div><div class="wrap mnav" id="mnav"></div></nav>
 <main class="wrap">
   <div class="col">
     <div id="alert-note" class="note" hidden style="margin-bottom:16px">Alerts are listed as each agency published them. Read the original notice for affected products, lot numbers and what to do. For a medical emergency, call 911.</div>
+      <div class="chips" id="whenbar" hidden style="margin-bottom:10px"></div>
       <div class="chips" id="kindbar" hidden style="margin-bottom:16px"></div>
     <section id="strip" class="evboard" hidden aria-label="Threat watch summary"></section>
-    <section class="lead" id="lead" aria-label="Top stories"></section>
+    <section class="lead" id="lead" aria-label="Top stories"><div class="skel" aria-hidden="true"><div class="sk sk-hero"></div><div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line s"></div></div></div></section>
     <section aria-label="Latest">
       <div class="sec-head"><h2 id="latest-title">Latest</h2><span class="meta" style="margin:0">Newest first</span></div>
       <div class="grid" id="grid"></div>
@@ -219,7 +253,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
 
 <script>
 (function () {
-  var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24, events: [], evAll: false, evf: '', watch: [], since: 0, focus: '' };
+  var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24, events: [], evAll: false, evf: '', watch: [], since: 0, focus: '', when: '', evDisease: '', evCountry: '' };
   var mem = {};
   function load(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : (mem[k] || null); } catch (e) { return mem[k] || null; } }
   function save(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -228,6 +262,29 @@ h1,h3,p,b{overflow-wrap:anywhere}
   function watched(e) { return state.watch.some(function (w) { w = w.toLowerCase(); return e.disease.toLowerCase() === w || (e.country || '').toLowerCase() === w; }); }
   function watchedText(i) { var t = (i.title || '').toLowerCase(); return state.watch.some(function (w) { return t.indexOf(w.toLowerCase()) !== -1; }); }
   function fresh(e) { return state.since && Date.parse(e.last_seen) > state.since; }
+  var WHEN_MS = { day: 86400000, week: 7 * 86400000 };
+  function inWindow(iso) { return !state.when || Date.parse(iso) >= Date.now() - WHEN_MS[state.when]; }
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 2800);
+  }
+  function shareEvent(id) {
+    var e = state.events.filter(function (x) { return x.id === id; })[0]; if (!e) return;
+    var url = location.href.split('#')[0] + '#event=' + id, title = 'Sanivius: ' + e.disease + (e.country ? ' (' + e.country + ')' : '');
+    if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }, function () { location.hash = 'event=' + id; toast('Link is in the address bar'); });
+    } else { location.hash = 'event=' + id; toast('Link is in the address bar'); }
+  }
+  function applyHash() {
+    var m = /event=([a-f0-9]+)/.exec(location.hash || '');
+    if (!m || !state.events.length) return;
+    if (!state.events.some(function (e) { return e.id === m[1]; })) { toast('That event is no longer in the last 21 days'); return; }
+    state.cat = 'Alerts'; state.kind = ''; state.evf = ''; state.when = ''; state.evDisease = ''; state.evCountry = ''; state.q = ''; $('q').value = '';
+    state.evAll = false; state.focus = m[1];
+    renderTabs(); renderMain(); state.focus = '';
+    var el = $('ev-' + m[1]); if (el) el.scrollIntoView({ block: 'center' });
+  }
   function toggleWatch(term) {
     var k = state.watch.map(function (w) { return w.toLowerCase(); }).indexOf(term.toLowerCase());
     if (k >= 0) state.watch.splice(k, 1); else if (state.watch.length < 12) state.watch.push(term);
@@ -270,6 +327,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
     var q = state.q.trim().toLowerCase();
     return state.items.filter(function (i) {
       if (state.cat !== 'All' && i.category !== state.cat) return false;
+      if (state.cat === 'Alerts' && !inWindow(i.published)) return false;
       if (state.cat === 'Alerts' && state.kind) {
         if (state.kind === 'Outbreaks') { if (!isOutbreak(i)) return false; }
         else if (i.kind !== state.kind) return false;
@@ -303,6 +361,10 @@ h1,h3,p,b{overflow-wrap:anywhere}
   function renderKinds() {
     var on = state.cat === 'Alerts';
     $('alert-note').hidden = !on;
+    var wb = $('whenbar'); wb.hidden = !on;
+    if (on) wb.innerHTML = [['', 'Any time'], ['day', 'Last 24 hours'], ['week', 'Last 7 days']].map(function (w) {
+      return '<button class="chip" data-when="' + w[0] + '" aria-pressed="' + (w[0] === state.when) + '">' + w[1] + '</button>';
+    }).join('');
     var bar = $('kindbar');
     if (!on) { bar.hidden = true; return; }
     var kinds = [], hasOut = false;
@@ -340,13 +402,23 @@ h1,h3,p,b{overflow-wrap:anywhere}
     var q = state.q.trim().toLowerCase();
     var all = (state.events || []).filter(function (e) { return !q || (e.disease + ' ' + e.country).toLowerCase().indexOf(q) !== -1; });
     if (!all.length) return '';
+    var diseases = [], countries = [];
+    all.forEach(function (e) { if (diseases.indexOf(e.disease) < 0) diseases.push(e.disease); if (e.country && countries.indexOf(e.country) < 0) countries.push(e.country); });
+    diseases.sort(); countries.sort();
     var F = { Confirmed: function (e) { return e.level === 'Confirmed'; }, Rising: function (e) { return e.trend === 'Rising' || e.trend === 'New'; },
       'United States': function (e) { return e.country === 'United States'; }, International: function (e) { return e.country && e.country !== 'United States'; } };
     F.Watching = watched;
     var ordered = all.map(function (e, n) { return { e: e, n: n }; }).sort(function (a, b) {
       return ((b.e.id === state.focus) - (a.e.id === state.focus)) || (watched(b.e) - watched(a.e)) || (a.n - b.n);
     }).map(function (o) { return o.e; });
-    var evs = state.evf ? ordered.filter(F[state.evf]) : ordered;
+    var evs = ordered.filter(function (e) {
+      return (!state.evf || F[state.evf](e)) && inWindow(e.last_seen) && (!state.evDisease || e.disease === state.evDisease) && (!state.evCountry || e.country === state.evCountry);
+    });
+    var filtering = !!(state.evf || state.when || state.evDisease || state.evCountry);
+    var sel = function (id, label, vals, cur) {
+      return '<label class="sr" for="' + id + '">' + label + '</label><select id="' + id + '" class="sel evsel"><option value="">' + label + '</option>' +
+        vals.map(function (v) { return '<option' + (v === cur ? ' selected' : '') + ' value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('') + '</select>';
+    };
     var chips = ['', 'Confirmed', 'Rising', 'United States', 'International'].concat(state.watch.length ? ['Watching'] : []).map(function (f) {
       return '<button class="chip" data-evf="' + esc(f) + '" aria-pressed="' + (f === state.evf) + '">' + (f === 'Rising' ? 'New or rising' : f === 'Watching' ? '★ My watchlist' : f || 'All events') + '</button>';
     }).join('');
@@ -358,17 +430,19 @@ h1,h3,p,b{overflow-wrap:anywhere}
         '<dt>New, Rising, Ongoing, Quiet</dt><dd>New: first seen in the last 48 hours. Rising: more reports in the last 3 days than before. Ongoing: still being reported. Quiet: nothing new in 3 days.</dd>' +
         '<dt>Global</dt><dd>The notice covers several countries, not one.</dd><dt>Related official notice</dt><dd>An official notice about the same disease, such as a multi-country outbreak.</dd>' +
         '</dl><p class="meta" style="margin:8px 0 0">Labels show how well supported a report is, not how risky it is for you.</p></details>' +
-      '<div class="chips" style="margin:0 0 12px">' + chips + '</div>' + (evs.length ? '' : '<div class="empty">No events match this filter.</div>') +
+      '<div class="chips" style="margin:0 0 10px">' + chips + '</div>' +
+      '<div class="evfilters">' + sel('ev-d', 'All diseases', diseases, state.evDisease) + sel('ev-c', 'All countries', countries, state.evCountry) +
+        (filtering ? '<button class="chip" data-clear="1">Clear filters</button>' : '') + '</div>' + (evs.length ? '' : '<div class="empty">No events match these filters.</div>') +
       '<div class="evgrid">' + shown.map(function (e) {
         var w = e.country ? (e.country === 'United States' || e.country === 'Global' ? e.country : e.country + ' · International') : 'Location unclear';
-        return '<article class="evt"><div class="evtop"><h4>' + esc(e.disease) + '</h4><span class="ctry' + (e.country && e.country !== 'United States' ? ' intl' : '') + '">' + esc(w) + '</span></div>' +
+        return '<article class="evt" id="ev-' + esc(e.id) + '"><div class="evtop"><h4>' + esc(e.disease) + '</h4><span class="ctry' + (e.country && e.country !== 'United States' ? ' intl' : '') + '">' + esc(w) + '</span></div>' +
           '<div class="evbadges"><span class="lv lv-' + esc(e.level.toLowerCase()) + '" title="' + esc(LV_HELP[e.level] || '') + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span>' +
           (watched(e) ? '<span class="tg">★ Following</span>' : '') + (fresh(e) ? '<span class="tg tg-new">Updated since your visit</span>' : '') + '</div>' +
           '<p class="meta" style="margin:8px 0 0">' + esc(e.why) + '</p>' +
           (e.figures ? '<p class="meta" style="margin:4px 0 0"><b>Figures reported:</b> ' + [e.figures.deaths ? e.figures.deaths.toLocaleString() + ' deaths' : '', e.figures.cases ? e.figures.cases.toLocaleString() + ' cases' : ''].filter(Boolean).join(', ') + ' (' + esc(e.figures.source) + (e.figures.official ? '' : ', unverified') + ')</p>' : '') +
           '<p class="meta" style="margin:4px 0 0">' + e.reports + (e.reports === 1 ? ' report' : ' reports') + ' · ' + e.sources + (e.sources === 1 ? ' source' : ' sources') + ' · updated ' + ago(e.last_seen) + '</p>' +
           (e.related ? '<p class="meta" style="margin:6px 0 0"><b>Related official notice:</b> <a href="' + esc(safeUrl(e.related.url)) + '" target="_blank" rel="noopener">' + esc(e.related.title) + '</a> (' + esc(e.related.source) + ')</p>' : '') +
-          '<div style="margin-top:8px"><button class="chip" data-watch="' + esc(e.disease) + '" aria-pressed="' + state.watch.some(function (w) { return w.toLowerCase() === e.disease.toLowerCase(); }) + '">★ Follow ' + esc(e.disease) + '</button></div>' +
+          '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-share="' + esc(e.id) + '">Share</button><button class="chip" data-watch="' + esc(e.disease) + '" aria-pressed="' + state.watch.some(function (w) { return w.toLowerCase() === e.disease.toLowerCase(); }) + '">★ Follow ' + esc(e.disease) + '</button></div>' +
           '<details' + (e.id === state.focus ? ' open' : '') + '><summary>See the reports</summary>' + e.items.map(function (r) {
             return '<a class="evrep" href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.title) +
               '<span class="meta">' + (r.official ? '<b>Official</b> · ' : 'Unverified · ') + esc(r.source) + ' · ' + ago(r.published) + (r.language ? ' · translated from ' + esc(r.language) : '') + '</span></a>';
@@ -514,11 +588,14 @@ h1,h3,p,b{overflow-wrap:anywhere}
   }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-cat],[data-kind],[data-q],[data-ev],[data-evf],[data-watch],[data-unwatch],[data-evid],#more');
+    var t = e.target.closest('[data-cat],[data-kind],[data-q],[data-ev],[data-evf],[data-watch],[data-unwatch],[data-evid],[data-share],[data-when],[data-clear],#more');
     if (!t) return;
     if (t.dataset.cat) { state.cat = t.dataset.cat; if (state.cat !== 'Alerts') state.lastNews = state.cat; state.kind = ''; state.shown = 24; renderTabs(); }
     else if ('kind' in t.dataset) { state.kind = t.dataset.kind; state.shown = 24; }
     else if (t.dataset.q) { state.q = t.dataset.q; $('q').value = t.dataset.q; state.shown = 24; }
+    else if (t.dataset.share) { shareEvent(t.dataset.share); return; }
+    else if ('when' in t.dataset) { state.when = t.dataset.when; state.shown = 24; }
+    else if (t.dataset.clear) { state.evf = ''; state.when = ''; state.evDisease = ''; state.evCountry = ''; }
     else if (t.dataset.watch) { toggleWatch(t.dataset.watch); return; }
     else if (t.dataset.unwatch) { toggleWatch(t.dataset.unwatch); return; }
     else if (t.dataset.evid) { state.cat = 'Alerts'; state.kind = ''; state.evf = ''; state.evAll = false; state.focus = t.dataset.evid; renderTabs(); renderMain(); state.focus = ''; window.scrollTo(0, 0); return; }
@@ -528,10 +605,33 @@ h1,h3,p,b{overflow-wrap:anywhere}
     renderMain();
   });
   document.addEventListener('change', function (e) {
+    if (e.target.id === 'ev-d' || e.target.id === 'ev-c') {
+      if (e.target.id === 'ev-d') state.evDisease = e.target.value; else state.evCountry = e.target.value;
+      var keep = e.target.id; renderMain(); var again = $(keep); if (again) again.focus();
+      return;
+    }
     if (e.target.id !== 'topic') return;
     state.cat = e.target.value; state.lastNews = state.cat; state.kind = ''; state.shown = 24;
     renderTabs(); renderMain();
   });
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    var b = $('theme'); b.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#14171b' : '#ffffff';
+  }
+  $('theme').addEventListener('click', function () {
+    var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    save('sanivius.theme', t); setTheme(t);
+  });
+  setTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  var SIZES = [1, 1.12, 1.25];
+  function setSize(z) { document.documentElement.style.setProperty('--zoom', z); save('sanivius.size', z); }
+  setSize(load('sanivius.size') || 1);
+  $('tsize').addEventListener('click', function () {
+    var cur = SIZES.indexOf(load('sanivius.size') || 1);
+    var z = SIZES[(cur + 1) % SIZES.length]; setSize(z); toast(z === 1 ? 'Text size: normal' : z === 1.12 ? 'Text size: large' : 'Text size: largest');
+  });
+  window.addEventListener('hashchange', applyHash);
   $('wf').addEventListener('submit', function (e) {
     e.preventDefault();
     var v = $('wi').value.trim().slice(0, 40);
@@ -572,7 +672,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
       state.events = d.events || []; state.items = d.items || []; state.sources = d.sources || [];
       var live = state.sources.filter(function (s) { return s.ok; }).length;
       $('updated').textContent = 'Updated ' + new Date(d.generated_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · ' + live + ' sources';
-      renderSide(); renderWatch(); renderMain();
+      renderSide(); renderWatch(); renderMain(); applyHash();
     })
     .catch(function () {
       $('updated').textContent = 'Could not load news';
@@ -580,5 +680,6 @@ h1,h3,p,b{overflow-wrap:anywhere}
     });
 })();
 </script>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
