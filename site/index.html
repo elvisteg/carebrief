@@ -91,6 +91,15 @@ h2.label{margin:0 0 4px;font-size:14px;font-weight:600;text-transform:uppercase;
 .evgrid{align-items:start}
 .evrep .meta{display:block;margin:2px 0 0}
 .evrep{display:block;padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
+#strip{margin-bottom:16px}
+.stripgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.evmini{text-align:left;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fbfbf8;font:inherit;color:inherit;cursor:pointer;min-height:44px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.evmini:hover{border-color:#C2410C}.evmini b{font:600 18px Newsreader,Georgia,serif}
+.tg-new{background:#FFF1E6;border-color:#f0c9a8;color:#8a3a08}
+.howto{margin:0 0 12px;border:1px solid var(--line);border-radius:8px;padding:2px 12px;background:#fbfbf8}
+.howto summary{cursor:pointer;font:600 14px Inter,system-ui,sans-serif;min-height:40px;display:flex;align-items:center}
+.howto dt{font-weight:600;margin-top:8px}.howto dd{margin:2px 0 0;font-size:15px;color:#3b424d}
+@media (max-width:640px){.evmini:nth-child(n+3){display:none}}
 .get-alerts{margin-left:auto;background:var(--accent);color:#fff;display:flex;align-items:center;text-decoration:none}
 .get-alerts:hover{color:#fff;background:#9a3412}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -159,6 +168,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
   <div class="col">
     <div id="alert-note" class="note" hidden style="margin-bottom:16px">Alerts are listed as each agency published them. Read the original notice for affected products, lot numbers and what to do. For a medical emergency, call 911.</div>
       <div class="chips" id="kindbar" hidden style="margin-bottom:16px"></div>
+    <section id="strip" class="evboard" hidden aria-label="Threat watch summary"></section>
     <section class="lead" id="lead" aria-label="Top stories"></section>
     <section aria-label="Latest">
       <div class="sec-head"><h2 id="latest-title">Latest</h2><span class="meta" style="margin:0">Newest first</span></div>
@@ -167,6 +177,12 @@ h1,h3,p,b{overflow-wrap:anywhere}
     </section>
   </div>
   <aside>
+    <section class="panel" id="watch"><h2 class="label" style="margin-bottom:8px">My watchlist</h2>
+      <p style="margin:0 0 10px;font-size:15px;line-height:1.5;color:#3b424d">Follow a disease or country. Matching events are starred and shown first. Saved only in this browser.</p>
+      <form id="wf"><label for="wi" style="position:absolute;left:-9999px">Disease or country to follow</label>
+        <input id="wi" class="nl-input" list="wopts" placeholder="e.g. Measles or Peru" autocomplete="off" maxlength="40">
+        <datalist id="wopts"></datalist><button class="btn" type="submit">Follow</button></form>
+      <div class="chips" id="wchips" style="margin-top:10px"></div></section>
     <section class="panel" id="alert-signup"><h2 class="label" style="margin-bottom:8px">Alert subscriptions</h2>
       <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">Get recalls, drug and device safety notices and health alerts by email.</p>
       <form id="al" method="post" target="_blank">
@@ -203,7 +219,20 @@ h1,h3,p,b{overflow-wrap:anywhere}
 
 <script>
 (function () {
-  var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24, events: [], evAll: false, evf: '' };
+  var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24, events: [], evAll: false, evf: '', watch: [], since: 0, focus: '' };
+  var mem = {};
+  function load(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : (mem[k] || null); } catch (e) { return mem[k] || null; } }
+  function save(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var DISEASE_NAMES = ['Avian influenza', 'Cholera', 'Chikungunya', 'COVID-19', 'Dengue', 'Diphtheria', 'Ebola', 'Hepatitis A', 'Influenza', 'Lassa fever', 'Listeria', 'Malaria', 'Marburg', 'Measles', 'Meningitis', 'Mpox', 'Nipah', 'Polio', 'Rabies', 'RSV', 'Salmonella', 'Typhoid', 'Whooping cough', 'Yellow fever', 'Zika'];
+  var LV_HELP = { Confirmed: 'An official agency (such as WHO, CDC or ECDC) has published about this.', Corroborated: 'Two or more independent news outlets or named sources report it. No official agency yet.', Unconfirmed: 'One source, or only posts by individuals. It may be wrong.' };
+  function watched(e) { return state.watch.some(function (w) { w = w.toLowerCase(); return e.disease.toLowerCase() === w || (e.country || '').toLowerCase() === w; }); }
+  function watchedText(i) { var t = (i.title || '').toLowerCase(); return state.watch.some(function (w) { return t.indexOf(w.toLowerCase()) !== -1; }); }
+  function fresh(e) { return state.since && Date.parse(e.last_seen) > state.since; }
+  function toggleWatch(term) {
+    var k = state.watch.map(function (w) { return w.toLowerCase(); }).indexOf(term.toLowerCase());
+    if (k >= 0) state.watch.splice(k, 1); else if (state.watch.length < 12) state.watch.push(term);
+    save('sanivius.watch', state.watch); renderWatch();
+  }
   var $ = function (id) { return document.getElementById(id); };
   var SITE = { name: 'Sanivius', newsletterUrl: '', alertsUrl: '', contact: '[YOUR EMAIL]' };
   var CATS = ['All', 'Alerts', 'Policy', 'Hospitals', 'Health Tech', 'Insurance', 'Drugs', 'Voices'];
@@ -299,7 +328,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
   }
   function alertRow(i) {
     var when = new Date(i.published).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind || 'Alert') + '</span>' + (i.country ? '<span class="abadge">' + esc(where(i)) + '</span>' : '') + '<span>' +
+    return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind || 'Alert') + '</span>' + (watchedText(i) ? '<span class="abadge">★ Following</span>' : '') + (i.country ? '<span class="abadge">' + esc(where(i)) + '</span>' : '') + '<span>' +
       esc(i.source) + ' · ' + esc(when) + ' · ' + ago(i.published) + '</span></div>' +
       '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
       (i.original_title ? '<div class="meta" lang="' + esc(i.lang) + '">' + esc(tr(i)) + ' (machine translation). Original: ' + esc(i.original_title) + '</div>' : '') +
@@ -313,23 +342,34 @@ h1,h3,p,b{overflow-wrap:anywhere}
     if (!all.length) return '';
     var F = { Confirmed: function (e) { return e.level === 'Confirmed'; }, Rising: function (e) { return e.trend === 'Rising' || e.trend === 'New'; },
       'United States': function (e) { return e.country === 'United States'; }, International: function (e) { return e.country && e.country !== 'United States'; } };
-    var evs = state.evf ? all.filter(F[state.evf]) : all;
-    var chips = ['', 'Confirmed', 'Rising', 'United States', 'International'].map(function (f) {
-      return '<button class="chip" data-evf="' + esc(f) + '" aria-pressed="' + (f === state.evf) + '">' + (f === 'Rising' ? 'New or rising' : f || 'All events') + '</button>';
+    F.Watching = watched;
+    var ordered = all.map(function (e, n) { return { e: e, n: n }; }).sort(function (a, b) {
+      return ((b.e.id === state.focus) - (a.e.id === state.focus)) || (watched(b.e) - watched(a.e)) || (a.n - b.n);
+    }).map(function (o) { return o.e; });
+    var evs = state.evf ? ordered.filter(F[state.evf]) : ordered;
+    var chips = ['', 'Confirmed', 'Rising', 'United States', 'International'].concat(state.watch.length ? ['Watching'] : []).map(function (f) {
+      return '<button class="chip" data-evf="' + esc(f) + '" aria-pressed="' + (f === state.evf) + '">' + (f === 'Rising' ? 'New or rising' : f === 'Watching' ? '★ My watchlist' : f || 'All events') + '</button>';
     }).join('');
     var shown = state.evAll ? evs : evs.slice(0, 6);
     return '<section class="evboard" aria-label="Threat watch"><div class="ohead"><h3>Threat watch</h3><span class="meta" style="margin:0">' + evs.length + (evs.length === 1 ? ' event' : ' events') + '</span></div>' +
       '<p class="meta" style="margin:4px 0 10px">Reports about the same outbreak or hazard, grouped from official agencies, blogs and local media. The label shows <b>how well supported</b> a report is, not how risky it is for you. Follow official guidance and ask a clinician about your own health.</p>' +
+      '<details class="howto"><summary>How to read these labels</summary><dl>' +
+        '<dt>Confirmed</dt><dd>' + LV_HELP.Confirmed + '</dd><dt>Corroborated</dt><dd>' + LV_HELP.Corroborated + '</dd><dt>Unconfirmed</dt><dd>' + LV_HELP.Unconfirmed + '</dd>' +
+        '<dt>New, Rising, Ongoing, Quiet</dt><dd>New: first seen in the last 48 hours. Rising: more reports in the last 3 days than before. Ongoing: still being reported. Quiet: nothing new in 3 days.</dd>' +
+        '<dt>Global</dt><dd>The notice covers several countries, not one.</dd><dt>Related official notice</dt><dd>An official notice about the same disease, such as a multi-country outbreak.</dd>' +
+        '</dl><p class="meta" style="margin:8px 0 0">Labels show how well supported a report is, not how risky it is for you.</p></details>' +
       '<div class="chips" style="margin:0 0 12px">' + chips + '</div>' + (evs.length ? '' : '<div class="empty">No events match this filter.</div>') +
       '<div class="evgrid">' + shown.map(function (e) {
         var w = e.country ? (e.country === 'United States' || e.country === 'Global' ? e.country : e.country + ' · International') : 'Location unclear';
         return '<article class="evt"><div class="evtop"><h4>' + esc(e.disease) + '</h4><span class="ctry' + (e.country && e.country !== 'United States' ? ' intl' : '') + '">' + esc(w) + '</span></div>' +
-          '<div class="evbadges"><span class="lv lv-' + esc(e.level.toLowerCase()) + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span></div>' +
+          '<div class="evbadges"><span class="lv lv-' + esc(e.level.toLowerCase()) + '" title="' + esc(LV_HELP[e.level] || '') + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span>' +
+          (watched(e) ? '<span class="tg">★ Following</span>' : '') + (fresh(e) ? '<span class="tg tg-new">Updated since your visit</span>' : '') + '</div>' +
           '<p class="meta" style="margin:8px 0 0">' + esc(e.why) + '</p>' +
           (e.figures ? '<p class="meta" style="margin:4px 0 0"><b>Figures reported:</b> ' + [e.figures.deaths ? e.figures.deaths.toLocaleString() + ' deaths' : '', e.figures.cases ? e.figures.cases.toLocaleString() + ' cases' : ''].filter(Boolean).join(', ') + ' (' + esc(e.figures.source) + (e.figures.official ? '' : ', unverified') + ')</p>' : '') +
           '<p class="meta" style="margin:4px 0 0">' + e.reports + (e.reports === 1 ? ' report' : ' reports') + ' · ' + e.sources + (e.sources === 1 ? ' source' : ' sources') + ' · updated ' + ago(e.last_seen) + '</p>' +
           (e.related ? '<p class="meta" style="margin:6px 0 0"><b>Related official notice:</b> <a href="' + esc(safeUrl(e.related.url)) + '" target="_blank" rel="noopener">' + esc(e.related.title) + '</a> (' + esc(e.related.source) + ')</p>' : '') +
-          '<details><summary>See the reports</summary>' + e.items.map(function (r) {
+          '<div style="margin-top:8px"><button class="chip" data-watch="' + esc(e.disease) + '" aria-pressed="' + state.watch.some(function (w) { return w.toLowerCase() === e.disease.toLowerCase(); }) + '">★ Follow ' + esc(e.disease) + '</button></div>' +
+          '<details' + (e.id === state.focus ? ' open' : '') + '><summary>See the reports</summary>' + e.items.map(function (r) {
             return '<a class="evrep" href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.title) +
               '<span class="meta">' + (r.official ? '<b>Official</b> · ' : 'Unverified · ') + esc(r.source) + ' · ' + ago(r.published) + (r.language ? ' · translated from ' + esc(r.language) : '') + '</span></a>';
           }).join('') + '</details></article>';
@@ -375,7 +415,34 @@ h1,h3,p,b{overflow-wrap:anywhere}
     $('grid').innerHTML = html;
     $('more').hidden = rest.length <= state.shown;
   }
+  function renderStrip() {
+    var el = $('strip');
+    if (state.cat !== 'All' || state.q || !state.events.length) { el.hidden = true; el.innerHTML = ''; return; }
+    var order = state.events.map(function (e, n) { return { e: e, n: n }; }).sort(function (a, b) { return (watched(b.e) - watched(a.e)) || (a.n - b.n); }).map(function (o) { return o.e; });
+    var newCount = state.events.filter(fresh).length;
+    el.hidden = false;
+    el.innerHTML = '<div class="ohead"><h2 style="margin:0;font:600 22px Newsreader,Georgia,serif">Threat watch</h2><button class="chip" data-cat="Alerts">See all ' + state.events.length + ' events</button></div>' +
+      '<p class="meta" style="margin:4px 0 10px">Outbreaks and safety signals from agencies, news and blogs, grouped by event. Labels show how well supported a report is, not how risky it is for you.' +
+      (newCount ? ' <b>' + newCount + (newCount === 1 ? ' event' : ' events') + ' updated since your last visit.</b>' : '') + '</p>' +
+      '<div class="stripgrid">' + order.slice(0, 3).map(function (e) {
+        var w = e.country ? (e.country === 'United States' || e.country === 'Global' ? e.country : e.country + ' · International') : 'Location unclear';
+        return '<button class="evmini" data-evid="' + esc(e.id) + '"><b>' + esc(e.disease) + '</b><span class="ctry' + (e.country && e.country !== 'United States' ? ' intl' : '') + '">' + esc(w) + '</span>' +
+          '<span class="evbadges" style="margin:0"><span class="lv lv-' + esc(e.level.toLowerCase()) + '" title="' + esc(LV_HELP[e.level] || '') + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span>' +
+          (watched(e) ? '<span class="tg">★</span>' : '') + (fresh(e) ? '<span class="tg tg-new">Updated</span>' : '') + '</span>' +
+          '<span class="meta" style="margin:0">Updated ' + ago(e.last_seen) + '</span></button>';
+      }).join('') + '</div>';
+  }
+  function renderWatch() {
+    var opts = DISEASE_NAMES.slice();
+    state.events.forEach(function (e) { if (e.country && opts.indexOf(e.country) === -1) opts.push(e.country); });
+    $('wopts').innerHTML = opts.map(function (o) { return '<option value="' + esc(o) + '">'; }).join('');
+    $('wchips').innerHTML = state.watch.length ? state.watch.map(function (w) {
+      return '<button class="chip" data-unwatch="' + esc(w) + '" aria-label="Stop following ' + esc(w) + '">' + esc(w) + ' ✕</button>';
+    }).join('') : '<span class="meta" style="margin:0">Nothing followed yet.</span>';
+    if (state.events.length) { renderStrip(); if (state.cat === 'Alerts') renderMain(); }
+  }
   function renderMain() {
+    renderStrip();
     renderKinds();
     if (state.cat === 'Alerts') { renderAlertList(); return; }
     $('grid').className = 'grid';
@@ -447,11 +514,14 @@ h1,h3,p,b{overflow-wrap:anywhere}
   }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-cat],[data-kind],[data-q],[data-ev],[data-evf],#more');
+    var t = e.target.closest('[data-cat],[data-kind],[data-q],[data-ev],[data-evf],[data-watch],[data-unwatch],[data-evid],#more');
     if (!t) return;
     if (t.dataset.cat) { state.cat = t.dataset.cat; if (state.cat !== 'Alerts') state.lastNews = state.cat; state.kind = ''; state.shown = 24; renderTabs(); }
     else if ('kind' in t.dataset) { state.kind = t.dataset.kind; state.shown = 24; }
     else if (t.dataset.q) { state.q = t.dataset.q; $('q').value = t.dataset.q; state.shown = 24; }
+    else if (t.dataset.watch) { toggleWatch(t.dataset.watch); return; }
+    else if (t.dataset.unwatch) { toggleWatch(t.dataset.unwatch); return; }
+    else if (t.dataset.evid) { state.cat = 'Alerts'; state.kind = ''; state.evf = ''; state.evAll = false; state.focus = t.dataset.evid; renderTabs(); renderMain(); state.focus = ''; window.scrollTo(0, 0); return; }
     else if ('evf' in t.dataset) { state.evf = t.dataset.evf; state.evAll = false; }
     else if (t.dataset.ev) { state.evAll = !state.evAll; }
     else { state.shown += 24; }
@@ -461,6 +531,15 @@ h1,h3,p,b{overflow-wrap:anywhere}
     if (e.target.id !== 'topic') return;
     state.cat = e.target.value; state.lastNews = state.cat; state.kind = ''; state.shown = 24;
     renderTabs(); renderMain();
+  });
+  $('wf').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('wi').value.trim().slice(0, 40);
+    if (!v) return;
+    var known = DISEASE_NAMES.concat(state.events.map(function (x) { return x.country; }).filter(Boolean)).filter(function (o) { return o.toLowerCase() === v.toLowerCase(); })[0];
+    var term = known || v;
+    if (!state.watch.some(function (w) { return w.toLowerCase() === term.toLowerCase(); })) toggleWatch(term);
+    $('wi').value = '';
   });
   $('q').addEventListener('input', function (e) { state.q = e.target.value; state.shown = 24; renderMain(); });
 
@@ -486,10 +565,14 @@ h1,h3,p,b{overflow-wrap:anywhere}
   Promise.all([newsP, picksP])
     .then(function (res) {
       var d = res[0]; state.picks = res[1] || {};
+      state.watch = load('sanivius.watch') || [];
+      var vis = load('sanivius.visit') || {}, nowMs = Date.now();
+      if (!vis.touch || nowMs - vis.touch > 30 * 60 * 1000) vis = { since: vis.touch || 0, touch: nowMs }; else vis.touch = nowMs;
+      save('sanivius.visit', vis); state.since = vis.since || 0;
       state.events = d.events || []; state.items = d.items || []; state.sources = d.sources || [];
       var live = state.sources.filter(function (s) { return s.ok; }).length;
       $('updated').textContent = 'Updated ' + new Date(d.generated_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · ' + live + ' sources';
-      renderSide(); renderMain();
+      renderSide(); renderWatch(); renderMain();
     })
     .catch(function () {
       $('updated').textContent = 'Could not load news';
