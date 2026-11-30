@@ -161,6 +161,7 @@ class Accuracy(unittest.TestCase):
 
     def test_post_tidying_and_language(self):
         self.assertEqual(tidy_post("# Ebola deaths surpass 6,000 https://example.com/x"), "Ebola deaths surpass 6,000")
+        self.assertEqual(tidy_post("Ebola deaths surpass 6,000 in DR Congo aljazeera.com/amp/news/2026/11 /29"), "Ebola deaths surpass 6,000 in DR Congo")
         self.assertTrue(looks_english("Reports of a cholera outbreak in Peru"))
         self.assertFalse(looks_english("Ebola no Congo: a guerra não é mau tempo"))
 

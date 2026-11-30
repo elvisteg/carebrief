@@ -97,6 +97,7 @@ def looks_english(text):
 def tidy_post(text):
     """Make a social post usable as a headline: drop links, hashtag marks and extra spaces."""
     text = re.sub(r"https?://\S+|www\.\s?\S+", " ", text or "")
+    text = re.sub(r"\S*\.[a-z]{2,}/\S*(\s+/\S*)*", " ", text, flags=re.I)  # bare or cut-off links such as site.com/a/b /29
     text = text.replace("#", " ")
     return re.sub(r"\s+", " ", text).strip(" :-–—")
 
