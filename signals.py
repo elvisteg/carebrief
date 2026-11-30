@@ -483,7 +483,7 @@ SCAM_TOPICS = [
                                 r"cancer|diabetes|covid|vaccines?|hhs|cdc|fda)\b", re.I)),
 ]
 NOT_SCAM_RE = re.compile(r"\b(fake (?:news|food delivery)|shooting|murder|homicide|arson|tax (?:fraud|evasion|credits?)|crop insurance|"
-                         r"walkthrough|grand theft auto|video games?|trailer|episode)\b", re.I)
+                         r"walkthrough|grand theft auto|video games?|trailer|episode|stocks?|crore|lakh)\b", re.I)
 
 
 def scam_topic(text):
