@@ -323,6 +323,22 @@ class OfficialFeeds(unittest.TestCase):
                 self.assertIn("{query}", f["url"])
                 self.assertIn("{}", f["query"])
 
+    def test_figures_with_a_disease_word(self):
+        self.assertEqual(figures_of("CDC: 5,412 confirmed measles cases and 6 deaths in 2026"), {"cases": 5412, "deaths": 6})
+        self.assertEqual(figures_of("1,048 dengue cases reported in Florida"), {"cases": 1048})
+        self.assertEqual(figures_of("In 2026 cases rose, 12 states reported cases"), {})
+
+    def test_figures_never_come_from_social_posts(self):
+        social = item("Measles: 6,000 cases now, wow", "Mastodon", 1, social=True, origin="u1", countries=["United States"])
+        news = item("Measles outbreak grows in Texas", "Local News", 2, countries=["United States"])
+        other = item("Measles continues to spread in Ohio", "Other News", 3, countries=["United States"])
+        ev = [e for e in build_events([social, news, other], NOW) if e["scope"] == "national"][0]
+        self.assertIsNone(ev["figures"])
+        news2 = item("CDC confirms 5,412 measles cases this year", "CDC", 4, countries=["United States"], official=True)
+        ev = [e for e in build_events([social, news, other, news2], NOW) if e["scope"] == "national"][0]
+        self.assertEqual(ev["figures"]["cases"], 5412)
+        self.assertTrue(ev["figures"]["official"])
+
     def test_official_notice_makes_a_confirmed_state_card(self):
         a = item("Wisconsin DHS reports measles outbreak in Dane County", "Wisconsin DHS", 5, kind="Outbreak notice", official=True, countries=["United States"])
         a["states"] = ["Wisconsin"]

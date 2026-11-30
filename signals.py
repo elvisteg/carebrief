@@ -157,7 +157,7 @@ DISEASE_RES = [(n, re.compile(rx, re.I)) for n, rx in DISEASES]
 EVENT_WINDOW_DAYS = 21
 
 FIG_RE = re.compile(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d+)\s+(?:new |suspected |confirmed |probable |additional |more )*"
-                    r"(deaths?|fatalit(?:y|ies)|cases?|infections?|illnesses|(?:people )?(?:died|infected|sickened))\b", re.I)
+                    r"(deaths?|fatalit(?:y|ies)|(?:[A-Za-z-]{3,20}\s+)?(?:cases?|infections?|illnesses)|(?:people )?(?:died|infected|sickened))\b", re.I)
 
 
 ENGLISH_WORDS = re.compile(r"\b(the|and|in|of|to|is|are|for|on|with|at|from|as|by|has|have|reports?|cases?|new)\b", re.I)
@@ -233,6 +233,8 @@ def _make_event(disease, country, rows, now, state=""):
     # Figures come from the newest official report if there is one, else the newest report, and say which.
     figs = None
     for r in sorted(rows, key=lambda r: (not r.get("official"), -datetime.fromisoformat(r["published"]).timestamp())):
+        if r.get("social"):
+            continue  # a number from a personal blog or social post is never shown as a case count
         f = figures_of(r["title"] + " " + (r["summary"] or ""))
         if f:
             figs = {**f, "source": r["source"], "official": bool(r.get("official"))}

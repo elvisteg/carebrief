@@ -1,22 +1,27 @@
-"""Print the raw entries of a few feeds, to see why items are filtered out. Run from the "Probe feeds" workflow."""
+"""Check pages we might read official figures from. Run from the "Probe feeds" workflow."""
+import re
 import sys
 from pathlib import Path
 
-import feedparser
-
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from fetch_news import canonical, clean, fetch_feed, published_of  # noqa: E402
+from fetch_news import fetch_feed  # noqa: E402
 
-URLS = [
-    "https://tools.cdc.gov/api/v2/resources/media/285676.rss",
-    "https://tools.cdc.gov/api/v2/resources/media/342778.rss",
+PAGES = [
+    "https://www.cdc.gov/measles/data-research/index.html",
+    "https://www.cdc.gov/measles/data-research/",
+    "https://www.cdc.gov/measles/cases-outbreaks.html",
 ]
-for url in URLS:
-    status, ctype, body = fetch_feed(url)
-    p = feedparser.parse(body)
-    print(f"\\n== {url} status {status}, {len(p.entries)} entries")
-    ents = sorted(p.entries, key=lambda e: published_of(e) or 0, reverse=True) if all(published_of(e) for e in p.entries) else p.entries
-    for e in ents[:6]:
-        print("  title:", repr(clean(e.get("title"), 120)))
-        print("  link :", e.get("link"), "| canonical:", canonical(e.get("link") or ""))
-        print("  date :", published_of(e), "| keys:", sorted(e.keys())[:12])
+PATTERN = re.compile(r"As of ([A-Z][a-z]+ \d{1,2}, \d{4}),\s*([\d,]+)\s+confirmed\*{0,2}\s+measles cases", re.I)
+for url in PAGES:
+    try:
+        status, ctype, body = fetch_feed(url)
+    except Exception as exc:  # noqa: BLE001
+        print(f"ERROR {str(exc)[:100]}  {url}")
+        continue
+    text = re.sub(r"<[^>]+>", " ", body.decode("utf-8", "replace")) if status == 200 else ""
+    text = re.sub(r"\s+", " ", text)
+    m = PATTERN.search(text)
+    print(f"HTTP {status} {ctype}  {url}  bytes={len(body)}  match={m.groups() if m else None}")
+    if status == 200 and not m:
+        i = text.find("confirmed")
+        print("   context:", text[max(0, i - 120): i + 160])
