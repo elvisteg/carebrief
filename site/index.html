@@ -446,7 +446,7 @@ footer{background:transparent}
   }
   function alertRow(i) {
     var when = new Date(i.published).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind || 'Alert') + '</span>' + (watchedText(i) ? '<span class="abadge">★ Following</span>' : '') + (i.country ? '<span class="abadge">' + esc(where(i)) + '</span>' : '') + '<span>' +
+    return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind || 'Alert') + '</span>' + (i.topic ? '<span class="abadge">' + esc(i.topic) + '</span>' : '') + (watchedText(i) ? '<span class="abadge">★ Following</span>' : '') + (i.country ? '<span class="abadge">' + esc(where(i)) + '</span>' : '') + '<span>' +
       esc(i.source) + ' · ' + esc(when) + ' · ' + ago(i.published) + '</span></div>' +
       '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
       (i.original_title ? '<div class="meta" lang="' + esc(i.lang) + '">' + esc(tr(i)) + ' (machine translation). Original: ' + esc(i.original_title) + '</div>' : '') +

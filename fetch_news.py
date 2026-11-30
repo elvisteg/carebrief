@@ -454,6 +454,9 @@ def main():
     print("WWNAT " + json.dumps({"week_end": ww.get("week_end"), "national": ww.get("national")}))
     for st_name, per in sorted(ww.get("states", {}).items()):
         print("WWST " + json.dumps({st_name: per}))
+    for i in items:
+        if i.get("kind") == "Scam and fraud":
+            print(f"  SCAM [{i['topic']}] {i['source']}: {i['title'][:110]}")
     print(f"Recalls linked: {attach_recalls(events, items, now)} recalls matched to foodborne cards; "
           f"{sum(1 for e in events if e.get('recalls'))} cards show them")
     for e in events:
