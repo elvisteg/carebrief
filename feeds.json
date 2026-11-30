@@ -18,50 +18,23 @@
     "official": true
   },
   {
-    "name": "CDC Health Alert Network",
-    "category": "Alerts",
-    "kind": "Health alert",
-    "fixed": true,
-    "max_age_days": 60,
-    "url": "https://tools.cdc.gov/api/v2/resources/media/404952.rss",
-    "official": true
-  },
-  {
-    "name": "WHO Disease Outbreak News",
-    "category": "Alerts",
-    "kind": "Outbreak notice",
-    "fixed": true,
-    "max_age_days": 60,
-    "url": "https://www.who.int/feeds/entity/csr/don/en/rss.xml",
-    "official": true
-  },
-  {
     "name": "KFF Health News",
     "category": "Policy",
     "url": "https://kffhealthnews.org/feed/"
   },
   {
-    "name": "HHS News",
-    "category": "Policy",
-    "url": "https://www.hhs.gov/rss/news.xml",
-    "official": true
-  },
-  {
-    "name": "CMS Newsroom",
-    "category": "Insurance",
-    "url": "https://www.cms.gov/newsroom/rss.xml"
-  },
-  {
     "name": "CDC Newsroom",
     "category": "Policy",
     "url": "https://tools.cdc.gov/api/v2/resources/media/132608.rss",
-    "official": true
+    "official": true,
+    "max_age_days": 14
   },
   {
     "name": "FDA Press Releases",
     "category": "Drugs",
     "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml",
-    "official": true
+    "official": true,
+    "max_age_days": 14
   },
   {
     "name": "Healthcare Dive",
@@ -82,11 +55,6 @@
     "name": "MedCity News",
     "category": "Health Tech",
     "url": "https://medcitynews.com/feed/"
-  },
-  {
-    "name": "Healthcare IT News",
-    "category": "Health Tech",
-    "url": "https://www.healthcareitnews.com/feed"
   },
   {
     "name": "CDC Travel Health Notices",
@@ -160,24 +128,6 @@
     "url": "https://bnonews.com/index.php/feed/"
   },
   {
-    "name": "Outbreak News Today",
-    "category": "Alerts",
-    "kind": "Early signal",
-    "fixed": true,
-    "signal": true,
-    "max_age_days": 10,
-    "url": "https://outbreaknewstoday.com/feed/"
-  },
-  {
-    "name": "ProMED",
-    "category": "Alerts",
-    "kind": "Early signal",
-    "fixed": true,
-    "signal": true,
-    "max_age_days": 10,
-    "url": "https://promedmail.org/feed/"
-  },
-  {
     "name": "Health Policy Watch (Geneva)",
     "category": "Alerts",
     "kind": "Early signal",
@@ -218,17 +168,6 @@
     "country": "Argentina"
   },
   {
-    "name": "G1 Ciência e Saúde",
-    "category": "Alerts",
-    "kind": "Early signal",
-    "fixed": true,
-    "signal": true,
-    "max_age_days": 10,
-    "url": "https://g1.globo.com/rss/g1/ciencia-e-saude/",
-    "lang": "pt",
-    "country": "Brazil"
-  },
-  {
     "name": "Le Monde Santé",
     "category": "Alerts",
     "kind": "Early signal",
@@ -249,5 +188,35 @@
     "url": "https://www.aerzteblatt.de/rss/news.asp",
     "lang": "de",
     "country": "Germany"
+  },
+  {
+    "name": "PAHO (Americas)",
+    "category": "Alerts",
+    "kind": "Outbreak notice",
+    "fixed": true,
+    "official": true,
+    "signal": true,
+    "max_age_days": 30,
+    "url": "https://www.paho.org/en/rss.xml"
+  },
+  {
+    "name": "Africa CDC",
+    "category": "Alerts",
+    "kind": "Outbreak notice",
+    "fixed": true,
+    "official": true,
+    "signal": true,
+    "max_age_days": 30,
+    "url": "https://africacdc.org/feed/"
+  },
+  {
+    "name": "STAT News",
+    "category": "Policy",
+    "url": "https://www.statnews.com/feed/"
+  },
+  {
+    "name": "MedPage Today",
+    "category": "Hospitals",
+    "url": "https://www.medpagetoday.com/rss/headlines.xml"
   }
 ]

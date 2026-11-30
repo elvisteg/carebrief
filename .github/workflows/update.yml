@@ -33,6 +33,8 @@ jobs:
           key: translations-${{ github.run_id }}
           restore-keys: translations-
       - run: python fetch_news.py
+        env:
+          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
