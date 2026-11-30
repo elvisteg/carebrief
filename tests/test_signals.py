@@ -226,5 +226,18 @@ class Accuracy(unittest.TestCase):
         self.assertEqual([e["disease"] for e in ev], ["Measles", "Cholera"])
 
 
+
+class PerStateFeeds(unittest.TestCase):
+    def test_per_state_feed_expands_to_52(self):
+        from fetch_news import expand_feeds
+        feed = {"name": "US news by state", "per_state": True, "query": '"{}" outbreak', "url": "https://x.test/?q={query}"}
+        out = expand_feeds([feed, {"name": "Plain", "url": "u"}])
+        states = [f for f in out if f["name"].startswith("US news by state")]
+        self.assertEqual(len(states), 52)
+        self.assertEqual(len({f["name"] for f in states}), 52)
+        self.assertIn("%22New%20Mexico%22%20outbreak", [f["url"].split("q=")[1] for f in states][31])
+        self.assertEqual(out[-1]["name"], "Plain")
+
+
 if __name__ == "__main__":
     unittest.main()

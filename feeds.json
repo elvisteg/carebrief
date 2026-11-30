@@ -475,5 +475,18 @@
     "official": true,
     "signal": true,
     "country": "United States"
+  },
+  {
+    "name": "US news by state",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "per_state": true,
+    "query": "\"{}\" (outbreak OR \"health department\" OR measles OR salmonella OR \"bird flu\") when:7d",
+    "url": "https://news.google.com/rss/search?q={query}&hl=en-US&gl=US&ceid=US:en",
+    "max_age_days": 10,
+    "signal": true,
+    "publisher": true,
+    "country": "United States",
+    "group": "US local and national news"
   }
 ]

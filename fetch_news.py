@@ -22,7 +22,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from xml.sax.saxutils import escape
 
 import feedparser
-from signals import build_events, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
+from signals import US_JURISDICTIONS, build_events, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
 try:
     from deep_translator import GoogleTranslator
 except ImportError:  # translation is optional
@@ -129,6 +129,22 @@ def translate(text, lang):
         return None
     if out:
         _cache[key] = out
+    return out
+
+
+def expand_feeds(feeds):
+    """A feed marked "per_state" has a {query} placeholder in its url and becomes one feed per US state, DC and Puerto Rico."""
+    out = []
+    for feed in feeds:
+        if not feed.get("per_state"):
+            out.append(feed)
+            continue
+        for name in US_JURISDICTIONS:
+            copy = {k: v for k, v in feed.items() if k != "per_state"}
+            copy["name"] = f"{feed['name']}: {name}"
+            copy["url"] = feed["url"].replace("{query}", urllib.parse.quote(feed["query"].format(name)))
+            copy["pause"] = 0.8  # be gentle with the news search: one request after another
+            out.append(copy)
     return out
 
 
@@ -253,7 +269,7 @@ def main():
 
     socket.setdefaulttimeout(20)
     load_translation_cache(here / ".cache" / "translations.json")
-    feeds = json.loads(Path(args.feeds).read_text())
+    feeds = expand_feeds(json.loads(Path(args.feeds).read_text()))
     now = datetime.now(timezone.utc)
 
     prev_path = here / ".cache" / "previous.json"
@@ -267,6 +283,8 @@ def main():
     for feed in feeds:
         count, ok, problem, total_entries, newest = 0, True, "", 0, None
         cutoff = now - timedelta(days=feed.get("max_age_days", MAX_AGE_DAYS))
+        if feed.get("pause"):
+            time.sleep(feed["pause"])
         try:
             status, ctype, body = fetch_feed(feed["url"])
             if status != 200:
