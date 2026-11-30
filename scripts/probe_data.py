@@ -16,22 +16,18 @@ def search(q):
     except Exception as e:
         print("   ERR", e)
 
+import urllib.parse
+def q(ds, soql):
+    st, body = get(f"https://data.cdc.gov/resource/{ds}.json?" + urllib.parse.urlencode({"$query": soql}))
+    return json.loads(body)
 for ds in ["akvg-8vrb", "xpxn-rzgz", "mtpu-urpp"]:
-    for url in [f"https://data.cdc.gov/resource/{ds}.json?$limit=2&$order=:id",
-                f"https://data.cdc.gov/api/views/{ds}.json"]:
-        print("## GET", url)
-        try:
-            st, body = get(url)
-            if "/views/" in url:
-                j = json.loads(body); print("   ", j.get("name"), "|", (j.get("description") or "")[:600].replace("\n", " "))
-                print("    cols:", [c["fieldName"] for c in j.get("columns", [])])
-            else:
-                print("  ", st, body[:1400].decode("utf8", "replace"))
-        except Exception as e:
-            print("   ERR", e)
-    for col in ["sample_collect_date", "week_end", "date_updated"]:
-        try:
-            st, body = get(f"https://data.cdc.gov/resource/{ds}.json?$select=max({col})")
-            print("   max", col, body.decode()[:120])
-        except Exception:
-            pass
+    print("## targets", ds)
+    for r in q(ds, "SELECT pcr_target, pcr_gene_target_agg, pcr_target_detect, count(*) WHERE sample_collect_date > '2026-11-01' GROUP BY pcr_target, pcr_gene_target_agg, pcr_target_detect"):
+        print("   ", r)
+    print("## states with detections since Nov 1", ds)
+    print("   ", q(ds, "SELECT state_territory, count(*) WHERE sample_collect_date > '2026-11-01' AND pcr_target_detect='yes' GROUP BY state_territory"))
+print("## atcp targets/categories")
+for r in q("atcp-73re", "SELECT pathogen_target, site_wval_category, count(*) WHERE week_end='2026-11-21' GROUP BY pathogen_target, site_wval_category"):
+    print("   ", r)
+print("## atcp weeks"); print("   ", q("atcp-73re", "SELECT week_end, count(*) WHERE week_end > '2026-10-20' GROUP BY week_end ORDER BY week_end"))
+print("## atcp source values"); print("   ", q("atcp-73re", "SELECT source, count(*) WHERE week_end='2026-11-21' GROUP BY source"))
