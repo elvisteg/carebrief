@@ -113,4 +113,4 @@ The pictures belong to the publishers. Show them small, always link to the story
 
 `data/guidance.json` holds short prevention, "if you are sick or exposed" and clinician bullets per disease, each summarised from the CDC page linked beside it. `data/state_health.json` gives the state health department link shown on state cards. The section appears on Confirmed and Corroborated threat cards, never on Unconfirmed ones. Corroborated cards say the report is not yet confirmed by an official agency.
 
-It is hidden on the live site until a reviewer signs it off: put `{"by": "Name, MD", "on": "YYYY-MM-DD"}` in a disease's `reviewed` field, or set `publish_unreviewed` to `true` to show everything. The "Probe feeds" workflow checks that every link still opens.
+It is shown with a "not yet reviewed by a clinician" label (`publish_unreviewed` is `true`). To mark a disease as reviewed, put `{"by": "Name, MD", "on": "YYYY-MM-DD"}` in a disease's `reviewed` field; set `publish_unreviewed` to `false` to hide anything unreviewed. The "Probe feeds" workflow checks that every link still opens.

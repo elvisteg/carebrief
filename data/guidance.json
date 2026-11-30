@@ -1,6 +1,6 @@
 {
- "_readme": "Guidance shown under 'What to do' on Confirmed threat cards. Every line is summarised from the linked CDC page. Set publish_unreviewed to true, or put a reviewer and date in a disease's 'reviewed' field (e.g. {\"by\": \"Name, MD\", \"on\": \"2026-12-01\"}), to show it on the live site.",
- "publish_unreviewed": false,
+ "_readme": "Guidance shown under 'What to do' on Confirmed threat cards. Every line is summarised from the linked CDC page. publish_unreviewed is on, so guidance shows with a 'not yet reviewed by a clinician' label. To mark a disease as reviewed, put a reviewer and date in a disease's 'reviewed' field (e.g. {\"by\": \"Name, MD\", \"on\": \"2026-12-01\"}), to show it on the live site.",
+ "publish_unreviewed": true,
  "updated": "2026-11-30",
  "diseases": {
   "Measles": {
