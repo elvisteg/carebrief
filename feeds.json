@@ -66,15 +66,6 @@
     "official": true
   },
   {
-    "name": "ECDC Communicable Disease Threats",
-    "category": "Alerts",
-    "kind": "Outbreak notice",
-    "fixed": true,
-    "max_age_days": 60,
-    "url": "https://www.ecdc.europa.eu/en/taxonomy/term/1505/feed",
-    "official": true
-  },
-  {
     "name": "KevinMD",
     "category": "Voices",
     "fixed": true,
