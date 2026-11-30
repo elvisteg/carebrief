@@ -398,5 +398,83 @@ class Guidance(unittest.TestCase):
         self.assertEqual(set(states), set(signals.US_JURISDICTIONS))
 
 
+class Wastewater(unittest.TestCase):
+    def test_levels_median_and_trend(self):
+        import wastewater
+        rows = []
+        for c in ["High", "Very High", "Moderate"]:
+            rows.append({"state_territory": "Ohio", "pathogen_target": "SARS-CoV-2", "site_wval_category": c, "week_end": "2026-11-21T00:00:00.000"})
+        for c in ["Low", "Low", "Moderate"]:
+            rows.append({"state_territory": "Ohio", "pathogen_target": "SARS-CoV-2", "site_wval_category": c, "week_end": "2026-11-14T00:00:00.000"})
+        rows.append({"state_territory": "Atlantis", "pathogen_target": "RSV", "site_wval_category": "High", "week_end": "2026-11-21"})
+        st, nat, wk = wastewater.summarize_levels(rows)
+        self.assertEqual(wk, "2026-11-21")
+        self.assertEqual(st["Ohio"]["COVID-19"]["level"], "High")
+        self.assertEqual(st["Ohio"]["COVID-19"]["high"], 2)
+        self.assertEqual(st["Ohio"]["COVID-19"]["trend"], "rising")
+        self.assertNotIn("Atlantis", st)
+        self.assertEqual(nat["COVID-19"]["sites"], 3)
+
+    def test_even_split_rounds_down(self):
+        import wastewater
+        self.assertEqual(wastewater._median_cat(["Low", "High"]), "Low")
+
+    def test_detections_window_and_targets(self):
+        import wastewater
+        rows = [
+            {"state_territory": "ca", "site": "1", "counties_served": "Alameda", "sample_collect_date": "2026-11-20", "pcr_target": "hmpxv clade ii", "pcr_target_detect": "yes"},
+            {"state_territory": "ca", "site": "2", "counties_served": "Kern", "sample_collect_date": "2026-11-20", "pcr_target": "nvo", "pcr_target_detect": "yes"},
+            {"state_territory": "ca", "site": "3", "counties_served": "Yolo", "sample_collect_date": "2026-11-22", "pcr_target": "hmpxv clade i", "pcr_target_detect": "no"},
+            {"state_territory": "tx", "site": "9", "counties_served": "Harris", "sample_collect_date": "2026-10-01", "pcr_target": "hmpxv clade i", "pcr_target_detect": "yes"},
+            {"state_territory": "tx", "site": "8", "counties_served": "Bexar", "sample_collect_date": "2026-11-24", "pcr_target": "hmpxv clade i", "pcr_target_detect": "yes"},
+        ]
+        st, nat = wastewater.summarize_detections("Mpox", rows)
+        self.assertEqual(st["California"]["detected_sites"], 1)   # the broad orthopox test does not count
+        self.assertEqual(st["California"]["sites"], 2)
+        self.assertEqual(st["Texas"]["detected_sites"], 1)        # the October hit is outside 21 days
+        self.assertTrue(st["Texas"].get("clade_i"))
+        self.assertEqual(nat["states_detected"], ["California", "Texas"])
+        self.assertEqual(st["Texas"]["counties"], ["Bexar"])
+
+    def test_attach_state_and_national(self):
+        import wastewater
+        ww = {"states": {"Ohio": {"Measles": {"kind": "detect"}}}, "national": {"Measles": {"kind": "detect", "x": 1}}}
+        ev = [{"country": "United States", "scope": "state", "state": "Ohio", "disease": "Measles"},
+              {"country": "United States", "scope": "national", "disease": "Measles"},
+              {"country": "Peru", "disease": "Measles"}]
+        wastewater.attach(ev, ww)
+        self.assertEqual(ev[0]["ww"], {"kind": "detect"})
+        self.assertEqual(ev[1]["ww"]["x"], 1)
+        self.assertNotIn("ww", ev[2])
+
+
+class RecallsAndLeadTime(unittest.TestCase):
+    def test_recalls_linked_to_foodborne_cards(self):
+        now = datetime(2026, 11, 30, tzinfo=timezone.utc)
+        items = [{"kind": "Recall", "title": "Company recalls cheese due to possible Listeria contamination", "summary": "", "url": "u1", "source": "FDA", "published": "2026-11-28T00:00:00+00:00"},
+                 {"kind": "Recall", "title": "Pain reliever lot withdrawn", "summary": "", "url": "u2", "source": "FDA", "published": "2026-11-28T00:00:00+00:00"},
+                 {"kind": "Recall", "title": "Old Listeria recall", "summary": "", "url": "u3", "source": "FDA", "published": "2026-08-01T00:00:00+00:00"}]
+        ev = [{"country": "United States", "disease": "Listeria"}, {"country": "United States", "disease": "Measles"}]
+        signals.attach_recalls(ev, items, now)
+        self.assertEqual([r["url"] for r in ev[0]["recalls"]], ["u1"])
+        self.assertNotIn("recalls", ev[1])
+
+    def test_lead_time_kept_across_runs(self):
+        hist = {}
+        e1 = {"id": "a", "disease": "Measles", "first_seen": "2026-11-20T00:00:00+00:00", "first_official": None, "last_seen": "x"}
+        signals.update_history([e1], hist)
+        self.assertNotIn("lead_days", e1)
+        # Next run: the earliest report fell out of the window, and an official notice appeared.
+        e2 = {"id": "a", "disease": "Measles", "first_seen": "2026-11-22T00:00:00+00:00", "first_official": "2026-11-23T12:00:00+00:00", "last_seen": "y"}
+        signals.update_history([e2], hist)
+        self.assertEqual(e2["lead_days"], 3)
+        self.assertEqual(e2["first_report"], "2026-11-20T00:00:00+00:00")
+
+    def test_no_lead_when_official_came_first(self):
+        e = {"id": "b", "disease": "Dengue", "first_seen": "2026-11-20T00:00:00+00:00", "first_official": "2026-11-20T00:00:00+00:00"}
+        signals.update_history([e], {})
+        self.assertNotIn("lead_days", e)
+
+
 if __name__ == "__main__":
     unittest.main()

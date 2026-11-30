@@ -212,6 +212,7 @@ def _make_event(disease, country, rows, now, state=""):
     recent = sum(1 for r in rows if datetime.fromisoformat(r["published"]) >= now - timedelta(hours=72))
     older = len(rows) - recent
     first = min(r["published"] for r in rows)
+    first_official = min((r["published"] for r in rows if r.get("official")), default=None)
     if not names and len(origins) < 2:
         return None  # one individual's post is not an event
     if official:
@@ -244,7 +245,7 @@ def _make_event(disease, country, rows, now, state=""):
         "disease": disease, "country": country, "state": state, "level": level, "trend": trend, "why": why,
         "states": [state] if state else (_top_states(rows) if country == "United States" else []),
         "figures": figs, "reports": len(rows), "sources": len(names) + len(origins),
-        "first_seen": first, "last_seen": rows[0]["published"],
+        "first_seen": first, "first_official": first_official, "last_seen": rows[0]["published"],
         "items": [{"title": r["title"], "url": r["url"], "source": r["source"], "official": bool(r.get("official")),
                    "published": r["published"], "language": r.get("language", ""), "original_title": r.get("original_title", "")}
                   for r in rows[:8]],
@@ -422,3 +423,42 @@ def attach_guidance(events, guidance):
     for e in events:
         e["has_guidance"] = bool(e.get("level") in ("Confirmed", "Corroborated") and e.get("disease") in shown)
     return shown
+
+
+FOODBORNE = ("Salmonella", "Listeria", "E. coli", "Hepatitis A")
+
+
+def attach_recalls(events, items, now, days=45):
+    """Link recalls that name the same germ to foodborne threat cards in the US (national and state cards)."""
+    cutoff = now - timedelta(days=days)
+    recalls = {}
+    for i in items:
+        if i.get("kind") != "Recall" or datetime.fromisoformat(i["published"]) < cutoff:
+            continue
+        d = disease_of(i["title"] + " " + (i.get("summary") or ""))
+        if d in FOODBORNE:
+            recalls.setdefault(d, []).append({"title": i["title"], "url": i["url"], "source": i["source"], "published": i["published"]})
+    for e in events:
+        if e.get("country") == "United States" and e.get("disease") in recalls:
+            e["recalls"] = sorted(recalls[e["disease"]], key=lambda r: r["published"], reverse=True)[:4]
+    return sum(len(v) for v in recalls.values())
+
+
+def update_history(events, history):
+    """Remember, across runs, when each US event was first reported and first reported by an official agency.
+
+    Adds `lead_days` to an event when news or other reports came at least a day before the first official report.
+    Returns the updated history (kept in .cache so it survives after an event drops out of the window)."""
+    for e in events:
+        h = history.setdefault(e["id"], {"disease": e["disease"], "country": e.get("country", ""), "state": e.get("state", "")})
+        h["first_report"] = min(filter(None, [h.get("first_report"), e.get("first_seen")]))
+        fo = [x for x in (h.get("first_official"), e.get("first_official")) if x]
+        if fo:
+            h["first_official"] = min(fo)
+        h["last_seen"] = e.get("last_seen", "")
+        if h.get("first_official"):
+            gap = datetime.fromisoformat(h["first_official"]) - datetime.fromisoformat(h["first_report"])
+            if gap >= timedelta(days=1):
+                e["lead_days"] = gap.days
+                e["first_report"] = h["first_report"]
+    return history

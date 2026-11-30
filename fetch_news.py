@@ -22,7 +22,9 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from xml.sax.saxutils import escape
 
 import feedparser
-from signals import US_JURISDICTIONS, apply_official_counts, attach_guidance, build_events, cluster_stories, parse_cdc_measles, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
+
+import wastewater
+from signals import US_JURISDICTIONS, apply_official_counts, attach_guidance, attach_recalls, update_history, build_events, cluster_stories, parse_cdc_measles, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
 try:
     from deep_translator import GoogleTranslator
 except ImportError:  # translation is optional
@@ -421,6 +423,43 @@ def main():
     except Exception as exc:  # the page can change or block us; the news-based figure is the fallback
         print(f"[warn] CDC measles count: {str(exc)[:100]}")
     apply_official_counts(events, counts)
+
+    # CDC wastewater data changes weekly; fetch it at most every 6 hours and keep the last good copy.
+    ww_path = here / ".cache" / "wastewater.json"
+    try:
+        ww = json.loads(ww_path.read_text())
+    except (OSError, ValueError):
+        ww = {}
+    age = now - datetime.fromisoformat(ww["fetched_at"]) if ww.get("fetched_at") else timedelta(days=99)
+    if age > timedelta(hours=6) or ww.get("errors"):
+        fresh = wastewater.fetch(lambda u: fetch_feed(u))
+        if fresh.get("states"):
+            ww = {**fresh, "fetched_at": now.isoformat()}
+            ww_path.parent.mkdir(parents=True, exist_ok=True)
+            ww_path.write_text(json.dumps(ww))
+        for err in fresh.get("errors", []):
+            print(f"[warn] wastewater {err}")
+    wastewater.attach(events, ww)
+    nat = ww.get("national", {})
+    print(f"Wastewater: week ending {ww.get('week_end', '?')}, {len(ww.get('states', {}))} states, "
+          + ", ".join(f"{k}: {v.get('level') or (str(len(v.get('states_detected', []))) + ' states detected')}" for k, v in nat.items())
+          + f"; {sum(1 for e in events if e.get('ww'))} cards carry it")
+
+    print(f"Recalls linked: {attach_recalls(events, items, now)} recalls matched to foodborne cards; "
+          f"{sum(1 for e in events if e.get('recalls'))} cards show them")
+    hist_path = here / ".cache" / "event_history.json"
+    try:
+        history = json.loads(hist_path.read_text())
+    except (OSError, ValueError):
+        history = {}
+    history = update_history(events, history)
+    try:
+        hist_path.write_text(json.dumps(history))
+    except OSError as exc:
+        print(f"[warn] event history: {exc}")
+    for e in events:
+        if e.get("lead_days"):
+            print(f"  LEAD {e['lead_days']}d before official: {e['disease']} {e.get('state') or e['country']}")
     try:
         guidance_doc = json.loads((Path(__file__).parent / "data" / "guidance.json").read_text())
         state_health = json.loads((Path(__file__).parent / "data" / "state_health.json").read_text())
@@ -470,7 +509,8 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(
         {"generated_at": now.isoformat(), "sources": sources, "items": items, "events": events,
-         "guidance": guidance, "state_health": state_health if guidance else {}, "guidance_updated": guidance_doc.get("updated", "")},
+         "guidance": guidance, "state_health": state_health if guidance else {}, "guidance_updated": guidance_doc.get("updated", ""),
+         "wastewater": {k: ww.get(k) for k in ("week_end", "fetched_at", "states", "national") if ww.get(k)}},
         ensure_ascii=False, indent=1))
     print(f"Wrote {len(items)} items to {out}")
     try:

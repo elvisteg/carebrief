@@ -120,6 +120,15 @@ body{zoom:var(--zoom,1)}
 [data-theme=dark]{--ink:#e8eaed;--muted:#aab1bb;--line:#343a43;--bg:#14171b;--card:#1c2026;--soft:#232830;--accent:#f97316;color-scheme:dark}
 [data-theme=dark] header,[data-theme=dark] nav,[data-theme=dark] footer,[data-theme=dark] .obox,[data-theme=dark] .evboard,[data-theme=dark] .tg,[data-theme=dark] .more,[data-theme=dark] .sel{background:var(--card);color:var(--ink)}
 .todo{margin-top:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg,#fff)}.todo>summary{padding:6px 12px;font-weight:700}.todo .tbody{padding:2px 12px 12px}.todo h5{margin:10px 0 4px;font:700 13px Inter,system-ui,sans-serif}.todo ul{margin:0;padding-left:18px}.todo li{margin:3px 0;font-size:14px;line-height:1.45}.todo .tlinks{margin:10px 0 0;font-size:13px}.todo .tlinks a{text-decoration:underline;margin-right:10px;display:inline-block}
+.wwbox{margin:4px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fbfbf8}
+.wwhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:6px}.wwhead b{font-size:14px}
+.wwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 16px}
+.wwrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;font-size:14px;color:inherit;text-decoration:none;border-top:1px solid var(--line)}
+.wwrow:hover .wwv{text-decoration:underline}
+.wwv{font:600 12px Inter,system-ui,sans-serif;padding:2px 8px;border-radius:999px;white-space:nowrap;background:#EDEDE8;color:#4a4a44}
+.ww-hi{background:#FBE3DA;color:#8a2c0d}.ww-mod{background:#F5EBD3;color:#7a5410}.ww-det{background:#FBE3DA;color:#8a2c0d}
+[data-theme=dark] .wwbox{background:transparent}[data-theme=dark] .wwv{background:#2b2f36;color:#d6d8dc}[data-theme=dark] .ww-hi,[data-theme=dark] .ww-det{background:#4a2418;color:#ffcbb8}[data-theme=dark] .ww-mod{background:#43361b;color:#f2d79b}
+@media (max-width:640px){.wwbox{border:0;background:transparent;padding:0}.wwgrid{grid-template-columns:1fr 1fr;column-gap:14px}}
 [data-theme=dark] .evt,[data-theme=dark] .evmini,[data-theme=dark] .howto{background:var(--soft)}
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--ink);color:#14171b}
 [data-theme=dark] .chip,[data-theme=dark] .seg{background:#2a3038;color:var(--ink)}
@@ -464,6 +473,58 @@ footer{background:transparent}
       '<p class="meta" style="margin:8px 0 0">' + (g.reviewed && g.reviewed.by ? 'Reviewed by ' + esc(g.reviewed.by) + (g.reviewed.on ? ', ' + esc(g.reviewed.on) : '') + '. ' : 'Not yet reviewed by a clinician. ') + (state.guidanceUpdated ? 'Sources checked ' + esc(state.guidanceUpdated) + '.' : '') + '</p>' +
       '</div></details>';
   }
+  var WW_ORDER = ['COVID-19', 'Influenza', 'RSV', 'Measles', 'Mpox', 'Avian influenza'];
+  var WW_LABEL = { 'COVID-19': 'COVID-19', Influenza: 'Flu A', RSV: 'RSV', Measles: 'Measles', Mpox: 'Mpox', 'Avian influenza': 'Bird flu (H5)' };
+  var ARROW = { rising: ' ↑', falling: ' ↓', steady: '' };
+  function dayFmt(d) { return d ? new Date(d.slice(0, 10) + 'T12:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' }) : ''; }
+  function wwChip(w, national) {
+    if (!w) return '<span class="wwv">No data</span>';
+    if (w.kind === 'level') {
+      var c = /High/.test(w.level) ? ' ww-hi' : w.level === 'Moderate' ? ' ww-mod' : '';
+      return '<span class="wwv' + c + '">' + esc(w.level || 'No data') + (ARROW[w.trend] || '') + '</span>';
+    }
+    var n = national ? (w.states_detected || []).length : w.detected_sites;
+    return n ? '<span class="wwv ww-det">Detected' + (national ? ' · ' + n + (n === 1 ? ' state' : ' states') : '') + '</span>' : '<span class="wwv">Not detected</span>';
+  }
+  function wwBox() {
+    var ww = state.ww; if (!ww || !ww.national) return '';
+    var st = state.usState, src = st ? (ww.states || {})[st] : ww.national;
+    if (st && !src) return '<div class="wwbox"><div class="wwhead"><b>Wastewater</b><span class="meta" style="margin:0">CDC has no recent sewage testing data for ' + esc(st) + '.</span></div></div>';
+    var through = '';
+    WW_ORDER.forEach(function (k) { var w = src[k]; if (w && (w.through || w.week_end) > through) through = w.through || w.week_end; });
+    return '<div class="wwbox"><div class="wwhead"><b>Wastewater ' + (st ? 'in ' + esc(st) : 'nationally') + '</b>' +
+      '<span class="meta" style="margin:0">CDC sewage testing' + (through ? ', data through ' + dayFmt(through) : '') + '. A community signal that can show spread before people see a doctor, not your personal risk.</span></div>' +
+      '<div class="wwgrid">' + WW_ORDER.map(function (k) {
+        var w = src[k], url = w ? w.url : 'https://www.cdc.gov/wastewater/index.html';
+        var tip = w ? wwSentence(k, w, !st) : 'No data';
+        return '<a class="wwrow" href="' + esc(safeUrl(url)) + '" target="_blank" rel="noopener" title="' + esc(tip) + '"><span>' + esc(WW_LABEL[k]) + '</span>' + wwChip(w, !st) + '</a>';
+      }).join('') + '</div></div>';
+  }
+  function wwSentence(name, w, national) {
+    if (w.kind === 'level') {
+      return (name === 'Influenza' ? 'Influenza A' : name) + ' activity is ' + (w.level || 'unknown').toLowerCase() + (w.trend ? ' and ' + w.trend : '') + ': ' + w.high + ' of ' + w.sites + ' sites High or Very High, week ending ' + dayFmt(w.week_end) + '.';
+    }
+    var span = 'in the 3 weeks to ' + dayFmt(w.through);
+    var s;
+    if (national) {
+      var n = (w.states_detected || []).length;
+      s = n ? 'Detected at ' + w.detected_sites + ' of ' + w.sites + ' sites in ' + n + (n === 1 ? ' state' : ' states') + ' ' + span + ': ' + w.states_detected.slice(0, 8).join(', ') + (n > 8 ? ' and more' : '') + '.' : 'Not detected at any of ' + w.sites + ' sites ' + span + '.';
+      if (w.clade_i_states) s += ' Clade I found in ' + w.clade_i_states.join(', ') + '.';
+    } else {
+      s = w.detected_sites ? 'Detected at ' + w.detected_sites + ' of ' + w.sites + ' sites ' + span + ', most recently ' + dayFmt(w.last_detect) + (w.counties && w.counties.length ? ' (' + w.counties.join(', ') + ')' : '') + '.' : 'Not detected at any of ' + w.sites + ' sites ' + span + '.';
+      if (w.clade_i) s += ' Includes clade I.';
+    }
+    return s + (w.note ? ' ' + w.note : '');
+  }
+  function extraLines(e) {
+    var out = '';
+    if (e.ww) out += '<p class="meta" style="margin:4px 0 0"><b>Wastewater (CDC):</b> ' + esc(wwSentence(e.disease, e.ww, e.scope !== 'state')) + ' <a href="' + esc(safeUrl(e.ww.url)) + '" target="_blank" rel="noopener">CDC data</a></p>';
+    if (e.lead_days) out += '<p class="meta" style="margin:4px 0 0"><b>Early warning:</b> the first reports came ' + e.lead_days + (e.lead_days === 1 ? ' day' : ' days') + ' before the first official notice (' + dayFmt(e.first_report) + ' vs ' + dayFmt(e.first_official) + ').</p>';
+    if (e.recalls && e.recalls.length) out += '<p class="meta" style="margin:4px 0 0"><b>Related recalls:</b> ' + e.recalls.map(function (r) {
+      return '<a href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.title) + '</a> (' + esc(r.source) + ', ' + ago(r.published) + ')';
+    }).join(' · ') + '</p>';
+    return out;
+  }
   function renderEvents() {
     var q = state.q.trim().toLowerCase();
     var all = (state.events || []).filter(function (e) { return inScope(e) && (!q || (e.disease + ' ' + e.country + ' ' + (e.states || []).join(' ')).toLowerCase().indexOf(q) !== -1); });
@@ -508,7 +569,7 @@ footer{background:transparent}
           '<p class="meta" style="margin:8px 0 0">' + esc(e.why) + '</p>' +
           (e.figures ? '<p class="meta" style="margin:4px 0 0"><b>Figures reported:</b> ' + [e.figures.deaths ? e.figures.deaths.toLocaleString() + ' deaths' : '', e.figures.cases ? e.figures.cases.toLocaleString() + ' cases' : ''].filter(Boolean).join(', ') + ' (' + (e.figures.url ? '<a href="' + esc(safeUrl(e.figures.url)) + '" target="_blank" rel="noopener">' + esc(e.figures.source) + '</a>' : esc(e.figures.source)) + (e.figures.as_of ? ', as of ' + esc(new Date(e.figures.as_of + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) : '') + (e.figures.official ? '' : ', unverified') + ')</p>' : '') +
           '<p class="meta" style="margin:4px 0 0">' + e.reports + (e.reports === 1 ? ' report' : ' reports') + ' · ' + e.sources + (e.sources === 1 ? ' source' : ' sources') + ' · updated ' + ago(e.last_seen) + '</p>' +
-          (e.related ? '<p class="meta" style="margin:6px 0 0"><b>Related official notice:</b> <a href="' + esc(safeUrl(e.related.url)) + '" target="_blank" rel="noopener">' + esc(e.related.title) + '</a> (' + esc(e.related.source) + ')</p>' : '') +
+          extraLines(e) + (e.related ? '<p class="meta" style="margin:6px 0 0"><b>Related official notice:</b> <a href="' + esc(safeUrl(e.related.url)) + '" target="_blank" rel="noopener">' + esc(e.related.title) + '</a> (' + esc(e.related.source) + ')</p>' : '') +
           '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-share="' + esc(e.id) + '">Share</button><button class="chip" data-watch="' + esc(e.disease) + '" aria-pressed="' + state.watch.some(function (w) { return w.toLowerCase() === e.disease.toLowerCase(); }) + '">★ Follow ' + esc(e.disease) + '</button></div>' +
           guideHtml(e) + '<details' + (e.id === state.focus ? ' open' : '') + '><summary>See the reports</summary>' + e.items.map(function (r) {
             return '<a class="evrep" href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.title) +
@@ -574,7 +635,7 @@ footer{background:transparent}
     el.hidden = false;
     el.innerHTML = '<div class="ohead"><h2 style="margin:0;font:600 22px Newsreader,Georgia,serif">US Threat watch</h2>' +
       (mine.length ? '<button class="chip" data-us="1">See all ' + mine.length + (mine.length === 1 ? ' event' : ' events') + '</button>' : '') + '</div>' +
-      '<div class="evfilters" style="margin:8px 0 6px"><label class="sr" for="us-state">US state or territory</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' +
+      '<div class="evfilters" style="margin:8px 0 6px"><label class="sr" for="us-state">US state or territory</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' + wwBox() +
       '<p class="meta strip-intro" style="margin:0 0 10px">Outbreaks and safety signals reported in the United States, from agencies, news and blogs, grouped by event. Labels show how well supported a report is, not how risky it is for you.' +
       (newCount ? ' <b>' + newCount + (newCount === 1 ? ' event' : ' events') + ' updated since your last visit.</b>' : '') + '</p>' +
       (order.length ? '<div class="stripgrid">' + order.slice(0, 3).map(function (e) {
@@ -876,7 +937,7 @@ footer{background:transparent}
       var vis = load('sanivius.visit') || {}, nowMs = Date.now();
       if (!vis.touch || nowMs - vis.touch > 30 * 60 * 1000) vis = { since: vis.touch || 0, touch: nowMs }; else vis.touch = nowMs;
       save('sanivius.visit', vis); state.since = vis.since || 0;
-      state.events = d.events || []; state.guidance = d.guidance || {}; state.stateHealth = d.state_health || {}; state.guidanceUpdated = d.guidance_updated || ''; state.items = d.items || []; state.sources = d.sources || [];
+      state.events = d.events || []; state.ww = d.wastewater || null; state.guidance = d.guidance || {}; state.stateHealth = d.state_health || {}; state.guidanceUpdated = d.guidance_updated || ''; state.items = d.items || []; state.sources = d.sources || [];
       var live = state.sources.filter(function (s) { return s.ok; }).length;
       $('updated').textContent = 'Updated ' + new Date(d.generated_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '';
       renderSide(); renderWatch(); renderMain(); applyHash();
