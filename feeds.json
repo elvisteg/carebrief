@@ -159,7 +159,7 @@
     "country": "Argentina"
   },
   {
-    "name": "Le Monde Sant\u00e9",
+    "name": "Le Monde Santé",
     "category": "Alerts",
     "kind": "Early signal",
     "fixed": true,
@@ -170,7 +170,7 @@
     "country": "France"
   },
   {
-    "name": "\u00c4rzteblatt",
+    "name": "Ärzteblatt",
     "category": "Alerts",
     "kind": "Early signal",
     "fixed": true,
@@ -540,5 +540,89 @@
     "country": "United States",
     "max_age_days": 30,
     "url": "https://www.dhs.wisconsin.gov/news/rss.xml"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Scam and fraud",
+    "fixed": true,
+    "max_age_days": 14,
+    "name": "FTC Consumer Alerts",
+    "url": "https://consumer.ftc.gov/blog/gd-rss.xml",
+    "official": true,
+    "country": "United States"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Scam and fraud",
+    "fixed": true,
+    "max_age_days": 14,
+    "name": "FTC Consumer Protection",
+    "url": "https://www.ftc.gov/feeds/press-release-consumer-protection.xml",
+    "official": true,
+    "country": "United States"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Scam and fraud",
+    "fixed": true,
+    "max_age_days": 14,
+    "name": "US Justice Department",
+    "url": "https://www.justice.gov/news/rss?type=press_release&m=1",
+    "official": true,
+    "country": "United States"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Scam and fraud",
+    "fixed": true,
+    "max_age_days": 14,
+    "name": "FBI",
+    "url": "https://www.fbi.gov/feeds/national-press-releases/rss.xml",
+    "official": true,
+    "country": "United States"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Scam and fraud",
+    "fixed": true,
+    "max_age_days": 14,
+    "name": "US news: Medicare and insurance fraud",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%22Medicare+scam%22+OR+%22Medicaid+scam%22+OR+%22Medicare+fraud%22+OR+%22health+insurance+scam%22+OR+%22insurance+fraud%22+health+when%3A7d",
+    "publisher": true,
+    "group": "US local and national news",
+    "pause": 0.8
+  },
+  {
+    "category": "Alerts",
+    "kind": "Scam and fraud",
+    "fixed": true,
+    "max_age_days": 14,
+    "name": "US news: health care fraud cases",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%22health+care+fraud%22+%28charged+OR+sentenced+OR+indicted+OR+pleaded%29+when%3A7d",
+    "publisher": true,
+    "group": "US local and national news",
+    "pause": 0.8
+  },
+  {
+    "category": "Alerts",
+    "kind": "Scam and fraud",
+    "fixed": true,
+    "max_age_days": 14,
+    "name": "US news: counterfeit medicines",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28counterfeit+OR+fake%29+%28Ozempic+OR+semaglutide+OR+medication+OR+medicine+OR+pills%29+warning+when%3A7d",
+    "publisher": true,
+    "group": "US local and national news",
+    "pause": 0.8
+  },
+  {
+    "category": "Alerts",
+    "kind": "Scam and fraud",
+    "fixed": true,
+    "max_age_days": 14,
+    "name": "US news: food fraud",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%22food+fraud%22+OR+%22counterfeit+food%22+OR+%22food+scam%22+when%3A14d",
+    "publisher": true,
+    "group": "US local and national news",
+    "pause": 0.8
   }
 ]

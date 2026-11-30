@@ -467,3 +467,30 @@ def update_history(events, history):
                 e["lead_days"] = gap.days
                 e["first_report"] = h["first_report"]
     return history
+
+
+# Health, insurance, medical and food scams and fraud.
+SCAM_WORD_RE = re.compile(r"\b(scam\w*|fraud\w*|counterfeit|fake|bogus|kickbacks?|false claims act|deceptive|impersonat\w+|phishing|"
+                          r"illegal online pharmac\w+|tainted|adulterated|unapproved|price[- ]gouging|ponzi|identity theft)\b", re.I)
+SCAM_TOPICS = [
+    ("Food", re.compile(r"\b(food|honey|olive oil|seafood|meat|grocer\w*|restaurant|baby formula|infant formula|spices?)\b", re.I)),
+    ("Drugs and supplements", re.compile(r"\b(drugs?|medications?|medicines?|pharmac\w+|prescriptions?|pills?|ozempic|wegovy|semaglutide|tirzepatide|glp-1|"
+                                         r"opioids?|fentanyl|oxycodone|supplements?|vitamins?|weight[- ]loss)\b", re.I)),
+    ("Insurance and Medicare", re.compile(r"\b(insur\w+|medicare|medicaid|affordable care act|obamacare|aca|health insurance marketplace|health plans?|tricare|"
+                                          r"medigap|open enrollment)\b", re.I)),
+    ("Medical care", re.compile(r"\b(health ?care|medical|hospitals?|clinics?|doctors?|physicians?|nurses?|patients?|dental|dentists?|telehealth|"
+                                r"telemedicine|lab tests?|genetic tests?|hospice|home health|nursing homes?|durable medical|ambulance|"
+                                r"cancer|diabetes|covid|vaccines?|hhs|cdc|fda)\b", re.I)),
+]
+NOT_SCAM_RE = re.compile(r"\b(fake (?:news|food delivery)|shooting|murder|homicide)\b", re.I)
+
+
+def scam_topic(text):
+    """'Food', 'Drugs and supplements', 'Insurance and Medicare' or 'Medical care' when the text is about a health-related
+    scam or fraud, otherwise ''."""
+    if not SCAM_WORD_RE.search(text) or NOT_SCAM_RE.search(text):
+        return ""
+    for name, rx in SCAM_TOPICS:
+        if rx.search(text):
+            return name
+    return ""

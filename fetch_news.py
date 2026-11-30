@@ -24,7 +24,7 @@ from xml.sax.saxutils import escape
 import feedparser
 
 import wastewater
-from signals import US_JURISDICTIONS, apply_official_counts, attach_guidance, attach_recalls, update_history, build_events, cluster_stories, parse_cdc_measles, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
+from signals import US_JURISDICTIONS, scam_topic, apply_official_counts, attach_guidance, attach_recalls, update_history, build_events, cluster_stories, parse_cdc_measles, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
 try:
     from deep_translator import GoogleTranslator
 except ImportError:  # translation is optional
@@ -353,6 +353,11 @@ def main():
                     continue  # research, policy and conference items are not early signals
                 if feed.get("signal") and not SIGNAL_RE.search(title + " " + (summary if lang == "en" else "")):
                     continue  # blog posts only count when they sound like a health or safety signal
+                topic = ""
+                if feed.get("kind") == "Scam and fraud":
+                    topic = scam_topic(title + " " + summary)
+                    if not topic:
+                        continue  # agency feeds cover every kind of crime; keep health, insurance, drug and food scams
                 if lang != "en":
                     summary = clean(translate(summary[:300], lang) or "")
                 ukey, tkey = canonical(url), title_key(title)
@@ -370,6 +375,7 @@ def main():
                     "origin": hashlib.sha1((e.get("author") or urlsplit(url).netloc or "").encode()).hexdigest()[:8] if feed.get("social") else "",
                     "category": feed["category"] if feed.get("fixed") else classify(title, feed["category"]),
                     "kind": feed.get("kind", ""),
+                    "topic": topic,
                     "country": feed.get("country", ""),
                     "official": bool(feed.get("official")),
                     "published": when.isoformat(),

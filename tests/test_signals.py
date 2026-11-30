@@ -490,5 +490,24 @@ class RecallsAndLeadTime(unittest.TestCase):
         self.assertNotIn("lead_days", e2)
 
 
+class Scams(unittest.TestCase):
+    def test_topics(self):
+        cases = {
+            "Woman sentenced in Medicare fraud scheme": "Insurance and Medicare",
+            "Warning on counterfeit Ozempic sold online": "Drugs and supplements",
+            "Police bust food fraud ring selling fake olive oil": "Food",
+            "Clinic owner charged in health care fraud kickback scheme": "Medical care",
+            "Scammers pretend to be your health insurance company": "Insurance and Medicare",
+        }
+        for text, topic in cases.items():
+            self.assertEqual(signals.scam_topic(text), topic, text)
+
+    def test_unrelated_crime_and_scams_are_dropped(self):
+        for text in ["Florida businessman sentenced for tax evasion", "How to avoid charity scams on Giving Tuesday",
+                     "Facebook Marketplace scam targets shoppers", "Fake food delivery ruse before deadly shooting",
+                     "Hospital opens new cancer wing"]:
+            self.assertEqual(signals.scam_topic(text), "", text)
+
+
 if __name__ == "__main__":
     unittest.main()
