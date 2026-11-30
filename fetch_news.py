@@ -445,6 +445,10 @@ def main():
           + ", ".join(f"{k}: {v.get('level') or (str(len(v.get('states_detected', []))) + ' states detected')}" for k, v in nat.items())
           + f"; {sum(1 for e in events if e.get('ww'))} cards carry it")
 
+    print("WWJSON " + json.dumps({k: ww.get(k) for k in ("week_end", "national", "states")}))
+    for e in events:
+        if e.get("recalls"):
+            print(f"  RECALLS on {e['disease']} {e.get('state') or e['country']}: " + " | ".join(r["title"][:80] for r in e["recalls"]))
     print(f"Recalls linked: {attach_recalls(events, items, now)} recalls matched to foodborne cards; "
           f"{sum(1 for e in events if e.get('recalls'))} cards show them")
     hist_path = here / ".cache" / "event_history.json"

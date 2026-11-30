@@ -475,6 +475,20 @@ class RecallsAndLeadTime(unittest.TestCase):
         signals.update_history([e], {})
         self.assertNotIn("lead_days", e)
 
+    def test_no_lead_for_events_already_official_when_first_seen(self):
+        hist = {}
+        e = {"id": "c", "disease": "Measles", "first_seen": "2026-11-01T00:00:00+00:00", "first_official": "2026-11-10T00:00:00+00:00"}
+        signals.update_history([e], hist)
+        self.assertNotIn("lead_days", e)
+
+    def test_no_lead_for_seasonal_viruses(self):
+        hist = {}
+        e1 = {"id": "d", "disease": "COVID-19", "first_seen": "2026-11-01T00:00:00+00:00", "first_official": None}
+        signals.update_history([e1], hist)
+        e2 = {"id": "d", "disease": "COVID-19", "first_seen": "2026-11-01T00:00:00+00:00", "first_official": "2026-11-10T00:00:00+00:00"}
+        signals.update_history([e2], hist)
+        self.assertNotIn("lead_days", e2)
+
 
 if __name__ == "__main__":
     unittest.main()

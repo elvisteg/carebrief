@@ -425,6 +425,7 @@ def attach_guidance(events, guidance):
     return shown
 
 
+SEASONAL = ("COVID-19", "Influenza", "RSV")
 FOODBORNE = ("Salmonella", "Listeria", "E. coli", "Hepatitis A")
 
 
@@ -450,13 +451,17 @@ def update_history(events, history):
     Adds `lead_days` to an event when news or other reports came at least a day before the first official report.
     Returns the updated history (kept in .cache so it survives after an event drops out of the window)."""
     for e in events:
-        h = history.setdefault(e["id"], {"disease": e["disease"], "country": e.get("country", ""), "state": e.get("state", "")})
+        if e["id"] not in history:
+            # Only events we first saw before any agency reported them can earn a lead time.
+            history[e["id"]] = {"disease": e["disease"], "country": e.get("country", ""), "state": e.get("state", ""),
+                                "seen_before_official": not e.get("first_official")}
+        h = history[e["id"]]
         h["first_report"] = min(filter(None, [h.get("first_report"), e.get("first_seen")]))
         fo = [x for x in (h.get("first_official"), e.get("first_official")) if x]
         if fo:
             h["first_official"] = min(fo)
         h["last_seen"] = e.get("last_seen", "")
-        if h.get("first_official"):
+        if h.get("first_official") and h.get("seen_before_official") and e["disease"] not in SEASONAL:
             gap = datetime.fromisoformat(h["first_official"]) - datetime.fromisoformat(h["first_report"])
             if gap >= timedelta(days=1):
                 e["lead_days"] = gap.days
