@@ -20,6 +20,10 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from xml.sax.saxutils import escape
 
 import feedparser
+try:
+    from deep_translator import GoogleTranslator
+except ImportError:  # translation is optional
+    GoogleTranslator = None
 
 USER_AGENT = "SaniviusBot/1.0 (news aggregator; links back to publishers)"
 MAX_PER_FEED = 15
@@ -59,6 +63,51 @@ def find_country(title, summary, source):
     if US_RE.search(title):
         return "United States"
     return ""
+
+
+SIGNAL_RE = re.compile(r"\b(outbreaks?|epidemics?|clusters?|mystery (illness|disease)|unknown (illness|disease)|poisoning|poisoned|contaminat\w*|recall\w*|adverse|side effects?|toxic|deaths?|died|sickened|hospitali[sz]ed|infections?|virus|bird flu|h5n1|measles|cholera|dengue|ebola|marburg|mpox|nipah|polio|salmonella|listeria|e\. coli|shortage|counterfeit|fake (drug|medicine)s?|warning|warns|alert)\b", re.I)
+TRANSLATE_BUDGET = 200   # new translations per run
+LANG_NAMES = {"es": "Spanish", "pt": "Portuguese", "fr": "French", "de": "German", "ar": "Arabic", "zh": "Chinese", "ja": "Japanese",
+              "hi": "Hindi", "id": "Indonesian", "it": "Italian", "ru": "Russian", "tr": "Turkish", "ko": "Korean", "sw": "Swahili"}
+_cache, _cache_path, _new = {}, None, [0]
+
+
+def load_translation_cache(path):
+    global _cache, _cache_path
+    _cache_path = Path(path)
+    try:
+        _cache = json.loads(_cache_path.read_text())
+    except Exception:
+        _cache = {}
+
+
+def save_translation_cache():
+    if _cache_path is None:
+        return
+    _cache_path.parent.mkdir(parents=True, exist_ok=True)
+    # keep the cache from growing forever
+    items = list(_cache.items())[-3000:]
+    _cache_path.write_text(json.dumps(dict(items), ensure_ascii=False))
+
+
+def translate(text, lang):
+    """Machine-translate to English. Returns None when it cannot."""
+    if not text or lang == "en":
+        return text
+    key = lang + "|" + text
+    if key in _cache:
+        return _cache[key]
+    if GoogleTranslator is None or _new[0] >= TRANSLATE_BUDGET:
+        return None
+    try:
+        out = GoogleTranslator(source=lang, target="en").translate(text[:480])
+        _new[0] += 1
+    except Exception as exc:
+        print(f"[warn] translate ({lang}): {exc}")
+        return None
+    if out:
+        _cache[key] = out
+    return out
 
 
 def classify(title, default):
@@ -167,6 +216,7 @@ def main():
     args = ap.parse_args()
 
     socket.setdefaulttimeout(20)
+    load_translation_cache(here / ".cache" / "translations.json")
     feeds = json.loads(Path(args.feeds).read_text())
     now = datetime.now(timezone.utc)
 
@@ -188,6 +238,17 @@ def main():
                 when = published_of(e) or now
                 if when < cutoff or when > now + timedelta(hours=1):
                     continue
+                lang = feed.get("lang", "en")
+                original, summary = "", clean(e.get("summary") or e.get("description"))
+                if lang != "en":
+                    english = translate(title, lang)
+                    if not english:
+                        continue  # cannot show it to English readers
+                    original, title = title, clean(english, 200)
+                if feed.get("signal") and not SIGNAL_RE.search(title + " " + (summary if lang == "en" else "")):
+                    continue  # blog posts only count when they sound like a health or safety signal
+                if lang != "en":
+                    summary = clean(translate(summary[:300], lang) or "")
                 ukey, tkey = canonical(url), title_key(title)
                 if ukey in seen_urls or tkey in seen_titles:
                     continue
@@ -200,10 +261,13 @@ def main():
                     "source": feed["name"],
                     "category": feed["category"] if feed.get("fixed") else classify(title, feed["category"]),
                     "kind": feed.get("kind", ""),
-                    "country": "",
+                    "country": feed.get("country", ""),
                     "published": when.isoformat(),
-                    "summary": clean(e.get("summary") or e.get("description")),
+                    "summary": summary,
                     "image": image_of(e),
+                    "lang": lang if lang != "en" else "",
+                    "language": LANG_NAMES.get(lang, lang) if lang != "en" else "",
+                    "original_title": original,
                 })
                 count += 1
         except Exception as exc:  # one bad feed must not stop the run
@@ -212,13 +276,14 @@ def main():
         sources.append({"name": feed["name"], "category": feed["category"], "count": count, "ok": ok})
         print(f"{feed['name']}: {count} items")
 
+    save_translation_cache()
     for i in items:
         i["image"] = https(i["image"])
         if i["category"] != "Alerts" and OUTBREAK_RE.search(i["title"]):
             i["category"], i["kind"] = "Alerts", "Outbreak notice"
         if i["category"] == "Alerts" and not i["kind"]:
             i["kind"] = "Recall news"
-        if i["kind"] == "Outbreak notice":
+        if i["kind"] in ("Outbreak notice", "Early signal") and not i["country"]:
             i["country"] = find_country(i["title"], i["summary"], i["source"])
     items.sort(key=lambda i: i["published"], reverse=True)
     alerts = [i for i in items if i["category"] == "Alerts"][:60]

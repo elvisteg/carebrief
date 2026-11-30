@@ -73,6 +73,7 @@ h2.label{margin:0 0 4px;font-size:14px;font-weight:600;text-transform:uppercase;
 .ohead h3{margin:0;font:600 22px Newsreader,Georgia,serif}
 .orow{display:block;padding:12px 0;border-top:1px solid var(--line)}
 .ctry{display:inline-block;margin:0 8px 0 0;padding:1px 8px;border-radius:999px;background:#eef2ee;font:600 12px Inter,system-ui,sans-serif;vertical-align:2px}
+.ctry.tr{background:#f3ece0}
 .ctry.intl{background:#e6eef8}
 .orow b{display:block;font:600 17px/1.3 Newsreader,Georgia,serif}
 #alert-note{margin-bottom:-22px!important}
@@ -255,7 +256,9 @@ h1,h3,p,b{overflow-wrap:anywhere}
     if (!i.country) return '';
     return i.country === 'United States' ? 'United States' : i.country + ' · International';
   }
-  function isOutbreak(i) { return i.category === 'Alerts' && (i.kind === 'Outbreak notice' || OUTBREAK_RE.test(i.title)); }
+  function isSignal(i) { return i.category === 'Alerts' && i.kind === 'Early signal'; }
+  function isOutbreak(i) { return i.category === 'Alerts' && !isSignal(i) && (i.kind === 'Outbreak notice' || OUTBREAK_RE.test(i.title)); }
+  function tr(i) { return i.language ? 'Translated from ' + i.language : ''; }
   function renderKinds() {
     var on = state.cat === 'Alerts';
     $('alert-note').hidden = !on;
@@ -287,6 +290,8 @@ h1,h3,p,b{overflow-wrap:anywhere}
     return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind || 'Alert') + '</span>' + (i.country ? '<span class="abadge">' + esc(where(i)) + '</span>' : '') + '<span>' +
       esc(i.source) + ' · ' + esc(when) + ' · ' + ago(i.published) + '</span></div>' +
       '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
+      (i.original_title ? '<div class="meta" lang="' + esc(i.lang) + '">' + esc(tr(i)) + ' (machine translation). Original: ' + esc(i.original_title) + '</div>' : '') +
+      (isSignal(i) ? '<div class="meta"><b>Unverified.</b> Not confirmed by an official agency.</div>' : '') +
       (i.summary ? '<p>' + esc(i.summary) + '</p>' : '') + note(i) +
       '<div><a class="olink" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">View the original notice</a></div></article>';
   }
@@ -295,25 +300,29 @@ h1,h3,p,b{overflow-wrap:anywhere}
     $('grid').className = 'alist';
     var sectioned = !state.kind;
     var outs = sectioned ? list.filter(isOutbreak) : [];
-    var rest = sectioned ? list.filter(function (i) { return !isOutbreak(i); }) : list;
-    var panel = '';
-    if (outs.length) {
-      panel = '<section class="obox" aria-label="Medical outbreaks"><div class="ohead"><h3>Medical outbreaks</h3><span class="meta" style="margin:0">' +
-        outs.length + (outs.length === 1 ? ' notice' : ' notices') + '</span></div>' +
-        '<p class="meta" style="margin:4px 0 6px">Includes notices from around the world, with the country shown. Listed as published by health agencies. If you have symptoms or may have been exposed, contact a healthcare provider or your local health department.</p>' +
-        outs.slice(0, 4).map(function (i) {
-          var d = new Date(i.published).toLocaleDateString([], { month: 'short', day: 'numeric' });
-          var w = where(i);
-          return '<a class="orow" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener"><b>' + (w ? '<span class="ctry' + (i.country === 'United States' ? '' : ' intl') + '">' + esc(w) + '</span>' : '') + esc(i.title) + '</b><span class="meta">' +
+    var sigs = sectioned ? list.filter(isSignal) : [];
+    var rest = sectioned ? list.filter(function (i) { return !isOutbreak(i) && !isSignal(i); }) : list;
+    function box(label, count, intro, rows, kind) {
+      return '<section class="obox" aria-label="' + label + '"><div class="ohead"><h3>' + label + '</h3><span class="meta" style="margin:0">' +
+        count + (count === 1 ? ' notice' : ' notices') + '</span></div>' +
+        '<p class="meta" style="margin:4px 0 6px">' + intro + '</p>' +
+        rows.slice(0, 4).map(function (i) {
+          var d = new Date(i.published).toLocaleDateString([], { month: 'short', day: 'numeric' }), w = where(i);
+          return '<a class="orow" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener"><b>' +
+            (w ? '<span class="ctry' + (i.country === 'United States' ? '' : ' intl') + '">' + esc(w) + '</span>' : '') +
+            (i.language ? '<span class="ctry tr">' + esc(tr(i)) + '</span>' : '') + esc(i.title) + '</b><span class="meta">' +
             esc(i.source) + ' · ' + esc(d) + ' · ' + ago(i.published) + '</span></a>';
         }).join('') +
-        (outs.length > 4 ? '<button class="chip" data-kind="Outbreaks" style="margin-top:8px">See all ' + outs.length + ' outbreak notices</button>' : '') +
+        (rows.length > 4 ? '<button class="chip" data-kind="' + kind + '" style="margin-top:8px">See all ' + rows.length + ' notices</button>' : '') +
         '</section>';
     }
+    var panel = '';
+    if (outs.length) panel += box('Medical outbreaks', outs.length, 'Includes notices from around the world, with the country shown. Listed as published by health agencies. If you have symptoms or may have been exposed, contact a healthcare provider or your local health department.', outs, 'Outbreaks');
+    if (sigs.length) panel += box('Early signals', sigs.length, '<b>Unverified.</b> Posts from blogs and local media that mention a possible outbreak or safety problem, sometimes before an official notice. Non-English posts are machine-translated. Treat them as leads and check official sources.', sigs, 'Early signal');
     $('lead').innerHTML = panel;
-    $('latest-title').textContent = state.kind === 'Outbreaks' ? 'Medical outbreaks' : (outs.length ? 'Recalls and safety notices' : 'Latest alerts');
+    $('latest-title').textContent = state.kind === 'Outbreaks' ? 'Medical outbreaks' : state.kind === 'Early signal' ? 'Early signals' : (outs.length || sigs.length ? 'Recalls and safety notices' : 'Latest alerts');
     if (!rest.length) {
-      $('grid').innerHTML = outs.length ? '<div class="empty">No recalls or safety notices right now.</div>' : '<div class="empty">No alerts match. Try another search or kind.</div>';
+      $('grid').innerHTML = (outs.length || sigs.length) ? '<div class="empty">No recalls or safety notices right now.</div>' : '<div class="empty">No alerts match. Try another search or kind.</div>';
       $('more').hidden = true; return;
     }
     var html = '', last = '';

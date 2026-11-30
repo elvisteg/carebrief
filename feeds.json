@@ -131,5 +131,114 @@
     "fixed": true,
     "max_age_days": 14,
     "url": "https://theincidentaleconomist.com/feed/"
+  },
+  {
+    "name": "Avian Flu Diary (blog)",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "fixed": true,
+    "signal": true,
+    "max_age_days": 10,
+    "url": "https://afludiary.blogspot.com/feeds/posts/default"
+  },
+  {
+    "name": "BNO News",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "fixed": true,
+    "signal": true,
+    "max_age_days": 10,
+    "url": "https://bnonews.com/index.php/feed/"
+  },
+  {
+    "name": "Outbreak News Today",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "fixed": true,
+    "signal": true,
+    "max_age_days": 10,
+    "url": "https://outbreaknewstoday.com/feed/"
+  },
+  {
+    "name": "ProMED",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "fixed": true,
+    "signal": true,
+    "max_age_days": 10,
+    "url": "https://promedmail.org/feed/"
+  },
+  {
+    "name": "Health Policy Watch (Geneva)",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "fixed": true,
+    "signal": true,
+    "max_age_days": 10,
+    "url": "https://healthpolicy-watch.news/feed/"
+  },
+  {
+    "name": "Health-e News",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "fixed": true,
+    "signal": true,
+    "max_age_days": 10,
+    "url": "https://health-e.org.za/feed/",
+    "country": "South Africa"
+  },
+  {
+    "name": "The Hindu Health",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "fixed": true,
+    "signal": true,
+    "max_age_days": 10,
+    "url": "https://www.thehindu.com/sci-tech/health/feeder/default.rss",
+    "country": "India"
+  },
+  {
+    "name": "Infobae Salud",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "fixed": true,
+    "signal": true,
+    "max_age_days": 10,
+    "url": "https://www.infobae.com/arc/outboundfeeds/rss/category/salud/",
+    "lang": "es",
+    "country": "Argentina"
+  },
+  {
+    "name": "G1 Ciência e Saúde",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "fixed": true,
+    "signal": true,
+    "max_age_days": 10,
+    "url": "https://g1.globo.com/rss/g1/ciencia-e-saude/",
+    "lang": "pt",
+    "country": "Brazil"
+  },
+  {
+    "name": "Le Monde Santé",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "fixed": true,
+    "signal": true,
+    "max_age_days": 10,
+    "url": "https://www.lemonde.fr/sante/rss_full.xml",
+    "lang": "fr",
+    "country": "France"
+  },
+  {
+    "name": "Ärzteblatt",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "fixed": true,
+    "signal": true,
+    "max_age_days": 10,
+    "url": "https://www.aerzteblatt.de/rss/news.asp",
+    "lang": "de",
+    "country": "Germany"
   }
 ]
