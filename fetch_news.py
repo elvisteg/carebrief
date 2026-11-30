@@ -20,6 +20,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from xml.sax.saxutils import escape
 
 import feedparser
+from signals import build_events, find_countries
 try:
     from deep_translator import GoogleTranslator
 except ImportError:  # translation is optional
@@ -45,24 +46,7 @@ CATEGORY_RULES = [
 RULES = [(name, re.compile(rx, re.I)) for name, rx in CATEGORY_RULES]
 
 
-COUNTRIES = ["Afghanistan","Algeria","Angola","Argentina","Australia","Bangladesh","Bolivia","Brazil","Burundi","Cambodia","Cameroon","Canada","Chad","Chile","China","Colombia","Congo","Democratic Republic of the Congo","Cuba","Ecuador","Egypt","Ethiopia","France","Germany","Ghana","Guinea","Haiti","Honduras","India","Indonesia","Iran","Iraq","Italy","Japan","Kenya","Laos","Lebanon","Liberia","Madagascar","Malawi","Malaysia","Mali","Mexico","Mozambique","Myanmar","Nepal","Nigeria","Pakistan","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Romania","Russia","Rwanda","Saudi Arabia","Senegal","Sierra Leone","Singapore","Somalia","South Africa","South Sudan","Spain","Sri Lanka","Sudan","Syria","Tanzania","Thailand","Uganda","Ukraine","United Kingdom","Vietnam","Yemen","Zambia","Zimbabwe","Gaza","Cote d'Ivoire","Cabo Verde","Dominican Republic","Guatemala","Venezuela","Turkey","Netherlands","Portugal","Greece","Bulgaria"]
-COUNTRY_RE = re.compile(r"\b(" + "|".join(sorted(map(re.escape, COUNTRIES), key=len, reverse=True)) + r")\b")
-US_RE = re.compile(r"\b(United States|U\.S\.|US|CDC|HHS|state health department)\b|\b(Texas|California|Florida|New York|Ohio|Michigan|Washington|Oregon|Colorado|Illinois|Arizona|Georgia)\b")
 OUTBREAK_RE = re.compile(r"\b(outbreaks?|epidemics?|measles|cholera|ebola|marburg|mpox|avian influenza|h5n1|dengue|polio|chikungunya|nipah)\b", re.I)
-
-
-def find_country(title, summary, source):
-    """Best-effort country for an outbreak notice; empty when unclear."""
-    if source == "CDC Travel Health Notices" or source.startswith("WHO") or source.startswith("ECDC"):
-        m = COUNTRY_RE.search(title) or COUNTRY_RE.search(summary or "")
-        if m:
-            return m.group(1)
-    m = COUNTRY_RE.search(title)
-    if m:
-        return m.group(1)
-    if US_RE.search(title):
-        return "United States"
-    return ""
 
 
 SIGNAL_RE = re.compile(r"\b(outbreaks?|epidemics?|clusters?|mystery (illness|disease)|unknown (illness|disease)|poisoning|poisoned|contaminat\w*|recall\w*|adverse|side effects?|toxic|deaths?|died|sickened|hospitali[sz]ed|infections?|virus|bird flu|h5n1|measles|cholera|dengue|ebola|marburg|mpox|nipah|polio|salmonella|listeria|e\. coli|shortage|counterfeit|fake (drug|medicine)s?|warning|warns|alert)\b", re.I)
@@ -108,89 +92,6 @@ def translate(text, lang):
     if out:
         _cache[key] = out
     return out
-
-
-DISEASES = [
-    ("Cholera", r"cholera|c[óo]lera"), ("Measles", r"measles|sarampi[óo]n|rougeole|masern|sarampo"),
-    ("Ebola", r"ebola"), ("Marburg", r"marburg"), ("Mpox", r"mpox|monkeypox"),
-    ("Avian influenza", r"avian (influenza|flu)|bird flu|h5n1|h5n5|h7n9|grippe aviaire|gripe aviar"),
-    ("Dengue", r"dengue"), ("Polio", r"polio"), ("Chikungunya", r"chikungunya"), ("Nipah", r"nipah"),
-    ("COVID-19", r"covid|sars-cov-2|coronavirus"), ("Influenza", r"\binfluenza\b|\bflu\b"),
-    ("Salmonella", r"salmonella"), ("Listeria", r"listeria"), ("E. coli", r"e\. ?coli|escherichia"),
-    ("Hepatitis A", r"hepatitis a"), ("Meningitis", r"meningitis|meningococc"), ("Anthrax", r"anthrax"),
-    ("Plague", r"\bplague\b"), ("Typhoid", r"typhoid"), ("Yellow fever", r"yellow fever"), ("Zika", r"\bzika\b"),
-    ("Whooping cough", r"whooping cough|pertussis"), ("Malaria", r"malaria"), ("Lassa fever", r"lassa"),
-    ("Diphtheria", r"diphtheria"), ("Rabies", r"rabies"), ("RSV", r"\brsv\b|respiratory syncytial"),
-    ("Contaminated medicine", r"contaminated (cough syrup|medicine|drug)|cough syrup|counterfeit|fake (drug|medicine)"),
-]
-DISEASE_RES = [(n, re.compile(rx, re.I)) for n, rx in DISEASES]
-EVENT_WINDOW_DAYS = 21
-
-
-def disease_of(text):
-    for name, rx in DISEASE_RES:
-        if rx.search(text):
-            return name
-    return ""
-
-
-def build_events(items, now):
-    """Group reports about the same disease and place into one event, then label how well it is supported.
-
-    Rules only, no AI model: the label depends on what kind of sources reported it, how many
-    independent ones, and how recent they are. It says how well supported a report is, not how
-    risky it is for any person.
-    """
-    cutoff = now - timedelta(days=EVENT_WINDOW_DAYS)
-    groups = {}
-    for i in items:
-        if i["category"] != "Alerts" or i["kind"] not in ("Outbreak notice", "Early signal"):
-            continue
-        if datetime.fromisoformat(i["published"]) < cutoff:
-            continue
-        disease = disease_of(i["title"] + " " + (i["summary"] or ""))
-        if not disease:
-            continue
-        country = i.get("country") or ""
-        groups.setdefault((disease, country), []).append(i)
-    events = []
-    for (disease, country), rows in groups.items():
-        rows.sort(key=lambda r: r["published"], reverse=True)
-        names = {r["source"] for r in rows}
-        official = sorted({r["source"] for r in rows if r.get("official")})
-        recent = sum(1 for r in rows if datetime.fromisoformat(r["published"]) >= now - timedelta(hours=72))
-        older = len(rows) - recent
-        first = min(r["published"] for r in rows)
-        if official:
-            level = "Confirmed"
-            why = "Reported by an official agency (" + ", ".join(official) + ")"
-        elif len(names) >= 2:
-            level = "Corroborated"
-            why = "Reported by " + str(len(names)) + " independent sources, none an official agency yet"
-        else:
-            level = "Unconfirmed"
-            why = "Single source so far, not confirmed by an official agency"
-        if datetime.fromisoformat(first) >= now - timedelta(hours=48):
-            trend = "New"
-        elif recent > older:
-            trend = "Rising"
-        elif recent == 0:
-            trend = "Quiet"
-        else:
-            trend = "Ongoing"
-        events.append({
-            "id": hashlib.sha1(f"{disease}|{country}".encode()).hexdigest()[:10],
-            "disease": disease, "country": country, "level": level, "trend": trend, "why": why,
-            "reports": len(rows), "sources": len(names), "first_seen": first, "last_seen": rows[0]["published"],
-            "items": [{"title": r["title"], "url": r["url"], "source": r["source"], "official": bool(r.get("official")),
-                       "published": r["published"], "language": r.get("language", ""), "original_title": r.get("original_title", "")}
-                      for r in rows[:8]],
-        })
-    rank = {"Confirmed": 0, "Corroborated": 1, "Unconfirmed": 2}
-    events.sort(key=lambda e: (rank[e["level"]], e["last_seen"]), reverse=False)
-    events.sort(key=lambda e: e["last_seen"], reverse=True)
-    events.sort(key=lambda e: rank[e["level"]])
-    return events[:40]
 
 
 def classify(title, default):
@@ -367,8 +268,10 @@ def main():
             i["category"], i["kind"] = "Alerts", "Outbreak notice"
         if i["category"] == "Alerts" and not i["kind"]:
             i["kind"] = "Recall news"
-        if i["kind"] in ("Outbreak notice", "Early signal") and not i["country"]:
-            i["country"] = find_country(i["title"], i["summary"], i["source"])
+        if i["kind"] in ("Outbreak notice", "Early signal"):
+            found = find_countries(i["title"], i["summary"], i["source"])
+            i["countries"] = found or ([i["country"]] if i["country"] else [])
+            i["country"] = i["countries"][0] if i["countries"] else ""
     items.sort(key=lambda i: i["published"], reverse=True)
     events = build_events(items, now)
     print(f"Events: {len(events)} grouped from outbreak notices and early signals")

@@ -1,0 +1,153 @@
+"""Place, disease and figure detection, and grouping of reports into events.
+
+Rule-based on purpose: no AI model, no running cost, and every label can be explained.
+"""
+import hashlib
+import re
+from datetime import datetime, timedelta
+
+COUNTRIES = """Afghanistan|Albania|Algeria|Andorra|Angola|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Canada|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Costa Rica|Côte d'Ivoire|Croatia|Cuba|Cyprus|Czechia|Democratic Republic of the Congo|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hong Kong|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kosovo|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Mauritania|Mauritius|Mexico|Moldova|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saudi Arabia|Senegal|Serbia|Sierra Leone|Singapore|Slovakia|Slovenia|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Uganda|Ukraine|United Arab Emirates|United Kingdom|Uruguay|Uzbekistan|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe""".split("|")
+ALIASES = {
+    "DRC": "Democratic Republic of the Congo", "DR Congo": "Democratic Republic of the Congo",
+    "Democratic Republic of Congo": "Democratic Republic of the Congo", "Congo-Kinshasa": "Democratic Republic of the Congo",
+    "UK": "United Kingdom", "Britain": "United Kingdom", "England": "United Kingdom", "Scotland": "United Kingdom", "Wales": "United Kingdom",
+    "UAE": "United Arab Emirates", "Ivory Coast": "Côte d'Ivoire", "Cote d'Ivoire": "Côte d'Ivoire", "Burma": "Myanmar",
+    "Türkiye": "Turkey", "Cape Verde": "Cabo Verde", "Gaza": "Palestine", "West Bank": "Palestine", "Swaziland": "Eswatini",
+    "Viet Nam": "Vietnam", "Lao PDR": "Laos", "Korea": "South Korea",
+}
+US_STATES = ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington State", "West Virginia", "Wisconsin", "Wyoming"]
+
+
+def _alt(words):
+    return "|".join(sorted((re.escape(w) for w in words), key=len, reverse=True))
+
+
+# Case-sensitive on purpose, so "turkey" the bird and "chad" the name are not read as countries.
+COUNTRY_RE = re.compile(r"(?<![\w-])(" + _alt(COUNTRIES + list(ALIASES)) + r")(?![\w-])")
+TURKEY_BIRD_RE = re.compile(r"Turkey(?=\s+(farms?|flocks?|meat|producers?|plants?))")
+STATE_RE = re.compile(r"(?<![\w-])(" + _alt(US_STATES) + r")(?![\w-])")
+US_CUE_RE = re.compile(r"\b(United States|U\.S\.A?\.?|USA|CDC|HHS|FDA|state health department|county health)\b")
+TRUSTED_PLACE_SOURCES = ("WHO", "ECDC", "CDC Travel")
+
+
+def find_countries(title, summary="", source=""):
+    """Countries named in a report, best first (at most 3). Empty when none are clear."""
+    found = []
+
+    def scan(text):
+        text = TURKEY_BIRD_RE.sub(" ", text or "")
+        hit_state = bool(STATE_RE.search(text))
+        text = STATE_RE.sub(" ", text)  # so "New Mexico" is not read as Mexico
+        for m in COUNTRY_RE.finditer(text):
+            c = ALIASES.get(m.group(1), m.group(1))
+            if c not in found:
+                found.append(c)
+        if (hit_state or US_CUE_RE.search(text)) and "United States" not in found:
+            found.append("United States")
+
+    scan(title)
+    if not found and source.startswith(TRUSTED_PLACE_SOURCES):
+        scan(summary)
+    return found[:3]
+
+
+DISEASES = [
+    ("Cholera", r"cholera|c[óo]lera"), ("Measles", r"measles|sarampi[óo]n|rougeole|masern|sarampo"),
+    ("Ebola", r"ebola"), ("Marburg", r"marburg"), ("Mpox", r"mpox|monkeypox"),
+    ("Avian influenza", r"avian (influenza|flu)|bird flu|h5n1|h5n5|h7n9|grippe aviaire|gripe aviar"),
+    ("Dengue", r"dengue"), ("Polio", r"polio"), ("Chikungunya", r"chikungunya"), ("Nipah", r"nipah"),
+    ("COVID-19", r"covid|sars-cov-2|coronavirus"), ("Influenza", r"\binfluenza\b|\bflu\b"),
+    ("Salmonella", r"salmonella"), ("Listeria", r"listeria"), ("E. coli", r"e\. ?coli|escherichia"),
+    ("Hepatitis A", r"hepatitis a\b"), ("Meningitis", r"meningitis|meningococc"), ("Anthrax", r"anthrax"),
+    ("Plague", r"\bplague\b"), ("Typhoid", r"typhoid"), ("Yellow fever", r"yellow fever"), ("Zika", r"\bzika\b"),
+    ("Whooping cough", r"whooping cough|pertussis"), ("Malaria", r"malaria"), ("Lassa fever", r"lassa"),
+    ("Diphtheria", r"diphtheria"), ("Rabies", r"rabies"), ("RSV", r"\brsv\b|respiratory syncytial"),
+    ("Contaminated medicine", r"contaminated (cough syrup|medicine|drug)|cough syrup|counterfeit|fake (drug|medicine)"),
+]
+DISEASE_RES = [(n, re.compile(rx, re.I)) for n, rx in DISEASES]
+EVENT_WINDOW_DAYS = 21
+
+FIG_RE = re.compile(r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d+)\s+(?:new |suspected |confirmed |probable |additional |more )*"
+                    r"(deaths?|fatalit(?:y|ies)|cases?|infections?|illnesses|(?:people )?(?:died|infected|sickened))\b", re.I)
+
+
+def disease_of(text):
+    for name, rx in DISEASE_RES:
+        if rx.search(text):
+            return name
+    return ""
+
+
+def figures_of(text):
+    """Largest 'deaths' and 'cases' numbers stated in a report, e.g. {'deaths': 12, 'cases': 150}."""
+    out = {}
+    for m in FIG_RE.finditer(text or ""):
+        n = int(m.group(1).replace(",", ""))
+        if 1990 <= n <= 2100 and "," not in m.group(1):
+            continue  # a year, not a count
+        kind = "deaths" if re.match(r"death|fatal|died", m.group(2), re.I) or "died" in m.group(2).lower() else "cases"
+        out[kind] = max(out.get(kind, 0), n)
+    return out
+
+
+def build_events(items, now):
+    """Group reports about the same disease and place into one event and label how well supported it is.
+
+    The label depends on the kind of sources, how many independent ones, and how recent. It says how
+    well supported a report is, not how risky it is for any person.
+    """
+    cutoff = now - timedelta(days=EVENT_WINDOW_DAYS)
+    groups = {}
+    for i in items:
+        if i["category"] != "Alerts" or i["kind"] not in ("Outbreak notice", "Early signal"):
+            continue
+        if datetime.fromisoformat(i["published"]) < cutoff:
+            continue
+        text = i["title"] + " " + (i["summary"] or "")
+        disease = disease_of(text)
+        if not disease:
+            continue
+        for country in (i.get("countries") or [i.get("country") or ""])[:3]:
+            groups.setdefault((disease, country), []).append(i)
+    events = []
+    for (disease, country), rows in groups.items():
+        rows.sort(key=lambda r: r["published"], reverse=True)
+        names = {r["source"] for r in rows}
+        official = sorted({r["source"] for r in rows if r.get("official")})
+        recent = sum(1 for r in rows if datetime.fromisoformat(r["published"]) >= now - timedelta(hours=72))
+        older = len(rows) - recent
+        first = min(r["published"] for r in rows)
+        if official:
+            level, why = "Confirmed", "Reported by an official agency (" + ", ".join(official) + ")"
+        elif len(names) >= 2:
+            level, why = "Corroborated", "Reported by " + str(len(names)) + " independent sources, none an official agency yet"
+        else:
+            level, why = "Unconfirmed", "Single source so far, not confirmed by an official agency"
+        if datetime.fromisoformat(first) >= now - timedelta(hours=48):
+            trend = "New"
+        elif recent == 0:
+            trend = "Quiet"
+        elif recent > older:
+            trend = "Rising"
+        else:
+            trend = "Ongoing"
+        # Figures come from the newest official report if there is one, else the newest report, and say which.
+        figs = None
+        for r in sorted(rows, key=lambda r: (not r.get("official"), -datetime.fromisoformat(r["published"]).timestamp())):
+            f = figures_of(r["title"] + " " + (r["summary"] or ""))
+            if f:
+                figs = {**f, "source": r["source"], "official": bool(r.get("official"))}
+                break
+        events.append({
+            "id": hashlib.sha1(f"{disease}|{country}".encode()).hexdigest()[:10],
+            "disease": disease, "country": country, "level": level, "trend": trend, "why": why,
+            "figures": figs, "reports": len(rows), "sources": len(names),
+            "first_seen": first, "last_seen": rows[0]["published"],
+            "items": [{"title": r["title"], "url": r["url"], "source": r["source"], "official": bool(r.get("official")),
+                       "published": r["published"], "language": r.get("language", ""), "original_title": r.get("original_title", "")}
+                      for r in rows[:8]],
+        })
+    rank = {"Confirmed": 0, "Corroborated": 1, "Unconfirmed": 2}
+    events.sort(key=lambda e: e["last_seen"], reverse=True)
+    events.sort(key=lambda e: rank[e["level"]])
+    return events[:40]

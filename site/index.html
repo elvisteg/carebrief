@@ -204,7 +204,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
 
 <script>
 (function () {
-  var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24, events: [], evAll: false };
+  var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24, events: [], evAll: false, evf: '' };
   var $ = function (id) { return document.getElementById(id); };
   var SITE = { name: 'Sanivius', newsletterUrl: '', alertsUrl: '', contact: '[YOUR EMAIL]' };
   var CATS = ['All', 'Alerts', 'Policy', 'Hospitals', 'Health Tech', 'Insurance', 'Drugs', 'Voices'];
@@ -310,16 +310,24 @@ h1,h3,p,b{overflow-wrap:anywhere}
   }
   function renderEvents() {
     var q = state.q.trim().toLowerCase();
-    var evs = (state.events || []).filter(function (e) { return !q || (e.disease + ' ' + e.country).toLowerCase().indexOf(q) !== -1; });
-    if (!evs.length) return '';
+    var all = (state.events || []).filter(function (e) { return !q || (e.disease + ' ' + e.country).toLowerCase().indexOf(q) !== -1; });
+    if (!all.length) return '';
+    var F = { Confirmed: function (e) { return e.level === 'Confirmed'; }, Rising: function (e) { return e.trend === 'Rising' || e.trend === 'New'; },
+      'United States': function (e) { return e.country === 'United States'; }, International: function (e) { return e.country && e.country !== 'United States'; } };
+    var evs = state.evf ? all.filter(F[state.evf]) : all;
+    var chips = ['', 'Confirmed', 'Rising', 'United States', 'International'].map(function (f) {
+      return '<button class="chip" data-evf="' + esc(f) + '" aria-pressed="' + (f === state.evf) + '">' + (f === 'Rising' ? 'New or rising' : f || 'All events') + '</button>';
+    }).join('');
     var shown = state.evAll ? evs : evs.slice(0, 6);
     return '<section class="evboard" aria-label="Threat watch"><div class="ohead"><h3>Threat watch</h3><span class="meta" style="margin:0">' + evs.length + (evs.length === 1 ? ' event' : ' events') + '</span></div>' +
       '<p class="meta" style="margin:4px 0 10px">Reports about the same outbreak or hazard, grouped from official agencies, blogs and local media. The label shows <b>how well supported</b> a report is, not how risky it is for you. Follow official guidance and ask a clinician about your own health.</p>' +
+      '<div class="chips" style="margin:0 0 12px">' + chips + '</div>' + (evs.length ? '' : '<div class="empty">No events match this filter.</div>') +
       '<div class="evgrid">' + shown.map(function (e) {
         var w = e.country ? (e.country === 'United States' ? e.country : e.country + ' · International') : 'Location unclear';
         return '<article class="evt"><div class="evtop"><h4>' + esc(e.disease) + '</h4><span class="ctry' + (e.country && e.country !== 'United States' ? ' intl' : '') + '">' + esc(w) + '</span></div>' +
           '<div class="evbadges"><span class="lv lv-' + esc(e.level.toLowerCase()) + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span></div>' +
           '<p class="meta" style="margin:8px 0 0">' + esc(e.why) + '</p>' +
+          (e.figures ? '<p class="meta" style="margin:4px 0 0"><b>Figures reported:</b> ' + [e.figures.deaths ? e.figures.deaths.toLocaleString() + ' deaths' : '', e.figures.cases ? e.figures.cases.toLocaleString() + ' cases' : ''].filter(Boolean).join(', ') + ' (' + esc(e.figures.source) + (e.figures.official ? '' : ', unverified') + ')</p>' : '') +
           '<p class="meta" style="margin:4px 0 0">' + e.reports + (e.reports === 1 ? ' report' : ' reports') + ' · ' + e.sources + (e.sources === 1 ? ' source' : ' sources') + ' · updated ' + ago(e.last_seen) + '</p>' +
           '<details><summary>See the reports</summary>' + e.items.map(function (r) {
             return '<a class="evrep" href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.title) +
@@ -432,11 +440,12 @@ h1,h3,p,b{overflow-wrap:anywhere}
   }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-cat],[data-kind],[data-q],[data-ev],#more');
+    var t = e.target.closest('[data-cat],[data-kind],[data-q],[data-ev],[data-evf],#more');
     if (!t) return;
     if (t.dataset.cat) { state.cat = t.dataset.cat; if (state.cat !== 'Alerts') state.lastNews = state.cat; state.kind = ''; state.shown = 24; renderTabs(); }
     else if ('kind' in t.dataset) { state.kind = t.dataset.kind; state.shown = 24; }
     else if (t.dataset.q) { state.q = t.dataset.q; $('q').value = t.dataset.q; state.shown = 24; }
+    else if ('evf' in t.dataset) { state.evf = t.dataset.evf; state.evAll = false; }
     else if (t.dataset.ev) { state.evAll = !state.evAll; }
     else { state.shown += 24; }
     renderMain();

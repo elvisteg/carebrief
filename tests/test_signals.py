@@ -1,0 +1,98 @@
+import sys
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from signals import build_events, disease_of, figures_of, find_countries  # noqa: E402
+
+NOW = datetime(2026, 11, 30, 6, 0, tzinfo=timezone.utc)
+
+
+def item(title, source, hours, kind="Early signal", official=False, countries=None, summary=""):
+    return {"title": title, "summary": summary, "source": source, "url": "https://x.test/" + title[:20].replace(" ", "-"),
+            "category": "Alerts", "kind": kind, "official": official, "countries": countries or [],
+            "country": (countries or [""])[0], "published": (NOW - timedelta(hours=hours)).isoformat()}
+
+
+class Places(unittest.TestCase):
+    def test_who_style_title(self):
+        self.assertEqual(find_countries("Ebola disease - Democratic Republic of the Congo", "", "WHO"), ["Democratic Republic of the Congo"])
+
+    def test_alias(self):
+        self.assertEqual(find_countries("Cholera cases rise in DRC and Sudan"), ["Democratic Republic of the Congo", "Sudan"])
+
+    def test_new_mexico_is_not_mexico(self):
+        self.assertEqual(find_countries("Measles case confirmed in New Mexico"), ["United States"])
+
+    def test_south_sudan_not_sudan(self):
+        self.assertEqual(find_countries("Cholera in South Sudan"), ["South Sudan"])
+
+    def test_turkey_the_bird(self):
+        self.assertEqual(find_countries("Bird flu found on Turkey farms in Minnesota"), ["United States"])
+
+    def test_nigeria_not_niger(self):
+        self.assertEqual(find_countries("Lassa fever in Nigeria"), ["Nigeria"])
+
+    def test_nothing_clear(self):
+        self.assertEqual(find_countries("Outbreak spreads, officials say"), [])
+
+    def test_summary_only_for_trusted_sources(self):
+        self.assertEqual(find_countries("Measles update", "Cases in Vietnam", "BNO News"), [])
+        self.assertEqual(find_countries("Measles update", "Cases in Vietnam", "WHO Disease Outbreak News"), ["Vietnam"])
+
+
+class Figures(unittest.TestCase):
+    def test_counts(self):
+        self.assertEqual(figures_of("Officials report 12 deaths and 1,250 confirmed cases"), {"deaths": 12, "cases": 1250})
+
+    def test_year_is_not_a_count(self):
+        self.assertEqual(figures_of("In 2025 cases rose"), {})
+
+    def test_died(self):
+        self.assertEqual(figures_of("At least 7 people died"), {"deaths": 7})
+
+
+class Events(unittest.TestCase):
+    def test_official_makes_confirmed(self):
+        ev = build_events([item("Cholera - Peru", "WHO", 3, "Outbreak notice", True, ["Peru"]),
+                           item("Cholera outbreak in Peru", "Blog", 9, countries=["Peru"])], NOW)
+        self.assertEqual((len(ev), ev[0]["level"], ev[0]["sources"]), (1, "Confirmed", 2))
+
+    def test_two_unofficial_is_corroborated(self):
+        ev = build_events([item("Bird flu in Cambodia", "A", 3, countries=["Cambodia"]),
+                           item("Avian influenza Cambodia farms", "B", 8, countries=["Cambodia"])], NOW)
+        self.assertEqual(ev[0]["level"], "Corroborated")
+
+    def test_one_blog_is_unconfirmed(self):
+        ev = build_events([item("Mysterious cholera cluster", "A", 3, countries=["Chad"])], NOW)
+        self.assertEqual((ev[0]["level"], ev[0]["trend"]), ("Unconfirmed", "New"))
+
+    def test_multi_country_report_joins_both_events(self):
+        ev = build_events([item("Cholera spreads in Sudan and Chad", "A", 3, countries=["Sudan", "Chad"])], NOW)
+        self.assertEqual({e["country"] for e in ev}, {"Sudan", "Chad"})
+
+    def test_old_reports_drop_out(self):
+        self.assertEqual(build_events([item("Cholera in Peru", "A", 24 * 30, countries=["Peru"])], NOW), [])
+
+    def test_no_disease_no_event(self):
+        self.assertEqual(build_events([item("Hospital warns of shortage", "A", 3, countries=["Peru"])], NOW), [])
+
+    def test_figures_prefer_official_source(self):
+        ev = build_events([item("Cholera - Peru: 40 deaths", "WHO", 30, "Outbreak notice", True, ["Peru"]),
+                           item("Cholera Peru: 90 deaths now", "Blog", 2, countries=["Peru"])], NOW)
+        self.assertEqual((ev[0]["figures"]["deaths"], ev[0]["figures"]["official"]), (40, True))
+
+    def test_trend_rising_and_quiet(self):
+        rising = build_events([item("Cholera in Peru", "A", 80, countries=["Peru"]), item("Cholera Peru grows", "B", 5, countries=["Peru"]),
+                               item("Cholera Peru cases up", "C", 9, countries=["Peru"])], NOW)
+        self.assertEqual(rising[0]["trend"], "Rising")
+        quiet = build_events([item("Cholera in Peru", "A", 24 * 10, countries=["Peru"])], NOW)
+        self.assertEqual(quiet[0]["trend"], "Quiet")
+
+    def test_disease_names(self):
+        self.assertEqual(disease_of("H5N1 detected on farm"), "Avian influenza")
+
+
+if __name__ == "__main__":
+    unittest.main()
