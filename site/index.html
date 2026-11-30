@@ -143,6 +143,7 @@ body{zoom:var(--zoom,1)}
 .cov{font-size:13px;color:var(--muted);line-height:1.4}.cov b{color:var(--ink)}.cov a{color:inherit;text-decoration:underline}
 .tg-new,.chip.onlynew{white-space:nowrap}
 .save{font:600 13px inherit;font-family:inherit;background:none;border:0;color:var(--muted);cursor:pointer;padding:4px 0;text-align:left;align-self:flex-start}
+.acts{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 .save:hover{color:var(--ink)}.save[aria-pressed=true]{color:var(--accent)}
 .mine-head{margin:0 0 14px}.mine-head h2{margin:0 0 6px;font:600 22px Newsreader,Georgia,serif}
 .mine-add{display:flex;gap:8px;margin:10px 0}.mine-add .nl-input{flex:1;min-width:0;width:auto;margin:0}.mine-add .btn{width:auto;flex:none;padding:0 24px}
@@ -579,7 +580,16 @@ h1,h3,p,b{overflow-wrap:anywhere}
   function isSaved(id) { return state.saved.some(function (s) { return s.id === id; }); }
   function saveBtn(i) {
     var on = isSaved(i.id);
-    return '<button class="save" data-save="' + esc(i.id) + '" aria-pressed="' + on + '">' + (on ? '★ Saved' : '☆ Save for later') + '</button>';
+    return '<div class="acts"><button class="save" data-save="' + esc(i.id) + '" aria-pressed="' + on + '">' + (on ? '★ Saved' : '☆ Save for later') + '</button>' +
+      '<button class="save" data-sharestory="' + esc(i.id) + '" aria-label="Share: ' + esc(i.title) + '">↗ Share</button></div>';
+  }
+  function shareStory(id) {
+    var i = state.items.filter(function (x) { return x.id === id; })[0] || state.saved.filter(function (x) { return x.id === id; })[0]; if (!i) return;
+    var url = safeUrl(i.url);
+    if (navigator.share) { navigator.share({ title: i.title, text: i.title + ' (' + i.source + ')', url: url }).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }, function () { toast('Could not copy. Press and hold the headline to copy its link'); });
+    } else { toast('Press and hold the headline to copy its link'); }
   }
   function toggleSave(id) {
     var k = state.saved.map(function (s) { return s.id; }).indexOf(id);
@@ -740,13 +750,14 @@ h1,h3,p,b{overflow-wrap:anywhere}
   }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-cat],[data-kind],[data-q],[data-ev],[data-evf],[data-watch],[data-unwatch],[data-evid],[data-share],[data-when],[data-clear],[data-us],[data-global],[data-save],[data-mine],[data-follow],[data-onlynew],#more');
+    var t = e.target.closest('[data-cat],[data-kind],[data-q],[data-ev],[data-evf],[data-watch],[data-unwatch],[data-evid],[data-share],[data-when],[data-clear],[data-us],[data-global],[data-save],[data-mine],[data-follow],[data-onlynew],[data-sharestory],#more');
     if (!t) return;
     if (t.dataset.cat) { state.cat = t.dataset.cat; if (state.cat !== 'Alerts' && state.cat !== 'Mine') state.lastNews = state.cat; state.kind = ''; state.shown = 24; renderTabs(); }
     else if ('kind' in t.dataset) { state.kind = t.dataset.kind; state.shown = 24; }
     else if (t.dataset.q) { state.q = t.dataset.q; $('q').value = t.dataset.q; state.shown = 24; }
     else if (t.dataset.us) { state.cat = 'Alerts'; state.kind = ''; state.evf = 'United States'; state.evState = state.usState; state.when = ''; state.evDisease = ''; state.evCountry = ''; state.evAll = false; renderTabs(); renderMain(); window.scrollTo(0, 0); return; }
     else if (t.dataset.global) { state.cat = 'Alerts'; state.kind = ''; state.evf = 'International'; state.evState = ''; state.when = ''; state.evDisease = ''; state.evCountry = ''; state.evAll = false; renderTabs(); renderMain(); window.scrollTo(0, 0); return; }
+    else if (t.dataset.sharestory) { shareStory(t.dataset.sharestory); return; }
     else if (t.dataset.onlynew) { state.onlyNew = !state.onlyNew; state.shown = 24; }
     else if (t.dataset.save) { toggleSave(t.dataset.save); return; }
     else if (t.dataset.mine) { state.mine = t.dataset.mine; state.shown = 24; }
