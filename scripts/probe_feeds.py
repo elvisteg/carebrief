@@ -11,43 +11,33 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from fetch_news import fetch_feed, published_of  # noqa: E402
 
 CANDIDATES = {
-    "WHO Disease Outbreak News": [
-        "https://www.who.int/rss-feeds/disease-outbreak-news-english.xml",
-        "https://www.who.int/feeds/entity/don/en/rss.xml",
-        "https://www.who.int/feeds/entity/csr/don/en/rss.xml",
+    "WHO and regional offices": [
+        "https://www.who.int/rss-feeds/emergencies-english.xml",
+        "https://www.who.int/feeds/entity/emergencies/en/rss.xml",
         "https://www.who.int/rss-feeds/news-english.xml",
+        "https://www.emro.who.int/rss-feeds/news.xml",
+        "https://www.who.int/europe/rss.xml",
+        "https://www.who.int/southeastasia/rss.xml",
     ],
-    "CMS Newsroom": [
-        "https://www.cms.gov/newsroom/rss.xml",
-        "https://www.cms.gov/newsroom/press-releases/rss.xml",
-        "https://www.cms.gov/about-cms/contact/newsroom/rss.xml",
-        "https://www.cms.gov/rss/newsroom",
+    "UK, Canada, Europe": [
+        "https://www.gov.uk/government/organisations/uk-health-security-agency.atom",
+        "https://www.canada.ca/en/public-health.atom.xml",
+        "https://www.ecdc.europa.eu/en/rss.xml",
+        "https://www.ecdc.europa.eu/en/taxonomy/term/1310/feed",
+        "https://www.eurosurveillance.org/rss/current",
     ],
-    "ProMED": [
-        "https://promedmail.org/feed/",
-        "https://www.promedmail.org/feed/",
-        "https://promedmail.org/rss/",
-        "https://promedmail.org/promed-posts/feed/",
+    "US food and outbreak": [
+        "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/outbreaks/rss.xml",
+        "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/food-safety-recalls/rss.xml",
+        "https://www.fsis.usda.gov/fsis-content/rss/recalls.xml",
+        "https://www.cdc.gov/foodsafety/rss/foodsafety-outbreaks.xml",
+        "https://tools.cdc.gov/api/v2/resources/media/316422.rss",
     ],
-    "CDC Health Alert Network": [
-        "https://tools.cdc.gov/api/v2/resources/media/404952.rss",
-        "https://www2c.cdc.gov/podcasts/createrss.asp?c=19&t=r",
-        "https://www.cdc.gov/han/rss.xml",
-        "https://emergency.cdc.gov/han/rss.xml",
-    ],
-    "HHS News": [
-        "https://www.hhs.gov/rss/news.xml",
-        "https://www.hhs.gov/about/news/rss.xml",
-    ],
-    "Other candidates": [
-        "https://www.statnews.com/feed/",
-        "https://www.medpagetoday.com/rss/headlines.xml",
-        "https://www.cidrap.umn.edu/news/rss",
-        "https://www.paho.org/en/rss.xml",
-        "https://www.afro.who.int/rss/news.xml",
-        "https://africacdc.org/feed/",
-        "https://www.healthaffairs.org/action/showFeed?type=etoc&feed=rss&jc=forefront",
-        "https://www.beckershospitalreview.com/rss/",
+    "Research and news": [
+        "https://www.cidrap.umn.edu/rss.xml",
+        "https://www.cidrap.umn.edu/news-perspective/feed",
+        "https://www.beckershospitalreview.com/feed/",
+        "https://www.healthaffairs.org/rss/site_updates.xml",
     ],
 }
 
