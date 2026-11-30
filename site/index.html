@@ -120,15 +120,15 @@ body{zoom:var(--zoom,1)}
 [data-theme=dark]{--ink:#e8eaed;--muted:#aab1bb;--line:#343a43;--bg:#14171b;--card:#1c2026;--soft:#232830;--accent:#f97316;color-scheme:dark}
 [data-theme=dark] header,[data-theme=dark] nav,[data-theme=dark] footer,[data-theme=dark] .obox,[data-theme=dark] .evboard,[data-theme=dark] .tg,[data-theme=dark] .more,[data-theme=dark] .sel{background:var(--card);color:var(--ink)}
 .todo{margin-top:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg,#fff)}.todo>summary{padding:6px 12px;font-weight:700}.todo .tbody{padding:2px 12px 12px}.todo h5{margin:10px 0 4px;font:700 13px Inter,system-ui,sans-serif}.todo ul{margin:0;padding-left:18px}.todo li{margin:3px 0;font-size:14px;line-height:1.45}.todo .tlinks{margin:10px 0 0;font-size:13px}.todo .tlinks a{text-decoration:underline;margin-right:10px;display:inline-block}
-.wwbox{margin:4px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fbfbf8}
+.wwbox{margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fbfbf8}
 .wwhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:6px}.wwhead b{font-size:14px}
-.wwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 16px}
+.wwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 18px}.wwrow>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.wwv{flex-shrink:0}
 .wwrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;font-size:14px;color:inherit;text-decoration:none;border-top:1px solid var(--line)}
 .wwrow:hover .wwv{text-decoration:underline}
 .wwv{font:600 12px Inter,system-ui,sans-serif;padding:2px 8px;border-radius:999px;white-space:nowrap;background:#EDEDE8;color:#4a4a44}
 .ww-hi{background:#FBE3DA;color:#8a2c0d}.ww-mod{background:#F5EBD3;color:#7a5410}.ww-det{background:#FBE3DA;color:#8a2c0d}
 [data-theme=dark] .wwbox{background:transparent}[data-theme=dark] .wwv{background:#2b2f36;color:#d6d8dc}[data-theme=dark] .ww-hi,[data-theme=dark] .ww-det{background:#4a2418;color:#ffcbb8}[data-theme=dark] .ww-mod{background:#43361b;color:#f2d79b}
-@media (max-width:640px){.wwbox{border:0;background:transparent;padding:0}.wwgrid{grid-template-columns:1fr 1fr;column-gap:14px}}
+@media (max-width:640px){.wwbox{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:12px 0 0}.wwgrid{grid-template-columns:1fr 1fr;column-gap:14px}}
 [data-theme=dark] .evt,[data-theme=dark] .evmini,[data-theme=dark] .howto{background:var(--soft)}
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--ink);color:#14171b}
 [data-theme=dark] .chip,[data-theme=dark] .seg{background:#2a3038;color:var(--ink)}
@@ -474,7 +474,7 @@ footer{background:transparent}
       '</div></details>';
   }
   var WW_ORDER = ['COVID-19', 'Influenza', 'RSV', 'Measles', 'Mpox', 'Avian influenza'];
-  var WW_LABEL = { 'COVID-19': 'COVID-19', Influenza: 'Flu A', RSV: 'RSV', Measles: 'Measles', Mpox: 'Mpox', 'Avian influenza': 'Bird flu (H5)' };
+  var WW_LABEL = { 'COVID-19': 'COVID-19', Influenza: 'Flu A', RSV: 'RSV', Measles: 'Measles', Mpox: 'Mpox', 'Avian influenza': 'Bird flu' };
   var ARROW = { rising: ' ↑', falling: ' ↓', steady: '' };
   function dayFmt(d) { return d ? new Date(d.slice(0, 10) + 'T12:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' }) : ''; }
   function wwChip(w, national) {
@@ -484,7 +484,7 @@ footer{background:transparent}
       return '<span class="wwv' + c + '">' + esc(w.level || 'No data') + (ARROW[w.trend] || '') + '</span>';
     }
     var n = national ? (w.states_detected || []).length : w.detected_sites;
-    return n ? '<span class="wwv ww-det">Detected' + (national ? ' · ' + n + (n === 1 ? ' state' : ' states') : '') + '</span>' : '<span class="wwv">Not detected</span>';
+    return n ? '<span class="wwv ww-det">' + (national ? n + (n === 1 ? ' state' : ' states') : 'Detected') + '</span>' : '<span class="wwv">Not detected</span>';
   }
   function wwBox() {
     var ww = state.ww; if (!ww || !ww.national) return '';
@@ -493,7 +493,7 @@ footer{background:transparent}
     var through = '';
     WW_ORDER.forEach(function (k) { var w = src[k]; if (w && (w.through || w.week_end) > through) through = w.through || w.week_end; });
     return '<div class="wwbox"><div class="wwhead"><b>Wastewater ' + (st ? 'in ' + esc(st) : 'nationally') + '</b>' +
-      '<span class="meta" style="margin:0">CDC sewage testing' + (through ? ', data through ' + dayFmt(through) : '') + '. A community signal that can show spread before people see a doctor, not your personal risk.</span></div>' +
+      '<span class="meta" style="margin:0">CDC sewage testing' + (through ? ', data through ' + dayFmt(through) : '') + '.' + (st ? '' : ' Measles, mpox and bird flu show how many states had a positive site in the last 3 weeks.') + ' A community signal that can show spread before people see a doctor, not your personal risk.</span></div>' +
       '<div class="wwgrid">' + WW_ORDER.map(function (k) {
         var w = src[k], url = w ? w.url : 'https://www.cdc.gov/wastewater/index.html';
         var tip = w ? wwSentence(k, w, !st) : 'No data';
@@ -635,7 +635,7 @@ footer{background:transparent}
     el.hidden = false;
     el.innerHTML = '<div class="ohead"><h2 style="margin:0;font:600 22px Newsreader,Georgia,serif">US Threat watch</h2>' +
       (mine.length ? '<button class="chip" data-us="1">See all ' + mine.length + (mine.length === 1 ? ' event' : ' events') + '</button>' : '') + '</div>' +
-      '<div class="evfilters" style="margin:8px 0 6px"><label class="sr" for="us-state">US state or territory</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' + wwBox() +
+      '<div class="evfilters" style="margin:8px 0 6px"><label class="sr" for="us-state">US state or territory</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' +
       '<p class="meta strip-intro" style="margin:0 0 10px">Outbreaks and safety signals reported in the United States, from agencies, news and blogs, grouped by event. Labels show how well supported a report is, not how risky it is for you.' +
       (newCount ? ' <b>' + newCount + (newCount === 1 ? ' event' : ' events') + ' updated since your last visit.</b>' : '') + '</p>' +
       (order.length ? '<div class="stripgrid">' + order.slice(0, 3).map(function (e) {
@@ -647,7 +647,7 @@ footer{background:transparent}
       : '<div class="empty" style="padding:16px 0">' + (state.usState
           ? 'No reports for ' + esc(state.usState) + ' in the last 21 days from the sources we follow. That does not mean nothing is happening, because coverage varies by state. Check your state health department.'
           : 'No US events right now.') + '</div>') +
-      '<p class="meta" style="margin:10px 0 0">Outside the US? <button class="chip" data-global="1">See global events</button></p>';
+      wwBox() + '<p class="meta" style="margin:10px 0 0">Outside the US? <button class="chip" data-global="1">See global events</button></p>';
   }
   function renderWatch() {
     var opts = DISEASE_NAMES.concat(US52);
