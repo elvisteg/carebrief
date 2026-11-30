@@ -159,7 +159,7 @@
     "country": "Argentina"
   },
   {
-    "name": "Le Monde Santé",
+    "name": "Le Monde Sant\u00e9",
     "category": "Alerts",
     "kind": "Early signal",
     "fixed": true,
@@ -170,7 +170,7 @@
     "country": "France"
   },
   {
-    "name": "Ärzteblatt",
+    "name": "\u00c4rzteblatt",
     "category": "Alerts",
     "kind": "Early signal",
     "fixed": true,
@@ -410,5 +410,70 @@
     "signal": true,
     "max_age_days": 14,
     "url": "https://www.forceofinfection.com/feed"
+  },
+  {
+    "name": "US news: outbreaks",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "url": "https://news.google.com/rss/search?q=outbreak+%22health+department%22+when:7d&hl=en-US&gl=US&ceid=US:en",
+    "max_age_days": 10,
+    "signal": true,
+    "publisher": true,
+    "country": "United States",
+    "group": "US local and national news"
+  },
+  {
+    "name": "US news: measles",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "url": "https://news.google.com/rss/search?q=measles+cases+state+health+when:7d&hl=en-US&gl=US&ceid=US:en",
+    "max_age_days": 10,
+    "signal": true,
+    "publisher": true,
+    "country": "United States",
+    "group": "US local and national news"
+  },
+  {
+    "name": "US news: foodborne outbreaks",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "url": "https://news.google.com/rss/search?q=salmonella+OR+listeria+OR+%22E.+coli%22+outbreak+when:7d&hl=en-US&gl=US&ceid=US:en",
+    "max_age_days": 10,
+    "signal": true,
+    "publisher": true,
+    "country": "United States",
+    "group": "US local and national news"
+  },
+  {
+    "name": "US news: bird flu",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "url": "https://news.google.com/rss/search?q=%22bird+flu%22+OR+H5N1+OR+%22avian+influenza%22+state+when:7d&hl=en-US&gl=US&ceid=US:en",
+    "max_age_days": 10,
+    "signal": true,
+    "publisher": true,
+    "country": "United States",
+    "group": "US local and national news"
+  },
+  {
+    "name": "US news: other outbreaks",
+    "category": "Alerts",
+    "kind": "Early signal",
+    "url": "https://news.google.com/rss/search?q=whooping+cough+OR+pertussis+OR+mumps+OR+tuberculosis+OR+legionnaires+outbreak+when:7d&hl=en-US&gl=US&ceid=US:en",
+    "max_age_days": 10,
+    "signal": true,
+    "publisher": true,
+    "country": "United States",
+    "group": "US local and national news"
+  },
+  {
+    "name": "Hawaii Department of Health",
+    "category": "Alerts",
+    "kind": "Outbreak notice",
+    "url": "https://health.hawaii.gov/news/feed/",
+    "max_age_days": 30,
+    "official": true,
+    "signal": true,
+    "country": "United States"
   }
 ]

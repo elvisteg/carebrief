@@ -187,6 +187,9 @@ class Accuracy(unittest.TestCase):
         self.assertEqual(find_states("Measles in Lubbock, TX and Clovis, NM"), ["Texas", "New Mexico"])
         self.assertEqual(find_states("Cases in Texas then Ohio"), ["Texas", "Ohio"])
 
+    def test_ap_style_dotted_codes(self):
+        self.assertEqual(find_states("Measles spreads to Eddy County, N.M. - report"), ["New Mexico"])
+
     def test_ambiguous_codes_at_end_of_phrase(self):
         self.assertEqual(find_states("Measles case reported in Portland, OR"), ["Oregon"])
         self.assertEqual(find_states("Outbreak in Fort Wayne, IN."), ["Indiana"])

@@ -31,6 +31,7 @@ STATE_RE = re.compile(r"(?<![\w-])(" + _alt(US_STATES) + r")(?![\w-])")
 US_CUE_RE = re.compile(r"\b(United States|U\.S\.A?\.?|USA|CDC|HHS|FDA|state health department|county health)\b")
 AMBIGUOUS_CODES = {"IN", "OR", "ME", "OK", "HI", "ID", "LA", "PA", "DE", "AL", "MA", "OH"}
 POSTAL_RE = re.compile(r"(?:,|\()\s*(" + "|".join(POSTAL) + r")(?![A-Za-z])")
+DOTTED_RE = re.compile(r"(?:,|\()\s*([A-Z]\.[A-Z]\.)")
 DC_RE = re.compile(r"\bD\.?C\.?(?![A-Za-z])|District of Columbia")
 STATE_NAME_RE = re.compile(r"(?<![\w-])(" + _alt([n for n in US_JURISDICTIONS if n != "Washington"] + ["Washington State", "Washington state"]) + r")(?![\w-])")
 TRUSTED_PLACE_SOURCES = ("WHO", "ECDC", "CDC Travel")
@@ -67,6 +68,10 @@ def find_states(title, summary="", official=False):
             if code in AMBIGUOUS_CODES and not re.match(r"\s*(?:$|[).,;:\]]|[-\u2013\u2014]\s)", after):
                 continue  # IN, OR, ME... only count at the end of a phrase: "Portland, OR"
             hits.append((m.start(), POSTAL[code]))
+        for m in DOTTED_RE.finditer(text or ""):
+            code = m.group(1).replace(".", "")  # AP style: "Eddy County, N.M."
+            if code in POSTAL:
+                hits.append((m.start(), POSTAL[code]))
         for m in DC_RE.finditer(text or ""):
             hits.append((m.start(), "District of Columbia"))
         for _, name in sorted(hits):

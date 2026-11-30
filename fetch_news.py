@@ -294,8 +294,23 @@ def main():
                     title = tidy_post(title)[:160]
                     if PERSONAL_RE.search(title) or not disease_of(title) or not looks_english(title):
                         continue
+                publisher = ""
+                if feed.get("publisher"):
+                    # Aggregator feeds (Google News): credit the real outlet, not the aggregator.
+                    publisher = clean((e.get("source") or {}).get("title"), 80)
+                    if publisher and title.endswith(" - " + publisher):
+                        title = title[: -len(publisher) - 3].strip()
+                    else:
+                        m = re.search(r"\s[-\u2013\u2014]\s([^\u2013\u2014]{2,60})$", title)
+                        if m:
+                            publisher = publisher or m.group(1).strip()
+                            title = title[:m.start()].strip()
+                    if not publisher or not title:
+                        continue
                 lang = feed.get("lang", "en")
                 original, summary = "", clean(e.get("summary") or e.get("description"))
+                if publisher:
+                    summary = ""  # Google News summaries only repeat the headline and links
                 if lang != "en":
                     english = translate(title, lang)
                     if not english:
@@ -316,7 +331,8 @@ def main():
                     "id": hashlib.sha1(ukey.encode()).hexdigest()[:12],
                     "title": title,
                     "url": url,
-                    "source": feed.get("label", feed["name"]),
+                    "source": publisher or feed.get("label", feed["name"]),
+                    "feed": feed.get("label", feed["name"]),
                     "social": bool(feed.get("social")),
                     "origin": hashlib.sha1((e.get("author") or urlsplit(url).netloc or "").encode()).hexdigest()[:8] if feed.get("social") else "",
                     "category": feed["category"] if feed.get("fixed") else classify(title, feed["category"]),
@@ -337,7 +353,7 @@ def main():
         stale = False
         if not ok:
             # Keep showing this feed's last good stories instead of letting it vanish for a temporary block.
-            keep = [i for i in previous if i.get("source") == feed.get("label", feed["name"])
+            keep = [i for i in previous if (i.get("feed") or i.get("source")) == feed.get("label", feed["name"])
                     and datetime.fromisoformat(i["published"]) >= cutoff and canonical(i["url"]) not in seen_urls]
             for i in keep:
                 seen_urls.add(canonical(i["url"]))
