@@ -424,6 +424,8 @@ def main():
         print(f"  STATE {e['state']:<14} {e['disease']:<18} {e['level']:<12} {e['trend']:<8} {e['sources']}src")
     for e in (e for e in events if e["scope"] != "state"):
         figs = e["figures"] and ", ".join(f"{v:,} {k}" for k, v in e["figures"].items() if k in ("deaths", "cases")) or ""
+        if e["figures"]:
+            figs += f" (from {e['figures']['source']}{', official' if e['figures']['official'] else ', unofficial'})"
         print(f"  EVENT {e['level']:<12} {e['trend']:<8} {e['disease']:<20} {e['country'] or '(no country)':<30} {e['sources']}src {e['reports']}rep {figs}" + (f" [{', '.join(e['states'])}]" if e.get("states") else ""))
         print(f"        e.g. {e['items'][0]['source']}: {e['items'][0]['title'][:90]}")
     used = {it["url"] for e in events for it in e["items"]}
