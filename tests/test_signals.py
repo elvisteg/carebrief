@@ -121,6 +121,13 @@ class Accuracy(unittest.TestCase):
         self.assertEqual(disease_of("Japan reports 3rd H5N9 outbreak"), "Avian influenza")
         self.assertEqual(disease_of("HPAI detected on farm"), "Avian influenza")
 
+    def test_unlocated_unofficial_report_makes_no_card(self):
+        self.assertEqual(build_events([item("Measles cases rising", "Blog", 3)], NOW), [])
+        self.assertEqual(len(build_events([item("Mpox cases rising in the Americas", "PAHO", 3, "Outbreak notice", True)], NOW)), 1)
+
+    def test_opinion_pieces_are_not_events(self):
+        self.assertFalse(is_event_text("Is Kennedy to Blame for the Return of Measles?", "Blog"))
+
     def test_active_events_sort_before_quiet(self):
         ev = build_events([item("Cholera - Peru", "WHO", 24 * 15, "Outbreak notice", True, ["Peru"]),
                            item("Measles cases up in Chad", "A", 3, countries=["Chad"])], NOW)

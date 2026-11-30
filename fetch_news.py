@@ -255,6 +255,11 @@ def main():
     feeds = json.loads(Path(args.feeds).read_text())
     now = datetime.now(timezone.utc)
 
+    prev_path = here / ".cache" / "previous.json"
+    try:
+        previous = json.loads(prev_path.read_text()).get("items", [])
+    except Exception:
+        previous = []
     items, sources = [], []
     seen_urls, seen_titles = set(), set()
 
@@ -319,7 +324,17 @@ def main():
         except Exception as exc:  # one bad feed must not stop the run
             ok, problem = False, str(exc)[:160]
             print(f"[warn] {feed['name']}: {problem}")
-        sources.append({"name": feed["name"], "category": feed["category"], "count": count, "ok": ok, "problem": problem})
+        stale = False
+        if not ok:
+            # Keep showing this feed's last good stories instead of letting it vanish for a temporary block.
+            keep = [i for i in previous if i.get("source") == feed["name"]
+                    and datetime.fromisoformat(i["published"]) >= cutoff and canonical(i["url"]) not in seen_urls]
+            for i in keep:
+                seen_urls.add(canonical(i["url"]))
+                seen_titles.add(title_key(i["title"]))
+            items.extend(keep)
+            count, stale = len(keep), bool(keep)
+        sources.append({"name": feed["name"], "category": feed["category"], "count": count, "ok": ok, "problem": problem, "stale": stale})
         print(f"{feed['name']}: {count} items kept of {total_entries} in feed"
               + (f", newest {newest:%Y-%m-%d}" if ok and newest else "") + ("" if ok else " (FAILED)"))
 
@@ -363,6 +378,11 @@ def main():
         {"generated_at": now.isoformat(), "sources": sources, "items": items, "events": events},
         ensure_ascii=False, indent=1))
     print(f"Wrote {len(items)} items to {out}")
+    try:
+        prev_path.parent.mkdir(parents=True, exist_ok=True)
+        prev_path.write_text(json.dumps({"items": items}, ensure_ascii=False))
+    except OSError as exc:
+        print(f"[warn] could not save previous run: {exc}")
 
     # RSS feeds of alerts, so an email service can send them (see README).
     write_rss(out.parent / "alerts.xml", "Sanivius alerts", "Recalls, safety notices and health alerts", alerts)

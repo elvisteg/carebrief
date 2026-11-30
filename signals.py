@@ -32,7 +32,8 @@ GLOBAL_RE = re.compile(r"\b(global|worldwide|multi-?country|multi-?region(al)?|s
 # Headlines about research, policy or conferences mention diseases and countries but are not events.
 NON_EVENT_RE = re.compile(r"\b(study|studies|researchers?|scientists?|trials?|prevalence|analysis|review|survey|preprint|"
                           r"candidate vaccines?|vaccine (coverage|deal|access|rollout)|coverage|welcomes?|lift(s|ed|ing)?|restrictions?|"
-                          r"conference|summit|webinar|funding|grants?|awards?|market|bred mosquitoes|evidence)\b|"
+                          r"conference|summit|webinar|funding|grants?|awards?|market|bred mosquitoes|evidence|"
+                          r"blame|opinion|op-ed|podcast|youtube|newsletter)\b|\?|"
                           r"^(Nature|Lancet|MMWR|Eurosurveillance|Microorganisms|One Health|Viruses|J\s|medRxiv|bioRxiv|Emerg Infect Dis)", re.I)
 EVENT_TRUSTED = ("CDC Travel", "ECDC")  # their titles are event titles, so the filter is not applied
 
@@ -124,6 +125,9 @@ def build_events(items, now):
         if not disease:
             continue
         for country in (i.get("countries") or [i.get("country") or ""])[:3]:
+            # A report with no place is too loose to group with others; only official ones make a card.
+            if not country and not i.get("official"):
+                continue
             groups.setdefault((disease, country), []).append(i)
     events = []
     for (disease, country), rows in groups.items():
