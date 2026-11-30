@@ -22,7 +22,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from xml.sax.saxutils import escape
 
 import feedparser
-from signals import build_events, find_countries, is_event_text
+from signals import build_events, disease_of, find_countries, is_event_text
 try:
     from deep_translator import GoogleTranslator
 except ImportError:  # translation is optional
@@ -51,6 +51,7 @@ RULES = [(name, re.compile(rx, re.I)) for name, rx in CATEGORY_RULES]
 OUTBREAK_RE = re.compile(r"\b(outbreaks?|epidemics?|measles|cholera|ebola|marburg|mpox|avian influenza|h5n1|dengue|polio|chikungunya|nipah)\b", re.I)
 
 
+PERSONAL_RE = re.compile(r"^\W*(i|i'm|i've|i'll|my|me|we|our)\b|\bmy (son|daughter|child|kids?|baby|mom|dad|mother|father|husband|wife|friend|boyfriend|girlfriend)\b", re.I)
 SIGNAL_RE = re.compile(r"\b(outbreaks?|epidemics?|clusters?|mystery (illness|disease)|unknown (illness|disease)|poisoning|poisoned|contaminat\w*|recall\w*|adverse|side effects?|toxic|deaths?|died|sickened|hospitali[sz]ed|infections?|virus|bird flu|h5n1|measles|cholera|dengue|ebola|marburg|mpox|nipah|polio|salmonella|listeria|e\. coli|shortage|counterfeit|fake (drug|medicine)s?|warning|warns|alert)\b", re.I)
 TRANSLATE_BUDGET = 120   # new translations per run
 LANG_NAMES = {"es": "Spanish", "pt": "Portuguese", "fr": "French", "de": "German", "ar": "Arabic", "zh": "Chinese", "ja": "Japanese",
@@ -280,12 +281,18 @@ def main():
             newest = published_of(entries[0]) if entries else None
             for e in entries[:MAX_PER_FEED]:
                 title = clean(e.get("title"), 200)
+                if not title and feed.get("social"):
+                    title = clean(e.get("summary") or e.get("description"), 160)  # Mastodon posts have no title
                 url = e.get("link")
                 if not title or not url:
                     continue
                 when = published_of(e) or now
                 if when < cutoff or when > now + timedelta(hours=1):
                     continue
+                if feed.get("social"):
+                    # Ordinary people's posts: skip personal health stories, and keep only posts that name a disease.
+                    if PERSONAL_RE.search(title) or not disease_of(title):
+                        continue
                 lang = feed.get("lang", "en")
                 original, summary = "", clean(e.get("summary") or e.get("description"))
                 if lang != "en":
@@ -308,7 +315,9 @@ def main():
                     "id": hashlib.sha1(ukey.encode()).hexdigest()[:12],
                     "title": title,
                     "url": url,
-                    "source": feed["name"],
+                    "source": feed.get("label", feed["name"]),
+                    "social": bool(feed.get("social")),
+                    "origin": hashlib.sha1((e.get("author") or urlsplit(url).netloc or "").encode()).hexdigest()[:8] if feed.get("social") else "",
                     "category": feed["category"] if feed.get("fixed") else classify(title, feed["category"]),
                     "kind": feed.get("kind", ""),
                     "country": feed.get("country", ""),
@@ -327,14 +336,14 @@ def main():
         stale = False
         if not ok:
             # Keep showing this feed's last good stories instead of letting it vanish for a temporary block.
-            keep = [i for i in previous if i.get("source") == feed["name"]
+            keep = [i for i in previous if i.get("source") == feed.get("label", feed["name"])
                     and datetime.fromisoformat(i["published"]) >= cutoff and canonical(i["url"]) not in seen_urls]
             for i in keep:
                 seen_urls.add(canonical(i["url"]))
                 seen_titles.add(title_key(i["title"]))
             items.extend(keep)
             count, stale = len(keep), bool(keep)
-        sources.append({"name": feed["name"], "category": feed["category"], "count": count, "ok": ok, "problem": problem, "stale": stale})
+        sources.append({"name": feed["name"], "category": feed["category"], "count": count, "ok": ok, "problem": problem, "stale": stale, "group": feed.get("group", "")})
         print(f"{feed['name']}: {count} items kept of {total_entries} in feed"
               + (f", newest {newest:%Y-%m-%d}" if ok and newest else "") + ("" if ok else " (FAILED)"))
 
@@ -356,6 +365,8 @@ def main():
         figs = e["figures"] and ", ".join(f"{v:,} {k}" for k, v in e["figures"].items() if k in ("deaths", "cases")) or ""
         print(f"  EVENT {e['level']:<12} {e['trend']:<8} {e['disease']:<20} {e['country'] or '(no country)':<30} {e['sources']}src {e['reports']}rep {figs}")
         print(f"        e.g. {e['items'][0]['source']}: {e['items'][0]['title'][:90]}")
+    used = {it["url"] for e in events for it in e["items"]}
+    items = [i for i in items if not i.get("social") or i["url"] in used]  # lone personal posts never show
     alerts = [i for i in items if i["category"] == "Alerts"][:60]
     others = [i for i in items if i["category"] != "Alerts"][:MAX_TOTAL]
     items = sorted(alerts + others, key=lambda i: i["published"], reverse=True)

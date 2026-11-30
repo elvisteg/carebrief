@@ -132,17 +132,22 @@ def build_events(items, now):
     events = []
     for (disease, country), rows in groups.items():
         rows.sort(key=lambda r: r["published"], reverse=True)
-        names = {r["source"] for r in rows}
+        names = {r["source"] for r in rows if not r.get("social")}
+        origins = {r.get("origin") or r["source"] for r in rows if r.get("social")}
         official = sorted({r["source"] for r in rows if r.get("official")})
         recent = sum(1 for r in rows if datetime.fromisoformat(r["published"]) >= now - timedelta(hours=72))
         older = len(rows) - recent
         first = min(r["published"] for r in rows)
+        if not names and len(origins) < 2:
+            continue  # one individual's post is not an event
         if official:
             level, why = "Confirmed", "Reported by an official agency (" + ", ".join(official) + ")"
         elif len(names) >= 2:
             level, why = "Corroborated", "Reported by " + str(len(names)) + " independent sources, none an official agency yet"
-        else:
+        elif names:
             level, why = "Unconfirmed", "Single source so far; no official agency feed we follow has reported it"
+        else:
+            level, why = "Unconfirmed", "Only posts by " + str(len(origins)) + " individuals so far (personal blogs and social media); treat as a rumor until a news outlet or agency confirms"
         if datetime.fromisoformat(first) >= now - timedelta(hours=48):
             trend = "New"
         elif recent == 0:
@@ -161,7 +166,7 @@ def build_events(items, now):
         events.append({
             "id": hashlib.sha1(f"{disease}|{country}".encode()).hexdigest()[:10],
             "disease": disease, "country": country, "level": level, "trend": trend, "why": why,
-            "figures": figs, "reports": len(rows), "sources": len(names),
+            "figures": figs, "reports": len(rows), "sources": len(names) + len(origins),
             "first_seen": first, "last_seen": rows[0]["published"],
             "items": [{"title": r["title"], "url": r["url"], "source": r["source"], "official": bool(r.get("official")),
                        "published": r["published"], "language": r.get("language", ""), "original_title": r.get("original_title", "")}

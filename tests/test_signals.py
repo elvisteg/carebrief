@@ -9,8 +9,8 @@ from signals import build_events, disease_of, figures_of, find_countries, is_eve
 NOW = datetime(2026, 11, 30, 6, 0, tzinfo=timezone.utc)
 
 
-def item(title, source, hours, kind="Early signal", official=False, countries=None, summary=""):
-    return {"title": title, "summary": summary, "source": source, "url": "https://x.test/" + title[:20].replace(" ", "-"),
+def item(title, source, hours, kind="Early signal", official=False, countries=None, summary="", social=False, origin=""):
+    return {"social": social, "origin": origin, "title": title, "summary": summary, "source": source, "url": "https://x.test/" + title[:20].replace(" ", "-"),
             "category": "Alerts", "kind": kind, "official": official, "countries": countries or [],
             "country": (countries or [""])[0], "published": (NOW - timedelta(hours=hours)).isoformat()}
 
@@ -127,6 +127,26 @@ class Accuracy(unittest.TestCase):
 
     def test_opinion_pieces_are_not_events(self):
         self.assertFalse(is_event_text("Is Kennedy to Blame for the Return of Measles?", "Blog"))
+
+    def test_one_personal_post_is_not_an_event(self):
+        self.assertEqual(build_events([item("Cholera cases in Peru", "Mastodon", 3, countries=["Peru"], social=True, origin="a")], NOW), [])
+
+    def test_two_authors_make_an_unconfirmed_event(self):
+        ev = build_events([item("Cholera cases in Peru", "Mastodon", 3, countries=["Peru"], social=True, origin="a"),
+                           item("Cholera outbreak Peru", "WordPress.com blogs", 5, countries=["Peru"], social=True, origin="b")], NOW)
+        self.assertEqual((ev[0]["level"], ev[0]["sources"]), ("Unconfirmed", 2))
+        self.assertIn("individuals", ev[0]["why"])
+
+    def test_social_posts_never_corroborate(self):
+        ev = build_events([item("Cholera cases in Peru", "Mastodon", 3, countries=["Peru"], social=True, origin="a"),
+                           item("Cholera outbreak Peru", "Medium posts", 5, countries=["Peru"], social=True, origin="b"),
+                           item("Cholera Peru reported", "A named blog", 6, countries=["Peru"])], NOW)
+        self.assertEqual(ev[0]["level"], "Unconfirmed")  # one named source plus posts is still a single source
+
+    def test_social_posts_join_an_official_event(self):
+        ev = build_events([item("Cholera - Peru", "WHO", 4, "Outbreak notice", True, ["Peru"]),
+                           item("Cholera cases in Peru", "Mastodon", 3, countries=["Peru"], social=True, origin="a")], NOW)
+        self.assertEqual((ev[0]["level"], ev[0]["reports"]), ("Confirmed", 2))
 
     def test_active_events_sort_before_quiet(self):
         ev = build_events([item("Cholera - Peru", "WHO", 24 * 15, "Outbreak notice", True, ["Peru"]),

@@ -408,7 +408,14 @@ h1,h3,p,b{overflow-wrap:anywhere}
     $('more').hidden = rest.length <= 4 + state.shown;
   }
   function renderSide() {
-    $('sources').innerHTML = state.sources.map(function (s) {
+    var grouped = {}, srcRows = [];
+    state.sources.forEach(function (s) {
+      if (!s.group) { srcRows.push(s); return; }
+      var g = grouped[s.group] || (grouped[s.group] = { name: s.group, count: 0, ok: false, stale: false, problem: '' });
+      g.count += s.count; g.ok = g.ok || s.ok; g.stale = g.stale || s.stale;
+    });
+    Object.keys(grouped).forEach(function (k) { srcRows.push(grouped[k]); });
+    $('sources').innerHTML = srcRows.map(function (s) {
       return '<div class="src"' + (s.problem ? ' title="' + esc(s.problem) + '"' : '') + '><span>' + esc(s.name) + '</span><span>' + (s.stale ? 'saved copy' : s.ok ? (s.count ? s.count + ' stories' : 'none recent') : 'unavailable') + '</span></div>';
     }).join('');
     var al = state.items.filter(function (i) { return i.category === 'Alerts'; }).slice(0, 4);
