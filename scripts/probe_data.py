@@ -16,15 +16,22 @@ def search(q):
     except Exception as e:
         print("   ERR", e)
 
-for q in ["wastewater", "wastewater%20state", "H5%20wastewater", "mpox%20wastewater", "measles%20wastewater", "recall"]:
-    print("## search", q); search(q)
-
-for ds in ["atcp-73re"]:
-    for url in [f"https://data.cdc.gov/resource/{ds}.json?$limit=3&$order=:id",
-                f"https://data.cdc.gov/resource/{ds}.json?$select=max(week_end)",
-                f"https://data.cdc.gov/resource/{ds}.json?$limit=3"]:
+for ds in ["akvg-8vrb", "xpxn-rzgz", "mtpu-urpp"]:
+    for url in [f"https://data.cdc.gov/resource/{ds}.json?$limit=2&$order=:id",
+                f"https://data.cdc.gov/api/views/{ds}.json"]:
         print("## GET", url)
         try:
-            st, body = get(url); print("  ", st, body[:1500].decode("utf8", "replace"))
+            st, body = get(url)
+            if "/views/" in url:
+                j = json.loads(body); print("   ", j.get("name"), "|", (j.get("description") or "")[:600].replace("\n", " "))
+                print("    cols:", [c["fieldName"] for c in j.get("columns", [])])
+            else:
+                print("  ", st, body[:1400].decode("utf8", "replace"))
         except Exception as e:
             print("   ERR", e)
+    for col in ["sample_collect_date", "week_end", "date_updated"]:
+        try:
+            st, body = get(f"https://data.cdc.gov/resource/{ds}.json?$select=max({col})")
+            print("   max", col, body.decode()[:120])
+        except Exception:
+            pass
