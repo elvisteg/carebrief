@@ -381,9 +381,11 @@ def main():
     items.sort(key=lambda i: i["published"], reverse=True)
     events = build_events(items, now)
     print(f"Events: {len(events)} grouped from outbreak notices and early signals")
+    us = [e for e in events if e["country"] == "United States"]
+    print(f"US events: {len(us)}, {sum(1 for e in us if e['states'])} with at least one state")
     for e in events:
         figs = e["figures"] and ", ".join(f"{v:,} {k}" for k, v in e["figures"].items() if k in ("deaths", "cases")) or ""
-        print(f"  EVENT {e['level']:<12} {e['trend']:<8} {e['disease']:<20} {e['country'] or '(no country)':<30} {e['sources']}src {e['reports']}rep {figs}")
+        print(f"  EVENT {e['level']:<12} {e['trend']:<8} {e['disease']:<20} {e['country'] or '(no country)':<30} {e['sources']}src {e['reports']}rep {figs}" + (f" [{', '.join(e['states'])}]" if e.get("states") else ""))
         print(f"        e.g. {e['items'][0]['source']}: {e['items'][0]['title'][:90]}")
     used = {it["url"] for e in events for it in e["items"]}
     items = [i for i in items if not i.get("social") or i["url"] in used]  # lone personal posts never show
