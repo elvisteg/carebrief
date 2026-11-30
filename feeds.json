@@ -587,7 +587,7 @@
     "fixed": true,
     "max_age_days": 14,
     "name": "US news: Medicare and insurance fraud",
-    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%22Medicare+scam%22+OR+%22Medicaid+scam%22+OR+%22Medicare+fraud%22+OR+%22health+insurance+scam%22+OR+%22insurance+fraud%22+health+when%3A7d",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%22Medicare+scam%22+OR+%22Medicaid+scam%22+OR+%22Medicare+fraud%22+OR+%22health+insurance+scam%22+OR+%22health+insurance+fraud%22+when%3A7d",
     "publisher": true,
     "group": "US local and national news",
     "pause": 0.8
@@ -620,7 +620,7 @@
     "fixed": true,
     "max_age_days": 14,
     "name": "US news: food fraud",
-    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%22food+fraud%22+OR+%22counterfeit+food%22+OR+%22food+scam%22+when%3A14d",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28%22food+fraud%22+OR+%22counterfeit+food%22+OR+%22food+scam%22+OR+mislabeled+OR+adulterated%29+%28FDA+OR+USDA+OR+%22attorney+general%22%29+when%3A14d",
     "publisher": true,
     "group": "US local and national news",
     "pause": 0.8

@@ -476,13 +476,14 @@ SCAM_TOPICS = [
     ("Food", re.compile(r"\b(food|honey|olive oil|seafood|meat|grocer\w*|restaurant|baby formula|infant formula|spices?)\b", re.I)),
     ("Drugs and supplements", re.compile(r"\b(drugs?|medications?|medicines?|pharmac\w+|prescriptions?|pills?|ozempic|wegovy|semaglutide|tirzepatide|glp-1|"
                                          r"opioids?|fentanyl|oxycodone|supplements?|vitamins?|weight[- ]loss)\b", re.I)),
-    ("Insurance and Medicare", re.compile(r"\b(insur\w+|medicare|medicaid|affordable care act|obamacare|aca|health insurance marketplace|health plans?|tricare|"
+    ("Insurance and Medicare", re.compile(r"\b((?:health|medical|dental|vision|disability) insur\w+|health insurers?|medicare|medicaid|affordable care act|obamacare|aca|health insurance marketplace|health plans?|tricare|"
                                           r"medigap|open enrollment)\b", re.I)),
     ("Medical care", re.compile(r"\b(health ?care|medical|hospitals?|clinics?|doctors?|physicians?|nurses?|patients?|dental|dentists?|telehealth|"
                                 r"telemedicine|lab tests?|genetic tests?|hospice|home health|nursing homes?|durable medical|ambulance|"
                                 r"cancer|diabetes|covid|vaccines?|hhs|cdc|fda)\b", re.I)),
 ]
-NOT_SCAM_RE = re.compile(r"\b(fake (?:news|food delivery)|shooting|murder|homicide)\b", re.I)
+NOT_SCAM_RE = re.compile(r"\b(fake (?:news|food delivery)|shooting|murder|homicide|arson|tax (?:fraud|evasion|credits?)|crop insurance|"
+                         r"walkthrough|grand theft auto|video games?|trailer|episode)\b", re.I)
 
 
 def scam_topic(text):

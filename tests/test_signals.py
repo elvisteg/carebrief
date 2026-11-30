@@ -505,7 +505,12 @@ class Scams(unittest.TestCase):
     def test_unrelated_crime_and_scams_are_dropped(self):
         for text in ["Florida businessman sentenced for tax evasion", "How to avoid charity scams on Giving Tuesday",
                      "Facebook Marketplace scam targets shoppers", "Fake food delivery ruse before deadly shooting",
-                     "Hospital opens new cancer wing"]:
+                     "Hospital opens new cancer wing",
+                     "Former lodge owner pleads not guilty to arson, insurance fraud charges",
+                     "Insurance fraud investigation recovers classic Harley-Davidson",
+                     "Indictment against man for crop insurance fraud",
+                     "Fake Pills: Confronting Vicki walkthrough in Grand Theft Auto 6",
+                     "Father and son plead guilty in $600M Covid tax fraud scheme"]:
             self.assertEqual(signals.scam_topic(text), "", text)
 
 
