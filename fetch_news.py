@@ -213,9 +213,17 @@ def clean(text, limit=SNIPPET_CHARS):
     return text
 
 
+TRACKING_PARAMS = ("utm_", "fbclid", "gclid", "mc_", "ref", "cmpid", "ocid", "cid", "source", "soc_src", "soc_trk")
+
+
 def canonical(url):
+    """A stable key for a link: lower-case host, no trailing slash, and the query kept unless it only tracks clicks.
+
+    Some agencies (CDC's media feeds) tell items apart only by the query string, so it cannot simply be dropped.
+    """
     parts = urlsplit(url or "")
-    return urlunsplit((parts.scheme, parts.netloc.lower(), parts.path.rstrip("/"), "", ""))
+    keep = sorted((k, v) for k, v in urllib.parse.parse_qsl(parts.query) if not k.lower().startswith(TRACKING_PARAMS))
+    return urlunsplit((parts.scheme, parts.netloc.lower(), parts.path.rstrip("/"), urllib.parse.urlencode(keep), ""))
 
 
 def title_key(title):

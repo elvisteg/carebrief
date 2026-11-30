@@ -303,6 +303,14 @@ class TopStories(unittest.TestCase):
 
 
 class OfficialFeeds(unittest.TestCase):
+    def test_canonical_keeps_identifying_queries_and_drops_tracking(self):
+        from fetch_news import canonical
+        a = canonical("https://tools.cdc.gov/api/embed/downloader/download.asp?m=285676&c=766713")
+        b = canonical("https://tools.cdc.gov/api/embed/downloader/download.asp?m=285676&c=766294")
+        self.assertNotEqual(a, b)  # two CDC items that differ only by query are different items
+        self.assertEqual(canonical("https://Example.com/story/?utm_source=x&utm_medium=y"), canonical("https://example.com/story"))
+        self.assertEqual(canonical("https://example.com/s?id=4&utm_campaign=z"), canonical("https://example.com/s?id=4"))
+
     def test_feeds_json_is_valid(self):
         import json
         feeds = json.loads((Path(__file__).resolve().parent.parent / "feeds.json").read_text())
