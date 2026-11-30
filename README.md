@@ -108,3 +108,9 @@ The pictures belong to the publishers. Show them small, always link to the story
 - The bot identifies itself honestly as SaniviusBot with a link to the About page. If a site blocks it, drop the feed rather than disguise the bot.
 - **Privacy page:** `site/privacy.html` describes what the site really does (no cookies or analytics; Google Fonts and GitHub hosting see visitor IPs). Fill in `[EMAIL SERVICE NAME]`, `[YOUR EMAIL]` and `[DATE]`, and have a lawyer review it before you collect paying customers.
 - **Translation:** the free Google endpoint is rate-limited from GitHub's servers, so Spanish, French and German feeds return nothing without a key. Create a free DeepL API account (500,000 characters a month), copy the key, and add it in the repo under Settings > Secrets and variables > Actions as `DEEPL_API_KEY`. The fetcher uses it automatically.
+
+## "What to do" guidance on Confirmed threats
+
+`data/guidance.json` holds short prevention, "if you are sick or exposed" and clinician bullets per disease, each summarised from the CDC page linked beside it. `data/state_health.json` gives the state health department link shown on state cards. The section appears only on Confirmed threat cards.
+
+It is hidden on the live site until a reviewer signs it off: put `{"by": "Name, MD", "on": "YYYY-MM-DD"}` in a disease's `reviewed` field, or set `publish_unreviewed` to `true` to show everything. The "Probe feeds" workflow checks that every link still opens.

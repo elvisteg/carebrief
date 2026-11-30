@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import signals  # noqa: E402
 from signals import US_JURISDICTIONS, apply_official_counts, build_events, cluster_stories, parse_cdc_measles, disease_of, figures_of, find_countries, find_states, is_event_text, looks_english, tidy_post  # noqa: E402
 
 NOW = datetime(2026, 11, 30, 6, 0, tzinfo=timezone.utc)
@@ -360,6 +361,41 @@ class OfficialFeeds(unittest.TestCase):
         b = item("Measles cases rise in Madison", "Local News", 6, countries=["United States"]); b["states"] = ["Wisconsin"]
         ev = {(e["scope"], e["state"]): e for e in build_events([a, b], NOW)}
         self.assertEqual(ev[("state", "Wisconsin")]["level"], "Confirmed")
+
+
+class Guidance(unittest.TestCase):
+    DOC = {"publish_unreviewed": False, "diseases": {
+        "Measles": {"prevention": ["MMR"], "reviewed": None},
+        "Dengue": {"prevention": ["Repellent"], "reviewed": {"by": "A. Doctor, MD", "on": "2026-12-01"}}}}
+
+    def _events(self):
+        return [{"disease": "Measles", "level": "Confirmed"}, {"disease": "Measles", "level": "Corroborated"},
+                {"disease": "Dengue", "level": "Confirmed"}, {"disease": "Cholera", "level": "Confirmed"}]
+
+    def test_hidden_until_reviewed(self):
+        ev = self._events()
+        shown = signals.attach_guidance(ev, self.DOC)
+        self.assertEqual(list(shown), ["Dengue"])
+        self.assertEqual([e["has_guidance"] for e in ev], [False, False, True, False])
+
+    def test_publish_switch_shows_all_but_only_confirmed_cards(self):
+        ev = self._events()
+        shown = signals.attach_guidance(ev, {**self.DOC, "publish_unreviewed": True})
+        self.assertEqual(set(shown), {"Measles", "Dengue"})
+        self.assertEqual([e["has_guidance"] for e in ev], [True, False, True, False])
+
+    def test_shipped_guidance_is_well_formed(self):
+        import json
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent / "data"
+        doc = json.loads((root / "guidance.json").read_text())
+        for name, g in doc["diseases"].items():
+            self.assertIn(name, [d for d, _ in signals.DISEASES], name)
+            self.assertTrue(g.get("prevention") or g.get("sick"), name)
+            for l in g.get("links", []):
+                self.assertTrue(l["url"].startswith("https://www.cdc.gov/"), l)
+        states = json.loads((root / "state_health.json").read_text())
+        self.assertEqual(set(states), set(signals.US_JURISDICTIONS))
 
 
 if __name__ == "__main__":

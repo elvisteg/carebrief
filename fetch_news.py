@@ -22,7 +22,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from xml.sax.saxutils import escape
 
 import feedparser
-from signals import US_JURISDICTIONS, apply_official_counts, build_events, cluster_stories, parse_cdc_measles, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
+from signals import US_JURISDICTIONS, apply_official_counts, attach_guidance, build_events, cluster_stories, parse_cdc_measles, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
 try:
     from deep_translator import GoogleTranslator
 except ImportError:  # translation is optional
@@ -421,6 +421,15 @@ def main():
     except Exception as exc:  # the page can change or block us; the news-based figure is the fallback
         print(f"[warn] CDC measles count: {str(exc)[:100]}")
     apply_official_counts(events, counts)
+    try:
+        guidance_doc = json.loads((Path(__file__).parent / "data" / "guidance.json").read_text())
+        state_health = json.loads((Path(__file__).parent / "data" / "state_health.json").read_text())
+    except (OSError, ValueError) as exc:
+        print(f"[warn] guidance data: {exc}")
+        guidance_doc, state_health = {}, {}
+    guidance = attach_guidance(events, guidance_doc)
+    print(f"Guidance: {len(guidance)} diseases published, {sum(1 for e in events if e['has_guidance'])} events carry it"
+          + ("" if guidance else " (hidden until a reviewer is set or publish_unreviewed is true)"))
     near = []
     cluster_stories(items, now, near=near)
     print(f"Top stories: {sum(1 for i in items if i['category'] != 'Alerts')} news stories considered")
@@ -460,7 +469,8 @@ def main():
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(
-        {"generated_at": now.isoformat(), "sources": sources, "items": items, "events": events},
+        {"generated_at": now.isoformat(), "sources": sources, "items": items, "events": events,
+         "guidance": guidance, "state_health": state_health if guidance else {}, "guidance_updated": guidance_doc.get("updated", "")},
         ensure_ascii=False, indent=1))
     print(f"Wrote {len(items)} items to {out}")
     try:

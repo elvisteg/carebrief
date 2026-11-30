@@ -405,3 +405,20 @@ def apply_official_counts(events, counts):
             c = counts.get(e["disease"])
             if c:
                 e["figures"] = {"cases": c["cases"], "source": c["source"], "official": True, "as_of": c["as_of"], "url": c["url"]}
+
+
+def published_guidance(guidance):
+    """The disease guidance that may be shown: everything when publish_unreviewed is on, otherwise only entries a reviewer has signed."""
+    out = {}
+    for name, g in (guidance.get("diseases") or {}).items():
+        if guidance.get("publish_unreviewed") or g.get("reviewed"):
+            out[name] = {k: g[k] for k in ("prevention", "sick", "clinicians", "links", "reviewed") if g.get(k)}
+    return out
+
+
+def attach_guidance(events, guidance):
+    """Flag Confirmed events that have 'What to do' guidance. Returns the guidance map to publish alongside the events."""
+    shown = published_guidance(guidance)
+    for e in events:
+        e["has_guidance"] = bool(e.get("level") == "Confirmed" and e.get("disease") in shown)
+    return shown

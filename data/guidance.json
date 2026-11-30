@@ -1,0 +1,225 @@
+{
+ "_readme": "Guidance shown under 'What to do' on Confirmed threat cards. Every line is summarised from the linked CDC page. Set publish_unreviewed to true, or put a reviewer and date in a disease's 'reviewed' field (e.g. {\"by\": \"Name, MD\", \"on\": \"2026-12-01\"}), to show it on the live site.",
+ "publish_unreviewed": false,
+ "updated": "2026-11-30",
+ "diseases": {
+  "Measles": {
+   "prevention": [
+    "Two doses of MMR vaccine protect against measles: the first at 12–15 months of age and the second at 4–6 years."
+   ],
+   "sick": [
+    "Measles often starts with a high fever, followed by a rash. If you think you or your child may have it, call your healthcare provider or local health department for advice."
+   ],
+   "clinicians": [
+    "Report suspected cases to the local health department.",
+    "Isolate patients with airborne precautions until 4 days after the rash appears."
+   ],
+   "links": [
+    {
+     "label": "CDC: Measles vaccination",
+     "url": "https://www.cdc.gov/measles/vaccines/index.html"
+    },
+    {
+     "label": "CDC: Measles signs and symptoms",
+     "url": "https://www.cdc.gov/measles/signs-symptoms/index.html"
+    },
+    {
+     "label": "CDC: Measles clinical overview",
+     "url": "https://www.cdc.gov/measles/hcp/clinical-overview/index.html"
+    }
+   ],
+   "reviewed": null
+  },
+  "Avian influenza": {
+   "prevention": [
+    "Avoid contact with sick or dead birds and other animals."
+   ],
+   "sick": [
+    "If you had contact with sick animals and develop symptoms, contact your healthcare provider or health department and tell them about the contact."
+   ],
+   "clinicians": [
+    "Start antiviral treatment as soon as possible, without waiting for test results.",
+    "Collect conjunctival and nasopharyngeal swabs.",
+    "Notify the health department."
+   ],
+   "links": [
+    {
+     "label": "CDC: Bird flu prevention",
+     "url": "https://www.cdc.gov/bird-flu/prevention/index.html"
+    },
+    {
+     "label": "CDC: Bird flu information for clinicians",
+     "url": "https://www.cdc.gov/bird-flu/hcp/clinicians-evaluating-patients/index.html"
+    }
+   ],
+   "reviewed": null
+  },
+  "COVID-19": {
+   "prevention": [
+    "Talk to a healthcare provider about COVID-19 vaccination."
+   ],
+   "sick": [
+    "People at high risk of severe illness may be able to take Paxlovid, which needs to be started within 5 days of when symptoms begin. Ask a provider early."
+   ],
+   "links": [
+    {
+     "label": "CDC: COVID-19 prevention",
+     "url": "https://www.cdc.gov/covid/prevention/index.html"
+    },
+    {
+     "label": "CDC: COVID-19 treatment",
+     "url": "https://www.cdc.gov/covid/treatment/index.html"
+    }
+   ],
+   "reviewed": null
+  },
+  "Influenza": {
+   "prevention": [
+    "A flu vaccine is recommended every year for everyone 6 months of age and older."
+   ],
+   "sick": [
+    "Ask a healthcare provider about flu antiviral medicines, especially if you are at higher risk of complications."
+   ],
+   "clinicians": [
+    "See CDC guidance on influenza antiviral medications."
+   ],
+   "links": [
+    {
+     "label": "CDC: Preventing flu",
+     "url": "https://www.cdc.gov/flu/prevention/index.html"
+    },
+    {
+     "label": "CDC: Flu treatment",
+     "url": "https://www.cdc.gov/flu/treatment/index.html"
+    },
+    {
+     "label": "CDC: Flu antiviral medications",
+     "url": "https://www.cdc.gov/flu/hcp/antivirals/index.html"
+    }
+   ],
+   "reviewed": null
+  },
+  "Salmonella": {
+   "prevention": [
+    "Check for food recalls and do not eat recalled food."
+   ],
+   "sick": [
+    "Get medical care for diarrhea that lasts more than 2 days, bloody stool, a fever above 102°F, or signs of dehydration."
+   ],
+   "links": [
+    {
+     "label": "CDC: Salmonella prevention",
+     "url": "https://www.cdc.gov/salmonella/prevention/index.html"
+    },
+    {
+     "label": "CDC: Salmonella signs and symptoms",
+     "url": "https://www.cdc.gov/salmonella/signs-symptoms/index.html"
+    }
+   ],
+   "reviewed": null
+  },
+  "Listeria": {
+   "prevention": [
+    "Do not eat recalled products. Throw them away or return them to where you bought them.",
+    "Clean your refrigerator, containers and surfaces that may have touched the recalled food.",
+    "People who are pregnant, 65 or older, or have weakened immune systems are most at risk; CDC advises reheating deli meats to 165°F before eating."
+   ],
+   "sick": [
+    "Symptoms include fever, muscle aches and tiredness. Some people also get headache, stiff neck, confusion, loss of balance or convulsions.",
+    "Symptoms usually start within 2 weeks of eating contaminated food, but can start the same day or take up to 10 weeks. See a healthcare provider if you ate a recalled food and have a fever or other symptoms."
+   ],
+   "clinicians": [
+    "For an exposed person at higher risk who has no symptoms, instruct them to return for medical care if symptoms develop."
+   ],
+   "links": [
+    {
+     "label": "CDC: Listeria symptoms",
+     "url": "https://www.cdc.gov/listeria/signs-symptoms/index.html"
+    },
+    {
+     "label": "CDC: Caring for patients with listeriosis",
+     "url": "https://www.cdc.gov/listeria/hcp/clinical-care/index.html"
+    }
+   ],
+   "reviewed": null
+  },
+  "Whooping cough": {
+   "prevention": [
+    "Tdap vaccine during every pregnancy, preferably in weeks 27–36, lowers the risk of whooping cough in babies younger than 2 months by 78%.",
+    "Children younger than 7 get DTaP; older children and adults get Tdap."
+   ],
+   "sick": [
+    "Whooping cough can be deadly for young babies. Talk to a healthcare provider early if you or a child has symptoms, especially if there is a baby at home."
+   ],
+   "clinicians": [
+    "Macrolide antibiotics (or TMP-SMX) are used for treatment and post-exposure prophylaxis."
+   ],
+   "links": [
+    {
+     "label": "CDC: Tdap during pregnancy",
+     "url": "https://www.cdc.gov/pertussis/vaccines/tdap-vaccination-during-pregnancy.html"
+    },
+    {
+     "label": "CDC: Pertussis vaccine recommendations",
+     "url": "https://www.cdc.gov/pertussis/hcp/vaccine-recommendations/index.html"
+    }
+   ],
+   "reviewed": null
+  },
+  "Dengue": {
+   "prevention": [
+    "Use insect repellent and window and door screens to avoid mosquito bites."
+   ],
+   "sick": [
+    "See a healthcare provider if you get a fever or dengue symptoms, and tell them about any recent travel.",
+    "Rest, drink plenty of fluids and take acetaminophen for fever and pain. Do not take aspirin or ibuprofen.",
+    "Warning signs of severe dengue usually begin 24–48 hours after the fever goes away. Go to a clinic or emergency room immediately if you have them (see the CDC list)."
+   ],
+   "clinicians": [
+    "There is no specific antiviral for dengue. Manage patients with warning signs, severe dengue or certain conditions in a hospital.",
+    "Educate outpatients on warning signs and when to return. Use acetaminophen for fever and avoid aspirin and NSAIDs."
+   ],
+   "links": [
+    {
+     "label": "CDC: Manage dengue",
+     "url": "https://www.cdc.gov/dengue/treatment/index.html"
+    },
+    {
+     "label": "CDC: Clinical care of dengue",
+     "url": "https://www.cdc.gov/dengue/hcp/clinical-care/index.html"
+    }
+   ],
+   "reviewed": null
+  },
+  "Mpox": {
+   "prevention": [
+    "The two-dose JYNNEOS vaccine is recommended for people at increased risk of mpox.",
+    "Avoid direct or skin-to-skin contact with people who have a rash that looks like mpox, and do not use objects they have used.",
+    "Avoid wild animals in areas where mpox is known to occur."
+   ],
+   "sick": [
+    "Mpox often causes a rash, and may cause fever, chills and swollen lymph nodes. Symptoms usually start within 21 days of exposure.",
+    "See a healthcare provider for a new or unexplained rash, especially after contact with someone who has mpox."
+   ],
+   "clinicians": [
+    "Evaluate and counsel patients who could benefit from vaccination by taking a social and sexual history.",
+    "Tecovirimat (TPOXX) is available for certain patients; see CDC therapeutics guidance."
+   ],
+   "links": [
+    {
+     "label": "CDC: Mpox prevention",
+     "url": "https://www.cdc.gov/monkeypox/prevention/index.html"
+    },
+    {
+     "label": "CDC: Mpox signs and symptoms",
+     "url": "https://www.cdc.gov/monkeypox/signs-symptoms/index.html"
+    },
+    {
+     "label": "CDC: Mpox vaccine considerations",
+     "url": "https://www.cdc.gov/monkeypox/hcp/vaccine-considerations/index.html"
+    }
+   ],
+   "reviewed": null
+  }
+ }
+}

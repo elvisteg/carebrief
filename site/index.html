@@ -119,6 +119,7 @@ body{zoom:var(--zoom,1)}
 @media (max-width:640px){.skel{grid-template-columns:1fr}.sk-hero{height:180px}.evfilters .sel{max-width:none}}
 [data-theme=dark]{--ink:#e8eaed;--muted:#aab1bb;--line:#343a43;--bg:#14171b;--card:#1c2026;--soft:#232830;--accent:#f97316;color-scheme:dark}
 [data-theme=dark] header,[data-theme=dark] nav,[data-theme=dark] footer,[data-theme=dark] .obox,[data-theme=dark] .evboard,[data-theme=dark] .tg,[data-theme=dark] .more,[data-theme=dark] .sel{background:var(--card);color:var(--ink)}
+.todo{margin-top:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg,#fff)}.todo>summary{padding:6px 12px;font-weight:700}.todo .tbody{padding:2px 12px 12px}.todo h5{margin:10px 0 4px;font:700 13px Inter,system-ui,sans-serif}.todo ul{margin:0;padding-left:18px}.todo li{margin:3px 0;font-size:14px;line-height:1.45}.todo .tlinks{margin:10px 0 0;font-size:13px}.todo .tlinks a{text-decoration:underline;margin-right:10px;display:inline-block}
 [data-theme=dark] .evt,[data-theme=dark] .evmini,[data-theme=dark] .howto{background:var(--soft)}
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--ink);color:#14171b}
 [data-theme=dark] .chip,[data-theme=dark] .seg{background:#2a3038;color:var(--ink)}
@@ -265,7 +266,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
 
 <script>
 (function () {
-  var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24, events: [], evAll: false, evf: '', watch: [], since: 0, focus: '', when: '', evDisease: '', evCountry: '', evState: '', usState: '', loaded: false, saved: [], mine: 'follow', onlyNew: false };
+  var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24, events: [], guidance: {}, stateHealth: {}, guidanceUpdated: '', evAll: false, evf: '', watch: [], since: 0, focus: '', when: '', evDisease: '', evCountry: '', evState: '', usState: '', loaded: false, saved: [], mine: 'follow', onlyNew: false };
   var mem = {};
   function load(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : (mem[k] || null); } catch (e) { return mem[k] || null; } }
   function save(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -417,6 +418,20 @@ h1,h3,p,b{overflow-wrap:anywhere}
     if (!hasStateCards() || e.id === state.focus) return true;
     return state.evState ? (e.scope === 'state' && e.state === state.evState) : e.scope !== 'state';
   }
+  function guideHtml(e) {
+    var g = e.has_guidance && state.guidance && state.guidance[e.disease];
+    if (!g) return '';
+    function sec(title, list) { return list && list.length ? '<h5>' + title + '</h5><ul>' + list.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : ''; }
+    var hd = e.scope === 'state' && state.stateHealth && state.stateHealth[e.state];
+    var links = (g.links || []).map(function (l) { return '<a href="' + esc(safeUrl(l.url)) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') +
+      (hd ? '<a href="' + esc(safeUrl(hd)) + '" target="_blank" rel="noopener">' + esc(e.state) + ' health department</a>' : '');
+    return '<details class="todo"><summary>What to do</summary><div class="tbody">' +
+      '<p class="meta" style="margin:6px 0 0">General guidance summarized from CDC pages for this confirmed threat. It is not medical advice and may not fit your situation. Follow your health department and ask a clinician about your own health.</p>' +
+      sec('Prevention', g.prevention) + sec('If you are sick or may have been exposed', g.sick) + sec('For clinicians', g.clinicians) +
+      (links ? '<p class="tlinks"><b>Official guidance:</b> ' + links + '</p>' : '') +
+      '<p class="meta" style="margin:8px 0 0">' + (g.reviewed && g.reviewed.by ? 'Reviewed by ' + esc(g.reviewed.by) + (g.reviewed.on ? ', ' + esc(g.reviewed.on) : '') + '. ' : 'Not yet reviewed by a clinician. ') + (state.guidanceUpdated ? 'Sources checked ' + esc(state.guidanceUpdated) + '.' : '') + '</p>' +
+      '</div></details>';
+  }
   function renderEvents() {
     var q = state.q.trim().toLowerCase();
     var all = (state.events || []).filter(function (e) { return inScope(e) && (!q || (e.disease + ' ' + e.country + ' ' + (e.states || []).join(' ')).toLowerCase().indexOf(q) !== -1); });
@@ -463,7 +478,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
           '<p class="meta" style="margin:4px 0 0">' + e.reports + (e.reports === 1 ? ' report' : ' reports') + ' · ' + e.sources + (e.sources === 1 ? ' source' : ' sources') + ' · updated ' + ago(e.last_seen) + '</p>' +
           (e.related ? '<p class="meta" style="margin:6px 0 0"><b>Related official notice:</b> <a href="' + esc(safeUrl(e.related.url)) + '" target="_blank" rel="noopener">' + esc(e.related.title) + '</a> (' + esc(e.related.source) + ')</p>' : '') +
           '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-share="' + esc(e.id) + '">Share</button><button class="chip" data-watch="' + esc(e.disease) + '" aria-pressed="' + state.watch.some(function (w) { return w.toLowerCase() === e.disease.toLowerCase(); }) + '">★ Follow ' + esc(e.disease) + '</button></div>' +
-          '<details' + (e.id === state.focus ? ' open' : '') + '><summary>See the reports</summary>' + e.items.map(function (r) {
+          guideHtml(e) + '<details' + (e.id === state.focus ? ' open' : '') + '><summary>See the reports</summary>' + e.items.map(function (r) {
             return '<a class="evrep" href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.title) +
               '<span class="meta">' + (r.official ? '<b>Official</b> · ' : 'Unverified · ') + esc(r.source) + ' · ' + ago(r.published) + (r.language ? ' · translated from ' + esc(r.language) : '') + '</span></a>';
           }).join('') + '</details></article>';
@@ -839,7 +854,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
       var vis = load('sanivius.visit') || {}, nowMs = Date.now();
       if (!vis.touch || nowMs - vis.touch > 30 * 60 * 1000) vis = { since: vis.touch || 0, touch: nowMs }; else vis.touch = nowMs;
       save('sanivius.visit', vis); state.since = vis.since || 0;
-      state.events = d.events || []; state.items = d.items || []; state.sources = d.sources || [];
+      state.events = d.events || []; state.guidance = d.guidance || {}; state.stateHealth = d.state_health || {}; state.guidanceUpdated = d.guidance_updated || ''; state.items = d.items || []; state.sources = d.sources || [];
       var live = state.sources.filter(function (s) { return s.ok; }).length;
       $('updated').textContent = 'Updated ' + new Date(d.generated_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · ' + live + ' sources';
       renderSide(); renderWatch(); renderMain(); applyHash();
