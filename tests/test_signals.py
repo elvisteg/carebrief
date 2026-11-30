@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from signals import US_JURISDICTIONS, build_events, cluster_stories, disease_of, figures_of, find_countries, find_states, is_event_text, looks_english, tidy_post  # noqa: E402
+from signals import US_JURISDICTIONS, apply_official_counts, build_events, cluster_stories, parse_cdc_measles, disease_of, figures_of, find_countries, find_states, is_event_text, looks_english, tidy_post  # noqa: E402
 
 NOW = datetime(2026, 11, 30, 6, 0, tzinfo=timezone.utc)
 
@@ -322,6 +322,21 @@ class OfficialFeeds(unittest.TestCase):
             if f.get("per_state"):
                 self.assertIn("{query}", f["url"])
                 self.assertIn("{}", f["query"])
+
+    def test_cdc_measles_page_is_parsed(self):
+        html = "<main><p>Updated on November 25, 2026.</p><p>As of November 24, 2026, <b>6,039</b> confirmed* measles cases were reported in the United States in 2026.</p></main>"
+        self.assertEqual(parse_cdc_measles(html), {"cases": 6039, "as_of": "2026-11-24"})
+        self.assertIsNone(parse_cdc_measles("<p>Page redesigned, no count here</p>"))
+
+    def test_official_count_replaces_a_news_figure_on_the_national_card_only(self):
+        a = item("Measles: 6,000 cases per Local News", "Local News", 2, countries=["United States"]); a["states"] = ["Texas"]
+        b = item("Measles cases in Texas grow", "Other News", 3, countries=["United States"]); b["states"] = ["Texas"]
+        ev = build_events([a, b], NOW)
+        apply_official_counts(ev, {"Measles": {"cases": 6039, "as_of": "2026-11-24", "source": "CDC", "url": "https://cdc.gov/x"}})
+        by = {e["scope"]: e for e in ev}
+        self.assertEqual(by["national"]["figures"]["cases"], 6039)
+        self.assertTrue(by["national"]["figures"]["official"])
+        self.assertNotEqual((by["state"]["figures"] or {}).get("cases"), 6039)  # a national count is never put on a state
 
     def test_figures_with_a_disease_word(self):
         self.assertEqual(figures_of("CDC: 5,412 confirmed measles cases and 6 deaths in 2026"), {"cases": 5412, "deaths": 6})

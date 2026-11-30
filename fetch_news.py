@@ -22,7 +22,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from xml.sax.saxutils import escape
 
 import feedparser
-from signals import US_JURISDICTIONS, build_events, cluster_stories, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
+from signals import US_JURISDICTIONS, apply_official_counts, build_events, cluster_stories, parse_cdc_measles, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
 try:
     from deep_translator import GoogleTranslator
 except ImportError:  # translation is optional
@@ -30,6 +30,7 @@ except ImportError:  # translation is optional
 
 USER_AGENT = "Mozilla/5.0 (compatible; SaniviusBot/1.0; +https://sanivius.com/about.html)"
 MAX_PER_FEED = 15
+CDC_MEASLES_URL = "https://www.cdc.gov/measles/data-research/index.html"
 MAX_TOTAL = 150
 MAX_AGE_DAYS = 7
 SITE_URL = os.environ.get("SITE_URL", "https://sanivius.com/")
@@ -410,6 +411,16 @@ def main():
             i["country"] = i["countries"][0] if i["countries"] else ""
     items.sort(key=lambda i: i["published"], reverse=True)
     events = build_events(items, now)
+    counts = {}
+    try:
+        status, _, body = fetch_feed(CDC_MEASLES_URL)
+        got = parse_cdc_measles(body.decode("utf-8", "replace")) if status == 200 else None
+        if got:
+            counts["Measles"] = {**got, "source": "CDC", "url": CDC_MEASLES_URL}
+        print(f"CDC measles count: {got['cases']:,} as of {got['as_of']}" if got else f"CDC measles count: not found (HTTP {status})")
+    except Exception as exc:  # the page can change or block us; the news-based figure is the fallback
+        print(f"[warn] CDC measles count: {str(exc)[:100]}")
+    apply_official_counts(events, counts)
     near = []
     cluster_stories(items, now, near=near)
     print(f"Top stories: {sum(1 for i in items if i['category'] != 'Alerts')} news stories considered")

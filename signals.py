@@ -378,3 +378,30 @@ def cluster_stories(items, now, window_hours=72, near=None):
         recency = 0.5 ** (age_h / 18)
         i["score"] = round((1 + 1.2 * (i["coverage"] - 1)) * (0.4 + recency) * CATEGORY_WEIGHT.get(i["category"], 1.0)
                            + (0.15 if i.get("image") else 0) + (0.2 if i.get("official") else 0), 3)
+
+
+# ---- Official counts read straight from an agency page --------------------------------------------------------------
+
+CDC_MEASLES_RE = re.compile(r"As of ([A-Z][a-z]+ \d{1,2}, \d{4}),\s*([\d,]+)\s+confirmed\*{0,2}\s+measles cases", re.I)
+
+
+def parse_cdc_measles(html):
+    """The year-to-date US measles count CDC states on its measles page, e.g. {'cases': 6039, 'as_of': '2026-11-24'}. None if absent."""
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html or ""))
+    m = CDC_MEASLES_RE.search(text)
+    if not m:
+        return None
+    try:
+        as_of = datetime.strptime(m.group(1), "%B %d, %Y").date().isoformat()
+    except ValueError:
+        return None
+    return {"cases": int(m.group(2).replace(",", "")), "as_of": as_of}
+
+
+def apply_official_counts(events, counts):
+    """Put an agency's own count on the national US card for that disease, replacing any figure picked from a news report."""
+    for e in events:
+        if e.get("scope") == "national" and e["country"] == "United States":
+            c = counts.get(e["disease"])
+            if c:
+                e["figures"] = {"cases": c["cases"], "source": c["source"], "official": True, "as_of": c["as_of"], "url": c["url"]}
