@@ -21,7 +21,7 @@ cd site && python -m http.server 8000
 
 ## Settings (top of the script in `site/index.html`)
 
-`SITE.name`: the site name. `SITE.newsletterUrl`: your email service's form address. `SITE.contact`: the address shown in the Advertise box.
+`SITE.name`: the site name. `SITE.newsletterUrl`: your email service's form address.
 
 ## Newsletter
 
@@ -91,7 +91,7 @@ The pictures belong to the publishers. Show them small, always link to the story
   KFF Health News have their own terms, so confirm that showing headlines and snippets with links is allowed commercially.
 - Show only headlines and short snippets, and always link to the original.
 - Ad networks can reject sites made only of other publishers' headlines. Your notes, the newsletter and a clear About page help.
-- Sponsorships and the newsletter will usually earn more than display ads. Fill in the Advertise box with a real contact.
+- The site runs no ads. Revenue ideas to consider instead: a paid daily threat digest for professionals, or a paid subscription.
 - Keep the disclaimer: this is news, not medical or legal advice.
 
 ## Feed health and translation (checked against live runs)

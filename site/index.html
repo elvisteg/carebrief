@@ -197,7 +197,6 @@ h1,h3,p,b{overflow-wrap:anywhere}
       <div id="nl-msg" class="meta" role="status"></div></section>
     <section class="panel"><h2 class="label" style="margin-bottom:14px">Trending now</h2><div class="chips" id="trending"></div></section>
     <section class="panel"><h2 class="label" style="margin-bottom:8px">Sources</h2><div id="sources"></div></section>
-    <section class="panel"><h2 class="label" style="margin-bottom:8px">Advertise</h2><p style="margin:0;font-size:15px;line-height:1.5;color:#3b424d">Reach US healthcare professionals. Contact <span id="contact"></span>.</p></section>
   </aside>
 </main>
 <footer><div class="wrap">Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="about.html" style="text-decoration:underline">About Sanivius</a></div></footer>
@@ -459,7 +458,6 @@ h1,h3,p,b{overflow-wrap:anywhere}
 
   document.title = SITE.name + ' – US Healthcare News';
   $('site-name').textContent = SITE.name;
-  $('contact').textContent = SITE.contact;
   function wire(formId, msgId, url) {
     var f = $(formId);
     if (url) f.action = url;
