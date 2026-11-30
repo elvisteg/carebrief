@@ -399,9 +399,12 @@ def main():
     items.sort(key=lambda i: i["published"], reverse=True)
     events = build_events(items, now)
     print(f"Events: {len(events)} grouped from outbreak notices and early signals")
-    us = [e for e in events if e["country"] == "United States"]
-    print(f"US events: {len(us)}, {sum(1 for e in us if e['states'])} with at least one state")
-    for e in events:
+    us = [e for e in events if e["country"] == "United States" and e["scope"] != "state"]
+    local = [e for e in events if e["scope"] == "state"]
+    print(f"US events: {len(us)} national, {len(local)} state cards across {len({e['state'] for e in local})} states")
+    for e in local[:25]:
+        print(f"  STATE {e['state']:<14} {e['disease']:<18} {e['level']:<12} {e['trend']:<8} {e['sources']}src")
+    for e in (e for e in events if e["scope"] != "state"):
         figs = e["figures"] and ", ".join(f"{v:,} {k}" for k, v in e["figures"].items() if k in ("deaths", "cases")) or ""
         print(f"  EVENT {e['level']:<12} {e['trend']:<8} {e['disease']:<20} {e['country'] or '(no country)':<30} {e['sources']}src {e['reports']}rep {figs}" + (f" [{', '.join(e['states'])}]" if e.get("states") else ""))
         print(f"        e.g. {e['items'][0]['source']}: {e['items'][0]['title'][:90]}")

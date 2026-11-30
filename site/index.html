@@ -399,9 +399,15 @@ h1,h3,p,b{overflow-wrap:anywhere}
       (i.summary ? '<p>' + esc(i.summary) + '</p>' : '') + note(i) +
       '<div><a class="olink" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">View the original notice</a></div></article>';
   }
+  function hasStateCards() { return state.events.some(function (e) { return e.scope === 'state'; }); }
+  // National and country cards by default; a state's own cards only once that state is picked (or when a link points at one).
+  function inScope(e) {
+    if (!hasStateCards() || e.id === state.focus) return true;
+    return state.evState ? (e.scope === 'state' && e.state === state.evState) : e.scope !== 'state';
+  }
   function renderEvents() {
     var q = state.q.trim().toLowerCase();
-    var all = (state.events || []).filter(function (e) { return !q || (e.disease + ' ' + e.country).toLowerCase().indexOf(q) !== -1; });
+    var all = (state.events || []).filter(function (e) { return inScope(e) && (!q || (e.disease + ' ' + e.country + ' ' + (e.states || []).join(' ')).toLowerCase().indexOf(q) !== -1); });
     if (!all.length) return '';
     var diseases = [], countries = [];
     all.forEach(function (e) { if (diseases.indexOf(e.disease) < 0) diseases.push(e.disease); if (e.country && countries.indexOf(e.country) < 0) countries.push(e.country); });
@@ -413,7 +419,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
       return ((b.e.id === state.focus) - (a.e.id === state.focus)) || (watched(b.e) - watched(a.e)) || (a.n - b.n);
     }).map(function (o) { return o.e; });
     var evs = ordered.filter(function (e) {
-      return (!state.evf || F[state.evf](e)) && inWindow(e.last_seen) && (!state.evDisease || e.disease === state.evDisease) && (!state.evCountry || e.country === state.evCountry) && (!state.evState || (e.states || []).indexOf(state.evState) >= 0);
+      return (!state.evf || F[state.evf](e)) && inWindow(e.last_seen) && (!state.evDisease || e.disease === state.evDisease) && (!state.evCountry || e.country === state.evCountry) && (!state.evState || hasStateCards() || (e.states || []).indexOf(state.evState) >= 0);
     });
     var filtering = !!(state.evf || state.when || state.evDisease || state.evCountry || state.evState);
     var sel = function (id, label, vals, cur) {
@@ -435,9 +441,9 @@ h1,h3,p,b{overflow-wrap:anywhere}
       '<div class="evfilters">' + sel('ev-d', 'All diseases', diseases, state.evDisease) + sel('ev-c', 'All countries', countries, state.evCountry) + sel('ev-s', 'All US states', US52, state.evState) +
         (filtering ? '<button class="chip" data-clear="1">Clear filters</button>' : '') + '</div>' + (evs.length ? '' : '<div class="empty">No events match these filters.</div>') +
       '<div class="evgrid">' + shown.map(function (e) {
-        var w = e.country ? (e.country === 'United States' || e.country === 'Global' ? e.country : e.country + ' · International') : 'Location unclear';
+        var w = e.scope === 'state' ? e.state : e.country ? (e.country === 'United States' || e.country === 'Global' ? e.country : e.country + ' · International') : 'Location unclear';
         return '<article class="evt" id="ev-' + esc(e.id) + '"><div class="evtop"><h4>' + esc(e.disease) + '</h4><span class="ctry' + (e.country && e.country !== 'United States' ? ' intl' : '') + '">' + esc(w) + '</span></div>' +
-          (e.states && e.states.length ? '<p class="meta" style="margin:6px 0 0">States: ' + esc(e.states.join(', ')) + '</p>' : '') +
+          (e.scope !== 'state' && e.states && e.states.length ? '<p class="meta" style="margin:6px 0 0">States: ' + esc(e.states.join(', ')) + '</p>' : '') +
           '<div class="evbadges"><span class="lv lv-' + esc(e.level.toLowerCase()) + '" title="' + esc(LV_HELP[e.level] || '') + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span>' +
           (watched(e) ? '<span class="tg">★ Following</span>' : '') + (fresh(e) ? '<span class="tg tg-new">Updated since your visit</span>' : '') + '</div>' +
           '<p class="meta" style="margin:8px 0 0">' + esc(e.why) + '</p>' +
@@ -499,7 +505,9 @@ h1,h3,p,b{overflow-wrap:anywhere}
     var el = $('strip');
     if (state.cat !== 'All' || state.q || !state.loaded) { el.hidden = true; el.innerHTML = ''; return; }
     var us = state.events.filter(function (e) { return e.country === 'United States'; });
-    var mine = state.usState ? us.filter(function (e) { return (e.states || []).indexOf(state.usState) >= 0; }) : us;
+    var mine = hasStateCards()
+      ? us.filter(function (e) { return state.usState ? (e.scope === 'state' && e.state === state.usState) : e.scope !== 'state'; })
+      : (state.usState ? us.filter(function (e) { return (e.states || []).indexOf(state.usState) >= 0; }) : us);
     var order = mine.map(function (e, n) { return { e: e, n: n }; }).sort(function (a, b) { return (watched(b.e) - watched(a.e)) || (a.n - b.n); }).map(function (o) { return o.e; });
     var newCount = mine.filter(fresh).length;
     var opts = '<option value="">All 52 states and territories</option>' + US52.map(function (s) { return '<option' + (s === state.usState ? ' selected' : '') + ' value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');

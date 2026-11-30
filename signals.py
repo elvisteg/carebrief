@@ -203,6 +203,52 @@ def _top_states(rows):
     return [st for st, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))][:8]
 
 
+def _make_event(disease, country, rows, now, state=""):
+    """One event card from the reports about a disease in a place (and optionally one state). None if too weak to show."""
+    rows = sorted(rows, key=lambda r: r["published"], reverse=True)
+    names = {r["source"] for r in rows if not r.get("social")}
+    origins = {r.get("origin") or r["source"] for r in rows if r.get("social")}
+    official = sorted({r["source"] for r in rows if r.get("official")})
+    recent = sum(1 for r in rows if datetime.fromisoformat(r["published"]) >= now - timedelta(hours=72))
+    older = len(rows) - recent
+    first = min(r["published"] for r in rows)
+    if not names and len(origins) < 2:
+        return None  # one individual's post is not an event
+    if official:
+        level, why = "Confirmed", "Reported by an official agency (" + ", ".join(official) + ")"
+    elif len(names) >= 2:
+        level, why = "Corroborated", "Reported by " + str(len(names)) + " independent sources, none an official agency yet"
+    elif names:
+        level, why = "Unconfirmed", "Single source so far; no official agency feed we follow has reported it"
+    else:
+        level, why = "Unconfirmed", "Only posts by " + str(len(origins)) + " individuals so far (personal blogs and social media); treat as a rumor until a news outlet or agency confirms"
+    if datetime.fromisoformat(first) >= now - timedelta(hours=48):
+        trend = "New"
+    elif recent == 0:
+        trend = "Quiet"
+    elif recent > older:
+        trend = "Rising"
+    else:
+        trend = "Ongoing"
+    # Figures come from the newest official report if there is one, else the newest report, and say which.
+    figs = None
+    for r in sorted(rows, key=lambda r: (not r.get("official"), -datetime.fromisoformat(r["published"]).timestamp())):
+        f = figures_of(r["title"] + " " + (r["summary"] or ""))
+        if f:
+            figs = {**f, "source": r["source"], "official": bool(r.get("official"))}
+            break
+    return {
+        "id": hashlib.sha1(f"{disease}|{country}|{state}".encode()).hexdigest()[:10],
+        "disease": disease, "country": country, "state": state, "level": level, "trend": trend, "why": why,
+        "states": [state] if state else (_top_states(rows) if country == "United States" else []),
+        "figures": figs, "reports": len(rows), "sources": len(names) + len(origins),
+        "first_seen": first, "last_seen": rows[0]["published"],
+        "items": [{"title": r["title"], "url": r["url"], "source": r["source"], "official": bool(r.get("official")),
+                   "published": r["published"], "language": r.get("language", ""), "original_title": r.get("original_title", "")}
+                  for r in rows[:8]],
+    }
+
+
 def build_events(items, now):
     """Group reports about the same disease and place into one event and label how well supported it is.
 
@@ -229,54 +275,23 @@ def build_events(items, now):
             groups.setdefault((disease, country), []).append(i)
     events = []
     for (disease, country), rows in groups.items():
-        rows.sort(key=lambda r: r["published"], reverse=True)
-        names = {r["source"] for r in rows if not r.get("social")}
-        origins = {r.get("origin") or r["source"] for r in rows if r.get("social")}
-        official = sorted({r["source"] for r in rows if r.get("official")})
-        recent = sum(1 for r in rows if datetime.fromisoformat(r["published"]) >= now - timedelta(hours=72))
-        older = len(rows) - recent
-        first = min(r["published"] for r in rows)
-        if not names and len(origins) < 2:
-            continue  # one individual's post is not an event
-        if official:
-            level, why = "Confirmed", "Reported by an official agency (" + ", ".join(official) + ")"
-        elif len(names) >= 2:
-            level, why = "Corroborated", "Reported by " + str(len(names)) + " independent sources, none an official agency yet"
-        elif names:
-            level, why = "Unconfirmed", "Single source so far; no official agency feed we follow has reported it"
-        else:
-            level, why = "Unconfirmed", "Only posts by " + str(len(origins)) + " individuals so far (personal blogs and social media); treat as a rumor until a news outlet or agency confirms"
-        if datetime.fromisoformat(first) >= now - timedelta(hours=48):
-            trend = "New"
-        elif recent == 0:
-            trend = "Quiet"
-        elif recent > older:
-            trend = "Rising"
-        else:
-            trend = "Ongoing"
-        # Figures come from the newest official report if there is one, else the newest report, and say which.
-        figs = None
-        for r in sorted(rows, key=lambda r: (not r.get("official"), -datetime.fromisoformat(r["published"]).timestamp())):
-            f = figures_of(r["title"] + " " + (r["summary"] or ""))
-            if f:
-                figs = {**f, "source": r["source"], "official": bool(r.get("official"))}
-                break
-        events.append({
-            "id": hashlib.sha1(f"{disease}|{country}".encode()).hexdigest()[:10],
-            "disease": disease, "country": country, "level": level, "trend": trend, "why": why,
-            "states": _top_states(rows) if country == "United States" else [],
-            "figures": figs, "reports": len(rows), "sources": len(names) + len(origins),
-            "first_seen": first, "last_seen": rows[0]["published"],
-            "items": [{"title": r["title"], "url": r["url"], "source": r["source"], "official": bool(r.get("official")),
-                       "published": r["published"], "language": r.get("language", ""), "original_title": r.get("original_title", "")}
-                      for r in rows[:8]],
-        })
+        ev = _make_event(disease, country, rows, now)
+        if ev:
+            ev["scope"] = "national" if country == "United States" else "country"
+            events.append(ev)
+        if country == "United States":
+            # One card per state too, built only from that state's own reports, so a national figure never lands on a state.
+            for st in sorted({st for r in rows for st in (r.get("states") or [])}):
+                ev = _make_event(disease, country, [r for r in rows if st in (r.get("states") or [])], now, state=st)
+                if ev:
+                    ev["scope"] = "state"
+                    events.append(ev)
     # Link country-level cards to an official notice for the same disease, for example a multi-country outbreak.
     for e in events:
         if e["level"] == "Confirmed":
             continue
         for o in events:
-            if o is not e and o["level"] == "Confirmed" and o["disease"] == e["disease"] and o["country"] in ("Global", e["country"]):
+            if o is not e and o["level"] == "Confirmed" and o["disease"] == e["disease"] and o["country"] in ("Global", e["country"]) and o.get("scope") != "state":
                 off = next((r for r in o["items"] if r["official"]), o["items"][0])
                 e["related"] = {"title": off["title"], "url": off["url"], "source": off["source"], "country": o["country"]}
                 break
@@ -286,4 +301,6 @@ def build_events(items, now):
     active = {"New": 0, "Rising": 0, "Ongoing": 0, "Quiet": 1}
     events.sort(key=lambda e: e["last_seen"], reverse=True)
     events.sort(key=lambda e: (active[e["trend"]], rank[e["level"]]))
-    return events[:40]
+    wide = [e for e in events if e["scope"] != "state"]
+    local = [e for e in events if e["scope"] == "state"]
+    return wide[:40] + local[:120]

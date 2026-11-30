@@ -217,6 +217,22 @@ class Accuracy(unittest.TestCase):
         ev = build_events([a, b], NOW)
         self.assertEqual(ev[0]["states"], ["Texas", "New Mexico"])
 
+    def test_us_events_split_by_state(self):
+        def r(title, src, h, states, official=False):
+            x = item(title, src, h, countries=["United States"], official=official); x["states"] = states; return x
+        rows = [r("Measles in Texas", "A", 3, ["Texas"]), r("Measles outbreak Texas grows", "B", 5, ["Texas"]),
+                r("Measles in Ohio", "C", 4, ["Ohio"]),
+                r("CDC: 6,000 measles cases nationwide", "CDC", 6, [], official=True)]
+        ev = build_events(rows, NOW)
+        by = {(e["scope"], e["state"]): e for e in ev if e["disease"] == "Measles"}
+        self.assertEqual(set(by), {("national", ""), ("state", "Texas"), ("state", "Ohio")})
+        self.assertEqual(by[("state", "Texas")]["reports"], 2)
+        self.assertEqual(by[("state", "Texas")]["level"], "Corroborated")  # 2 outlets, no official report about Texas
+        self.assertIsNone(by[("state", "Texas")]["figures"])  # the national CDC figure must not land on a state
+        self.assertEqual(by[("national", "")]["level"], "Confirmed")
+        self.assertIn("related", by[("state", "Texas")])  # points to the official national notice
+        self.assertEqual(by[("state", "Ohio")]["level"], "Unconfirmed")  # a single outlet
+
     def test_non_us_events_have_no_states(self):
         self.assertEqual(build_events([item("Cholera in Peru", "A", 3, countries=["Peru"])], NOW)[0]["states"], [])
 
