@@ -181,7 +181,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
         <button class="btn" type="submit">Subscribe free</button>
       </form>
       <div id="nl-msg" class="meta" role="status"></div></section>
-    <section class="panel"><h2 class="label" style="margin-bottom:14px">Trending topics</h2><div class="chips" id="trending"></div></section>
+    <section class="panel"><h2 class="label" style="margin-bottom:14px">Trending now</h2><div class="chips" id="trending"></div></section>
     <section class="panel"><h2 class="label" style="margin-bottom:8px">Sources</h2><div id="sources"></div></section>
     <section class="panel"><h2 class="label" style="margin-bottom:8px">Advertise</h2><p style="margin:0;font-size:15px;line-height:1.5;color:#3b424d">Reach US healthcare professionals. Contact <span id="contact"></span>.</p></section>
   </aside>
@@ -193,8 +193,8 @@ h1,h3,p,b{overflow-wrap:anywhere}
   var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24 };
   var $ = function (id) { return document.getElementById(id); };
   var SITE = { name: 'Sanivius', newsletterUrl: '', alertsUrl: '', contact: '[YOUR EMAIL]' };
-  var CATS = ['All', 'Alerts', 'Policy', 'Hospitals', 'Health Tech', 'Insurance', 'Drugs'];
-  var TONES = { Alerts: '#FBE3DC', Policy: '#DCE8F5', Hospitals: '#D9EEE4', 'Health Tech': '#E3E0F5', Insurance: '#F5EBD3', Drugs: '#F8DFD6' };
+  var CATS = ['All', 'Alerts', 'Policy', 'Hospitals', 'Health Tech', 'Insurance', 'Drugs', 'Voices'];
+  var TONES = { Alerts: '#FBE3DC', Policy: '#DCE8F5', Hospitals: '#D9EEE4', 'Health Tech': '#E3E0F5', Insurance: '#F5EBD3', Drugs: '#F8DFD6', Voices: '#F3E6EE' };
   var STOP = new Set('the a an and or of to in on for with from at by is are was were be as it its this that these those after over new says say will has have had how why what who not but more than into up out about their his her they you your our us we can could would may just amid via vs'.split(' '));
 
   function esc(s) {
@@ -366,18 +366,26 @@ h1,h3,p,b{overflow-wrap:anywhere}
     $('latest-alerts').innerHTML = al.length ? al.map(function (i) {
       return '<a class="src" style="display:block" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '<div class="meta">' + esc(label(i)) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</div></a>';
     }).join('') : '<span class="meta" style="margin:0">No alerts right now.</span>';
-    var freq = {};
+    var freq = {}, cutoff = Date.now() - 3 * 86400000;
     state.items.forEach(function (i) {
-      var seen = {};
-      (i.title.toLowerCase().match(/[a-z][a-z0-9'-]{3,}/g) || []).forEach(function (w) {
-        if (STOP.has(w) || seen[w]) return;
-        seen[w] = 1; freq[w] = (freq[w] || 0) + 1;
+      if (new Date(i.published).getTime() < cutoff) return;
+      var seen = {}, words = (i.title.toLowerCase().match(/[a-z][a-z0-9'-]{3,}/g) || []).filter(function (w) { return !STOP.has(w); });
+      words.concat(words.slice(1).map(function (w, k) { return words[k] + ' ' + w; })).forEach(function (w) {
+        if (seen[w]) return;
+        seen[w] = 1; (freq[w] = freq[w] || {})[i.source] = 1;
       });
     });
-    var top = Object.keys(freq).filter(function (w) { return freq[w] > 1; })
-      .sort(function (a, b) { return freq[b] - freq[a]; }).slice(0, 8);
-    $('trending').innerHTML = top.length
-      ? top.map(function (w) { return '<button class="chip" data-q="' + esc(w) + '">' + esc(w) + '</button>'; }).join('')
+    var score = function (w) { return Object.keys(freq[w]).length; };
+    var top = Object.keys(freq).filter(function (w) { return score(w) > 1; })
+      .sort(function (a, b) { return score(b) - score(a) || b.length - a.length; });
+    var picked = [];
+    top.forEach(function (w) {
+      if (picked.length >= 8) return;
+      if (picked.some(function (p) { return p.indexOf(w) !== -1 || w.indexOf(p) !== -1; })) return;
+      picked.push(w);
+    });
+    $('trending').innerHTML = picked.length
+      ? picked.map(function (w) { return '<button class="chip" data-q="' + esc(w) + '">' + esc(w) + ' <span class="meta" style="margin:0 0 0 4px">' + score(w) + ' sources</span></button>'; }).join('')
       : '<span class="meta" style="margin:0">Not enough stories yet.</span>';
   }
 

@@ -96,5 +96,40 @@
     "fixed": true,
     "max_age_days": 60,
     "url": "https://www.ecdc.europa.eu/en/taxonomy/term/1505/feed"
+  },
+  {
+    "name": "KevinMD",
+    "category": "Voices",
+    "fixed": true,
+    "max_age_days": 14,
+    "url": "https://kevinmd.com/feed"
+  },
+  {
+    "name": "The Health Care Blog",
+    "category": "Voices",
+    "fixed": true,
+    "max_age_days": 14,
+    "url": "https://thehealthcareblog.com/feed/"
+  },
+  {
+    "name": "Science-Based Medicine",
+    "category": "Voices",
+    "fixed": true,
+    "max_age_days": 14,
+    "url": "https://sciencebasedmedicine.org/feed/"
+  },
+  {
+    "name": "Health Populi",
+    "category": "Voices",
+    "fixed": true,
+    "max_age_days": 14,
+    "url": "https://healthpopuli.com/feed/"
+  },
+  {
+    "name": "The Incidental Economist",
+    "category": "Voices",
+    "fixed": true,
+    "max_age_days": 14,
+    "url": "https://theincidentaleconomist.com/feed/"
   }
 ]
