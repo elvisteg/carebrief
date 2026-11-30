@@ -398,7 +398,11 @@ def main():
             i["country"] = i["countries"][0] if i["countries"] else ""
     items.sort(key=lambda i: i["published"], reverse=True)
     events = build_events(items, now)
-    cluster_stories(items, now)
+    near = []
+    cluster_stories(items, now, near=near)
+    print(f"Top stories: {sum(1 for i in items if i['category'] != 'Alerts')} news stories considered")
+    for r, k, a, b in sorted(near, reverse=True)[:12]:
+        print(f"  NEAR {r} ({k} shared): {a[:70]} || {b[:70]}")
     print(f"Top stories: {sum(1 for i in items if i['dup_of'])} repeat reports folded into {sum(1 for i in items if i['coverage'] > 1 and not i['dup_of'])} stories")
     print(f"Events: {len(events)} grouped from outbreak notices and early signals")
     us = [e for e in events if e["country"] == "United States" and e["scope"] != "state"]

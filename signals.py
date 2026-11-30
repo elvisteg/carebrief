@@ -320,7 +320,7 @@ def _story_words(title):
     return {w.strip("'-") for w in WORD.findall(title.lower()) if w not in STORY_STOP}
 
 
-def cluster_stories(items, now, window_hours=72):
+def cluster_stories(items, now, window_hours=72, near=None):
     """Mark repeat coverage of one story and score each story.
 
     Reports from different outlets are the same story when their headlines share most of their key words and were
@@ -349,8 +349,11 @@ def cluster_stories(items, now, window_hours=72):
                 continue
             wb = words[b["id"]]
             shared = len(wa & wb)
-            if shared >= 3 and shared / max(1, min(len(wa), len(wb))) >= 0.6:
+            ratio = shared / max(1, min(len(wa), len(wb)))
+            if shared >= 3 and ratio >= 0.6:
                 parent[find(b["id"])] = find(a["id"])
+            elif near is not None and shared >= 2 and ratio >= 0.3:
+                near.append((round(ratio, 2), shared, a["title"], b["title"]))  # a near miss, logged so the threshold can be tuned
     groups = {}
     for i in news:
         groups.setdefault(find(i["id"]), []).append(i)
