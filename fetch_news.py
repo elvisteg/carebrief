@@ -22,7 +22,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from xml.sax.saxutils import escape
 
 import feedparser
-from signals import build_events, find_countries
+from signals import build_events, find_countries, is_event_text
 try:
     from deep_translator import GoogleTranslator
 except ImportError:  # translation is optional
@@ -288,6 +288,8 @@ def main():
                     if not english:
                         continue  # cannot show it to English readers
                     original, title = title, clean(english, 200)
+                if feed.get("signal") and not is_event_text(title, feed["name"]):
+                    continue  # research, policy and conference items are not early signals
                 if feed.get("signal") and not SIGNAL_RE.search(title + " " + (summary if lang == "en" else "")):
                     continue  # blog posts only count when they sound like a health or safety signal
                 if lang != "en":
@@ -324,7 +326,7 @@ def main():
     save_translation_cache()
     for i in items:
         i["image"] = https(i["image"])
-        if i["category"] != "Alerts" and OUTBREAK_RE.search(i["title"]):
+        if i["category"] != "Alerts" and OUTBREAK_RE.search(i["title"]) and is_event_text(i["title"], i["source"]):
             i["category"], i["kind"] = "Alerts", "Outbreak notice"
         if i["category"] == "Alerts" and not i["kind"]:
             i["kind"] = "Recall news"

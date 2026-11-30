@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from signals import build_events, disease_of, figures_of, find_countries  # noqa: E402
+from signals import build_events, disease_of, figures_of, find_countries, is_event_text  # noqa: E402
 
 NOW = datetime(2026, 11, 30, 6, 0, tzinfo=timezone.utc)
 
@@ -92,6 +92,39 @@ class Events(unittest.TestCase):
 
     def test_disease_names(self):
         self.assertEqual(disease_of("H5N1 detected on farm"), "Avian influenza")
+
+
+class Accuracy(unittest.TestCase):
+    """Cases found in the first live data check."""
+
+    def test_policy_story_is_not_an_event(self):
+        title = "Africa CDC Welcomes Qatar's Decision to Lift Ebola-Related Travel and Visa Restrictions on Uganda"
+        self.assertFalse(is_event_text(title, "Africa CDC"))
+        self.assertEqual(build_events([item(title, "Africa CDC", 5, "Outbreak notice", True, ["Qatar", "Uganda"])], NOW), [])
+
+    def test_research_posts_are_not_events(self):
+        for t in ["Nature Comms: Protective effect of seasonal vaccines against H5N1", "Scientists report evidence that bred mosquitoes fend off dengue",
+                  "Global Measles Vaccine Coverage Remains Fragile"]:
+            self.assertFalse(is_event_text(t, "Blog"), t)
+
+    def test_real_event_titles_pass(self):
+        for t in ["Measles update: First death in Virginia", "Cholera outbreak in Peru", "Mexico: Zoo Closed Due to H5N1"]:
+            self.assertTrue(is_event_text(t, "Blog"), t)
+
+    def test_travel_notice_titles_are_trusted(self):
+        self.assertTrue(is_event_text("Level 2 - Malaria in Panama", "CDC Travel Health Notices"))
+
+    def test_global_notice_is_not_pinned_to_countries(self):
+        self.assertEqual(find_countries("Level 1 - Global Dengue", "Cases in Colombia, Vietnam, Maldives", "CDC Travel Health Notices"), ["Global"])
+
+    def test_h5n9_is_avian_influenza(self):
+        self.assertEqual(disease_of("Japan reports 3rd H5N9 outbreak"), "Avian influenza")
+        self.assertEqual(disease_of("HPAI detected on farm"), "Avian influenza")
+
+    def test_active_events_sort_before_quiet(self):
+        ev = build_events([item("Cholera - Peru", "WHO", 24 * 15, "Outbreak notice", True, ["Peru"]),
+                           item("Measles cases up in Chad", "A", 3, countries=["Chad"])], NOW)
+        self.assertEqual([e["disease"] for e in ev], ["Measles", "Cholera"])
 
 
 if __name__ == "__main__":

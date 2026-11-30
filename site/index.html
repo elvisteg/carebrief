@@ -267,7 +267,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
   var OUTBREAK_RE = /\b(outbreak|outbreaks|epidemic|pandemic|measles|cholera|ebola|marburg|mpox|avian influenza|h5n1|dengue|polio)\b/i;
   function where(i) {
     if (!i.country) return '';
-    return i.country === 'United States' ? 'United States' : i.country + ' · International';
+    return i.country === 'United States' || i.country === 'Global' ? i.country : i.country + ' · International';
   }
   function isSignal(i) { return i.category === 'Alerts' && i.kind === 'Early signal'; }
   function isOutbreak(i) { return i.category === 'Alerts' && !isSignal(i) && (i.kind === 'Outbreak notice' || OUTBREAK_RE.test(i.title)); }
@@ -323,7 +323,7 @@ h1,h3,p,b{overflow-wrap:anywhere}
       '<p class="meta" style="margin:4px 0 10px">Reports about the same outbreak or hazard, grouped from official agencies, blogs and local media. The label shows <b>how well supported</b> a report is, not how risky it is for you. Follow official guidance and ask a clinician about your own health.</p>' +
       '<div class="chips" style="margin:0 0 12px">' + chips + '</div>' + (evs.length ? '' : '<div class="empty">No events match this filter.</div>') +
       '<div class="evgrid">' + shown.map(function (e) {
-        var w = e.country ? (e.country === 'United States' ? e.country : e.country + ' · International') : 'Location unclear';
+        var w = e.country ? (e.country === 'United States' || e.country === 'Global' ? e.country : e.country + ' · International') : 'Location unclear';
         return '<article class="evt"><div class="evtop"><h4>' + esc(e.disease) + '</h4><span class="ctry' + (e.country && e.country !== 'United States' ? ' intl' : '') + '">' + esc(w) + '</span></div>' +
           '<div class="evbadges"><span class="lv lv-' + esc(e.level.toLowerCase()) + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span></div>' +
           '<p class="meta" style="margin:8px 0 0">' + esc(e.why) + '</p>' +

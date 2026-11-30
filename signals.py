@@ -28,6 +28,18 @@ TURKEY_BIRD_RE = re.compile(r"Turkey(?=\s+(farms?|flocks?|meat|producers?|plants
 STATE_RE = re.compile(r"(?<![\w-])(" + _alt(US_STATES) + r")(?![\w-])")
 US_CUE_RE = re.compile(r"\b(United States|U\.S\.A?\.?|USA|CDC|HHS|FDA|state health department|county health)\b")
 TRUSTED_PLACE_SOURCES = ("WHO", "ECDC", "CDC Travel")
+GLOBAL_RE = re.compile(r"\b(global|worldwide|multi-?country|multi-?region(al)?|several countries)\b", re.I)
+# Headlines about research, policy or conferences mention diseases and countries but are not events.
+NON_EVENT_RE = re.compile(r"\b(study|studies|researchers?|scientists?|trials?|prevalence|analysis|review|survey|preprint|"
+                          r"candidate vaccines?|vaccine (coverage|deal|access|rollout)|coverage|welcomes?|lift(s|ed|ing)?|restrictions?|"
+                          r"conference|summit|webinar|funding|grants?|awards?|market|bred mosquitoes|evidence)\b|"
+                          r"^(Nature|Lancet|MMWR|Eurosurveillance|Microorganisms|One Health|Viruses|J\s|medRxiv|bioRxiv|Emerg Infect Dis)", re.I)
+EVENT_TRUSTED = ("CDC Travel", "ECDC")  # their titles are event titles, so the filter is not applied
+
+
+def is_event_text(title, source=""):
+    """False for headlines about research, policy or conferences rather than an outbreak or hazard."""
+    return source.startswith(EVENT_TRUSTED) or not NON_EVENT_RE.search(title or "")
 
 
 def find_countries(title, summary="", source=""):
@@ -46,6 +58,8 @@ def find_countries(title, summary="", source=""):
             found.append("United States")
 
     scan(title)
+    if not found and GLOBAL_RE.search(title or ""):
+        return ["Global"]
     if not found and source.startswith(TRUSTED_PLACE_SOURCES):
         scan(summary)
     return found[:3]
@@ -54,7 +68,7 @@ def find_countries(title, summary="", source=""):
 DISEASES = [
     ("Cholera", r"cholera|c[óo]lera"), ("Measles", r"measles|sarampi[óo]n|rougeole|masern|sarampo"),
     ("Ebola", r"ebola"), ("Marburg", r"marburg"), ("Mpox", r"mpox|monkeypox"),
-    ("Avian influenza", r"avian (influenza|flu)|bird flu|h5n1|h5n5|h7n9|grippe aviaire|gripe aviar"),
+    ("Avian influenza", r"avian (influenza|flu)|bird flu|\bh\d+n\d+\b|\bhpai\b|highly pathogenic|grippe aviaire|gripe aviar"),
     ("Dengue", r"dengue"), ("Polio", r"polio"), ("Chikungunya", r"chikungunya"), ("Nipah", r"nipah"),
     ("COVID-19", r"covid|sars-cov-2|coronavirus"), ("Influenza", r"\binfluenza\b|\bflu\b"),
     ("Salmonella", r"salmonella"), ("Listeria", r"listeria"), ("E. coli", r"e\. ?coli|escherichia"),
@@ -103,6 +117,8 @@ def build_events(items, now):
             continue
         if datetime.fromisoformat(i["published"]) < cutoff:
             continue
+        if not is_event_text(i["title"], i["source"]):
+            continue
         text = i["title"] + " " + (i["summary"] or "")
         disease = disease_of(text)
         if not disease:
@@ -122,7 +138,7 @@ def build_events(items, now):
         elif len(names) >= 2:
             level, why = "Corroborated", "Reported by " + str(len(names)) + " independent sources, none an official agency yet"
         else:
-            level, why = "Unconfirmed", "Single source so far, not confirmed by an official agency"
+            level, why = "Unconfirmed", "Single source so far; no official agency feed we follow has reported it"
         if datetime.fromisoformat(first) >= now - timedelta(hours=48):
             trend = "New"
         elif recent == 0:
@@ -147,7 +163,9 @@ def build_events(items, now):
                        "published": r["published"], "language": r.get("language", ""), "original_title": r.get("original_title", "")}
                       for r in rows[:8]],
         })
+    # Active events first (New, Rising, Ongoing before Quiet), then better supported, then most recent.
     rank = {"Confirmed": 0, "Corroborated": 1, "Unconfirmed": 2}
+    active = {"New": 0, "Rising": 0, "Ongoing": 0, "Quiet": 1}
     events.sort(key=lambda e: e["last_seen"], reverse=True)
-    events.sort(key=lambda e: rank[e["level"]])
+    events.sort(key=lambda e: (active[e["trend"]], rank[e["level"]]))
     return events[:40]
