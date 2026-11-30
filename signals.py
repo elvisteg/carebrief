@@ -3,7 +3,9 @@
 Rule-based on purpose: no AI model, no running cost, and every label can be explained.
 """
 import hashlib
+import json
 import re
+from pathlib import Path
 from datetime import datetime, timedelta
 
 COUNTRIES = """Afghanistan|Albania|Algeria|Andorra|Angola|Argentina|Armenia|Australia|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|Cabo Verde|Cambodia|Cameroon|Canada|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Republic of the Congo|Costa Rica|Côte d'Ivoire|Croatia|Cuba|Cyprus|Czechia|Democratic Republic of the Congo|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|Fiji|Finland|France|Gabon|Gambia|Germany|Ghana|Greece|Grenada|Guatemala|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hong Kong|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Jamaica|Japan|Jordan|Kazakhstan|Kenya|Kosovo|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Lithuania|Luxembourg|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Mauritania|Mauritius|Mexico|Moldova|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|Namibia|Nepal|Netherlands|New Zealand|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Qatar|Romania|Russia|Rwanda|Saudi Arabia|Senegal|Serbia|Sierra Leone|Singapore|Slovakia|Slovenia|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Trinidad and Tobago|Tunisia|Turkey|Turkmenistan|Uganda|Ukraine|United Arab Emirates|United Kingdom|Uruguay|Uzbekistan|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe""".split("|")
@@ -50,6 +52,35 @@ def is_event_text(title, source=""):
     return source.startswith(EVENT_TRUSTED) or not NON_EVENT_RE.search(title or "")
 
 
+_PLACES = None
+
+
+def _places():
+    """Lazy-load data/us_places.json: unambiguous US cities and counties -> postal code."""
+    global _PLACES
+    if _PLACES is None:
+        try:
+            raw = json.loads((Path(__file__).resolve().parent / "data" / "us_places.json").read_text())
+        except (OSError, ValueError):
+            raw = {"cities": {}, "counties": {}}
+        cities, counties = raw["cities"], raw["counties"]
+        city_re = re.compile(r"(?<![\w-])(" + "|".join(sorted(map(re.escape, cities), key=len, reverse=True)) + r")(?![\w-])") if cities else None
+        county_re = re.compile(r"(?<![\w-])(" + "|".join(sorted(map(re.escape, counties), key=len, reverse=True)) + r")\s+(?:County|Parish)\b") if counties else None
+        _PLACES = (city_re, cities, county_re, counties)
+    return _PLACES
+
+
+def _place_states(text):
+    """States implied by a US city or county named in the text (county names are strong; cities need a US context)."""
+    city_re, cities, county_re, counties = _places()
+    hits = []
+    if county_re:
+        hits += [(m.start(), POSTAL[counties[m.group(1)]]) for m in county_re.finditer(text) if counties[m.group(1)] in POSTAL]
+    if city_re:
+        hits += [(m.start(), POSTAL[cities[m.group(1)]]) for m in city_re.finditer(text) if cities[m.group(1)] in POSTAL]
+    return [st for _, st in sorted(hits)]
+
+
 def find_states(title, summary="", official=False):
     """US states, DC and Puerto Rico named in a report (50 states + DC + PR = 52), in order of appearance.
 
@@ -74,6 +105,8 @@ def find_states(title, summary="", official=False):
                 hits.append((m.start(), POSTAL[code]))
         for m in DC_RE.finditer(text or ""):
             hits.append((m.start(), "District of Columbia"))
+        if not hits and not [c for c in find_countries(text or "") if c != "United States"]:
+            hits = [(i, st) for i, st in enumerate(_place_states(text or ""))]  # "Lubbock", "Gaines County"
         for _, name in sorted(hits):
             if name not in out:
                 out.append(name)

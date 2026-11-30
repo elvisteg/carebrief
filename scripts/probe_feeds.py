@@ -3,6 +3,7 @@
 Run it from the "Probe feeds" workflow (Actions tab > Probe feeds > Run workflow).
 """
 import sys
+import time
 from pathlib import Path
 
 import feedparser
@@ -10,52 +11,22 @@ import feedparser
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from fetch_news import fetch_feed, published_of  # noqa: E402
 
+from urllib.parse import quote
+
+from signals import US_JURISDICTIONS  # noqa: E402
+
+QUERY = '"{}" (outbreak OR "health department" OR measles OR salmonella OR "bird flu") when:7d'
 CANDIDATES = {
-    "US federal and national": [
-        "https://tools.cdc.gov/api/v2/resources/media/132608.rss",
-        "https://www.cdc.gov/media/rss.htm",
-        "https://emergency.cdc.gov/han/rss.asp",
-        "https://www.cidrap.umn.edu/news/feed",
-        "https://www.cidrap.umn.edu/rss.xml",
-        "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/food-safety-recalls/rss.xml",
-        "https://www.usda.gov/rss/latest-releases.xml",
-        "https://www.fsis.usda.gov/fsis-content/rss/recalls.xml",
-        "https://www.aphis.usda.gov/rss/rss.xml",
-    ],
-    "State health departments": [
-        "https://www.dshs.texas.gov/news-alerts/rss",
-        "https://www.dshs.texas.gov/news/rss.xml",
-        "https://www.cdph.ca.gov/Pages/NewsRoom.aspx?rss=1",
-        "https://health.ny.gov/press/releases/rss.xml",
-        "https://www.floridahealth.gov/newsroom/rss.xml",
-        "https://doh.wa.gov/news/rss",
-        "https://www.health.state.mn.us/news/rss.xml",
-        "https://www.michigan.gov/mdhhs/news/rss",
-        "https://dph.illinois.gov/news.rss",
-        "https://www.health.pa.gov/topics/Documents/rss.xml",
-        "https://www.nj.gov/health/news/rss.xml",
-        "https://www.dhs.wisconsin.gov/news/rss.xml",
-        "https://odh.ohio.gov/rss",
-        "https://www.mass.gov/orgs/department-of-public-health/rss",
-        "https://dphhs.mt.gov/rss",
-        "https://health.hawaii.gov/news/feed/",
-        "https://health.maryland.gov/newsroom/feed/",
-        "https://dhhr.wv.gov/News/Pages/rss.xml",
-        "https://www.nmhealth.org/news/feed/",
-        "https://coloradohealth.org/rss.xml",
-    ],
-    "US local news that covers outbreaks": [
-        "https://news.google.com/rss/search?q=outbreak+health+department+when:3d&hl=en-US&gl=US&ceid=US:en",
-        "https://news.google.com/rss/search?q=measles+cases+state+health+when:7d&hl=en-US&gl=US&ceid=US:en",
-        "https://news.google.com/rss/search?q=salmonella+OR+listeria+outbreak+when:7d&hl=en-US&gl=US&ceid=US:en",
-        "https://www.statnews.com/category/health/feed/",
-        "https://www.beckershospitalreview.com/rss/",
+    "Google News, one query per US state": [
+        "https://news.google.com/rss/search?q=" + quote(QUERY.format(name)) + "&hl=en-US&gl=US&ceid=US:en"
+        for name in US_JURISDICTIONS
     ],
 }
 
 for group, urls in CANDIDATES.items():
     print(f"\n== {group}")
     for url in urls:
+        time.sleep(1.0)  # be gentle: 52 requests in a row
         try:
             status, ctype, body = fetch_feed(url)
             if status != 200:

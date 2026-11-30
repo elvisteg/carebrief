@@ -187,6 +187,20 @@ class Accuracy(unittest.TestCase):
         self.assertEqual(find_states("Measles in Lubbock, TX and Clovis, NM"), ["Texas", "New Mexico"])
         self.assertEqual(find_states("Cases in Texas then Ohio"), ["Texas", "Ohio"])
 
+    def test_cities_and_counties_imply_a_state(self):
+        self.assertEqual(find_states("Measles outbreak grows in Lubbock"), ["Texas"])
+        self.assertEqual(find_states("Cases confirmed in Gaines County"), ["Texas"])
+        self.assertEqual(find_states("Albuquerque clinic reports mumps"), ["New Mexico"])
+
+    def test_ambiguous_or_foreign_places_are_not_guessed(self):
+        self.assertEqual(find_states("Outbreak in Springfield"), [])
+        self.assertEqual(find_states("Cases in Washington County"), [])
+        self.assertEqual(find_states("Paris hospital reports measles"), [])
+        self.assertEqual(find_states("Measles in Houston and Mexico City"), [])  # non-US country named: do not guess
+
+    def test_named_state_beats_place_lookup(self):
+        self.assertEqual(find_states("Houston, Ohio school closes"), ["Ohio"])
+
     def test_ap_style_dotted_codes(self):
         self.assertEqual(find_states("Measles spreads to Eddy County, N.M. - report"), ["New Mexico"])
 
