@@ -20,14 +20,5 @@ import urllib.parse
 def q(ds, soql):
     st, body = get(f"https://data.cdc.gov/resource/{ds}.json?" + urllib.parse.urlencode({"$query": soql}))
     return json.loads(body)
-for ds in ["akvg-8vrb", "xpxn-rzgz", "mtpu-urpp"]:
-    print("## targets", ds)
-    for r in q(ds, "SELECT pcr_target, pcr_gene_target_agg, pcr_target_detect, count(*) WHERE sample_collect_date > '2026-11-01' GROUP BY pcr_target, pcr_gene_target_agg, pcr_target_detect"):
-        print("   ", r)
-    print("## states with detections since Nov 1", ds)
-    print("   ", q(ds, "SELECT state_territory, count(*) WHERE sample_collect_date > '2026-11-01' AND pcr_target_detect='yes' GROUP BY state_territory"))
-print("## atcp targets/categories")
-for r in q("atcp-73re", "SELECT pathogen_target, site_wval_category, count(*) WHERE week_end='2026-11-21' GROUP BY pathogen_target, site_wval_category"):
-    print("   ", r)
-print("## atcp weeks"); print("   ", q("atcp-73re", "SELECT week_end, count(*) WHERE week_end > '2026-10-20' GROUP BY week_end ORDER BY week_end"))
-print("## atcp source values"); print("   ", q("atcp-73re", "SELECT source, count(*) WHERE week_end='2026-11-21' GROUP BY source"))
+for term in ["NSSP emergency department", "emergency department visits respiratory", "NHSN hospital respiratory", "hospital respiratory data jurisdiction", "respiratory illness activity level"]:
+    print("## search", term); search(urllib.parse.quote(term))
