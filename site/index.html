@@ -163,6 +163,16 @@ body{zoom:var(--zoom,1)}
 .abadge.rk-High{background:#B4421A;color:#fff}.abadge.rk-Low{background:#E6F0F7;color:#1d4f73}
 [data-theme=dark] .abadge.st-Confirmed{background:#1f3b2b;color:#bfe5cc}[data-theme=dark] .abadge.st-Possible{background:#43361b;color:#f2d79b}[data-theme=dark] .abadge.rk-Low{background:#1e3443;color:#c4def0}
 .hzbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.hzbar .chip{min-height:32px;padding:4px 12px;font-size:13px}
+.tool{position:relative}.nbadge{position:absolute;top:3px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#B4421A;color:#fff;font:700 11px/18px Inter,system-ui,sans-serif;padding:0 4px;text-align:center}
+.npanel{position:fixed;right:16px;width:400px;max-height:72vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:60}
+.npanel header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.npanel h2{margin:0;font:700 16px Inter,system-ui,sans-serif;flex:1}.npanel .nscope{flex-basis:100%;font-size:12px;color:var(--muted)}
+.nlist{list-style:none;margin:0;padding:0}.nitem{border-bottom:1px solid var(--line)}
+.nitem button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 14px 10px 26px;color:inherit;font:inherit;cursor:pointer;position:relative}
+.nitem button:hover{background:rgba(0,0,0,.03)}.nitem.unread button:before{content:"";position:absolute;left:10px;top:16px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.nitem .nk{font:600 11px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}.nitem .nt{display:block;font-size:14px;line-height:1.35;margin:2px 0}
+.nitem.unread .nt{font-weight:600}.nitem .nm{font-size:12px;color:var(--muted)}.nempty{padding:18px 14px;font-size:14px;color:var(--muted)}.nfoot{padding:10px 14px;font-size:12px;color:var(--muted)}
+@media (max-width:640px){.npanel{left:8px;right:8px;width:auto;max-height:78vh}}
 [data-theme=dark] .evt,[data-theme=dark] .evmini,[data-theme=dark] .howto{background:var(--soft)}
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--ink);color:#14171b}
 [data-theme=dark] .chip,[data-theme=dark] .seg{background:#2a3038;color:var(--ink)}
@@ -284,9 +294,10 @@ footer{background:transparent}
   <span class="tagline"><span class="tl-long">US health threat intelligence: outbreaks, recalls and scams, checked against official sources.</span><span class="tl-short">US health threat intelligence</span></span>
   <label for="q" style="position:absolute;left:-9999px">Search headlines</label>
   <input id="q" class="search" type="search" placeholder="Search threats, alerts and news">
-  <div class="updated"><i></i><span id="updated">Loading…</span><span class="tools"><button id="theme" class="tool" type="button" aria-label="Switch to dark mode" title="Light or dark"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="tsize" class="tool" type="button" aria-label="Change text size" title="Text size">Aa</button></span></div>
+  <div class="updated"><i></i><span id="updated">Loading…</span><span class="tools"><button id="bell" class="tool" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="npanel" aria-label="Notifications" title="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 15v1.5h15V15L18 12.5V9a6 6 0 0 0-6-6zM10 18.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="nbadge" id="nbadge" hidden></span></button><button id="theme" class="tool" type="button" aria-label="Switch to dark mode" title="Light or dark"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="tsize" class="tool" type="button" aria-label="Change text size" title="Text size">Aa</button></span></div>
   <a class="tab get-alerts-m" href="#alert-signup">Get threat alerts</a>
 </div></header>
+<div id="npanel" class="npanel" role="dialog" aria-labelledby="ntitle" hidden></div>
 <nav aria-label="Categories"><div class="wrap" id="tabs"></div><div class="wrap mnav" id="mnav"></div></nav>
 <main class="wrap">
   <div class="col">
@@ -948,6 +959,103 @@ footer{background:transparent}
     save('sanivius.area', state.area);
     return true;
   }
+  // ---- Notifications: new alerts since you last looked, for your state, county and followed topics ----
+  function notifState() { var n = load('sanivius.notif'); return n && typeof n === 'object' ? n : {}; }
+  function notifItems() {
+    var st = state.usState, out = [], cut = Date.now() - 3 * 864e5;
+    var area = state.area && state.area.state === st ? state.area : null;
+    var areaKeys = [];
+    if (area) { var d = state.localData[POSTAL[st]]; areaKeys = (area.type === 'city' && d ? (d.cities[area.name] || []) : [area.name]).map(function (c) { return POSTAL[st] + '|' + c; }); }
+    (state.events || []).forEach(function (e) {
+      if (e.country !== 'United States') return;
+      if (st ? !(e.scope === 'state' && e.state === st) && !(e.scope !== 'state' && watched(e)) : e.scope === 'state') return;
+      var isNew = Date.parse(e.first_seen) > cut, ch = e.since_yesterday || [];
+      if (!isNew && !ch.length && !watched(e)) return;
+      out.push({ key: 'e' + e.id + (ch[0] || ''), t: e.last_seen, kind: isNew ? 'New threat' : 'Threat update', ev: e.id,
+        title: dname(e.disease) + (e.scope === 'state' ? ' in ' + e.state : ' in the US') + ' – ' + e.level.toLowerCase(),
+        meta: isNew ? (e.reports + (e.reports === 1 ? ' report' : ' reports')) : (ch[0] || 'updated') });
+    });
+    state.items.forEach(function (i) {
+      if (i.category !== 'Alerts' || i.social || Date.parse(i.published) < cut) return;
+      var inState = st && (i.states || []).indexOf(st) >= 0;
+      var inArea = areaKeys.length && (i.counties || []).some(function (k) { return areaKeys.indexOf(k) >= 0; });
+      var us = !i.country || i.country === 'United States' || (i.countries || []).indexOf('United States') >= 0;
+      var keep = false, kind = i.kind || 'Alert';
+      if (watchedText(i)) { keep = true; kind = 'Followed topic'; }
+      else if (i.kind === 'Natural hazard') keep = i.official && i.status !== 'Unconfirmed' && (inArea || inState || (!st && us && i.risk === 'High'));
+      else if (i.kind === 'Social risk') keep = i.health_link && (inArea || inState);
+      else if (i.kind === 'Scam and fraud') keep = i.official && us;
+      else if (i.kind === 'Early signal') keep = false;
+      else if (i.kind === 'Outbreak notice') keep = i.official && (inState || (!(i.states || []).length && us));
+      else keep = us && i.official;  // recalls and safety notices
+      if (!keep) return;
+      if (inArea && kind !== 'Followed topic') kind = 'Your area · ' + kind;
+      out.push({ key: 'i' + i.id, t: i.published, kind: kind === 'Natural hazard' ? 'Weather and hazards' : kind === 'Social risk' ? 'Social and environmental' : kind,
+        title: i.title, url: i.url, meta: i.source + (i.risk ? ' · ' + i.risk.toLowerCase() + ' risk' : '') + (i.status ? ' · ' + i.status.toLowerCase() : '') });
+    });
+    out.sort(function (a, b) { return Date.parse(b.t) - Date.parse(a.t); });
+    return out.slice(0, 25);
+  }
+  function notifUnread(list) {
+    var seen = notifState().seen || (Date.now() - 864e5);
+    return list.filter(function (n) { return Date.parse(n.t) > seen; });
+  }
+  function renderBell() {
+    var list = notifItems(), unread = notifUnread(list).length, b = $('nbadge');
+    if (!b || !$('npanel')) return;
+    b.hidden = !unread; b.textContent = unread > 9 ? '9+' : String(unread);
+    $('bell').setAttribute('aria-label', unread ? 'Notifications, ' + unread + ' new' : 'Notifications');
+    document.title = document.title.replace(/^\(\d+\+?\) /, '');
+    if (unread) document.title = '(' + (unread > 9 ? '9+' : unread) + ') ' + document.title;
+    if (!$('npanel').hidden) renderPanel();
+  }
+  function renderPanel() {
+    var list = notifItems(), seen = state.panelSeen || notifState().seen || (Date.now() - 864e5), st = state.usState;
+    var area = state.area && state.area.state === st ? state.area.label : '';
+    var scope = st ? 'For ' + esc(st) + (area ? ' · ' + esc(area) : '') : 'For the whole US (pick a state on the map for local alerts)';
+    if (state.watch.length) scope += ' · following ' + esc(state.watch.join(', '));
+    $('npanel').innerHTML = '<header><h2 id="ntitle">Notifications</h2>' + (list.length ? '<button class="chip" data-nread="1">Mark all read</button>' : '') + '<span class="nscope">' + scope + '</span></header>' +
+      (list.length ? '<ul class="nlist">' + list.map(function (n, k) {
+        return '<li class="nitem' + (Date.parse(n.t) > seen ? ' unread' : '') + '"><button data-nk="' + k + '"><span class="nk">' + esc(n.kind) + '</span><span class="nt">' + esc(n.title) + '</span><span class="nm">' + esc(n.meta) + ' · ' + ago(n.t) + '</span></button></li>';
+      }).join('') + '</ul>' : '<p class="nempty">Nothing new in the last 3 days for your area and topics.</p>') +
+      '<p class="nfoot">Checked every 15 minutes while this page is open. Covers new and updated threats, official alerts, recalls, hazards for your state and county, and topics you follow.</p>';
+    state.panelList = list;
+  }
+  function openPanel(open) {
+    var p = $('npanel'), b = $('bell');
+    if (open) {
+      p.style.top = (document.querySelector('header').getBoundingClientRect().bottom + 6) + 'px';
+      state.panelSeen = notifState().seen || (Date.now() - 864e5);
+      renderPanel(); p.hidden = false; b.setAttribute('aria-expanded', 'true');
+      save('sanivius.notif', { seen: Date.now() }); renderBell();
+      var f = p.querySelector('button'); if (f) f.focus();
+    } else {
+      p.hidden = true; b.setAttribute('aria-expanded', 'false'); state.panelSeen = 0;
+    }
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('#bell');
+    if (b) { openPanel($('npanel').hidden); return; }
+    var p = $('npanel'); if (p.hidden) return;
+    if (ev.target.closest('[data-nread]')) { save('sanivius.notif', { seen: Date.now() }); state.panelSeen = Date.now(); renderPanel(); renderBell(); return; }
+    var it = ev.target.closest('[data-nk]');
+    if (it) {
+      var n = (state.panelList || [])[+it.dataset.nk]; openPanel(false);
+      if (n && n.url) window.open(n.url, '_blank', 'noopener');
+      else if (n && n.ev) { location.hash = 'event=' + n.ev; applyHash(); }
+      return;
+    }
+    if (!ev.target.closest('#npanel')) openPanel(false);
+  });
+  ['click', 'change'].forEach(function (t) { document.addEventListener(t, function (ev) { if (!(ev.target.closest && ev.target.closest('#npanel,#bell'))) setTimeout(renderBell, 0); }); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('npanel').hidden) { openPanel(false); $('bell').focus(); } });
+  setInterval(function () {
+    if (document.hidden || typeof LOCAL_PRELOAD !== 'undefined') return;
+    fetch(ROOT + 'news.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.items) return;
+      state.items = d.items; state.events = d.events || state.events; renderBell();
+    }).catch(function () {});
+  }, 15 * 60 * 1000);
   function renderStrip() {
     var el = $('strip');
     if (state.cat !== 'All' || state.q || !state.loaded) { el.hidden = true; el.innerHTML = ''; return; }
@@ -1283,7 +1391,7 @@ footer{background:transparent}
       (d.items || []).forEach(function (i) { if (i.kind === 'Social risk' && withinDays(i.published, 7)) (i.states || []).forEach(function (st) { state.socialByState[st] = (state.socialByState[st] || 0) + 1; }); }); state.guidance = d.guidance || {}; state.stateHealth = d.state_health || {}; state.guidanceUpdated = d.guidance_updated || ''; state.items = d.items || []; state.sources = d.sources || [];
       var live = state.sources.filter(function (s) { return s.ok; }).length;
       $('updated').textContent = 'Updated ' + new Date(d.generated_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '';
-      setTitle(); renderSide(); renderWatch(); renderMain(); applyHash();
+      setTitle(); renderSide(); renderWatch(); renderMain(); applyHash(); renderBell();
     })
     .catch(function () {
       $('updated').textContent = 'Could not load news';
