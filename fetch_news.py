@@ -23,6 +23,8 @@ from xml.sax.saxutils import escape
 
 import feedparser
 
+import pages
+import surveillance
 import wastewater
 from signals import US_JURISDICTIONS, scam_topic, apply_official_counts, attach_guidance, attach_recalls, update_history, build_events, cluster_stories, parse_cdc_measles, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
 try:
@@ -437,8 +439,14 @@ def main():
     except (OSError, ValueError):
         ww = {}
     age = now - datetime.fromisoformat(ww["fetched_at"]) if ww.get("fetched_at") else timedelta(days=99)
-    if age > timedelta(hours=6) or ww.get("errors"):
+    if age > timedelta(hours=6) or ww.get("errors") or "clinical" not in ww:
         fresh = wastewater.fetch(lambda u: fetch_feed(u))
+        clinical = surveillance.fetch(lambda u: fetch_feed(u))
+        fresh["errors"] = fresh.get("errors", []) + clinical.pop("errors", [])
+        if clinical.get("states"):
+            fresh["clinical"] = clinical
+        elif ww.get("clinical"):
+            fresh["clinical"] = ww["clinical"]  # keep last week's if CDC is unreachable
         if fresh.get("states"):
             ww = {**fresh, "fetched_at": now.isoformat()}
             ww_path.parent.mkdir(parents=True, exist_ok=True)
@@ -446,6 +454,11 @@ def main():
         for err in fresh.get("errors", []):
             print(f"[warn] wastewater {err}")
     wastewater.attach(events, ww)
+    surveillance.attach(events, ww.get("clinical") or {})
+    cl = ww.get("clinical") or {}
+    print(f"ER/hospital data: {len(cl.get('states', {}))} states; national " + ", ".join(
+        f"{k}: ER {v.get('level')} {v.get('trend')}" for k, v in (cl.get("national", {}).get("er") or {}).items())
+        + f"; {sum(1 for e in events if e.get('clinical'))} cards carry it")
     nat = ww.get("national", {})
     print(f"Wastewater: week ending {ww.get('week_end', '?')}, {len(ww.get('states', {}))} states, "
           + ", ".join(f"{k}: {v.get('level') or (str(len(v.get('states_detected', []))) + ' states detected')}" for k, v in nat.items())
@@ -454,6 +467,9 @@ def main():
     print("WWNAT " + json.dumps({"week_end": ww.get("week_end"), "national": ww.get("national")}))
     for st_name, per in sorted(ww.get("states", {}).items()):
         print("WWST " + json.dumps({st_name: per}))
+    print("CLNAT " + json.dumps((ww.get("clinical") or {}).get("national", {})))
+    for st_name, per in sorted((ww.get("clinical") or {}).get("states", {}).items()):
+        print("CLST " + json.dumps({st_name: per}))
     for i in items:
         if i.get("kind") == "Scam and fraud":
             print(f"  SCAM [{i['topic']}] {i['source']}: {i['title'][:110]}")
@@ -525,9 +541,14 @@ def main():
     out.write_text(json.dumps(
         {"generated_at": now.isoformat(), "sources": sources, "items": items, "events": events,
          "guidance": guidance, "state_health": state_health if guidance else {}, "guidance_updated": guidance_doc.get("updated", ""),
-         "wastewater": {k: ww.get(k) for k in ("week_end", "fetched_at", "states", "national") if ww.get(k)}},
+         "wastewater": {k: ww.get(k) for k in ("week_end", "fetched_at", "states", "national") if ww.get(k)},
+         "clinical": ww.get("clinical") or {}},
         ensure_ascii=False, indent=1))
     print(f"Wrote {len(items)} items to {out}")
+    try:
+        print(f"State pages: {pages.write_state_pages(out.parent)} written, plus sitemap.xml")
+    except OSError as exc:
+        print(f"[warn] state pages: {exc}")
     try:
         prev_path.parent.mkdir(parents=True, exist_ok=True)
         prev_path.write_text(json.dumps({"items": items}, ensure_ascii=False))

@@ -1,3 +1,8 @@
 .cache/
 __pycache__/
 *.pyc
+site/states/
+site/sitemap.xml
+site/robots.txt
+site/news.json
+site/alerts*.xml

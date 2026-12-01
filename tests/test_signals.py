@@ -514,5 +514,63 @@ class Scams(unittest.TestCase):
             self.assertEqual(signals.scam_topic(text), "", text)
 
 
+class Clinical(unittest.TestCase):
+    def test_er_state_rows_only(self):
+        import surveillance
+        rows = [{"week_end": "2026-11-21T00:00:00.000", "geography": "Ohio", "county": "All", "percent_visits_influenza": "1.67",
+                 "ed_flu_level": "Low", "ed_trends_influenza": "Increasing", "ed_covid_level": "Data Unavailable"},
+                {"week_end": "2026-11-21T00:00:00.000", "geography": "Ohio", "county": "Athens", "ed_flu_level": "High"},
+                {"week_end": "2026-11-21T00:00:00.000", "geography": "United States", "county": "All", "ed_rsv_level": "Moderate", "ed_trends_rsv": "No Change"}]
+        out = surveillance.summarize_ed(rows)
+        self.assertEqual(out["Ohio"]["Influenza"], {"level": "Low", "trend": "rising", "pct": 1.67, "week_end": "2026-11-21"})
+        self.assertNotIn("COVID-19", out["Ohio"])
+        self.assertEqual(out["US"]["RSV"]["trend"], "steady")
+
+    def test_hosp_change(self):
+        import surveillance
+        rows = [{"jurisdiction": "OH", "weekendingdate": "2026-11-21", "totalconfflunewadm": "347.0", "totalconfflunewadmper100k": "2.95", "totalconfflunewadmper100klevel": "Low"},
+                {"jurisdiction": "OH", "weekendingdate": "2026-11-14", "totalconfflunewadm": "235.0", "totalconfflunewadmper100klevel": "Low"},
+                {"jurisdiction": "OH", "weekendingdate": "2026-11-21", "totalconfrsvnewadm": "16.0", "totalconfrsvnewadmper100klevel": "Very Low"},
+                {"jurisdiction": "AS", "weekendingdate": "2026-11-21", "totalconfflunewadmper100klevel": "Low"}]
+        out = surveillance.summarize_hosp(rows)
+        self.assertEqual(out["Ohio"]["Influenza"]["change_pct"], 48)
+        self.assertEqual(out["Ohio"]["Influenza"]["admissions"], 347)
+        self.assertIsNone(out["Ohio"]["RSV"]["change_pct"])   # too few admissions last week to compare
+        self.assertNotIn("", out)
+
+    def test_attach_only_respiratory_us_cards(self):
+        import surveillance
+        data = {"states": {"Ohio": {"er": {"Influenza": {"level": "Low"}}}}, "national": {"hosp": {"COVID-19": {"level": "Very Low"}}}}
+        ev = [{"country": "United States", "scope": "state", "state": "Ohio", "disease": "Influenza"},
+              {"country": "United States", "scope": "national", "disease": "COVID-19"},
+              {"country": "United States", "scope": "national", "disease": "Measles"}]
+        surveillance.attach(ev, data)
+        self.assertEqual(ev[0]["clinical"], {"er": {"level": "Low"}})
+        self.assertEqual(ev[1]["clinical"], {"hosp": {"level": "Very Low"}})
+        self.assertNotIn("clinical", ev[2])
+
+
+class StatePages(unittest.TestCase):
+    def test_state_page_rewrites(self):
+        import pages
+        tpl = ('<html><head><title>Sanivius – X</title><meta name="description" content="old"></head><body>'
+               '<a href="./">home</a><a href="about.html">a</a><a href="#alert-signup">s</a><a href="https://x.org/about.html">e</a></body></html>')
+        out = pages.state_page(tpl, "New Mexico")
+        self.assertIn("<title>New Mexico health threats – Sanivius</title>", out)
+        self.assertIn('<meta name="sanivius-state" content="New Mexico">', out)
+        self.assertIn('<meta name="sanivius-root" content="../../">', out)
+        self.assertIn('states/new-mexico/"', out)
+        self.assertIn('href="../../"', out)
+        self.assertIn('href="../../about.html"', out)
+        self.assertIn('href="#alert-signup"', out)
+        self.assertIn('href="https://x.org/about.html"', out)
+        self.assertNotIn('content="old"', out)
+
+    def test_slugs_unique(self):
+        import pages
+        self.assertEqual(len({pages.slug(s) for s in signals.US_JURISDICTIONS}), 52)
+        self.assertEqual(pages.slug("District of Columbia"), "district-of-columbia")
+
+
 if __name__ == "__main__":
     unittest.main()

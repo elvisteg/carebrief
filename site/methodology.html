@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Sanivius works – methodology</title>
+<meta name="description" content="How Sanivius finds health threats, labels how well each is confirmed, and uses CDC wastewater, ER and hospital data. Sources, rules and limits.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:wght@500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#FAFAF7;color:#1b1f24;font-family:Inter,system-ui,sans-serif;line-height:1.6}
+a{color:#C2410C}
+:focus-visible{outline:2px solid #C2410C;outline-offset:2px}
+header{background:#fff;border-bottom:1px solid #e3e4e0}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+.logo{display:inline-flex;align-items:center;gap:8px;padding:16px 0;font:700 28px Newsreader,Georgia,serif;letter-spacing:-.5px;color:#1b1f24;text-decoration:none}
+.logo i{width:12px;height:12px;background:#C2410C;border-radius:3px;display:inline-block}
+main{padding:36px 24px 56px}
+h1{font:600 40px/1.15 Newsreader,Georgia,serif;margin:0 0 8px}
+.lede{font-size:19px;color:#3b424d;margin:0 0 28px}
+h2{font:600 24px Newsreader,Georgia,serif;margin:32px 0 8px}
+p,li{font-size:16px;color:#2b313a}
+ul{padding-left:22px}
+footer{border-top:1px solid #e3e4e0;background:#fff;padding:20px 0;font-size:13px;color:#4a5260}
+.srclist{columns:2;column-gap:28px;padding-left:18px}.srclist li{margin:2px 0;break-inside:avoid}@media(max-width:560px){.srclist{columns:1}}
+table{border-collapse:collapse;width:100%;margin:8px 0 4px}th,td{text-align:left;padding:8px 10px 8px 0;border-top:1px solid #e3e4e0;vertical-align:top;font-size:15px}th{font-size:13px;color:#4a5260}
+.note{background:#FFF4E5;border-radius:6px;padding:10px 12px;font-size:15px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="./"><i></i>Sanivius</a></div></header>
+<main class="wrap">
+<h1>How Sanivius works</h1>
+<p class="lede">The rules behind every threat card, label and number, so you can judge how far to trust them. Last updated November 30, 2026.</p>
+
+<h2>1. Finding reports</h2>
+<p>Every 30 minutes a script reads public feeds and data:</p>
+<ul>
+<li><b>Official agencies:</b> CDC (outbreak investigations, MMWR, food safety alerts, travel notices), FDA (recalls, MedWatch safety alerts, press releases), state health departments where they publish a feed, and international agencies (ECDC, UK Health Security Agency, PAHO, Africa CDC).</li>
+<li><b>News:</b> healthcare trade outlets, and news searches for outbreaks nationally and in each of the 50 states, Washington DC and Puerto Rico.</li>
+<li><b>Early signals:</b> blogs, local media around the world (machine-translated when needed) and public social posts.</li>
+<li><b>Scams and fraud:</b> FTC, Justice Department, FBI and FDA releases, plus news searches.</li>
+</ul>
+<p>Sanivius shows headlines and short excerpts only and always links to the original. The full source list is on the <a href="about.html#sources">About page</a>.</p>
+
+<h2>2. Grouping reports into threats</h2>
+<p>Reports from the last 21 days that name the same disease and the same place are grouped into one threat. US reports are also placed in a state when they name one (a state name or postal code, or a known city or county). A state's card is built only from that state's reports.</p>
+
+<h2>3. Confirmation labels</h2>
+<p>The label says <b>how well a report is supported</b>, not how dangerous it is.</p>
+<table>
+<tr><th>Label</th><th>Rule</th></tr>
+<tr><td><b>Confirmed</b></td><td>An official agency feed we follow has reported it.</td></tr>
+<tr><td><b>Corroborated</b></td><td>Two or more independent news outlets or named sources have reported it, but no official agency yet.</td></tr>
+<tr><td><b>Unconfirmed</b></td><td>A single source, or only posts by individuals. A post by one individual on its own is never shown as a threat.</td></tr>
+</table>
+<p>Social media and personal blogs can never raise a label. Trend tags: <b>New</b> (first report in the last 48 hours), <b>Rising</b> (more reports in the last 3 days than before), <b>Ongoing</b>, and <b>Quiet</b> (no reports in 3 days).</p>
+
+<h2>4. Case counts</h2>
+<p>Figures come from the newest official report when there is one, otherwise from the newest news report, and each card says which. Numbers are never taken from social posts. Where CDC publishes an official national count (measles), that count is used and dated.</p>
+
+<h2>5. Wastewater signals</h2>
+<p>From CDC's National Wastewater Surveillance System, updated weekly:</p>
+<ul>
+<li><b>COVID-19, flu A and RSV:</b> CDC's wastewater viral activity level. A state's level is the median of its sampling sites' levels. We also show how many sites are High or Very High, and the trend against the week before.</li>
+<li><b>Measles, mpox and H5 bird flu:</b> whether any site in the state had a positive sample in the last 21 days. Measles counts wild-type virus only, so vaccination does not cause a positive. Mpox counts mpox-specific tests only. H5 can come from birds, other animals or milk, not only from people.</li>
+</ul>
+<p>Wastewater shows what is circulating in a community, often before people see a doctor. It is not a measure of your personal risk.</p>
+
+<h2>6. ER visits and hospital admissions</h2>
+<p>For COVID-19, flu and RSV, from CDC, updated weekly:</p>
+<ul>
+<li><b>ER visits</b> (National Syndromic Surveillance Program): the share of emergency department visits for each virus, CDC's level, and CDC's trend (rising, falling or steady).</li>
+<li><b>Hospital admissions</b> (National Healthcare Safety Network): lab-confirmed admissions per 100,000 people, CDC's level, and the change against the week before when there were at least 20 admissions to compare.</li>
+<li><b>Overall respiratory illness:</b> CDC's acute respiratory illness level for the state.</li>
+</ul>
+<p>With news reports, wastewater and ER and hospital data side by side, a threat can be checked against three independent kinds of evidence.</p>
+
+<h2>7. Early warning</h2>
+<p>Sanivius remembers when each threat was first reported and when an agency first reported it. A card says the first reports came N days before the first official notice only when we saw the threat before any agency reported it, the gap is at least one day, and it is not a seasonal virus (COVID-19, flu or RSV).</p>
+
+<h2>8. Recalls and scams</h2>
+<ul>
+<li><b>Recalls</b> from the last 45 days that name Salmonella, Listeria, E. coli or hepatitis A are listed on the matching threat cards.</li>
+<li><b>Scam and fraud alerts</b> are kept only when they pair a scam or fraud word with a health, insurance, Medicare, drug or food word. Each is tagged Insurance and Medicare, Medical care, Drugs and supplements, or Food.</li>
+</ul>
+
+<h2>9. "What to do" guidance</h2>
+<p>Confirmed and corroborated threats can carry short prevention and treatment notes summarized from CDC pages, with links to those pages. The notes have not yet been reviewed by a clinician, and each section says so. They are not medical advice.</p>
+
+<h2>10. Limits</h2>
+<div class="note">
+<ul style="margin:0">
+<li>Everything is automated. Matching diseases, places and scams by keywords will sometimes be wrong.</li>
+<li>No report does not mean no threat. Coverage varies by state and outlet.</li>
+<li>CDC data are weekly and run about a week behind.</li>
+<li>Some reports come from news searches, which can miss stories or include unrelated ones.</li>
+</ul>
+</div>
+
+<h2>Corrections</h2>
+<p>If something is wrong, write to <strong>[YOUR EMAIL]</strong>. We fix errors and update this page when the rules change.</p>
+</main>
+<footer><div class="wrap"><a href="./">Back to Threat watch</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a></div></footer>
+</body>
+</html>
