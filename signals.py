@@ -585,13 +585,13 @@ SOCIAL_TOPICS = [
                            r"\b(workers|union|nurses|employees|staff|teachers|drivers|doctors|dockworkers)\b.{0,80}\b(strike|walkout|picket\w*)\b", re.I)),
     ("Crime and gang violence", re.compile(r"\b(gangs?|gang violence|cartels?|mass shooting|shootings?|carjack\w+|homicides?|murders?|stabbings?|kidnapp\w+|"
                                            r"armed robbery|crime wave|gunman|gunfire)\b", re.I)),
-    ("Outages", re.compile(r"\b(outages?|systems? (?:are |is |went )?down|cyber ?attacks?|ransomware|blackouts?|power cuts?|service disruption|data breach)\b", re.I)),
+    ("Outages and cyberattacks", re.compile(r"\b(outages?|systems? (?:are |is |went )?down|cyber ?attacks?|ransomware|blackouts?|power cuts?|service disruption|data breach)\b", re.I)),
     ("Pollution and environment", re.compile(r"\b(air quality|smog|boil water|chemical spill|toxic (?:leak|spill|smoke|fumes)|contaminat\w+|oil spill|"
                                              r"pollut\w+|hazardous (?:materials?|waste)|wildfire smoke|gas leak|sewage spill)\b", re.I)),
 ]
 NOT_SOCIAL_RE = re.compile(r"\b(anniversary|(?:years|months) (?:since|after|ago)|marks? \d+ (?:years|months)|drug war|mourners?|memorial|remember\w*|documentary|video games?|grand theft auto|"
                            r"movie|film|trailer|review|classic cars?|sports?|nfl|nba|mlb|nhl|soccer|football|baseball|basketball|lucky strike|"
-                           r"strike(?:s)? a deal|strikes? back|culture war|price war|trade war|war of words|bidding war|war on (?:drugs|cancer))\b", re.I)
+                           r"sentenc\w+|pleads?|pleaded|convicted|acquitted|fined|lawsuit|sues|podcast|opinion|op-ed|annual|debrief|on our radar|details on \d{4}|strike(?:s)? a deal|strikes? back|culture war|price war|trade war|war of words|bidding war|war on (?:drugs|cancer))\b", re.I)
 
 
 def social_topic(text):

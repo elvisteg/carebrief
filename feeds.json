@@ -653,15 +653,6 @@
     "category": "Alerts",
     "kind": "Social risk",
     "fixed": true,
-    "max_age_days": 14,
-    "name": "International Crisis Group",
-    "url": "https://www.crisisgroup.org/rss",
-    "topic": "Conflict and war"
-  },
-  {
-    "category": "Alerts",
-    "kind": "Social risk",
-    "fixed": true,
     "max_age_days": 7,
     "name": "News: war and conflict",
     "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28war+OR+airstrike+OR+%22armed+conflict%22+OR+ceasefire+OR+offensive+OR+shelling%29+killed+when%3A2d",

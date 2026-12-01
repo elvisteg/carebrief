@@ -631,7 +631,7 @@ class SocialRisks(unittest.TestCase):
             "Six killed in Bangladesh amid unrest over exiled leader": "Protests and unrest",
             "University of Rochester hospital workers authorize strike": "Strikes",
             "Activist wounded in D.C. mass shooting": "Crime and gang violence",
-            "Microsoft apologises for global outage affecting millions": "Outages",
+            "Microsoft apologises for global outage affecting millions": "Outages and cyberattacks",
             "Parts of Hammond under boil water advisory": "Pollution and environment",
             "Afghanistan - Level 4: Do Not Travel": "Travel advisory",
             "Orange earthquake (Magnitude 7.4M) in United States": "Disasters",
@@ -644,7 +644,9 @@ class SocialRisks(unittest.TestCase):
                      "Duterte camp: drug war death toll too low for ICC", "Chiefs strike back in fourth quarter",
                      "Lightning strike sparks house fire", "California eases smog rules for classic cars",
                      "Japan - Level 1: Exercise Normal Precautions", "Carjacking suspect cited Grand Theft Auto VI",
-                     "Stocks rally as trade war fears ease"]:
+                     "Stocks rally as trade war fears ease", "Attempted carjacking suspect sentenced to 3-10 years",
+                     "Deadly carjacking suspect pleads not guilty", "Bank fined over accountability failures linked to cyberattack",
+                     "Sheriff shares new details on 2025 mass shooting", "Vietnam Spotlight Podcast: oil spill concerns"]:
             self.assertEqual(signals.social_topic(text), "", text)
 
 

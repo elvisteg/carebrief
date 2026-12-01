@@ -126,3 +126,7 @@ It is shown with a "not yet reviewed by a clinician" label (`publish_unreviewed`
 ## Scam and fraud alerts
 
 Alerts include a "Scam and fraud" type covering health, insurance and Medicare, medical care, drugs and supplements, and food. Sources: FTC consumer alerts and consumer-protection releases, Justice Department and FBI press releases, FDA press releases, and four Google News searches (Medicare and insurance fraud, health care fraud cases, counterfeit medicines, food fraud). Agency feeds cover all kinds of crime, so `scam_topic()` in `signals.py` keeps only items that pair a scam or fraud word with a health, insurance, drug or food word, and tags each with its topic. HHS-OIG consumer alerts and USDA FSIS recalls have no feed we can read yet (no RSS / blocks automated requests).
+
+## Social and safety risks
+
+Alerts include a separate "Social risk" type (shown under "Social and safety risks", not in "All health alerts"): conflict and war, protests and unrest, strikes, crime and gang violence, outages and cyberattacks, pollution, disasters and travel advisories, US and global. Sources: State Department travel advisories (`require` Level 3/4), GDACS (`require` orange/red), and six Google News searches. `social_topic()` in `signals.py` classifies headlines and drops anniversaries, court news, opinion, podcasts and sports. Social items get a US state only when it is named. The map has a "Social risks" layer.

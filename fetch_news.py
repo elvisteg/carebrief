@@ -437,6 +437,10 @@ def main():
             i["kind"] = "Recall news"
         if i["kind"] in ("Outbreak notice", "Early signal", "Social risk"):
             i["states"] = find_states(i["title"], i["summary"], bool(i.get("official")))
+            if i["kind"] == "Social risk":
+                # City-name guesses are too loose for general news ("University of Rochester" is not in Florida); keep named states only.
+                text = (i["title"] + " " + i["summary"]).lower()
+                i["states"] = [st for st in i["states"] if st.lower() in text]
             found = find_countries(i["title"], i["summary"], i["source"])
             if i["states"] and "United States" not in found:
                 found = ["United States"] + found

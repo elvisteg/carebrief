@@ -412,6 +412,7 @@ footer{background:transparent}
     return state.items.filter(function (i) {
       if (state.cat !== 'All' && i.category !== state.cat) return false;
       if (state.cat === 'Alerts' && !inWindow(i.published)) return false;
+      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Social risk') return false;  // social and safety risks have their own filter
       if (state.cat === 'Alerts' && state.kind) {
         if (state.kind === 'Outbreaks') { if (!isOutbreak(i)) return false; }
         else if (i.kind !== state.kind) return false;
@@ -451,16 +452,17 @@ footer{background:transparent}
     }).join('');
     var bar = $('kindbar');
     if (!on) { bar.hidden = true; return; }
-    var kinds = [], hasOut = false;
+    var kinds = [], hasOut = false, hasSocial = false;
     state.items.forEach(function (i) {
       if (i.category !== 'Alerts') return;
       if (isOutbreak(i)) hasOut = true;
-      if (i.kind && i.kind !== 'Outbreak notice' && kinds.indexOf(i.kind) === -1) kinds.push(i.kind);
+      if (i.kind && i.kind !== 'Outbreak notice' && i.kind !== 'Social risk' && kinds.indexOf(i.kind) === -1) kinds.push(i.kind);
+      if (i.kind === 'Social risk') hasSocial = true;
     });
-    var opts = [''].concat(hasOut ? ['Outbreaks'] : [], kinds);
+    var opts = [''].concat(hasOut ? ['Outbreaks'] : [], kinds, hasSocial ? ['Social risk'] : []);
     bar.hidden = opts.length < 3;
     bar.innerHTML = opts.map(function (k) {
-      return '<button class="chip" data-kind="' + esc(k) + '" aria-pressed="' + (k === state.kind) + '">' + (k ? esc(k) : 'All alerts') + '</button>';
+      return '<button class="chip" data-kind="' + esc(k) + '" aria-pressed="' + (k === state.kind) + '">' + (k === 'Social risk' ? 'Social and safety risks' : k ? esc(k) : 'All health alerts') + '</button>';
     }).join('');
   }
   function dayLabel(iso) {
@@ -753,7 +755,8 @@ footer{background:transparent}
     var w = state.ww && state.ww.states && state.ww.states[st] || {};
     WW_DET.forEach(function (k) { if ((!d || d === k) && w[k] && w[k].detected_sites && withinDays(w[k].last_detect, 7)) out.push('Wastewater: ' + dname(k) + ' detected this week'); });
     var er = state.clinical && state.clinical.states && state.clinical.states[st] && state.clinical.states[st].er || {};
-    CL_ORDER.forEach(function (k) { if ((!d || d === k) && er[k] && er[k].trend === 'rising') out.push('ER visits rising: ' + dname(k)); });
+    var hot = CL_ORDER.filter(function (k) { return (!d || d === k) && er[k] && er[k].trend === 'rising' && /High/.test(er[k].level); });
+    if (hot.length) out.push('ER visits high and rising: ' + hot.map(dname).join(', '));
     return out;
   }
   function mapDiseases(us) {
@@ -823,7 +826,7 @@ footer{background:transparent}
         (v.shade < 0 ? ';opacity:.45' : '') + '" data-mapst="' + esc(st) + '" title="' + esc(st + ': ' + v.tip) + '" aria-label="' + esc(st + ': ' + v.tip) + '">' + code + (v.label ? '<small>' + esc(v.label) + '</small>' : '') + '</button>';
     }).join('');
     var legend = layer === 'threats' ? '<span><i style="background:#ECEAE4"></i>None</span><span><i style="background:#F5EBD3"></i>1</span><span><i style="background:#F0C98E"></i>1 confirmed</span><span><i style="background:#E08A4F"></i>2</span><span><i style="background:#B4421A"></i>3 or more</span>'
-      : layer === 'changed' ? '<span>Number of changes in the last 7 days: new threats, updates, new wastewater detections, rising ER visits</span>'
+      : layer === 'changed' ? '<span>Changes in the last 7 days: new or updated threats, new wastewater detections, ER visits high and rising</span>'
       : layer === 'social' ? '<span>Reports this week of conflict, unrest, strikes, crime, outages or pollution</span>'
       : layer === 'ww' ? '<span>Number of viruses detected (measles, mpox, H5 bird flu), last 3 weeks</span>'
       : '<span><i style="background:#ECEAE4"></i>Very low</span><span><i style="background:#F5EBD3"></i>Low</span><span><i style="background:#F0C98E"></i>Moderate</span><span><i style="background:#E08A4F"></i>High</span><span><i style="background:#B4421A"></i>Very high</span><span>↑ rising ↓ falling</span>';
@@ -1031,7 +1034,7 @@ footer{background:transparent}
     $('more').hidden = shownRest.length <= state.shown;
   }
   function renderSide() {
-    var al = state.items.filter(function (i) { return i.category === 'Alerts'; }).slice(0, 4);
+    var al = state.items.filter(function (i) { return i.category === 'Alerts' && i.kind !== 'Social risk'; }).slice(0, 4);
     $('latest-alerts').innerHTML = al.length ? al.map(function (i) {
       return '<a class="src" style="display:block" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '<div class="meta">' + esc(label(i)) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</div></a>';
     }).join('') : '<span class="meta" style="margin:0">No alerts right now.</span>';
