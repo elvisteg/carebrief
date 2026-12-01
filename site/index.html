@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>(function(){try{var t=localStorage.getItem("sanivius.theme");t=t?JSON.parse(t):(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <meta name="theme-color" content="#ffffff">
-<title>Sanivius – US Healthcare News</title>
-<meta name="description" content="The day's US healthcare policy and industry news, in one place. Updated every 30 minutes.">
+<title>Sanivius – US Health Threat Intelligence</title>
+<meta name="description" content="Track US health threats as they emerge: outbreaks by state, CDC wastewater signals, recalls, safety notices and health scams, each labeled by how well it is confirmed.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:wght@500;600;700&display=swap">
 <style>
@@ -129,6 +129,7 @@ body{zoom:var(--zoom,1)}
 .ww-hi{background:#FBE3DA;color:#8a2c0d}.ww-mod{background:#F5EBD3;color:#7a5410}.ww-det{background:#FBE3DA;color:#8a2c0d}
 [data-theme=dark] .wwbox{background:transparent}[data-theme=dark] .wwv{background:#2b2f36;color:#d6d8dc}[data-theme=dark] .ww-hi,[data-theme=dark] .ww-det{background:#4a2418;color:#ffcbb8}[data-theme=dark] .ww-mod{background:#43361b;color:#f2d79b}
 @media (max-width:640px){.wwbox{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:12px 0 0}.wwgrid{grid-template-columns:1fr 1fr;column-gap:14px}}
+.tsum{margin:6px 0 2px;font-size:15px;line-height:1.5}.tsum b{font-weight:700}
 [data-theme=dark] .evt,[data-theme=dark] .evmini,[data-theme=dark] .howto{background:var(--soft)}
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--ink);color:#14171b}
 [data-theme=dark] .chip,[data-theme=dark] .seg{background:#2a3038;color:var(--ink)}
@@ -173,6 +174,7 @@ nav .mnav{display:none}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .sel{width:100%;height:44px;padding:0 14px;border:1px solid #cfd2d6;border-radius:22px;background:#fff;font-size:16px;color:var(--ink)}
 .get-alerts-m{display:none}
+.tl-short{display:none}
 @media (max-width:640px){
 .wrap{padding-left:16px;padding-right:16px}
 .top{gap:10px 16px;padding-top:12px;padding-bottom:12px}
@@ -208,7 +210,8 @@ h1,h3,p,b{overflow-wrap:anywhere}
 }
 /* Minimal mobile layout: flat lists, fewer boxes, one column */
 @media (max-width:640px){
-.tagline,.hide-m,.strip-intro{display:none!important}
+.hide-m,.strip-intro,.tl-long{display:none!important}
+.tagline{order:2;flex:0 1 auto;font-size:13px;margin-top:-6px}.tl-short{display:inline!important}
 header{border-bottom:0}
 .top{padding-top:10px;padding-bottom:4px;row-gap:8px}
 .search{height:40px;border:0;background:var(--line)}
@@ -245,7 +248,7 @@ footer{background:transparent}
 <a class="skip" href="#lead">Skip to stories</a>
 <header><div class="wrap top">
   <a class="logo" href="./"><i></i><span id="site-name">Sanivius</span></a>
-  <span class="tagline">The day's US healthcare policy and industry news, in one place.</span>
+  <span class="tagline"><span class="tl-long">US health threat intelligence: outbreaks, recalls and scams, checked against official sources.</span><span class="tl-short">US health threat intelligence</span></span>
   <label for="q" style="position:absolute;left:-9999px">Search headlines</label>
   <input id="q" class="search" type="search" placeholder="Search headlines and sources">
   <div class="updated"><i></i><span id="updated">Loading…</span><span class="tools"><button id="theme" class="tool" type="button" aria-label="Switch to dark mode" title="Light or dark"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="tsize" class="tool" type="button" aria-label="Change text size" title="Text size">Aa</button></span></div>
@@ -292,8 +295,8 @@ footer{background:transparent}
       <div id="al-msg" class="meta" role="status"></div>
       <div class="meta"><a href="alerts.xml">Alerts RSS feed</a></div></section>
     <section class="panel hide-m"><h2 class="label" style="margin-bottom:8px">Latest alerts</h2><div id="latest-alerts"></div></section>
-    <section class="panel"><h2 class="label" style="margin-bottom:8px">Daily briefing</h2>
-      <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">The day's top US healthcare headlines in one short email.</p>
+    <section class="panel"><h2 class="label" style="margin-bottom:8px">Daily threat briefing</h2>
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">New US health threats, recalls and scams, plus the top healthcare news, in one short email each morning.</p>
       <form id="nl" method="post" target="_blank">
         <label for="nl-email" style="position:absolute;left:-9999px">Email address</label>
         <input id="nl-email" class="nl-input" name="email" type="email" required placeholder="you@work.com">
@@ -394,14 +397,14 @@ footer{background:transparent}
   }
   function renderTabs() {
     $('tabs').innerHTML = CATS.map(function (c) {
-      return '<button class="tab" data-cat="' + c + '" aria-pressed="' + (c === state.cat) + '">' + (c === 'All' ? 'Top stories' : c) + '</button>';
+      return '<button class="tab" data-cat="' + c + '" aria-pressed="' + (c === state.cat) + '">' + (c === 'All' ? 'Overview' : c === 'Alerts' ? 'Threats and alerts' : c) + '</button>';
     }).join('') + '<button class="tab" data-cat="Mine" aria-pressed="' + (state.cat === 'Mine') + '">My feed' + (mineCount() ? ' <span class="tg">' + mineCount() + ' new</span>' : '') + '</button><a class="tab get-alerts" href="#alert-signup">Get alerts</a>';
     var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine';
     var topics = CATS.filter(function (c) { return c !== 'Alerts'; });
     $('mnav').innerHTML =
       '<div class="seg" role="group" aria-label="Section">' +
-      '<button data-cat="' + esc(state.lastNews) + '" aria-pressed="' + (!inAlerts && !inMine) + '">News</button>' +
-      '<button data-cat="Alerts" aria-pressed="' + inAlerts + '">Alerts</button><button data-cat="Mine" aria-pressed="' + inMine + '">My feed</button></div>' +
+      '<button data-cat="' + esc(state.lastNews) + '" aria-pressed="' + (!inAlerts && !inMine) + '">Overview</button>' +
+      '<button data-cat="Alerts" aria-pressed="' + inAlerts + '">Threats</button><button data-cat="Mine" aria-pressed="' + inMine + '">My feed</button></div>' +
       (inAlerts || inMine ? '' : '<select id="topic" class="sel" aria-label="Topic">' + topics.map(function (c) {
         return '<option value="' + esc(c) + '"' + (c === state.cat ? ' selected' : '') + '>' + (c === 'All' ? 'All topics' : esc(c)) + '</option>';
       }).join('') + '</select>');
@@ -623,6 +626,22 @@ footer{background:transparent}
     var st = e.states || [];
     return st.length ? st.slice(0, 2).join(', ') + (st.length > 2 ? ' +' + (st.length - 2) : '') : 'United States';
   }
+  function threatSummary(us) {
+    us = us.filter(function (e) { return e.scope !== 'state'; });
+    var conf = us.filter(function (e) { return e.level === 'Confirmed'; }).length;
+    var nat = state.ww && state.ww.national || {};
+    var wwHits = ['Measles', 'Avian influenza', 'Mpox'].filter(function (k) { return nat[k] && (nat[k].states_detected || []).length; })
+      .map(function (k) { return (k === 'Avian influenza' ? 'bird flu' : k.toLowerCase()) + ' in ' + nat[k].states_detected.length; });
+    var weekAgo = Date.now() - 7 * 86400000;
+    var scams = state.items.filter(function (i) { return i.kind === 'Scam and fraud' && new Date(i.published).getTime() >= weekAgo; }).length;
+    var recalls = state.items.filter(function (i) { return i.kind === 'Recall' && new Date(i.published).getTime() >= weekAgo; }).length;
+    var parts = [];
+    parts.push('<b>' + us.length + '</b> active ' + (us.length === 1 ? 'threat' : 'threats') + (conf ? ' (' + conf + ' confirmed)' : ''));
+    if (wwHits.length) parts.push('wastewater: ' + esc(wwHits.join(', ')) + ' states');
+    if (recalls) parts.push('<b>' + recalls + '</b> ' + (recalls === 1 ? 'recall' : 'recalls'));
+    if (scams) parts.push('<b>' + scams + '</b> scam ' + (scams === 1 ? 'warning' : 'warnings'));
+    return '<p class="tsum">' + parts.join(' · ') + (recalls || scams ? ' <span class="meta" style="margin:0">this week</span>' : '') + '</p>';
+  }
   function renderStrip() {
     var el = $('strip');
     if (state.cat !== 'All' || state.q || !state.loaded) { el.hidden = true; el.innerHTML = ''; return; }
@@ -635,7 +654,7 @@ footer{background:transparent}
     var opts = '<option value="">All 52 states and territories</option>' + US52.map(function (s) { return '<option' + (s === state.usState ? ' selected' : '') + ' value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
     el.hidden = false;
     el.innerHTML = '<div class="ohead"><h2 style="margin:0;font:600 22px Newsreader,Georgia,serif">US Threat watch</h2>' +
-      (mine.length ? '<button class="chip" data-us="1">See all ' + mine.length + (mine.length === 1 ? ' event' : ' events') + '</button>' : '') + '</div>' +
+      (mine.length ? '<button class="chip" data-us="1">See all ' + mine.length + (mine.length === 1 ? ' event' : ' events') + '</button>' : '') + '</div>' + (state.usState ? '' : threatSummary(us)) +
       '<div class="evfilters" style="margin:8px 0 6px"><label class="sr" for="us-state">US state or territory</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' +
       '<p class="meta strip-intro" style="margin:0 0 10px">Outbreaks and safety signals reported in the United States, from agencies, news and blogs, grouped by event. Labels show how well supported a report is, not how risky it is for you.' +
       (newCount ? ' <b>' + newCount + (newCount === 1 ? ' event' : ' events') + ' updated since your last visit.</b>' : '') + '</p>' +
@@ -808,7 +827,7 @@ footer{background:transparent}
           '<span><b>' + esc(i.title) + '</b><div class="meta" style="margin:0 0 2px">' + esc(label(i)) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</div>' + covLine(i, false) + '</span></a>';
       }).join('') + '</div>';
 
-    $('latest-title').textContent = state.cat === 'All' ? 'Latest' : 'Latest in ' + state.cat;
+    $('latest-title').textContent = state.cat === 'All' ? 'Latest health news' : 'Latest in ' + state.cat;
     $('latest-tools').innerHTML = newCount
       ? '<button class="chip onlynew" data-onlynew="1" aria-pressed="' + state.onlyNew + '">New since your last visit (' + newCount + ')</button>'
       : 'Newest first';
@@ -912,7 +931,7 @@ footer{background:transparent}
   });
   $('q').addEventListener('input', function (e) { state.q = e.target.value; state.shown = 24; renderMain(); });
 
-  document.title = SITE.name + ' – US Healthcare News';
+  document.title = SITE.name + ' – US Health Threat Intelligence';
   $('site-name').textContent = SITE.name;
   function wire(formId, msgId, url) {
     var f = $(formId);

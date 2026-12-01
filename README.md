@@ -1,4 +1,6 @@
-# Sanivius (working name): US healthcare news aggregator
+# Sanivius: US health threat intelligence
+
+Sanivius tracks US health threats as they emerge (outbreaks by state, CDC wastewater signals, recalls, safety notices and health scams) and labels each by how well it is confirmed. Healthcare news gives the context around each threat.
 
 A Python script pulls headlines from free RSS feeds every 30 minutes and writes `site/news.json`.
 A static page (`site/index.html`) shows them in tabs: Alerts, Policy, Hospitals, Health Tech, Insurance, Drugs.
