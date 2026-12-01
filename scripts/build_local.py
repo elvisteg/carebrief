@@ -30,11 +30,10 @@ def get(url):
 
 
 def clean_city(name):
-    name = re.sub(r"\s*\(.*?\)\s*$", "", name).strip()
-    prev = None
-    while prev != name:
-        prev, name = name, SUFFIX.sub("", name).strip()
-    return name
+    """'Oklahoma City city' -> 'Oklahoma City'; 'Nashville-Davidson metropolitan government (balance)' -> 'Nashville-Davidson'.
+    Removes one legal suffix only, so names that end in City keep it."""
+    name = re.sub(r"\s*\(balance\)\s*$", "", name).strip()
+    return SUFFIX.sub("", name, count=1).strip()
 
 
 def main():
@@ -71,6 +70,8 @@ def main():
         if not cs:
             continue
         cname = clean_city(name)
+        if cname in CODE:  # a city named like a state ("Delaware", "Nevada") is too ambiguous
+            continue
         old = cities.setdefault(st, {}).get(cname)
         if not old or old["pop"] < pop:  # two places with the same short name: keep the bigger
             cities[st][cname] = {"counties": cs, "pop": pop}
@@ -82,6 +83,7 @@ def main():
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     print(f"{sum(len(v) for v in counties.values())} counties, {sum(len(v) for v in cities.values())} cities; "
           f"{path.stat().st_size // 1024} KB")
+    print("Checks:", {k: out["cities"].get(st, {}).get(k, [None])[0] for st, k in (("OK", "Oklahoma City"), ("MO", "Kansas City"), ("UT", "Salt Lake City"), ("TN", "Nashville-Davidson"), ("NJ", "Jersey City"))})
     print("TX sample:", list(out["cities"]["TX"].items())[:3], "| Houston:", out["cities"]["TX"].get("Houston"))
 
 
