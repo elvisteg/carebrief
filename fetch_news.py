@@ -343,7 +343,7 @@ def main():
                 if feed.get("social"):
                     # Ordinary people's posts: skip personal health stories, and keep only posts that name a disease.
                     title = tidy_post(title)[:160]
-                    if PERSONAL_RE.search(title) or not disease_of(title) or not looks_english(title):
+                    if PERSONAL_RE.search(title) or not looks_english(title) or (feed.get("kind") != "Natural hazard" and not disease_of(title)):
                         continue
                 publisher = ""
                 if feed.get("publisher"):
