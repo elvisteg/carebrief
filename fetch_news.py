@@ -153,6 +153,19 @@ def expand_feeds(feeds):
     return out
 
 
+def within(seconds, fn, fallback):
+    """Run fn in a daemon thread and give up after `seconds`, so a slow data source cannot stall the whole run."""
+    import threading
+    box = {}
+    t = threading.Thread(target=lambda: box.setdefault("v", fn()), daemon=True)
+    t.start()
+    t.join(seconds)
+    if t.is_alive() or "v" not in box:
+        print(f"[warn] gave up after {seconds}s")
+        return fallback
+    return box["v"]
+
+
 def fetch_feed(url):
     """Download a feed ourselves so we can report why it failed. Returns (status, content_type, bytes)."""
     if not url.startswith("http"):
@@ -440,8 +453,8 @@ def main():
         ww = {}
     age = now - datetime.fromisoformat(ww["fetched_at"]) if ww.get("fetched_at") else timedelta(days=99)
     if age > timedelta(hours=6) or ww.get("errors") or "clinical" not in ww:
-        fresh = wastewater.fetch(lambda u: fetch_feed(u))
-        clinical = surveillance.fetch(lambda u: fetch_feed(u))
+        fresh = within(150, lambda: wastewater.fetch(lambda u: fetch_feed(u)), {"states": {}, "national": {}, "errors": ["timed out"]})
+        clinical = within(120, lambda: surveillance.fetch(lambda u: fetch_feed(u)), {"states": {}, "national": {}, "errors": ["timed out"]})
         fresh["errors"] = fresh.get("errors", []) + clinical.pop("errors", [])
         if clinical.get("states"):
             fresh["clinical"] = clinical

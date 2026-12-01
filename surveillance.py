@@ -103,8 +103,12 @@ def _query(get, ds, soql):
 
 
 def _latest(get, ds, col, n=1):
-    rows = _query(get, ds, f"SELECT {col} GROUP BY {col} ORDER BY {col} DESC LIMIT {n}")
-    return [r[col] for r in rows]
+    """Most recent n weeks. Uses max() rather than GROUP BY, which is slow on the large ER dataset."""
+    last = _query(get, ds, f"SELECT max({col}) AS m")[0]["m"][:10]
+    if n == 1:
+        return [last]
+    prev = _query(get, ds, f"SELECT max({col}) AS m WHERE {col} < '{last}'")[0]["m"][:10]
+    return [last, prev]
 
 
 def fetch(get):
@@ -118,7 +122,7 @@ def fetch(get):
     try:
         wk = _latest(get, ED_DS, "week_end")[0]
         cols = ", ".join(["week_end", "geography", "county"] + [c for t in ED_COLS.values() for c in t])
-        put("er", summarize_ed(_query(get, ED_DS, f"SELECT {cols} WHERE week_end = '{wk}' AND county = 'All' LIMIT 200")))
+        put("er", summarize_ed(_query(get, ED_DS, f"SELECT {cols} WHERE week_end = '{wk}T00:00:00.000' AND county = 'All' LIMIT 200")))
     except Exception as exc:  # noqa: BLE001
         errors.append(f"ER visits: {exc}")
     try:
@@ -130,7 +134,7 @@ def fetch(get):
         errors.append(f"hospital admissions: {exc}")
     try:
         wk = _latest(get, ARI_DS, "week_end")[0]
-        put("ari", summarize_ari(_query(get, ARI_DS, f"SELECT geography, label, percent_visits_ari, week_end WHERE week_end = '{wk}' LIMIT 200")))
+        put("ari", summarize_ari(_query(get, ARI_DS, f"SELECT geography, label, percent_visits_ari, week_end WHERE week_end = '{wk}T00:00:00.000' LIMIT 200")))
     except Exception as exc:  # noqa: BLE001
         errors.append(f"respiratory illness level: {exc}")
     national = out.pop("US", {})

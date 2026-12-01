@@ -722,7 +722,7 @@ footer{background:transparent}
       : '<div class="empty" style="padding:16px 0">' + (state.usState
           ? 'No reports for ' + esc(state.usState) + ' in the last 21 days from the sources we follow. That does not mean nothing is happening, because coverage varies by state. Check your state health department.'
           : 'No US events right now.') + '</div>') +
-      wwBox() + clinBox() + '<p class="meta" style="margin:10px 0 0">' + (state.usState ? '<button class="chip" data-sharestate="1">Share the ' + esc(state.usState) + ' page</button> ' : '') + 'Outside the US? <button class="chip" data-global="1">See global events</button></p>';
+      wwBox() + clinBox() + (state.usState ? '<p style="margin:12px 0 0"><button class="chip" data-sharestate="1">↗ Share the ' + esc(state.usState) + ' page</button></p>' : '') + '<p class="meta" style="margin:10px 0 0">Outside the US? <button class="chip" data-global="1">See global events</button></p>';
   }
   function renderWatch() {
     var opts = DISEASE_NAMES.concat(US52);
