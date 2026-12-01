@@ -213,6 +213,9 @@ def _make_event(disease, country, rows, now, state=""):
     older = len(rows) - recent
     first = min(r["published"] for r in rows)
     first_official = min((r["published"] for r in rows if r.get("official")), default=None)
+    first_row = min(rows, key=lambda r: r["published"])
+    first_off_row = min((r for r in rows if r.get("official")), key=lambda r: r["published"], default=None)
+    new_24h = sum(1 for r in rows if datetime.fromisoformat(r["published"]) >= now - timedelta(hours=24))
     if not names and len(origins) < 2:
         return None  # one individual's post is not an event
     if official:
@@ -246,6 +249,8 @@ def _make_event(disease, country, rows, now, state=""):
         "states": [state] if state else (_top_states(rows) if country == "United States" else []),
         "figures": figs, "reports": len(rows), "sources": len(names) + len(origins),
         "first_seen": first, "first_official": first_official, "last_seen": rows[0]["published"],
+        "first_source": "" if first_row.get("social") else first_row["source"],
+        "first_official_source": first_off_row["source"] if first_off_row else "", "new_24h": new_24h,
         "items": [{"title": r["title"], "url": r["url"], "source": r["source"], "official": bool(r.get("official")),
                    "published": r["published"], "language": r.get("language", ""), "original_title": r.get("original_title", "")}
                   for r in rows[:8]],
@@ -456,10 +461,10 @@ def update_history(events, history):
             history[e["id"]] = {"disease": e["disease"], "country": e.get("country", ""), "state": e.get("state", ""),
                                 "seen_before_official": not e.get("first_official")}
         h = history[e["id"]]
-        h["first_report"] = min(filter(None, [h.get("first_report"), e.get("first_seen")]))
-        fo = [x for x in (h.get("first_official"), e.get("first_official")) if x]
-        if fo:
-            h["first_official"] = min(fo)
+        if not h.get("first_report") or (e.get("first_seen") and e["first_seen"] < h["first_report"]):
+            h["first_report"], h["first_source"] = e.get("first_seen"), e.get("first_source", "")
+        if e.get("first_official") and (not h.get("first_official") or e["first_official"] < h["first_official"]):
+            h["first_official"], h["first_official_source"] = e["first_official"], e.get("first_official_source", "")
         h["last_seen"] = e.get("last_seen", "")
         if h.get("first_official") and h.get("seen_before_official") and e["disease"] not in SEASONAL:
             gap = datetime.fromisoformat(h["first_official"]) - datetime.fromisoformat(h["first_report"])
@@ -495,3 +500,74 @@ def scam_topic(text):
         if rx.search(text):
             return name
     return ""
+
+
+def _snap(e):
+    f = e.get("figures") or {}
+    return {"level": e.get("level", ""), "reports": e.get("reports", 0), "cases": f.get("cases"), "deaths": f.get("deaths"),
+            "fig_official": bool(f.get("official")), "states": sorted(e.get("states") or [])}
+
+
+def _day(iso):
+    return iso[:10]
+
+
+def track_changes(events, history, now, keep_days=60):
+    """Build each event's timeline and its "since yesterday" changes from the history kept across runs.
+
+    history[id] gets: snaps (one per day, the last of that day), last (previous run's snapshot) and log (dated changes:
+    label changes, new states, new case counts). Adds e["timeline"] and e["since_yesterday"]."""
+    today = now.date().isoformat()
+    cutoff = (now - timedelta(days=keep_days)).date().isoformat()
+    for e in events:
+        h = history.get(e["id"])
+        if h is None:
+            continue
+        cur, last, log = _snap(e), h.get("last"), h.setdefault("log", [])
+        stamp = now.isoformat()
+        if last:
+            if cur["level"] != last.get("level") and cur["level"]:
+                log.append({"t": stamp, "text": f"Label changed from {last.get('level') or 'none'} to {cur['level']}"})
+            if e.get("scope") != "state":
+                for st in cur["states"]:
+                    if st not in (last.get("states") or []):
+                        log.append({"t": stamp, "text": f"First report from {st}"})
+            if cur["cases"] and last.get("cases") and cur["cases"] != last["cases"] and (cur["cases"] > last["cases"] or cur["fig_official"]):
+                log.append({"t": stamp, "text": f"Reported cases: {cur['cases']:,} (was {last['cases']:,})"
+                            + (" — official figure" if cur["fig_official"] else "")})
+            if cur["deaths"] and cur["deaths"] != (last.get("deaths") or 0) and (cur["deaths"] > (last.get("deaths") or 0) or cur["fig_official"]):
+                log.append({"t": stamp, "text": f"Reported deaths: {cur['deaths']:,}" + (f" (was {last['deaths']:,})" if last.get("deaths") else "")})
+        h["log"] = log[-40:]
+        h["last"] = cur
+        snaps = h.setdefault("snaps", {})
+        snaps[today] = cur
+        for d in [d for d in snaps if d < cutoff]:
+            del snaps[d]
+
+        # Timeline: first report, first official report, then logged changes.
+        tl = []
+        if h.get("first_report"):
+            tl.append({"t": h["first_report"], "text": "First report" + (f" ({h['first_source']})" if h.get("first_source") else "")})
+        if h.get("first_official"):
+            tl.append({"t": h["first_official"], "text": "First report from an official agency"
+                       + (f" ({h['first_official_source']})" if h.get("first_official_source") else "")})
+        tl += [x for x in h["log"]]
+        tl.sort(key=lambda x: x["t"])
+        e["timeline"] = tl[-12:]
+
+        # Since yesterday: compare with the last snapshot of an earlier day.
+        prev_days = sorted(d for d in snaps if d < today)
+        prev = snaps[prev_days[-1]] if prev_days else None
+        changes = []
+        if e.get("new_24h"):
+            changes.append(f"{e['new_24h']} new {'report' if e['new_24h'] == 1 else 'reports'} in the last 24 hours")
+        if prev:
+            if prev.get("level") and prev["level"] != cur["level"]:
+                changes.append(f"label changed from {prev['level']} to {cur['level']}")
+            new_states = [st for st in cur["states"] if st not in (prev.get("states") or [])] if e.get("scope") != "state" else []
+            if new_states:
+                changes.append("first reports from " + ", ".join(new_states[:4]) + (" and more" if len(new_states) > 4 else ""))
+            if cur["cases"] and prev.get("cases") and cur["cases"] != prev["cases"]:
+                changes.append(f"reported cases {cur['cases']:,} (was {prev['cases']:,})")
+        e["since_yesterday"] = changes
+    return history

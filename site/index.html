@@ -135,6 +135,12 @@ body{zoom:var(--zoom,1)}
 .clin td{padding:6px 6px 6px 0;border-top:1px solid var(--line);vertical-align:middle}.clin .chg{color:var(--muted);font-size:12px;margin-left:4px}
 [data-theme=dark] .clinbox{background:transparent}
 @media (max-width:640px){.clinbox{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:12px 0 0}}
+.since{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--accent);background:#FFF4E5;border-radius:0 6px 6px 0;font-size:14px;line-height:1.45}
+.tl{margin-top:10px}.tl ol{list-style:none;margin:6px 0 0;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.tl li{position:relative;margin:0 0 8px;font-size:14px;line-height:1.4}.tl li:before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid #9aa0a6}
+.tl li.tl-off:before{border-color:#2f7d4f;background:#DCEFE3}.tl li.tl-lv:before{border-color:var(--accent)}
+.tl time{display:block;font-size:12px;color:var(--muted)}.evmini .chg{font-size:12px;color:var(--accent);font-weight:600}
+[data-theme=dark] .since{background:#3a2a1c}
 [data-theme=dark] .evt,[data-theme=dark] .evmini,[data-theme=dark] .howto{background:var(--soft)}
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--ink);color:#14171b}
 [data-theme=dark] .chip,[data-theme=dark] .seg{background:#2a3038;color:var(--ink)}
@@ -574,6 +580,19 @@ footer{background:transparent}
     if (rising.length) parts.push('ER visits rising: ' + esc(rising.join(', ')));
     return '<p class="tsum">' + parts.join(' · ') + '</p>';
   }
+  function sinceHtml(e) {
+    var c = e.since_yesterday || []; if (!c.length) return '';
+    var txt = c.join('; '); txt = txt.charAt(0).toUpperCase() + txt.slice(1);
+    return '<p class="since"><b>Since yesterday:</b> ' + esc(txt) + '.</p>';
+  }
+  function timelineHtml(e) {
+    var t = e.timeline || []; if (!t.length) return '';
+    return '<details class="tl"><summary>Timeline (' + t.length + ')</summary><ol>' + t.map(function (x) {
+      var cls = /official agency/.test(x.text) ? ' class="tl-off"' : /Label changed/.test(x.text) ? ' class="tl-lv"' : '';
+      return '<li' + cls + '><time datetime="' + esc(x.t) + '">' + esc(new Date(x.t).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })) + '</time>' + esc(x.text) + '</li>';
+    }).join('') + '</ol></details>';
+  }
+  function chgTag(e) { var c = e.since_yesterday || []; return c.length ? '<span class="chg">' + esc(c[0].charAt(0).toUpperCase() + c[0].slice(1)) + '</span>' : ''; }
   function extraLines(e) {
     var out = '';
     if (e.clinical) out += '<p class="meta" style="margin:4px 0 0"><b>ER and hospital data (CDC):</b> ' + esc(clinSentence(e)) + '</p>';
@@ -628,9 +647,9 @@ footer{background:transparent}
           '<p class="meta" style="margin:8px 0 0">' + esc(e.why) + '</p>' +
           (e.figures ? '<p class="meta" style="margin:4px 0 0"><b>Figures reported:</b> ' + [e.figures.deaths ? e.figures.deaths.toLocaleString() + ' deaths' : '', e.figures.cases ? e.figures.cases.toLocaleString() + ' cases' : ''].filter(Boolean).join(', ') + ' (' + (e.figures.url ? '<a href="' + esc(safeUrl(e.figures.url)) + '" target="_blank" rel="noopener">' + esc(e.figures.source) + '</a>' : esc(e.figures.source)) + (e.figures.as_of ? ', as of ' + esc(new Date(e.figures.as_of + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) : '') + (e.figures.official ? '' : ', unverified') + ')</p>' : '') +
           '<p class="meta" style="margin:4px 0 0">' + e.reports + (e.reports === 1 ? ' report' : ' reports') + ' · ' + e.sources + (e.sources === 1 ? ' source' : ' sources') + ' · updated ' + ago(e.last_seen) + '</p>' +
-          extraLines(e) + (e.related ? '<p class="meta" style="margin:6px 0 0"><b>Related official notice:</b> <a href="' + esc(safeUrl(e.related.url)) + '" target="_blank" rel="noopener">' + esc(e.related.title) + '</a> (' + esc(e.related.source) + ')</p>' : '') +
+          sinceHtml(e) + extraLines(e) + (e.related ? '<p class="meta" style="margin:6px 0 0"><b>Related official notice:</b> <a href="' + esc(safeUrl(e.related.url)) + '" target="_blank" rel="noopener">' + esc(e.related.title) + '</a> (' + esc(e.related.source) + ')</p>' : '') +
           '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-share="' + esc(e.id) + '">Share</button><button class="chip" data-watch="' + esc(e.disease) + '" aria-pressed="' + state.watch.some(function (w) { return w.toLowerCase() === e.disease.toLowerCase(); }) + '">★ Follow ' + esc(e.disease) + '</button></div>' +
-          guideHtml(e) + '<details' + (e.id === state.focus ? ' open' : '') + '><summary>See the reports</summary>' + e.items.map(function (r) {
+          guideHtml(e) + timelineHtml(e) + '<details' + (e.id === state.focus ? ' open' : '') + '><summary>See the reports</summary>' + e.items.map(function (r) {
             return '<a class="evrep" href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.title) +
               '<span class="meta">' + (r.official ? '<b>Official</b> · ' : 'Unverified · ') + esc(r.source) + ' · ' + ago(r.published) + (r.language ? ' · translated from ' + esc(r.language) : '') + '</span></a>';
           }).join('') + '</details></article>';
@@ -717,7 +736,7 @@ footer{background:transparent}
         return '<button class="evmini" data-evid="' + esc(e.id) + '"><b>' + esc(e.disease) + '</b><span class="ctry">' + esc(usLabel(e)) + '</span>' +
           '<span class="evbadges" style="margin:0"><span class="lv lv-' + esc(e.level.toLowerCase()) + '" title="' + esc(LV_HELP[e.level] || '') + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span>' +
           (watched(e) ? '<span class="tg">★</span>' : '') + (fresh(e) ? '<span class="tg tg-new">Updated</span>' : '') + '</span>' +
-          '<span class="meta" style="margin:0">Updated ' + ago(e.last_seen) + '</span></button>';
+          '<span class="meta" style="margin:0">Updated ' + ago(e.last_seen) + '</span>' + chgTag(e) + '</button>';
       }).join('') + '</div>'
       : '<div class="empty" style="padding:16px 0">' + (state.usState
           ? 'No reports for ' + esc(state.usState) + ' in the last 21 days from the sources we follow. That does not mean nothing is happening, because coverage varies by state. Check your state health department.'
@@ -837,7 +856,7 @@ footer{background:transparent}
       (evs.length ? '<div class="stripgrid" style="margin-bottom:6px">' + evs.map(function (e) {
         return '<button class="evmini" data-evid="' + esc(e.id) + '"><b>' + esc(e.disease) + '</b><span class="ctry">' + esc(e.scope === 'state' ? e.state : e.country || 'Location unclear') + '</span>' +
           '<span class="evbadges" style="margin:0"><span class="lv lv-' + esc(e.level.toLowerCase()) + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span></span>' +
-          '<span class="meta" style="margin:0">Updated ' + ago(e.last_seen) + '</span></button>';
+          '<span class="meta" style="margin:0">Updated ' + ago(e.last_seen) + '</span>' + chgTag(e) + '</button>';
       }).join('') + '</div>' : ''));
     $('latest-title').textContent = list.length + (list.length === 1 ? ' matching story' : ' matching stories');
     $('grid').innerHTML = list.length ? list.slice(0, state.shown).map(function (i) {

@@ -572,5 +572,57 @@ class StatePages(unittest.TestCase):
         self.assertEqual(pages.slug("District of Columbia"), "district-of-columbia")
 
 
+class Timeline(unittest.TestCase):
+    def ev(self, **kw):
+        e = {"id": "m1", "disease": "Measles", "country": "United States", "scope": "national", "level": "Corroborated",
+             "reports": 5, "figures": {"cases": 40, "official": False}, "states": ["Texas"],
+             "first_seen": "2026-11-20T10:00:00+00:00", "first_source": "Local News", "first_official": None, "new_24h": 0}
+        e.update(kw)
+        return e
+
+    def run_day(self, hist, day, **kw):
+        now = datetime(2026, 11, day, 15, tzinfo=timezone.utc)
+        e = self.ev(**kw)
+        signals.update_history([e], hist)
+        signals.track_changes([e], hist, now)
+        return e
+
+    def test_first_run_has_milestones_but_no_changes(self):
+        hist = {}
+        e = self.run_day(hist, 28, new_24h=0)
+        self.assertEqual([x["text"] for x in e["timeline"]], ["First report (Local News)"])
+        self.assertEqual(e["since_yesterday"], [])
+
+    def test_changes_logged_and_compared_with_yesterday(self):
+        hist = {}
+        self.run_day(hist, 28)
+        e = self.run_day(hist, 29, level="Confirmed", first_official="2026-11-29T09:00:00+00:00", first_official_source="CDC",
+                         states=["Texas", "New Mexico"], figures={"cases": 52, "official": True}, new_24h=3)
+        texts = [x["text"] for x in e["timeline"]]
+        self.assertEqual(texts[0], "First report (Local News)")
+        self.assertIn("First report from an official agency (CDC)", texts)
+        self.assertIn("Label changed from Corroborated to Confirmed", texts)
+        self.assertIn("First report from New Mexico", texts)
+        self.assertIn("Reported cases: 52 (was 40) — official figure", texts)
+        self.assertEqual(e["since_yesterday"][0], "3 new reports in the last 24 hours")
+        self.assertIn("label changed from Corroborated to Confirmed", e["since_yesterday"])
+        self.assertIn("first reports from New Mexico", e["since_yesterday"])
+        self.assertIn("reported cases 52 (was 40)", e["since_yesterday"])
+
+    def test_lower_unofficial_count_is_not_logged(self):
+        hist = {}
+        self.run_day(hist, 28)
+        e = self.run_day(hist, 29, figures={"cases": 30, "official": False})
+        self.assertFalse(any("Reported cases" in x["text"] for x in e["timeline"]))
+
+    def test_snapshots_pruned(self):
+        hist = {}
+        self.run_day(hist, 1)
+        now = datetime(2027, 3, 1, tzinfo=timezone.utc)
+        e = self.ev()
+        signals.track_changes([e], hist, now)
+        self.assertEqual(list(hist["m1"]["snaps"]), ["2027-03-01"])
+
+
 if __name__ == "__main__":
     unittest.main()

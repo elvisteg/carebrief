@@ -26,7 +26,7 @@ import feedparser
 import pages
 import surveillance
 import wastewater
-from signals import US_JURISDICTIONS, scam_topic, apply_official_counts, attach_guidance, attach_recalls, update_history, build_events, cluster_stories, parse_cdc_measles, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
+from signals import US_JURISDICTIONS, scam_topic, apply_official_counts, attach_guidance, attach_recalls, update_history, track_changes, build_events, cluster_stories, parse_cdc_measles, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
 try:
     from deep_translator import GoogleTranslator
 except ImportError:  # translation is optional
@@ -497,6 +497,9 @@ def main():
     except (OSError, ValueError):
         history = {}
     history = update_history(events, history)
+    history = track_changes(events, history, now)
+    print(f"Timelines: {sum(1 for e in events if len(e.get('timeline', [])) > 1)} events with more than one milestone; "
+          f"{sum(1 for e in events if e.get('since_yesterday'))} with changes since yesterday")
     try:
         hist_path.write_text(json.dumps(history))
     except OSError as exc:
