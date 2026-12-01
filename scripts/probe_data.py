@@ -23,16 +23,33 @@ def q(ds, soql):
 def show(title, ds, soql):
     print("##", title)
     try:
-        for r in q(ds, soql)[:12]: print("   ", json.dumps(r)[:600])
+        for r in q(ds, soql)[:8]: print("   ", json.dumps(r)[:500])
     except Exception as e:
         print("   ERR", e)
-show("hosp latest weeks", "vdzy-6i9v", "SELECT weekendingdate, count(*) GROUP BY weekendingdate ORDER BY weekendingdate DESC LIMIT 3")
-show("hosp OH/USA latest", "vdzy-6i9v", "SELECT * WHERE jurisdiction in ('OH','USA','Ohio','United States') ORDER BY weekendingdate DESC LIMIT 3")
-show("hosp jurisdictions", "vdzy-6i9v", "SELECT jurisdiction, count(*) GROUP BY jurisdiction ORDER BY jurisdiction LIMIT 70")
-show("hosp levels", "vdzy-6i9v", "SELECT totalconfc19newadmper100klevel, count(*) GROUP BY totalconfc19newadmper100klevel")
-show("ed latest weeks", "rdmq-nq56", "SELECT week_end, count(*) GROUP BY week_end ORDER BY week_end DESC LIMIT 3")
-show("ed state rows Ohio", "rdmq-nq56", "SELECT * WHERE geography='Ohio' ORDER BY week_end DESC LIMIT 3")
-show("ed county values", "rdmq-nq56", "SELECT county, count(*) GROUP BY county ORDER BY count(*) DESC LIMIT 5")
-show("ed levels/trends", "rdmq-nq56", "SELECT ed_flu_level, ed_trends_influenza, count(*) GROUP BY ed_flu_level, ed_trends_influenza")
-show("ari latest", "f3zz-zga5", "SELECT * ORDER BY week_end DESC LIMIT 4")
-show("ari labels", "f3zz-zga5", "SELECT label, count(*) GROUP BY label")
+def head(url, n=600):
+    print("## GET", url)
+    try:
+        st, body = get(url)
+        print("  ", st, len(body), "bytes")
+        if url.endswith(".zip"):
+            import io, zipfile
+            z = zipfile.ZipFile(io.BytesIO(body)); name = z.namelist()[0]; txt = z.read(name).decode("latin-1")
+            print("   file", name); print("   ", txt[:n].replace("\n", " / "))
+        else:
+            print("   ", body[:n].decode("latin-1").replace("\n", " / "))
+    except Exception as e:
+        print("   ERR", e)
+for u in ["https://www2.census.gov/geo/docs/maps-data/data/rel2020/place/tab20_place20_county20_natl.txt",
+          "https://www2.census.gov/geo/docs/maps-data/data/rel2020/place/tab20_place20_county20_st48.txt",
+          "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_counties_national.zip",
+          "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_place_national.zip",
+          "https://www2.census.gov/programs-surveys/popest/datasets/2020-2023/cities/totals/sub-est2023.csv"]:
+    head(u)
+show("ed county rows", "rdmq-nq56", "SELECT geography, county, fips, ed_flu_level, ed_trends_influenza, ed_covid_level, ed_rsv_level WHERE week_end = '2026-11-21T00:00:00.000' AND county != 'All' LIMIT 5")
+show("ed county count", "rdmq-nq56", "SELECT count(*) WHERE week_end = '2026-11-21T00:00:00.000' AND county != 'All'")
+try:
+    st, body = get("https://data.cdc.gov/api/views/atcp-73re.json"); j = json.loads(body); print("## atcp cols", [c["fieldName"] for c in j["columns"]])
+    st, body = get("https://data.cdc.gov/api/views/rdmq-nq56.json"); j = json.loads(body); print("## ed cols", [c["fieldName"] for c in j["columns"]])
+except Exception as e:
+    print("ERR", e)
+show("atcp sample", "atcp-73re", "SELECT * WHERE week_end = '2026-11-21T00:00:00.000' LIMIT 2")
