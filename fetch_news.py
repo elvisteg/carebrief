@@ -494,6 +494,8 @@ def main():
     for st_name, per in sorted((ww.get("clinical") or {}).get("states", {}).items()):
         print("CLST " + json.dumps({st_name: per}))
     for i in items:
+        if i.get("kind") == "Social risk":
+            print(f"  SOCIAL [{i['topic']}] {', '.join(i.get('states') or i.get('countries') or [])[:40]} | {i['source']}: {i['title'][:100]}")
         if i.get("kind") == "Scam and fraud":
             print(f"  SCAM [{i['topic']}] {i['source']}: {i['title'][:110]}")
     print(f"Recalls linked: {attach_recalls(events, items, now)} recalls matched to foodborne cards; "
