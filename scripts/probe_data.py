@@ -20,12 +20,19 @@ import urllib.parse
 def q(ds, soql):
     st, body = get(f"https://data.cdc.gov/resource/{ds}.json?" + urllib.parse.urlencode({"$query": soql}))
     return json.loads(body)
-for ds in ["vdzy-6i9v", "rdmq-nq56", "f3zz-zga5"]:
+def show(title, ds, soql):
+    print("##", title)
     try:
-        st, body = get(f"https://data.cdc.gov/api/views/{ds}.json")
-        j = json.loads(body); print("##", ds, j.get("name")); print("   desc:", (j.get("description") or "")[:700].replace("\n", " "))
-        print("   cols:", [c["fieldName"] for c in j.get("columns", [])])
-        st, body = get(f"https://data.cdc.gov/resource/{ds}.json?$limit=3&$order=:id DESC")
-        for r in json.loads(body): print("   row:", json.dumps(r)[:900])
+        for r in q(ds, soql)[:12]: print("   ", json.dumps(r)[:600])
     except Exception as e:
-        print("   ERR", ds, e)
+        print("   ERR", e)
+show("hosp latest weeks", "vdzy-6i9v", "SELECT weekendingdate, count(*) GROUP BY weekendingdate ORDER BY weekendingdate DESC LIMIT 3")
+show("hosp OH/USA latest", "vdzy-6i9v", "SELECT * WHERE jurisdiction in ('OH','USA','Ohio','United States') ORDER BY weekendingdate DESC LIMIT 3")
+show("hosp jurisdictions", "vdzy-6i9v", "SELECT jurisdiction, count(*) GROUP BY jurisdiction ORDER BY jurisdiction LIMIT 70")
+show("hosp levels", "vdzy-6i9v", "SELECT totalconfc19newadmper100klevel, count(*) GROUP BY totalconfc19newadmper100klevel")
+show("ed latest weeks", "rdmq-nq56", "SELECT week_end, count(*) GROUP BY week_end ORDER BY week_end DESC LIMIT 3")
+show("ed state rows Ohio", "rdmq-nq56", "SELECT * WHERE geography='Ohio' ORDER BY week_end DESC LIMIT 3")
+show("ed county values", "rdmq-nq56", "SELECT county, count(*) GROUP BY county ORDER BY count(*) DESC LIMIT 5")
+show("ed levels/trends", "rdmq-nq56", "SELECT ed_flu_level, ed_trends_influenza, count(*) GROUP BY ed_flu_level, ed_trends_influenza")
+show("ari latest", "f3zz-zga5", "SELECT * ORDER BY week_end DESC LIMIT 4")
+show("ari labels", "f3zz-zga5", "SELECT label, count(*) GROUP BY label")
