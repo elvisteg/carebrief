@@ -18,8 +18,8 @@ from signals import POSTAL  # noqa: E402
 URL = "https://www2.census.gov/programs-surveys/popest/datasets/2020-2023/cities/totals/sub-est2023.csv"
 PR_URL = "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_counties_national.zip"
 MIN_POP = 2500
-SUFFIX = re.compile(r"\s+(city and borough|consolidated government \(balance\)|metropolitan government \(balance\)|unified government \(balance\)|"
-                    r"\(balance\)|city|town|village|borough|township|municipality|urban county|charter township|plantation|CDP)$", re.I)
+SUFFIX = re.compile(r"\s+(city and borough|consolidated government|metropolitan government|metro government|unified government|"
+                    r"city|town|village|borough|township|municipality|urban county|charter township|plantation|CDP)$", re.I)
 CODE = {name: code for code, name in POSTAL.items()}
 
 
@@ -72,9 +72,14 @@ def main():
         cname = clean_city(name)
         if cname in CODE:  # a city named like a state ("Delaware", "Nevada") is too ambiguous
             continue
-        old = cities.setdefault(st, {}).get(cname)
-        if not old or old["pop"] < pop:  # two places with the same short name: keep the bigger
-            cities[st][cname] = {"counties": cs, "pop": pop}
+        names = [cname]
+        short = re.split(r"[-/]", cname)[0].strip()  # "Nashville-Davidson" -> "Nashville", "Louisville/Jefferson County" -> "Louisville"
+        if short != cname and len(short) > 3:
+            names.append(short)
+        for nm in names:
+            old = cities.setdefault(st, {}).get(nm)
+            if not old or old["pop"] < pop:  # two places with the same short name: keep the bigger
+                cities[st][nm] = {"counties": cs, "pop": pop}
     for st in counties:
         counties[st].sort()
     out = {"source": "US Census Bureau, Vintage 2023 population estimates and 2023 Gazetteer",
@@ -83,7 +88,7 @@ def main():
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     print(f"{sum(len(v) for v in counties.values())} counties, {sum(len(v) for v in cities.values())} cities; "
           f"{path.stat().st_size // 1024} KB")
-    print("Checks:", {k: out["cities"].get(st, {}).get(k, [None])[0] for st, k in (("OK", "Oklahoma City"), ("MO", "Kansas City"), ("UT", "Salt Lake City"), ("TN", "Nashville-Davidson"), ("NJ", "Jersey City"))})
+    print("Checks:", {k: out["cities"].get(st, {}).get(k, [None])[0] for st, k in (("OK", "Oklahoma City"), ("MO", "Kansas City"), ("UT", "Salt Lake City"), ("TN", "Nashville"), ("KY", "Louisville"), ("KY", "Lexington"), ("GA", "Augusta"), ("IN", "Indianapolis"), ("NJ", "Jersey City"))})
     print("TX sample:", list(out["cities"]["TX"].items())[:3], "| Houston:", out["cities"]["TX"].get("Houston"))
 
 
