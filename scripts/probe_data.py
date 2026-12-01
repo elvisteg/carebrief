@@ -20,5 +20,12 @@ import urllib.parse
 def q(ds, soql):
     st, body = get(f"https://data.cdc.gov/resource/{ds}.json?" + urllib.parse.urlencode({"$query": soql}))
     return json.loads(body)
-for term in ["NSSP emergency department", "emergency department visits respiratory", "NHSN hospital respiratory", "hospital respiratory data jurisdiction", "respiratory illness activity level"]:
-    print("## search", term); search(urllib.parse.quote(term))
+for ds in ["vdzy-6i9v", "rdmq-nq56", "f3zz-zga5"]:
+    try:
+        st, body = get(f"https://data.cdc.gov/api/views/{ds}.json")
+        j = json.loads(body); print("##", ds, j.get("name")); print("   desc:", (j.get("description") or "")[:700].replace("\n", " "))
+        print("   cols:", [c["fieldName"] for c in j.get("columns", [])])
+        st, body = get(f"https://data.cdc.gov/resource/{ds}.json?$limit=3&$order=:id DESC")
+        for r in json.loads(body): print("   row:", json.dumps(r)[:900])
+    except Exception as e:
+        print("   ERR", ds, e)
