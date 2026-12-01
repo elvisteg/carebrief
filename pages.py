@@ -11,7 +11,8 @@ from pathlib import Path
 from signals import US_JURISDICTIONS
 
 SITE_URL = os.environ.get("SITE_URL", "https://sanivius.com/").rstrip("/") + "/"
-ROOT_LINKS = ("about.html", "privacy.html", "methodology.html", "alerts.xml", "./")
+ROOT_LINKS = ("about.html#install", "about.html", "privacy.html", "methodology.html", "alerts.xml", "manifest.webmanifest",
+              "icons/favicon-32.png", "icons/apple-touch-icon.png", "./")
 
 
 def slug(name):

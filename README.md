@@ -138,3 +138,7 @@ Alerts include a "Social risk" type, framed as social and environmental determin
 ## Natural hazards
 
 `hazards.py` adds a "Natural hazard" alert type: National Weather Service active alerts (grouped per state and event, with counties from SAME FIPS codes), GDACS events (global), InciWeb wildfires, and six news searches. Each item has `status` (Confirmed = official warning/advisory or declared disaster, Possible = official watch, Unconfirmed = news only) and `risk` (High = NWS Severe/Extreme, GDACS orange/red, or news naming deaths/evacuations/emergencies; otherwise Low), plus a health `impact` note. The map has a "Weather and hazards" layer and "My area" lists NWS alerts for the chosen county. The old GDACS RSS feed under social risks was replaced by this.
+
+## Install as an app
+
+Sanivius is a progressive web app: `site/manifest.webmanifest`, icons in `site/icons/` (drawn by `scripts/make_icons.py`), and `site/sw.js`, a service worker that keeps the last pages and data for offline use (network first for pages and JSON, saved copy first for icons). Phone visitors see a one-time "Install Sanivius" hint on their second visit (Android install prompt, or iPhone "Share → Add to Home Screen" steps); the About page has instructions. Bump `CACHE` in `sw.js` to force all devices to refresh their saved copies.
