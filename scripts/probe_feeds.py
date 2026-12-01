@@ -12,50 +12,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from fetch_news import fetch_feed, published_of  # noqa: E402
 
 CANDIDATES = {
-    "FTC": [
-        "https://consumer.ftc.gov/consumer-alerts/feed",
-        "https://consumer.ftc.gov/blog/gd-rss.xml",
-        "https://www.consumer.ftc.gov/blog/gd-rss.xml",
-        "https://consumer.ftc.gov/consumer-alerts/rss.xml",
-        "https://consumer.ftc.gov/rss.xml",
-        "https://www.ftc.gov/feeds/press-release-consumer-protection.xml",
-        "https://www.ftc.gov/feeds/press-release.xml",
+    "Official / international": [
+        "https://travel.state.gov/_res/rss/TAsTWs.xml",
+        "https://reliefweb.int/updates/rss.xml",
+        "https://reliefweb.int/disasters/rss.xml",
+        "https://news.un.org/feed/subscribe/en/news/topic/peace-and-security/feed/rss.xml",
+        "https://news.un.org/feed/subscribe/en/news/topic/climate-change/feed/rss.xml",
+        "https://www.epa.gov/newsreleases/search/rss",
+        "https://www.epa.gov/rss/epa-news-releases.xml",
+        "https://www.cloudflarestatus.com/history.rss",
+        "https://www.crisisgroup.org/rss",
+        "https://www.gdacs.org/xml/rss.xml",
     ],
-    "HHS OIG": [
-        "https://oig.hhs.gov/rss/consumer-alerts.xml",
-        "https://oig.hhs.gov/fraud/consumer-alerts/rss.xml",
-        "https://oig.hhs.gov/rss/enforcement.xml",
-        "https://oig.hhs.gov/rss/fraud.xml",
-        "https://oig.hhs.gov/rss/newsroom.xml",
-        "https://oig.hhs.gov/rss/oig-news.xml",
-        "https://oig.hhs.gov/rss.xml",
-        "https://oig.hhs.gov/feed/",
-        "https://oig.hhs.gov/rss/",
-    ],
-    "DOJ / FBI": [
-        "https://www.justice.gov/feeds/opa/justice-news.xml",
-        "https://www.justice.gov/news/rss?type=press_release&m=1",
-        "https://www.fbi.gov/feeds/national-press-releases/rss.xml",
-    ],
-    "FDA / USDA": [
-        "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/consumer-updates/rss.xml",
-        "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml",
-        "https://www.fsis.usda.gov/fsis-content/rss/recalls.xml",
-        "https://www.fsis.usda.gov/rss/recalls.xml",
-    ],
-    "Insurance fraud groups": [
-        "https://www.nicb.org/rss.xml",
-        "https://www.nicb.org/news/news-releases/rss.xml",
-        "https://insurancefraud.org/feed/",
-        "https://content.naic.org/rss.xml",
-    ],
-    "Google News": [
-        "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%22Medicare+scam%22+OR+%22Medicaid+scam%22+OR+%22Medicare+fraud%22+when%3A7d",
-        "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%22health+insurance%22+%28scam+OR+fraud%29+when%3A7d",
-        "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%22health+care+fraud%22+%28charged+OR+sentenced+OR+indicted+OR+pleaded%29+when%3A7d",
-        "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%22food+fraud%22+OR+%22counterfeit+food%22+OR+%22food+scam%22+OR+%22fake+food%22+when%3A14d",
-        "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28counterfeit+OR+fake%29+%28Ozempic+OR+semaglutide+OR+medication+OR+medicine+OR+pills%29+warning+when%3A7d",
-        "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28scam+OR+fraud%29+%28hospital+OR+clinic+OR+pharmacy+OR+%22medical+bill%22%29+consumers+warned+when%3A7d",
+    "News searches": [
+        "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28war+OR+airstrike+OR+%22armed+conflict%22+OR+ceasefire+OR+offensive%29+killed+when%3A2d",
+        "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28protest+OR+protesters+OR+riot+OR+unrest+OR+curfew%29+police+when%3A2d",
+        "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28strike+OR+walkout+OR+%22on+strike%22%29+%28nurses+OR+workers+OR+union+OR+hospital%29+when%3A3d",
+        "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28%22gang+violence%22+OR+%22mass+shooting%22+OR+%22shooting+spree%22+OR+carjacking+OR+%22crime+wave%22%29+when%3A2d",
+        "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28%22global+outage%22+OR+%22nationwide+outage%22+OR+%22widespread+outage%22+OR+%22systems+down%22+OR+%22IT+outage%22%29+when%3A2d",
+        "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28%22air+quality+alert%22+OR+%22boil+water%22+OR+%22chemical+spill%22+OR+%22toxic+leak%22+OR+%22water+contamination%22+OR+smog%29+when%3A3d",
     ],
 }
 
