@@ -60,7 +60,9 @@ HAZARD_NEWS_TOPICS = [
 ]
 NOT_HAZARD_RE = re.compile(r"\b(anniversary|(?:years|months) (?:since|after|ago)|insurance rates?|stocks?|nfl|nba|mlb|nhl|football|basketball|"
                            r"baseball|game|season|movie|film|album|song|fantasy|recipe|deal|sale|price war|drought of|title drought|"
-                           r"scoring drought|win(?:less|ning)? drought)\b", re.I)
+                           r"scoring drought|win(?:less|ning)? drought|vs\.?|career high|playoffs?|coach|quarterback|touchdown|"
+                           r"blizzard entertainment|warcraft|starcraft|diablo|overwatch|games? team|opinion|decades|by 2[01]\d\d|"
+                           r"study (?:finds|says)|researchers|climate models?)\b|\b(?:ends?|snaps?|nix(?:es)?|breaks?)\b.{0,40}\bdrought\b", re.I)
 HIGH_NEWS_RE = re.compile(r"\b(kill(?:s|ed|ing)?|dead|deaths?|died|evacuat\w+|state of emergency|emergency declaration|destroyed|missing|"
                           r"catastrophic|record-breaking|life-threatening)\b", re.I)
 

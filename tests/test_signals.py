@@ -729,6 +729,10 @@ class Hazards(unittest.TestCase):
         self.assertEqual(hazards.hazard_news("Flooding kills 12 in Vietnam"), ("Floods", "High"))
         self.assertEqual(hazards.hazard_news("Lakers end scoring drought in win"), ("", ""))
         self.assertEqual(hazards.hazard_news("Hurricanes beat Panthers in overtime game"), ("", ""))
+        for text in ["Blue Jackets nix new drought vs. Penguins", "Former Wisconsin RB sets career high, ends five-year LSU drought",
+                     "Blizzard creates dedicated legacy games team for Warcraft", "Extreme heat could coincide 8.5 times more often by 2100",
+                     "What drought reveals about Maine's groundwater laws | Opinion", "Modeling tool paints dire picture of drought in coming decades"]:
+            self.assertEqual(hazards.hazard_news(text), ("", ""), text)
 
 
 if __name__ == "__main__":

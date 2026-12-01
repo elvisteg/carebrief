@@ -134,3 +134,7 @@ Alerts include a "Social risk" type, framed as social and environmental determin
 ## County and city ("My area")
 
 `data/us_local.json` (built by the "Build local data" workflow from Census population estimates and gazetteer, `scripts/build_local.py`) lists every county and every incorporated city with 2,500+ people, mapped to its counties. `local.py` tags reports with the counties and cities they name (`find_local`) and writes `site/local/XX.json` per state with each county's CDC ER visit levels (NSSP county rows) and the wastewater sites that serve it (NWSS `counties_served`). The page loads the state's file on demand and shows ER visits, wastewater sites and local reports for the chosen county or city.
+
+## Natural hazards
+
+`hazards.py` adds a "Natural hazard" alert type: National Weather Service active alerts (grouped per state and event, with counties from SAME FIPS codes), GDACS events (global), InciWeb wildfires, and six news searches. Each item has `status` (Confirmed = official warning/advisory or declared disaster, Possible = official watch, Unconfirmed = news only) and `risk` (High = NWS Severe/Extreme, GDACS orange/red, or news naming deaths/evacuations/emergencies; otherwise Low), plus a health `impact` note. The map has a "Weather and hazards" layer and "My area" lists NWS alerts for the chosen county. The old GDACS RSS feed under social risks was replaced by this.
