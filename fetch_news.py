@@ -23,7 +23,7 @@ from xml.sax.saxutils import escape
 
 import feedparser
 
-import local
+import local as places
 import pages
 import surveillance
 import wastewater
@@ -439,14 +439,14 @@ def main():
         if i["kind"] in ("Outbreak notice", "Early signal", "Social risk"):
             i["states"] = find_states(i["title"], i["summary"], bool(i.get("official")))
             if i["states"]:
-                i["counties"], i["cities"] = local.find_local(i["title"] + " " + i["summary"], i["states"])
+                i["counties"], i["cities"] = places.find_local(i["title"] + " " + i["summary"], i["states"])
             if i["kind"] == "Social risk":
                 i["impact"] = HEALTH_IMPACT.get(i.get("topic", ""), "")
                 i["health_link"] = health_link(i["title"] + " " + i["summary"]) or i.get("topic") in ("Pollution and environment", "Disasters")
                 # City-name guesses are too loose for general news ("University of Rochester" is not in Florida); keep named states only.
                 text = (i["title"] + " " + i["summary"]).lower()
                 i["states"] = [st for st in i["states"] if st.lower() in text]
-                i["counties"], i["cities"] = local.find_local(i["title"] + " " + i["summary"], i["states"])
+                i["counties"], i["cities"] = places.find_local(i["title"] + " " + i["summary"], i["states"])
             found = find_countries(i["title"], i["summary"], i["source"])
             if i["states"] and "United States" not in found:
                 found = ["United States"] + found
@@ -585,7 +585,7 @@ def main():
     print(f"Wrote {len(items)} items to {out}")
     try:
         print(f"State pages: {pages.write_state_pages(out.parent)} written, plus sitemap.xml")
-        n_local = local.write_local_files(out.parent, ww, ww.get("clinical"))
+        n_local = places.write_local_files(out.parent, ww, ww.get("clinical"))
         print(f"Local files: {n_local} states; counties with ER data: {sum(len(v) for v in (ww.get('clinical') or {}).get('counties', {}).values())}, "
               f"with wastewater sites: {sum(len(v) for v in ww.get('counties', {}).values())}; "
               f"reports naming a county or city: {sum(1 for i in items if i.get('counties') or i.get('cities'))}")
