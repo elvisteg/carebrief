@@ -26,7 +26,7 @@ import feedparser
 import pages
 import surveillance
 import wastewater
-from signals import US_JURISDICTIONS, scam_topic, social_topic, apply_official_counts, attach_guidance, attach_recalls, update_history, track_changes, build_events, cluster_stories, parse_cdc_measles, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
+from signals import US_JURISDICTIONS, HEALTH_IMPACT, health_link, scam_topic, social_topic, apply_official_counts, attach_guidance, attach_recalls, update_history, track_changes, build_events, cluster_stories, parse_cdc_measles, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
 try:
     from deep_translator import GoogleTranslator
 except ImportError:  # translation is optional
@@ -438,6 +438,8 @@ def main():
         if i["kind"] in ("Outbreak notice", "Early signal", "Social risk"):
             i["states"] = find_states(i["title"], i["summary"], bool(i.get("official")))
             if i["kind"] == "Social risk":
+                i["impact"] = HEALTH_IMPACT.get(i.get("topic", ""), "")
+                i["health_link"] = health_link(i["title"] + " " + i["summary"]) or i.get("topic") in ("Pollution and environment", "Disasters")
                 # City-name guesses are too loose for general news ("University of Rochester" is not in Florida); keep named states only.
                 text = (i["title"] + " " + i["summary"]).lower()
                 i["states"] = [st for st in i["states"] if st.lower() in text]

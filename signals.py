@@ -602,3 +602,22 @@ def social_topic(text):
         if rx.search(text):
             return name
     return ""
+
+
+HEALTH_IMPACT = {
+    "Conflict and war": "Causes injuries and deaths, displaces people, damages hospitals and can trigger disease outbreaks.",
+    "Protests and unrest": "Can cause injuries and block access to hospitals, clinics and pharmacies.",
+    "Strikes": "Can delay care, appointments and procedures, or disrupt transport to care.",
+    "Crime and gang violence": "Causes injuries and trauma, and affects mental health and access to care in the community.",
+    "Outages and cyberattacks": "Can disrupt hospitals, pharmacies, 911, medical devices and patient records.",
+    "Pollution and environment": "Raises the risk of breathing, stomach and skin illness; boil-water and air alerts protect against it.",
+    "Disasters": "Causes injuries, displacement and loss of water, power and medical care.",
+    "Travel advisory": "Health care and emergency help may be limited; check before travel.",
+}
+HEALTH_LINK_RE = re.compile(r"\b(hospitals?|clinics?|patients?|health\w*|medical|nurses?|doctors?|pharmac\w+|911|ambulances?|injur\w+|wounded|casualt\w+|"
+                            r"killed|dead|deaths?|water|air quality|smog|toxic|chemical|sewage|evacuat\w+|disease|outbreak|vaccin\w+|care)\b", re.I)
+
+
+def health_link(text):
+    """True when a social-risk headline names a direct health effect (care, injuries, deaths, water, air, toxins)."""
+    return bool(HEALTH_LINK_RE.search(text))

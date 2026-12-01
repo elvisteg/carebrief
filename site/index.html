@@ -309,7 +309,7 @@ footer{background:transparent}
           <label class="chk"><input type="checkbox" name="types" value="health-alerts" checked> Health alerts</label>
           <label class="chk"><input type="checkbox" name="types" value="outbreaks"> Outbreak notices</label>
           <label class="chk"><input type="checkbox" name="types" value="scams-fraud" checked> Health, insurance and food scams</label>
-          <label class="chk"><input type="checkbox" name="types" value="social-risk"> Social and safety risks (conflict, unrest, strikes, crime, outages, pollution)</label>
+          <label class="chk"><input type="checkbox" name="types" value="social-risk"> Social and environmental health risks (conflict, unrest, strikes, crime, outages, pollution)</label>
           <label class="chk" style="color:#4a5260"><input type="checkbox" disabled> Hospital safety reports (coming soon)</label>
         </fieldset>
         <label for="al-email" style="position:absolute;left:-9999px">Email address</label>
@@ -393,7 +393,7 @@ footer{background:transparent}
     if (h < 24) return h + ' h ago';
     return Math.round(h / 24) + ' d ago';
   }
-  function label(i) { return i.category === 'Alerts' && i.kind ? 'Alert · ' + i.kind + (i.topic ? ' · ' + i.topic : '') : i.category; }
+  function label(i) { return i.category === 'Alerts' && i.kind ? 'Alert · ' + (i.kind === 'Social risk' ? 'Social and environmental' : i.kind) + (i.topic ? ' · ' + i.topic : '') : i.category; }
   var ALERT_ICON = '<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true"><rect width="200" height="120" fill="#FBE3DC"/><circle cx="30" cy="100" r="46" fill="#F6CFC3"/><circle cx="178" cy="18" r="38" fill="#F6CFC3"/><path d="M100 22l34 12v28c0 22-15 36-34 44-19-8-34-22-34-44V34z" fill="#fff" stroke="#9a3412" stroke-width="3" stroke-linejoin="round"/><path d="M100 48v26" stroke="#9a3412" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="86" r="4" fill="#9a3412"/></svg>';
   function img(item, cls) {
     var bg = ' style="background:' + (TONES[item.category] || '#E6EEE9') + '"';
@@ -412,7 +412,7 @@ footer{background:transparent}
     return state.items.filter(function (i) {
       if (state.cat !== 'All' && i.category !== state.cat) return false;
       if (state.cat === 'Alerts' && !inWindow(i.published)) return false;
-      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Social risk') return false;  // social and safety risks have their own filter
+      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Social risk' && !i.health_link) return false;  // only health-linked social risks in the main list
       if (state.cat === 'Alerts' && state.kind) {
         if (state.kind === 'Outbreaks') { if (!isOutbreak(i)) return false; }
         else if (i.kind !== state.kind) return false;
@@ -462,7 +462,7 @@ footer{background:transparent}
     var opts = [''].concat(hasOut ? ['Outbreaks'] : [], kinds, hasSocial ? ['Social risk'] : []);
     bar.hidden = opts.length < 3;
     bar.innerHTML = opts.map(function (k) {
-      return '<button class="chip" data-kind="' + esc(k) + '" aria-pressed="' + (k === state.kind) + '">' + (k === 'Social risk' ? 'Social and safety risks' : k ? esc(k) : 'All health alerts') + '</button>';
+      return '<button class="chip" data-kind="' + esc(k) + '" aria-pressed="' + (k === state.kind) + '">' + (k === 'Social risk' ? 'Social and environmental' : k ? esc(k) : 'All alerts') + '</button>';
     }).join('');
   }
   function dayLabel(iso) {
@@ -476,10 +476,11 @@ footer{background:transparent}
   }
   function alertRow(i) {
     var when = new Date(i.published).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind || 'Alert') + '</span>' + (i.topic ? '<span class="abadge">' + esc(i.topic) + '</span>' : '') + (watchedText(i) ? '<span class="abadge">★ Following</span>' : '') + (i.country ? '<span class="abadge">' + esc(where(i)) + '</span>' : '') + '<span>' +
+    return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind === 'Social risk' ? 'Social and environmental' : (i.kind || 'Alert')) + '</span>' + (i.topic ? '<span class="abadge">' + esc(i.topic) + '</span>' : '') + (watchedText(i) ? '<span class="abadge">★ Following</span>' : '') + (i.country ? '<span class="abadge">' + esc(where(i)) + '</span>' : '') + '<span>' +
       esc(i.source) + ' · ' + esc(when) + ' · ' + ago(i.published) + '</span></div>' +
       '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
       (i.original_title ? '<div class="meta" lang="' + esc(i.lang) + '">' + esc(tr(i)) + ' (machine translation). Original: ' + esc(i.original_title) + '</div>' : '') +
+      (i.impact ? '<p class="meta" style="margin:4px 0 0"><b>Health impact:</b> ' + esc(i.impact) + '</p>' : '') +
       (isSignal(i) ? '<div class="meta"><b>Unverified.</b> Not confirmed by an official agency.</div>' : '') +
       (i.summary ? '<p>' + esc(i.summary) + '</p>' : '') + note(i) +
       '<div><a class="olink" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">View the original notice</a></div></article>';
@@ -775,7 +776,7 @@ footer{background:transparent}
     var er = state.clinical && state.clinical.states && state.clinical.states[st] && state.clinical.states[st].er || {};
     var erl = CL_ORDER.filter(function (k) { return er[k]; }).map(function (k) { return dname(k) + ' ' + er[k].level.toLowerCase() + (ARROW[er[k].trend] || ''); });
     if (erl.length) lines.push('ER visits: ' + erl.join(', '));
-    if (state.socialByState && state.socialByState[st]) lines.push('Social and safety risks this week: ' + state.socialByState[st]);
+    if (state.socialByState && state.socialByState[st]) lines.push('Social and environmental health risks this week: ' + state.socialByState[st]);
     var ch = changesFor(st, us);
     return '<div class="mapcard" aria-live="polite"><h3>' + esc(st) + '</h3>' +
       (lines.length ? '<ul>' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '<p class="meta" style="margin:4px 0 8px">No active threats or elevated signals.</p>') +
@@ -802,7 +803,7 @@ footer{background:transparent}
     }
     if (layer === 'social') {
       var c = state.socialByState && state.socialByState[st] || 0;
-      return { shade: c === 0 ? 0 : c === 1 ? 1 : c <= 3 ? 2 : c <= 6 ? 3 : 4, label: c ? String(c) : '', tip: c ? c + ' social or safety risk ' + (c === 1 ? 'report' : 'reports') + ' this week' : 'No social or safety risk reports this week' };
+      return { shade: c === 0 ? 0 : c === 1 ? 1 : c <= 3 ? 2 : c <= 6 ? 3 : 4, label: c ? String(c) : '', tip: c ? c + ' social or environmental health risk ' + (c === 1 ? 'report' : 'reports') + ' this week' : 'No social or environmental risk reports this week' };
     }
     if (layer === 'ww') {
       var w = state.ww && state.ww.states && state.ww.states[st];
@@ -1034,7 +1035,7 @@ footer{background:transparent}
     $('more').hidden = shownRest.length <= state.shown;
   }
   function renderSide() {
-    var al = state.items.filter(function (i) { return i.category === 'Alerts' && i.kind !== 'Social risk'; }).slice(0, 4);
+    var al = state.items.filter(function (i) { return i.category === 'Alerts' && (i.kind !== 'Social risk' || i.health_link); }).slice(0, 4);
     $('latest-alerts').innerHTML = al.length ? al.map(function (i) {
       return '<a class="src" style="display:block" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '<div class="meta">' + esc(label(i)) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</div></a>';
     }).join('') : '<span class="meta" style="margin:0">No alerts right now.</span>';

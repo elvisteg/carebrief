@@ -650,5 +650,18 @@ class SocialRisks(unittest.TestCase):
             self.assertEqual(signals.social_topic(text), "", text)
 
 
+class HealthLink(unittest.TestCase):
+    def test_health_link(self):
+        self.assertTrue(signals.health_link("University of Rochester hospital workers authorize strike"))
+        self.assertTrue(signals.health_link("Six killed in Bangladesh amid unrest"))
+        self.assertTrue(signals.health_link("Boil water notice issued for Crediton"))
+        self.assertFalse(signals.health_link("Edmonton transit workers ask for strike vote"))
+        self.assertFalse(signals.health_link("Canadian government targeted in AI cyberattack"))
+
+    def test_every_topic_has_impact(self):
+        for name, _ in signals.SOCIAL_TOPICS:
+            self.assertTrue(signals.HEALTH_IMPACT.get(name), name)
+
+
 if __name__ == "__main__":
     unittest.main()
