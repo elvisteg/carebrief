@@ -23,6 +23,7 @@ from xml.sax.saxutils import escape
 
 import feedparser
 
+import hazards
 import local as places
 import pages
 import surveillance
@@ -373,7 +374,16 @@ def main():
                 topic = ""
                 if feed.get("require") and not re.search(feed["require"], title, re.I):
                     continue
-                if feed.get("kind") == "Social risk":
+                status, risk = "", ""
+                if feed.get("kind") == "Natural hazard":
+                    topic, risk = hazards.hazard_news(title + " " + summary)
+                    if not topic:
+                        continue
+                    status = "Unconfirmed"
+                    kept_social[feed["name"]] = kept_social.get(feed["name"], 0) + 1
+                    if kept_social[feed["name"]] > feed.get("max_items", 12):
+                        continue
+                elif feed.get("kind") == "Social risk":
                     topic = feed.get("topic") or social_topic(title)
                     if not topic:
                         continue
@@ -402,6 +412,8 @@ def main():
                     "category": feed["category"] if feed.get("fixed") else classify(title, feed["category"]),
                     "kind": feed.get("kind", ""),
                     "topic": topic,
+                    "status": status,
+                    "risk": risk,
                     "country": feed.get("country", ""),
                     "official": bool(feed.get("official")),
                     "published": when.isoformat(),
@@ -430,16 +442,34 @@ def main():
               + (f", newest {newest:%Y-%m-%d}" if ok and newest else "") + ("" if ok else " (FAILED)"))
 
     save_translation_cache()
+    # Official natural hazard alerts: National Weather Service (US, by county), GDACS (global), InciWeb (US wildfires).
+    hz, hz_err = within(120, lambda: hazards.fetch(places._data(), now), ([], ["timed out"]))
+    for err in hz_err:
+        print(f"[warn] hazards {err}")
+    for h in hz:
+        items.append({"id": hashlib.sha1((h["url"] + h["title"]).encode()).hexdigest()[:12], "feed": h["source"], "social": False,
+                      "origin": "", "category": "Alerts", "kind": "Natural hazard", "image": "", "lang": "", "language": "",
+                      "original_title": "", **h})
+    for h in hz:
+        print("HZJSON " + json.dumps(h, separators=(",", ":")))
+    print(f"Hazards: {len(hz)} official alerts (" + ", ".join(f"{k}: {sum(1 for h in hz if h['source'].startswith(k))}" for k in ("National", "GDACS", "InciWeb"))
+          + f"); high risk: {sum(1 for h in hz if h['risk'] == 'High')}")
     for i in items:
         i["image"] = https(i["image"])
         if i["category"] != "Alerts" and OUTBREAK_RE.search(i["title"]) and is_event_text(i["title"], i["source"]):
             i["category"], i["kind"] = "Alerts", "Outbreak notice"
         if i["category"] == "Alerts" and not i["kind"]:
             i["kind"] = "Recall news"
-        if i["kind"] in ("Outbreak notice", "Early signal", "Social risk"):
+        if i["kind"] == "Natural hazard" and i.get("official"):
+            pass  # states and counties come from the agency
+        elif i["kind"] in ("Outbreak notice", "Early signal", "Social risk", "Natural hazard"):
             i["states"] = find_states(i["title"], i["summary"], bool(i.get("official")))
             if i["states"]:
                 i["counties"], i["cities"] = places.find_local(i["title"] + " " + i["summary"], i["states"])
+            if i["kind"] == "Natural hazard":
+                i["impact"] = hazards.HEALTH_IMPACT.get(i.get("topic", ""), "")
+                text = (i["title"] + " " + i["summary"]).lower()
+                i["states"] = [st for st in i["states"] if st.lower() in text]
             if i["kind"] == "Social risk":
                 i["impact"] = HEALTH_IMPACT.get(i.get("topic", ""), "")
                 i["health_link"] = health_link(i["title"] + " " + i["summary"]) or i.get("topic") in ("Pollution and environment", "Disasters")
@@ -504,6 +534,8 @@ def main():
     for st_name, per in sorted((ww.get("clinical") or {}).get("states", {}).items()):
         print("CLST " + json.dumps({st_name: per}))
     for i in items:
+        if i.get("kind") == "Natural hazard":
+            print(f"  HAZARD [{i['topic']} | {i.get('status')} | {i.get('risk')}] {', '.join(i.get('states') or i.get('countries') or [])[:40]} | {i['source'][:25]}: {i['title'][:90]}")
         if i.get("kind") == "Social risk":
             print(f"  SOCIAL [{i['topic']}] {', '.join(i.get('states') or i.get('countries') or [])[:40]} | {i['source']}: {i['title'][:100]}")
         if i.get("kind") == "Scam and fraud":

@@ -642,18 +642,6 @@
     "kind": "Social risk",
     "fixed": true,
     "max_age_days": 7,
-    "name": "GDACS disaster alerts",
-    "url": "https://www.gdacs.org/xml/rss.xml",
-    "official": true,
-    "require": "^(Orange|Red)\\b",
-    "topic": "Disasters",
-    "scan": 120
-  },
-  {
-    "category": "Alerts",
-    "kind": "Social risk",
-    "fixed": true,
-    "max_age_days": 7,
     "name": "News: war and conflict",
     "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28war+OR+airstrike+OR+%22armed+conflict%22+OR+ceasefire+OR+offensive+OR+shelling%29+killed+when%3A2d",
     "publisher": true,
@@ -720,5 +708,77 @@
     "group": "Social and safety news",
     "pause": 0.8,
     "scan": 40
+  },
+  {
+    "category": "Alerts",
+    "kind": "Natural hazard",
+    "fixed": true,
+    "max_age_days": 4,
+    "publisher": true,
+    "group": "Natural hazard news",
+    "pause": 0.8,
+    "scan": 40,
+    "name": "News: wildfires",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28wildfire+OR+%22brush+fire%22+OR+%22forest+fire%22%29+%28evacuation+OR+acres+OR+contained%29+when%3A2d"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Natural hazard",
+    "fixed": true,
+    "max_age_days": 4,
+    "publisher": true,
+    "group": "Natural hazard news",
+    "pause": 0.8,
+    "scan": 40,
+    "name": "News: winter storms",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28snowstorm+OR+blizzard+OR+%22winter+storm%22+OR+%22ice+storm%22+OR+%22heavy+snow%22%29+when%3A2d"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Natural hazard",
+    "fixed": true,
+    "max_age_days": 4,
+    "publisher": true,
+    "group": "Natural hazard news",
+    "pause": 0.8,
+    "scan": 40,
+    "name": "News: hurricanes and typhoons",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28hurricane+OR+typhoon+OR+%22tropical+storm%22+OR+cyclone%29+landfall+OR+forecast+when%3A3d"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Natural hazard",
+    "fixed": true,
+    "max_age_days": 4,
+    "publisher": true,
+    "group": "Natural hazard news",
+    "pause": 0.8,
+    "scan": 40,
+    "name": "News: floods",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28flooding+OR+%22flash+flood%22+OR+floods%29+%28rescue+OR+evacuat+OR+killed+OR+warning%29+when%3A2d"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Natural hazard",
+    "fixed": true,
+    "max_age_days": 4,
+    "publisher": true,
+    "group": "Natural hazard news",
+    "pause": 0.8,
+    "scan": 40,
+    "name": "News: heat waves",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28%22heat+wave%22+OR+heatwave+OR+%22extreme+heat%22+OR+%22record+heat%22%29+when%3A3d"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Natural hazard",
+    "fixed": true,
+    "max_age_days": 4,
+    "publisher": true,
+    "group": "Natural hazard news",
+    "pause": 0.8,
+    "scan": 40,
+    "name": "News: drought",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28drought+OR+%22water+shortage%22+OR+%22water+restrictions%22%29+when%3A7d"
   }
 ]

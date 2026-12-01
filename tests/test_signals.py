@@ -690,5 +690,46 @@ class Local(unittest.TestCase):
         self.assertEqual(out["Texas"]["fort bend"][0]["COVID-19"], "High")
 
 
+class Hazards(unittest.TestCase):
+    LOCAL = {"counties": {"CO": [["Denver County", "08031", 1], ["Boulder County", "08013", 1]], "CA": [["Los Angeles County", "06037", 1]]}}
+
+    def alert(self, event, same, severity="Severe", certainty="Likely", status="Actual", mtype="Alert"):
+        return {"properties": {"event": event, "geocode": {"SAME": same}, "severity": severity, "certainty": certainty, "status": status,
+                               "messageType": mtype, "sent": "2026-12-01T05:00:00-07:00", "expires": "2026-12-02T05:00:00-07:00",
+                               "headline": event, "instruction": "Avoid travel."}}
+
+    def test_nws_grouped_by_state_and_event(self):
+        import hazards
+        now = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
+        feats = [self.alert("Winter Storm Warning", ["008031"]), self.alert("Winter Storm Warning", ["008013"]),
+                 self.alert("Flood Watch", ["006037"], severity="Moderate", certainty="Possible"),
+                 self.alert("Small Craft Advisory", ["006037"]), self.alert("Heat Advisory", ["006037"], severity="Minor")]
+        items = {i["title"].split(" in ")[0]: i for i in hazards.summarize_nws(feats, self.LOCAL, now)}
+        self.assertEqual(set(items), {"Winter Storm Warning", "Flood Watch", "Heat Advisory"})
+        w = items["Winter Storm Warning"]
+        self.assertEqual((w["status"], w["risk"], w["topic"]), ("Confirmed", "High", "Snow and ice storms"))
+        self.assertEqual(w["counties"], ["CO|Boulder County", "CO|Denver County"])
+        self.assertEqual(w["states"], ["Colorado"])
+        self.assertEqual((items["Flood Watch"]["status"], items["Flood Watch"]["risk"]), ("Possible", "Low"))
+        self.assertEqual(items["Heat Advisory"]["risk"], "Low")
+
+    def test_gdacs_levels(self):
+        import hazards
+        now = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        feats = [{"properties": {"eventtype": "TC", "alertlevel": "Red", "name": "Typhoon X", "country": "Philippines", "todate": "2026-11-30T00:00:00"}},
+                 {"properties": {"eventtype": "EQ", "alertlevel": "Green", "name": "Small quake", "todate": "2026-11-30T00:00:00"}},
+                 {"properties": {"eventtype": "DR", "alertlevel": "Green", "name": "Drought in Y", "country": "Kenya", "todate": "2026-11-30T00:00:00"}}]
+        items = hazards.summarize_gdacs(feats, now)
+        self.assertEqual([(i["topic"], i["risk"]) for i in items], [("Hurricanes and tropical storms", "High"), ("Drought", "Low")])
+
+    def test_news_topic_and_risk(self):
+        import hazards
+        self.assertEqual(hazards.hazard_news("Wildfire forces evacuation of 2,000 homes"), ("Wildfires", "High"))
+        self.assertEqual(hazards.hazard_news("Heavy snow expected in Denver this weekend"), ("Snow and ice storms", "Low"))
+        self.assertEqual(hazards.hazard_news("Flooding kills 12 in Vietnam"), ("Floods", "High"))
+        self.assertEqual(hazards.hazard_news("Lakers end scoring drought in win"), ("", ""))
+        self.assertEqual(hazards.hazard_news("Hurricanes beat Panthers in overtime game"), ("", ""))
+
+
 if __name__ == "__main__":
     unittest.main()
