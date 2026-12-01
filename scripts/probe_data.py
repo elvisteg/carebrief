@@ -39,17 +39,26 @@ def head(url, n=600):
             print("   ", body[:n].decode("latin-1").replace("\n", " / "))
     except Exception as e:
         print("   ERR", e)
-for u in ["https://www2.census.gov/geo/docs/maps-data/data/rel2020/place/tab20_place20_county20_natl.txt",
-          "https://www2.census.gov/geo/docs/maps-data/data/rel2020/place/tab20_place20_county20_st48.txt",
-          "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_counties_national.zip",
-          "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_place_national.zip",
-          "https://www2.census.gov/programs-surveys/popest/datasets/2020-2023/cities/totals/sub-est2023.csv"]:
-    head(u)
-show("ed county rows", "rdmq-nq56", "SELECT geography, county, fips, ed_flu_level, ed_trends_influenza, ed_covid_level, ed_rsv_level WHERE week_end = '2026-11-21T00:00:00.000' AND county != 'All' LIMIT 5")
-show("ed county count", "rdmq-nq56", "SELECT count(*) WHERE week_end = '2026-11-21T00:00:00.000' AND county != 'All'")
+import urllib.request, collections
+def raw(url, accept="application/geo+json"):
+    req = urllib.request.Request(url, headers={"User-Agent": "Sanivius/1.0 (+https://sanivius.com; contact via site)", "Accept": accept})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.status, r.read()
 try:
-    st, body = get("https://data.cdc.gov/api/views/atcp-73re.json"); j = json.loads(body); print("## atcp cols", [c["fieldName"] for c in j["columns"]])
-    st, body = get("https://data.cdc.gov/api/views/rdmq-nq56.json"); j = json.loads(body); print("## ed cols", [c["fieldName"] for c in j["columns"]])
+    st, body = raw("https://api.weather.gov/alerts/active?status=actual")
+    j = json.loads(body); feats = j["features"]
+    print("## NWS active", st, len(body)//1024, "KB", len(feats), "alerts")
+    c = collections.Counter(f["properties"]["event"] for f in feats); print("   events:", c.most_common(40))
+    c2 = collections.Counter((f["properties"]["severity"], f["properties"]["certainty"], f["properties"]["urgency"]) for f in feats); print("   sev/cert/urg:", c2.most_common(12))
+    p0 = feats[0]["properties"]; print("   keys:", list(p0.keys()))
+    print("   sample:", json.dumps({k: p0[k] for k in ("event","headline","areaDesc","severity","certainty","urgency","messageType","effective","expires","senderName")})[:700])
+    print("   geocode:", json.dumps(p0.get("geocode"))[:300])
 except Exception as e:
-    print("ERR", e)
-show("atcp sample", "atcp-73re", "SELECT * WHERE week_end = '2026-11-21T00:00:00.000' LIMIT 2")
+    print("## NWS ERR", e)
+for u in ["https://inciweb.wildfire.gov/incidents/rss.xml",
+          "https://usdmdataservices.unl.edu/api/StateStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=TX&startdate=11/1/2026&enddate=12/1/2026&statisticsType=1",
+          "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ;TC;FL;VO;DR;WF&alertlevel=Green;Orange;Red&fromdate=2026-11-20&todate=2026-12-01"]:
+    try:
+        st, body = raw(u, "*/*"); print("## GET", u[:90], st, len(body)//1024, "KB"); print("   ", body[:700].decode("utf-8","replace").replace("\n"," "))
+    except Exception as e:
+        print("## ERR", u[:90], e)
