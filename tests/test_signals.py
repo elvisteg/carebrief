@@ -727,11 +727,14 @@ class Hazards(unittest.TestCase):
         self.assertEqual(hazards.hazard_news("Wildfire forces evacuation of 2,000 homes"), ("Wildfires", "High"))
         self.assertEqual(hazards.hazard_news("Heavy snow expected in Denver this weekend"), ("Snow and ice storms", "Low"))
         self.assertEqual(hazards.hazard_news("Flooding kills 12 in Vietnam"), ("Floods", "High"))
+        self.assertEqual(hazards.hazard_news("NWS Tornado Warning for Bay, FL until 7:00 PM"), ("Tornadoes", "High"))
         self.assertEqual(hazards.hazard_news("Lakers end scoring drought in win"), ("", ""))
         self.assertEqual(hazards.hazard_news("Hurricanes beat Panthers in overtime game"), ("", ""))
         for text in ["Blue Jackets nix new drought vs. Penguins", "Former Wisconsin RB sets career high, ends five-year LSU drought",
                      "Blizzard creates dedicated legacy games team for Warcraft", "Extreme heat could coincide 8.5 times more often by 2100",
-                     "What drought reveals about Maine's groundwater laws | Opinion", "Modeling tool paints dire picture of drought in coming decades"]:
+                     "What drought reveals about Maine's groundwater laws | Opinion", "Modeling tool paints dire picture of drought in coming decades",
+                     "In our latest peer-reviewed research paper on hurricane recovery", "Billions on the line as Oregon's high court reviews wildfire claims",
+                     "Hurricane flood and mold in Florida: who to call first", "Europe's wines are losing their zing in the heatwave"]:
             self.assertEqual(hazards.hazard_news(text), ("", ""), text)
 
 

@@ -62,9 +62,12 @@ NOT_HAZARD_RE = re.compile(r"\b(anniversary|(?:years|months) (?:since|after|ago)
                            r"baseball|game|season|movie|film|album|song|fantasy|recipe|deal|sale|price war|drought of|title drought|"
                            r"scoring drought|win(?:less|ning)? drought|vs\.?|career high|playoffs?|coach|quarterback|touchdown|"
                            r"blizzard entertainment|warcraft|starcraft|diablo|overwatch|games? team|opinion|decades|by 2[01]\d\d|"
-                           r"study (?:finds|says)|researchers|climate models?)\b|\b(?:ends?|snaps?|nix(?:es)?|breaks?)\b.{0,40}\bdrought\b", re.I)
+                           r"study (?:finds|says|reveals)|stud(?:y|ies)|researchers?|research paper|peer-reviewed|just published|climate models?|"
+                           r"courts?|lawsuits?|claims|liabilit\w+|tips|how to|guide|rules mean|who to call|resilien\w+|wines?|recipes?|"
+                           r"insurance|mold|landscapes?|memories|podcast|webinar)\b|\b(?:ends?|snaps?|nix(?:es)?|breaks?)\b.{0,40}\bdrought\b", re.I)
 HIGH_NEWS_RE = re.compile(r"\b(kill(?:s|ed|ing)?|dead|deaths?|died|evacuat\w+|state of emergency|emergency declaration|destroyed|missing|"
-                          r"catastrophic|record-breaking|life-threatening)\b", re.I)
+                          r"catastrophic|record-breaking|life-threatening|tornado warning|flash flood (?:warning|emergency)|hurricane warning|"
+                          r"blizzard warning|extreme heat warning|excessive heat warning|red flag warning)\b", re.I)
 
 
 def nws_topic(event):

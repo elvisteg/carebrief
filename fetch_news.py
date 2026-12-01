@@ -290,6 +290,7 @@ def write_rss(path, title, desc, items):
 
 def main():
     kept_social = {}
+    seen_hazard_posts = set()
     here = Path(__file__).parent
     ap = argparse.ArgumentParser()
     ap.add_argument("--feeds", default=str(here / "feeds.json"))
@@ -379,6 +380,10 @@ def main():
                     topic, risk = hazards.hazard_news(title + " " + summary)
                     if not topic:
                         continue
+                    sig = re.sub(r"\W+", " ", title.lower())[:70]
+                    if sig in seen_hazard_posts:
+                        continue  # the same post or relayed warning from several tags
+                    seen_hazard_posts.add(sig)
                     status = "Unconfirmed"
                     kept_social[feed["name"]] = kept_social.get(feed["name"], 0) + 1
                     if kept_social[feed["name"]] > feed.get("max_items", 12):
