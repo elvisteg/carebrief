@@ -130,3 +130,7 @@ Alerts include a "Scam and fraud" type covering health, insurance and Medicare, 
 ## Social and safety risks
 
 Alerts include a "Social risk" type, framed as social and environmental determinants of health (shown under "Social and environmental"; items with a direct health link, plus all pollution and disaster alerts, also appear in "All alerts"; each item has a `impact` note from `HEALTH_IMPACT`): conflict and war, protests and unrest, strikes, crime and gang violence, outages and cyberattacks, pollution, disasters and travel advisories, US and global. Sources: State Department travel advisories (`require` Level 3/4), GDACS (`require` orange/red), and six Google News searches. `social_topic()` in `signals.py` classifies headlines and drops anniversaries, court news, opinion, podcasts and sports. Social items get a US state only when it is named. The map has a "Social risks" layer.
+
+## County and city ("My area")
+
+`data/us_local.json` (built by the "Build local data" workflow from Census population estimates and gazetteer, `scripts/build_local.py`) lists every county and every incorporated city with 2,500+ people, mapped to its counties. `local.py` tags reports with the counties and cities they name (`find_local`) and writes `site/local/XX.json` per state with each county's CDC ER visit levels (NSSP county rows) and the wastewater sites that serve it (NWSS `counties_served`). The page loads the state's file on demand and shows ER visits, wastewater sites and local reports for the chosen county or city.
