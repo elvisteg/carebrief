@@ -422,9 +422,9 @@ footer{background:transparent}
       if (state.cat !== 'All' && i.category !== state.cat) return false;
       if (state.cat === 'Alerts' && !inWindow(i.published)) return false;
       if (state.cat === 'Alerts' && !state.kind && i.kind === 'Social risk' && !i.health_link) return false;  // only health-linked social risks in the main list
-      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Natural hazard' && i.risk !== 'High') return false;  // only high-risk hazards in the main list
+      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Natural hazard' && (i.risk !== 'High' || i.social)) return false;  // only high-risk hazards, not personal posts, in the main list
       if (state.cat === 'Alerts' && state.kind === 'Natural hazard' && state.hz) {
-        if (/^(High|Low)$/.test(state.hz) ? i.risk !== state.hz : i.status !== state.hz) return false;
+        if (state.hz === 'Personal' ? !i.social : /^(High|Low)$/.test(state.hz) ? i.risk !== state.hz : i.status !== state.hz) return false;
       }
       if (state.cat === 'Alerts' && state.kind) {
         if (state.kind === 'Outbreaks') { if (!isOutbreak(i)) return false; }
@@ -478,7 +478,7 @@ footer{background:transparent}
     bar.innerHTML = opts.map(function (k) {
       return '<button class="chip" data-kind="' + esc(k) + '" aria-pressed="' + (k === state.kind) + '">' + (k === 'Social risk' ? 'Social and environmental' : k === 'Natural hazard' ? 'Natural hazards' : k ? esc(k) : 'All alerts') + '</button>';
     }).join('') + (state.kind === 'Natural hazard' ? '<div class="hzbar" role="group" aria-label="Status and risk">' +
-      [['', 'All'], ['Confirmed', 'Confirmed'], ['Possible', 'Possible'], ['Unconfirmed', 'Unconfirmed'], ['High', 'High risk'], ['Low', 'Low risk']].map(function (h) {
+      [['', 'All'], ['Confirmed', 'Confirmed'], ['Possible', 'Possible'], ['Unconfirmed', 'Unconfirmed'], ['Personal', 'Personal posts'], ['High', 'High risk'], ['Low', 'Low risk']].map(function (h) {
         return '<button class="chip" data-hz="' + h[0] + '" aria-pressed="' + ((state.hz || '') === h[0]) + '">' + h[1] + '</button>';
       }).join('') + '</div>' : '');
   }
@@ -493,7 +493,7 @@ footer{background:transparent}
   }
   function alertRow(i) {
     var when = new Date(i.published).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind === 'Social risk' ? 'Social and environmental' : i.kind === 'Natural hazard' ? 'Natural hazard' : (i.kind || 'Alert')) + '</span>' + (i.topic ? '<span class="abadge">' + esc(i.topic) + '</span>' : '') + (i.status ? '<span class="abadge st-' + esc(i.status) + '">' + esc(i.status) + '</span>' : '') + (i.risk ? '<span class="abadge rk-' + esc(i.risk) + '">' + esc(i.risk) + ' risk</span>' : '') + (watchedText(i) ? '<span class="abadge">★ Following</span>' : '') + (i.country ? '<span class="abadge">' + esc(where(i)) + '</span>' : '') + '<span>' +
+    return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind === 'Social risk' ? 'Social and environmental' : i.kind === 'Natural hazard' ? 'Natural hazard' : (i.kind || 'Alert')) + '</span>' + (i.topic ? '<span class="abadge">' + esc(i.topic) + '</span>' : '') + (i.status ? '<span class="abadge st-' + esc(i.status) + '">' + esc(i.status) + '</span>' : '') + (i.kind === 'Natural hazard' && i.social ? '<span class="abadge">Personal post</span>' : i.kind === 'Natural hazard' && i.status === 'Unconfirmed' ? '<span class="abadge">News report</span>' : '') + (i.risk ? '<span class="abadge rk-' + esc(i.risk) + '">' + esc(i.risk) + ' risk</span>' : '') + (watchedText(i) ? '<span class="abadge">★ Following</span>' : '') + (i.country ? '<span class="abadge">' + esc(where(i)) + '</span>' : '') + '<span>' +
       esc(i.source) + ' · ' + esc(when) + ' · ' + ago(i.published) + '</span></div>' +
       '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
       (i.original_title ? '<div class="meta" lang="' + esc(i.lang) + '">' + esc(tr(i)) + ' (machine translation). Original: ' + esc(i.original_title) + '</div>' : '') +
