@@ -843,7 +843,7 @@ footer{background:transparent}
       '</div><div class="tiles">' + tiles + '</div><div class="maplegend">' + legend + (layer === 'threats' && state.mapDisease && WW_DET.indexOf(state.mapDisease) >= 0 ? '<span>W = found in wastewater only</span>' : '') + '<span>Tap a state for details.</span></div>' + mapCard(us) + '</div>';
   }
   state.localData = {};
-  function loadArea() { try { return JSON.parse(localStorage.getItem('sanivius.area') || 'null'); } catch (e) { return null; } }
+  function loadArea() { var a = load('sanivius.area'); return a && typeof a === 'object' ? a : null; }
   state.area = loadArea();
   function hashArea() { var m = /area=([a-z0-9-]+)/.exec(location.hash || ''); return m ? m[1] : ''; }
   function localFor(st, cb) {
@@ -920,7 +920,7 @@ footer{background:transparent}
       if (!cname) return false;
       state.area = { state: st, type: 'city', name: cname, label: cname };
     }
-    save('sanivius.area', JSON.stringify(state.area));
+    save('sanivius.area', state.area);
     return true;
   }
   function renderStrip() {
@@ -1154,7 +1154,7 @@ footer{background:transparent}
     if (t.dataset.cat) { state.cat = t.dataset.cat; if (state.cat !== 'Alerts' && state.cat !== 'Mine') state.lastNews = state.cat; state.kind = ''; state.shown = 24; renderTabs(); }
     else if ('kind' in t.dataset) { state.kind = t.dataset.kind; state.shown = 24; }
     else if (t.dataset.q) { state.q = t.dataset.q; $('q').value = t.dataset.q; state.shown = 24; }
-    else if (t.dataset.areaclear) { state.area = null; save('sanivius.area', ''); renderStrip(); return; }
+    else if (t.dataset.areaclear) { state.area = null; save('sanivius.area', null); renderStrip(); return; }
     else if (t.dataset.areashare) { shareLink(stateUrl(state.usState) + '#area=' + slugOf(state.area.name), state.area.label + ' health threats – ' + SITE.name); return; }
     else if (t.dataset.maplayer) { state.mapLayer = t.dataset.maplayer; renderStrip(); return; }
     else if (t.dataset.mapst) {
