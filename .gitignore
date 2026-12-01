@@ -6,3 +6,4 @@ site/sitemap.xml
 site/robots.txt
 site/news.json
 site/alerts*.xml
+site/local/

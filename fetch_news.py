@@ -23,6 +23,7 @@ from xml.sax.saxutils import escape
 
 import feedparser
 
+import local
 import pages
 import surveillance
 import wastewater
@@ -437,12 +438,15 @@ def main():
             i["kind"] = "Recall news"
         if i["kind"] in ("Outbreak notice", "Early signal", "Social risk"):
             i["states"] = find_states(i["title"], i["summary"], bool(i.get("official")))
+            if i["states"]:
+                i["counties"], i["cities"] = local.find_local(i["title"] + " " + i["summary"], i["states"])
             if i["kind"] == "Social risk":
                 i["impact"] = HEALTH_IMPACT.get(i.get("topic", ""), "")
                 i["health_link"] = health_link(i["title"] + " " + i["summary"]) or i.get("topic") in ("Pollution and environment", "Disasters")
                 # City-name guesses are too loose for general news ("University of Rochester" is not in Florida); keep named states only.
                 text = (i["title"] + " " + i["summary"]).lower()
                 i["states"] = [st for st in i["states"] if st.lower() in text]
+                i["counties"], i["cities"] = local.find_local(i["title"] + " " + i["summary"], i["states"])
             found = find_countries(i["title"], i["summary"], i["source"])
             if i["states"] and "United States" not in found:
                 found = ["United States"] + found
@@ -468,7 +472,7 @@ def main():
     except (OSError, ValueError):
         ww = {}
     age = now - datetime.fromisoformat(ww["fetched_at"]) if ww.get("fetched_at") else timedelta(days=99)
-    if age > timedelta(hours=6) or ww.get("errors") or "clinical" not in ww:
+    if age > timedelta(hours=6) or ww.get("errors") or "clinical" not in ww or "counties" not in ww:
         fresh = within(150, lambda: wastewater.fetch(lambda u: fetch_feed(u)), {"states": {}, "national": {}, "errors": ["timed out"]})
         clinical = within(120, lambda: surveillance.fetch(lambda u: fetch_feed(u)), {"states": {}, "national": {}, "errors": ["timed out"]})
         fresh["errors"] = fresh.get("errors", []) + clinical.pop("errors", [])
@@ -576,11 +580,18 @@ def main():
         {"generated_at": now.isoformat(), "sources": sources, "items": items, "events": events,
          "guidance": guidance, "state_health": state_health if guidance else {}, "guidance_updated": guidance_doc.get("updated", ""),
          "wastewater": {k: ww.get(k) for k in ("week_end", "fetched_at", "states", "national") if ww.get(k)},
-         "clinical": ww.get("clinical") or {}},
+         "clinical": {k: v for k, v in (ww.get("clinical") or {}).items() if k not in ("counties", "county_week")}},
         ensure_ascii=False, indent=1))
     print(f"Wrote {len(items)} items to {out}")
     try:
         print(f"State pages: {pages.write_state_pages(out.parent)} written, plus sitemap.xml")
+        n_local = local.write_local_files(out.parent, ww, ww.get("clinical"))
+        print(f"Local files: {n_local} states; counties with ER data: {sum(len(v) for v in (ww.get('clinical') or {}).get('counties', {}).values())}, "
+              f"with wastewater sites: {sum(len(v) for v in ww.get('counties', {}).values())}; "
+              f"reports naming a county or city: {sum(1 for i in items if i.get('counties') or i.get('cities'))}")
+        for i in items:
+            if i.get("counties") or i.get("cities"):
+                print(f"  LOCAL {', '.join((i.get('counties') or []) + (i.get('cities') or []))[:60]} | {i['title'][:90]}")
     except OSError as exc:
         print(f"[warn] state pages: {exc}")
     try:

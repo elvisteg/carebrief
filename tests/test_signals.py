@@ -663,5 +663,32 @@ class HealthLink(unittest.TestCase):
             self.assertTrue(signals.HEALTH_IMPACT.get(name), name)
 
 
+class Local(unittest.TestCase):
+    def test_counties_and_cities(self):
+        import local
+        self.assertEqual(local.find_local("Measles case confirmed in Harris County", ["Texas"]), (["TX|Harris County"], []))
+        self.assertEqual(local.find_local("Houston hospital reports flu surge", ["Texas"]), ([], ["TX|Houston"]))
+        self.assertEqual(local.find_local("Boil water notice in Jackson, Mississippi", ["Mississippi"]), ([], ["MS|Jackson"]))
+        self.assertEqual(local.find_local("Jackson says vaccine rules will change", ["Mississippi"]), ([], []))
+        self.assertEqual(local.find_local("Austin Smith named health director", ["Texas"]), ([], []))
+        self.assertEqual(local.find_local("City of Austin issues air quality alert", ["Texas"]), ([], ["TX|Austin"]))
+        self.assertEqual(local.find_local("San Juan reports dengue rise", ["Puerto Rico"]), (["PR|San Juan Municipio"], []))
+        self.assertEqual(local.find_local("Harris County outbreak", ["Ohio"]), ([], []))
+
+    def test_county_key(self):
+        import local
+        self.assertEqual(local.county_key("Orleans Parish"), "orleans")
+        self.assertEqual(local.county_key("Harris"), "harris")
+        self.assertEqual(local.county_key("Aleutians West Census Area"), "aleutians west")
+
+    def test_wastewater_counties(self):
+        import wastewater
+        lv = [{"state_territory": "Texas", "counties_served": "Harris,Fort Bend", "site": "1", "population_served": "500000", "pathogen_target": "SARS-CoV-2", "site_wval_category": "High"}]
+        det = {"Measles": [{"state_territory": "tx", "site": "1", "counties_served": "Harris", "sample_collect_date": "2026-11-20", "pcr_target": "mev_wt", "pcr_target_detect": "yes"}]}
+        out = wastewater.summarize_counties(lv, det)
+        self.assertEqual(out["Texas"]["harris"][0], {"site": "1", "COVID-19": "High", "pop": 500000, "Measles detected": "2026-11-20"})
+        self.assertEqual(out["Texas"]["fort bend"][0]["COVID-19"], "High")
+
+
 if __name__ == "__main__":
     unittest.main()

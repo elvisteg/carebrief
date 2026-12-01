@@ -123,6 +123,8 @@ def fetch(get):
         wk = _latest(get, ED_DS, "week_end")[0]
         cols = ", ".join(["week_end", "geography", "county"] + [c for t in ED_COLS.values() for c in t])
         put("er", summarize_ed(_query(get, ED_DS, f"SELECT {cols} WHERE week_end = '{wk}T00:00:00.000' AND county = 'All' LIMIT 200")))
+        county_er = summarize_ed_counties(_query(get, ED_DS, f"SELECT {cols} WHERE week_end = '{wk}T00:00:00.000' AND county != 'All' LIMIT 4000"))
+        county_week = wk
     except Exception as exc:  # noqa: BLE001
         errors.append(f"ER visits: {exc}")
     try:
@@ -138,7 +140,10 @@ def fetch(get):
     except Exception as exc:  # noqa: BLE001
         errors.append(f"respiratory illness level: {exc}")
     national = out.pop("US", {})
-    return {"states": out, "national": national, "url": PAGE, "errors": errors}
+    res = {"states": out, "national": national, "url": PAGE, "errors": errors}
+    if locals().get("county_er"):
+        res["counties"], res["county_week"] = county_er, county_week
+    return res
 
 
 def attach(events, data):
@@ -152,3 +157,22 @@ def attach(events, data):
         c = {k: src[k][e["disease"]] for k in ("er", "hosp") if e["disease"] in src.get(k, {})}
         if c:
             e["clinical"] = c
+
+
+def summarize_ed_counties(rows):
+    """Latest-week county rows -> {state: {county_key: {disease: {level, trend, pct}}}}. CDC computes county values for the
+    surrounding health service area, so neighbouring counties often share values."""
+    from local import county_key
+    out = {}
+    for r in rows:
+        st = _state(r.get("geography"))
+        county = r.get("county") or ""
+        if not st or not county or county == "All":
+            continue
+        per = {}
+        for name, (pct, lvl, trend) in ED_COLS.items():
+            if r.get(lvl) in LEVELS:
+                per[name] = {"level": r[lvl], "trend": TRENDS.get(r.get(trend, ""), ""), "pct": _num(r.get(pct))}
+        if per:
+            out.setdefault(st, {})[county_key(county)] = per
+    return out
