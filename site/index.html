@@ -154,6 +154,11 @@ body{zoom:var(--zoom,1)}
 .mapcard{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);max-width:560px}
 .mapcard h3{margin:0 0 4px;font:600 16px Inter,system-ui,sans-serif}.mapcard ul{margin:4px 0 8px;padding-left:18px}.mapcard li{font-size:14px;margin:2px 0}
 .mapcard .row{display:flex;gap:8px;flex-wrap:wrap}.mapsel{min-height:32px;font-size:13px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.areabox{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.areabox h3{margin:0 0 6px;font:600 17px Inter,system-ui,sans-serif}.areapick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
+.areapick input{flex:1 1 220px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:var(--card);color:var(--ink)}
+.areabox h4{margin:12px 0 4px;font:600 14px Inter,system-ui,sans-serif}.areabox ul{margin:0;padding-left:18px}.areabox li{font-size:14px;margin:3px 0}
+@media (max-width:640px){.areabox{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0;background:transparent}}
 [data-theme=dark] .evt,[data-theme=dark] .evmini,[data-theme=dark] .howto{background:var(--soft)}
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--ink);color:#14171b}
 [data-theme=dark] .chip,[data-theme=dark] .seg{background:#2a3038;color:var(--ink)}
@@ -837,6 +842,87 @@ footer{background:transparent}
       mapDiseases(us).map(function (k) { return '<option value="' + esc(k) + '"' + (k === state.mapDisease ? ' selected' : '') + '>' + esc(dname(k)) + '</option>'; }).join('') + '</select>' : '') +
       '</div><div class="tiles">' + tiles + '</div><div class="maplegend">' + legend + (layer === 'threats' && state.mapDisease && WW_DET.indexOf(state.mapDisease) >= 0 ? '<span>W = found in wastewater only</span>' : '') + '<span>Tap a state for details.</span></div>' + mapCard(us) + '</div>';
   }
+  state.localData = {};
+  function loadArea() { try { return JSON.parse(localStorage.getItem('sanivius.area') || 'null'); } catch (e) { return null; } }
+  state.area = loadArea();
+  function hashArea() { var m = /area=([a-z0-9-]+)/.exec(location.hash || ''); return m ? m[1] : ''; }
+  function localFor(st, cb) {
+    var code = POSTAL[st]; if (!code) return;
+    if (state.localData[code]) { cb(state.localData[code]); return; }
+    if (state.localData[code] === false) return;
+    state.localData[code] = false;
+    var LP = typeof LOCAL_PRELOAD !== 'undefined' && LOCAL_PRELOAD[code];
+    (LP ? Promise.resolve(LP) : fetch(ROOT + 'local/' + code + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }))
+      .then(function (d) { state.localData[code] = d; cb(d); }).catch(function () { state.localData[code] = null; });
+  }
+  function areaCounties(a, d) {
+    if (!a || !d) return [];
+    if (a.type === 'city') return (d.cities[a.name] || []);
+    return d.counties[a.name] ? [a.name] : [];
+  }
+  function areaReports(a, d) {
+    var code = POSTAL[a.state], cs = areaCounties(a, d), keys = {};
+    cs.forEach(function (c) { keys[code + '|' + c] = 1; });
+    Object.keys(d.cities).forEach(function (city) { if ((d.cities[city] || []).some(function (c) { return keys[code + '|' + c]; })) keys[code + '|' + city] = 1; });
+    if (a.type === 'city') keys[code + '|' + a.name] = 1;
+    return state.items.filter(function (i) {
+      return withinDays(i.published, 21) && ((i.counties || []).concat(i.cities || [])).some(function (k) { return keys[k]; });
+    });
+  }
+  function areaBox() {
+    var st = state.usState; if (!st) return '';
+    var d = state.localData[POSTAL[st]];
+    if (d === undefined) { localFor(st, function () { renderStrip(); }); return ''; }
+    if (!d) return '';
+    var ha = hashArea();
+    if (ha && !(state.area && state.area.state === st && slugOf(state.area.name) === ha)) {
+      var hc = Object.keys(d.counties).concat(Object.keys(d.cities)).filter(function (n) { return slugOf(n) === ha; })[0];
+      if (hc) setArea(st, d.counties[hc] ? hc : hc + ', ' + POSTAL[st]);
+    }
+    var a = state.area && state.area.state === st ? state.area : null;
+    var opts = Object.keys(d.counties).map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') +
+      Object.keys(d.cities).map(function (c) { return '<option value="' + esc(c) + ', ' + esc(POSTAL[st]) + '">'; }).join('');
+    var head = '<div class="areabox"><h3>' + (a ? 'In ' + esc(a.label) : 'Your county or city') + '</h3>' +
+      '<div class="areapick"><label class="sr" for="area-in">County or city in ' + esc(st) + '</label><input id="area-in" list="area-list" autocomplete="off" placeholder="Type a county or city in ' + esc(st) + '" value=""><datalist id="area-list">' + opts + '</datalist>' +
+      (a ? '<button class="chip" data-areaclear="1">Clear</button><button class="chip" data-areashare="1">↗ Share</button>' : '') + '</div>';
+    if (!a) return head + '<p class="meta" style="margin:0">See ER visits, wastewater sites and local reports for your county or city.</p></div>';
+    var cs = areaCounties(a, d), body = '';
+    if (a.type === 'city') body += '<p class="meta" style="margin:0 0 4px">' + esc(a.name) + ' is in ' + esc(cs.join(', ')) + '.</p>';
+    var c0 = d.counties[cs[0]] || {};
+    if (c0.er) {
+      body += '<h4>ER visits</h4><ul>' + CL_ORDER.filter(function (k) { return c0.er[k]; }).map(function (k) {
+        var e = c0.er[k]; return '<li>' + esc(dname(k)) + ': ' + esc(e.level.toLowerCase()) + (e.trend ? ', ' + esc(e.trend) : '') + (e.pct != null ? ' (' + e.pct + '% of visits)' : '') + '</li>';
+      }).join('') + '</ul><p class="meta" style="margin:2px 0 0">CDC, week ending ' + dayFmt(d.week_end) + '. Figures cover the health service area around ' + esc(cs[0]) + '.</p>';
+    }
+    var sites = [];
+    cs.forEach(function (c) { ((d.counties[c] || {}).ww || []).forEach(function (s) { if (!sites.some(function (x) { return x.site === s.site; })) sites.push(s); }); });
+    if (sites.length) {
+      body += '<h4>Wastewater</h4><ul>' + sites.slice(0, 5).map(function (s) {
+        var lv = CL_ORDER.filter(function (k) { return s[k]; }).map(function (k) { return dname(k) + ' ' + s[k].toLowerCase(); });
+        var det = WW_DET.filter(function (k) { return s[k + ' detected']; }).map(function (k) { return dname(k) + ' detected ' + dayFmt(s[k + ' detected']); });
+        return '<li>' + (s.pop ? 'Site serving ' + s.pop.toLocaleString() + ' people' : 'Sampling site') + ': ' + esc(lv.concat(det).join(', ') || 'no recent results') + '</li>';
+      }).join('') + '</ul>';
+    } else body += '<h4>Wastewater</h4><p class="meta" style="margin:0">No CDC wastewater site serves this area.</p>';
+    var reps = areaReports(a, d);
+    body += '<h4>Local reports, last 3 weeks</h4>' + (reps.length ? '<ul>' + reps.slice(0, 8).map(function (i) {
+      return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a> <span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>';
+    }).join('') + '</ul>' : '<p class="meta" style="margin:0">No reports naming ' + esc(a.label) + ' yet. State-wide threats are above.</p>');
+    return head + body + '</div>';
+  }
+  function setArea(st, value) {
+    var d = state.localData[POSTAL[st]]; if (!d) return false;
+    var v = value.trim(), code = POSTAL[st];
+    var city = v.replace(new RegExp(',\\s*' + code + '$'), '').trim();
+    var county = Object.keys(d.counties).filter(function (c) { return c.toLowerCase() === v.toLowerCase() || c.toLowerCase() === (v + ' county').toLowerCase(); })[0];
+    if (county) state.area = { state: st, type: 'county', name: county, label: county };
+    else {
+      var cname = Object.keys(d.cities).filter(function (c) { return c.toLowerCase() === city.toLowerCase(); })[0];
+      if (!cname) return false;
+      state.area = { state: st, type: 'city', name: cname, label: cname };
+    }
+    save('sanivius.area', JSON.stringify(state.area));
+    return true;
+  }
   function renderStrip() {
     var el = $('strip');
     if (state.cat !== 'All' || state.q || !state.loaded) { el.hidden = true; el.innerHTML = ''; return; }
@@ -849,7 +935,7 @@ footer{background:transparent}
     var opts = '<option value="">All 52 states and territories</option>' + US52.map(function (s) { return '<option' + (s === state.usState ? ' selected' : '') + ' value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
     el.hidden = false;
     el.innerHTML = '<div class="ohead"><h2 style="margin:0;font:600 22px Newsreader,Georgia,serif">US Threat watch</h2>' +
-      (mine.length ? '<button class="chip" data-us="1">See all ' + mine.length + (mine.length === 1 ? ' event' : ' events') + '</button>' : '') + '</div>' + (state.usState ? stateSummary(mine) : threatSummary(us)) + mapHtml(us) +
+      (mine.length ? '<button class="chip" data-us="1">See all ' + mine.length + (mine.length === 1 ? ' event' : ' events') + '</button>' : '') + '</div>' + (state.usState ? stateSummary(mine) : threatSummary(us)) + mapHtml(us) + areaBox() +
       '<div class="evfilters" style="margin:8px 0 6px"><label class="sr" for="us-state">US state or territory</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' +
       '<p class="meta strip-intro" style="margin:0 0 10px">Outbreaks and safety signals reported in the United States, from agencies, news and blogs, grouped by event. Labels show how well supported a report is, not how risky it is for you. <a href="methodology.html">How we label threats</a>' +
       (newCount ? ' <b>' + newCount + (newCount === 1 ? ' event' : ' events') + ' updated since your last visit.</b>' : '') + '</p>' +
@@ -1063,11 +1149,13 @@ footer{background:transparent}
   }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-cat],[data-kind],[data-q],[data-ev],[data-evf],[data-watch],[data-unwatch],[data-evid],[data-share],[data-when],[data-clear],[data-us],[data-global],[data-save],[data-mine],[data-follow],[data-onlynew],[data-sharestory],[data-sharestate],[data-maplayer],[data-mapst],#more');
+    var t = e.target.closest('[data-cat],[data-kind],[data-q],[data-ev],[data-evf],[data-watch],[data-unwatch],[data-evid],[data-share],[data-when],[data-clear],[data-us],[data-global],[data-save],[data-mine],[data-follow],[data-onlynew],[data-sharestory],[data-sharestate],[data-maplayer],[data-mapst],[data-areaclear],[data-areashare],#more');
     if (!t) return;
     if (t.dataset.cat) { state.cat = t.dataset.cat; if (state.cat !== 'Alerts' && state.cat !== 'Mine') state.lastNews = state.cat; state.kind = ''; state.shown = 24; renderTabs(); }
     else if ('kind' in t.dataset) { state.kind = t.dataset.kind; state.shown = 24; }
     else if (t.dataset.q) { state.q = t.dataset.q; $('q').value = t.dataset.q; state.shown = 24; }
+    else if (t.dataset.areaclear) { state.area = null; save('sanivius.area', ''); renderStrip(); return; }
+    else if (t.dataset.areashare) { shareLink(stateUrl(state.usState) + '#area=' + slugOf(state.area.name), state.area.label + ' health threats – ' + SITE.name); return; }
     else if (t.dataset.maplayer) { state.mapLayer = t.dataset.maplayer; renderStrip(); return; }
     else if (t.dataset.mapst) {
       var pick = t.dataset.mapst === state.usState && !PAGE_STATE ? '' : t.dataset.mapst;
@@ -1095,6 +1183,7 @@ footer{background:transparent}
     renderMain();
   });
   document.addEventListener('change', function (e) {
+    if (e.target.id === 'area-in') { if (setArea(state.usState, e.target.value)) { renderStrip(); var ai = $('area-in'); if (ai) ai.focus(); } return; }
     if (e.target.id === 'map-disease') { state.mapDisease = e.target.value; renderStrip(); var md = $('map-disease'); if (md) md.focus(); return; }
     if (e.target.id === 'us-state') {
       state.usState = e.target.value; save('sanivius.state', state.usState);

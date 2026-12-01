@@ -589,6 +589,14 @@ def main():
         print(f"Local files: {n_local} states; counties with ER data: {sum(len(v) for v in (ww.get('clinical') or {}).get('counties', {}).values())}, "
               f"with wastewater sites: {sum(len(v) for v in ww.get('counties', {}).values())}; "
               f"reports naming a county or city: {sum(1 for i in items if i.get('counties') or i.get('cities'))}")
+        for code in ("TX", "WI"):
+            try:
+                ld = json.loads((out.parent / "local" / f"{code}.json").read_text())
+                ld["counties"] = {k: v for k, v in ld["counties"].items() if v.get("er") or v.get("ww")}
+                ld["cities"] = {}
+                print(f"LOCALJSON {code} " + json.dumps(ld, separators=(",", ":")))
+            except (OSError, ValueError):
+                pass
         for i in items:
             if i.get("counties") or i.get("cities"):
                 print(f"  LOCAL {', '.join((i.get('counties') or []) + (i.get('cities') or []))[:60]} | {i['title'][:90]}")
