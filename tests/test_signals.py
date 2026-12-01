@@ -624,5 +624,29 @@ class Timeline(unittest.TestCase):
         self.assertEqual(list(hist["m1"]["snaps"]), ["2027-03-01"])
 
 
+class SocialRisks(unittest.TestCase):
+    def test_topics(self):
+        cases = {
+            "Six dead in US military airstrike on alleged drug boat": "Conflict and war",
+            "Six killed in Bangladesh amid unrest over exiled leader": "Protests and unrest",
+            "University of Rochester hospital workers authorize strike": "Strikes",
+            "Activist wounded in D.C. mass shooting": "Crime and gang violence",
+            "Microsoft apologises for global outage affecting millions": "Outages",
+            "Parts of Hammond under boil water advisory": "Pollution and environment",
+            "Afghanistan - Level 4: Do Not Travel": "Travel advisory",
+            "Orange earthquake (Magnitude 7.4M) in United States": "Disasters",
+        }
+        for text, topic in cases.items():
+            self.assertEqual(signals.social_topic(text), topic, text)
+
+    def test_not_current_risks(self):
+        for text in ["Oxford marks 5 years since high school mass shooting", "Mourners mark 6 months since deadly chemical spill",
+                     "Duterte camp: drug war death toll too low for ICC", "Chiefs strike back in fourth quarter",
+                     "Lightning strike sparks house fire", "California eases smog rules for classic cars",
+                     "Japan - Level 1: Exercise Normal Precautions", "Carjacking suspect cited Grand Theft Auto VI",
+                     "Stocks rally as trade war fears ease"]:
+            self.assertEqual(signals.social_topic(text), "", text)
+
+
 if __name__ == "__main__":
     unittest.main()

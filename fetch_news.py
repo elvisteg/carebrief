@@ -26,7 +26,7 @@ import feedparser
 import pages
 import surveillance
 import wastewater
-from signals import US_JURISDICTIONS, scam_topic, apply_official_counts, attach_guidance, attach_recalls, update_history, track_changes, build_events, cluster_stories, parse_cdc_measles, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
+from signals import US_JURISDICTIONS, scam_topic, social_topic, apply_official_counts, attach_guidance, attach_recalls, update_history, track_changes, build_events, cluster_stories, parse_cdc_measles, disease_of, find_countries, find_states, is_event_text, looks_english, tidy_post
 try:
     from deep_translator import GoogleTranslator
 except ImportError:  # translation is optional
@@ -287,6 +287,7 @@ def write_rss(path, title, desc, items):
 
 
 def main():
+    kept_social = {}
     here = Path(__file__).parent
     ap = argparse.ArgumentParser()
     ap.add_argument("--feeds", default=str(here / "feeds.json"))
@@ -324,7 +325,7 @@ def main():
             # Some feeds list oldest first (CDC Newsroom has 1,800+ entries), so sort before trimming.
             entries = sorted(parsed.entries, key=lambda e: published_of(e) or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
             newest = published_of(entries[0]) if entries else None
-            for e in entries[:MAX_PER_FEED]:
+            for e in entries[:feed.get("scan", MAX_PER_FEED)]:
                 title = clean(e.get("title"), 200)
                 if not title and feed.get("social"):
                     title = clean(e.get("summary") or e.get("description"), 160)  # Mastodon posts have no title
@@ -369,7 +370,16 @@ def main():
                 if feed.get("signal") and not SIGNAL_RE.search(title + " " + (summary if lang == "en" else "")):
                     continue  # blog posts only count when they sound like a health or safety signal
                 topic = ""
-                if feed.get("kind") == "Scam and fraud":
+                if feed.get("require") and not re.search(feed["require"], title, re.I):
+                    continue
+                if feed.get("kind") == "Social risk":
+                    topic = feed.get("topic") or social_topic(title)
+                    if not topic:
+                        continue
+                    kept_social[feed["name"]] = kept_social.get(feed["name"], 0) + 1
+                    if kept_social[feed["name"]] > feed.get("max_items", 12):
+                        continue
+                elif feed.get("kind") == "Scam and fraud":
                     topic = scam_topic(title + " " + summary)
                     if not topic:
                         continue  # agency feeds cover every kind of crime; keep health, insurance, drug and food scams
@@ -425,7 +435,7 @@ def main():
             i["category"], i["kind"] = "Alerts", "Outbreak notice"
         if i["category"] == "Alerts" and not i["kind"]:
             i["kind"] = "Recall news"
-        if i["kind"] in ("Outbreak notice", "Early signal"):
+        if i["kind"] in ("Outbreak notice", "Early signal", "Social risk"):
             i["states"] = find_states(i["title"], i["summary"], bool(i.get("official")))
             found = find_countries(i["title"], i["summary"], i["source"])
             if i["states"] and "United States" not in found:

@@ -624,5 +624,110 @@
     "publisher": true,
     "group": "US local and national news",
     "pause": 0.8
+  },
+  {
+    "category": "Alerts",
+    "kind": "Social risk",
+    "fixed": true,
+    "max_age_days": 21,
+    "name": "US State Department travel advisories",
+    "url": "https://travel.state.gov/_res/rss/TAsTWs.xml",
+    "official": true,
+    "require": "Level [34]:",
+    "topic": "Travel advisory",
+    "scan": 80
+  },
+  {
+    "category": "Alerts",
+    "kind": "Social risk",
+    "fixed": true,
+    "max_age_days": 7,
+    "name": "GDACS disaster alerts",
+    "url": "https://www.gdacs.org/xml/rss.xml",
+    "official": true,
+    "require": "^(Orange|Red)\\b",
+    "topic": "Disasters",
+    "scan": 120
+  },
+  {
+    "category": "Alerts",
+    "kind": "Social risk",
+    "fixed": true,
+    "max_age_days": 14,
+    "name": "International Crisis Group",
+    "url": "https://www.crisisgroup.org/rss",
+    "topic": "Conflict and war"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Social risk",
+    "fixed": true,
+    "max_age_days": 7,
+    "name": "News: war and conflict",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28war+OR+airstrike+OR+%22armed+conflict%22+OR+ceasefire+OR+offensive+OR+shelling%29+killed+when%3A2d",
+    "publisher": true,
+    "group": "Social and safety news",
+    "pause": 0.8,
+    "scan": 40
+  },
+  {
+    "category": "Alerts",
+    "kind": "Social risk",
+    "fixed": true,
+    "max_age_days": 7,
+    "name": "News: protests and unrest",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28protest+OR+protesters+OR+riot+OR+unrest+OR+curfew+OR+%22tear+gas%22%29+police+when%3A2d",
+    "publisher": true,
+    "group": "Social and safety news",
+    "pause": 0.8,
+    "scan": 40
+  },
+  {
+    "category": "Alerts",
+    "kind": "Social risk",
+    "fixed": true,
+    "max_age_days": 7,
+    "name": "News: strikes",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28strike+OR+walkout+OR+%22on+strike%22%29+%28nurses+OR+workers+OR+union+OR+hospital+OR+teachers%29+when%3A3d",
+    "publisher": true,
+    "group": "Social and safety news",
+    "pause": 0.8,
+    "scan": 40
+  },
+  {
+    "category": "Alerts",
+    "kind": "Social risk",
+    "fixed": true,
+    "max_age_days": 7,
+    "name": "News: crime and gang violence",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28%22gang+violence%22+OR+%22mass+shooting%22+OR+carjacking+OR+%22crime+wave%22+OR+cartel%29+when%3A2d",
+    "publisher": true,
+    "group": "Social and safety news",
+    "pause": 0.8,
+    "scan": 40
+  },
+  {
+    "category": "Alerts",
+    "kind": "Social risk",
+    "fixed": true,
+    "max_age_days": 7,
+    "name": "News: outages",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28%22global+outage%22+OR+%22nationwide+outage%22+OR+%22widespread+outage%22+OR+%22systems+down%22+OR+%22IT+outage%22+OR+ransomware+OR+cyberattack%29+when%3A2d",
+    "publisher": true,
+    "group": "Social and safety news",
+    "pause": 0.8,
+    "scan": 40
+  },
+  {
+    "category": "Alerts",
+    "kind": "Social risk",
+    "fixed": true,
+    "max_age_days": 7,
+    "name": "News: pollution",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28%22air+quality+alert%22+OR+%22boil+water%22+OR+%22chemical+spill%22+OR+%22toxic+leak%22+OR+%22water+contamination%22+OR+%22oil+spill%22%29+when%3A3d",
+    "publisher": true,
+    "group": "Social and safety news",
+    "pause": 0.8,
+    "scan": 40
   }
 ]

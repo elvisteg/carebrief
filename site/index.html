@@ -151,6 +151,9 @@ body{zoom:var(--zoom,1)}
 .maplegend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--muted);align-items:center}.maplegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
 [data-theme=dark] .tile{background:#2b2f36;color:#c9ccd1}
 @media (max-width:640px){.tiles{gap:2px}.tile{font-size:9px;border-radius:3px}.tile small{font-size:8px}}
+.mapcard{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);max-width:560px}
+.mapcard h3{margin:0 0 4px;font:600 16px Inter,system-ui,sans-serif}.mapcard ul{margin:4px 0 8px;padding-left:18px}.mapcard li{font-size:14px;margin:2px 0}
+.mapcard .row{display:flex;gap:8px;flex-wrap:wrap}.mapsel{min-height:32px;font-size:13px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 [data-theme=dark] .evt,[data-theme=dark] .evmini,[data-theme=dark] .howto{background:var(--soft)}
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--ink);color:#14171b}
 [data-theme=dark] .chip,[data-theme=dark] .seg{background:#2a3038;color:var(--ink)}
@@ -306,6 +309,7 @@ footer{background:transparent}
           <label class="chk"><input type="checkbox" name="types" value="health-alerts" checked> Health alerts</label>
           <label class="chk"><input type="checkbox" name="types" value="outbreaks"> Outbreak notices</label>
           <label class="chk"><input type="checkbox" name="types" value="scams-fraud" checked> Health, insurance and food scams</label>
+          <label class="chk"><input type="checkbox" name="types" value="social-risk"> Social and safety risks (conflict, unrest, strikes, crime, outages, pollution)</label>
           <label class="chk" style="color:#4a5260"><input type="checkbox" disabled> Hospital safety reports (coming soon)</label>
         </fieldset>
         <label for="al-email" style="position:absolute;left:-9999px">Email address</label>
@@ -731,16 +735,71 @@ footer{background:transparent}
     KY:[4,6],WV:[4,7],VA:[4,8],MD:[4,9],DE:[4,10],AZ:[5,2],NM:[5,3],KS:[5,4],AR:[5,5],TN:[5,6],NC:[5,7],SC:[5,8],DC:[5,9],OK:[6,4],LA:[6,5],MS:[6,6],
     AL:[6,7],GA:[6,8],HI:[7,0],TX:[7,4],FL:[7,9],PR:[7,11]};
   var POSTAL = {Alabama:'AL',Alaska:'AK',Arizona:'AZ',Arkansas:'AR',California:'CA',Colorado:'CO',Connecticut:'CT',Delaware:'DE','District of Columbia':'DC',Florida:'FL',Georgia:'GA',Hawaii:'HI',Idaho:'ID',Illinois:'IL',Indiana:'IN',Iowa:'IA',Kansas:'KS',Kentucky:'KY',Louisiana:'LA',Maine:'ME',Maryland:'MD',Massachusetts:'MA',Michigan:'MI',Minnesota:'MN',Mississippi:'MS',Missouri:'MO',Montana:'MT',Nebraska:'NE',Nevada:'NV','New Hampshire':'NH','New Jersey':'NJ','New Mexico':'NM','New York':'NY','North Carolina':'NC','North Dakota':'ND',Ohio:'OH',Oklahoma:'OK',Oregon:'OR',Pennsylvania:'PA','Puerto Rico':'PR','Rhode Island':'RI','South Carolina':'SC','South Dakota':'SD',Tennessee:'TN',Texas:'TX',Utah:'UT',Vermont:'VT',Virginia:'VA',Washington:'WA','West Virginia':'WV',Wisconsin:'WI',Wyoming:'WY'};
-  var MAP_LAYERS = [['threats', 'Threats'], ['ww', 'Wastewater'], ['flu', 'Flu ER'], ['covid', 'COVID ER']];
+  var MAP_LAYERS = [['threats', 'Threats'], ['changed', 'Changed this week'], ['ww', 'Wastewater'], ['flu', 'Flu ER'], ['covid', 'COVID ER'], ['social', 'Social risks']];
   var LVL_SHADE = { 'Very Low': 0, Low: 1, Moderate: 2, High: 3, 'Very High': 4 };
+  var WW_DET = ['Measles', 'Mpox', 'Avian influenza'];
+  function dname(k) { return k === 'Avian influenza' ? 'H5 bird flu' : k === 'Influenza' ? 'Flu' : k; }
+  function stateCards(st, us) {
+    var d = state.mapDisease;
+    return us.filter(function (e) { return (hasStateCards() ? (e.scope === 'state' && e.state === st) : (e.states || []).indexOf(st) >= 0) && (!d || e.disease === d); });
+  }
+  function withinDays(iso, days) { return iso && (Date.now() - new Date(iso.length === 10 ? iso + 'T12:00:00Z' : iso).getTime()) < days * 864e5; }
+  function changesFor(st, us) {
+    var d = state.mapDisease, out = [];
+    stateCards(st, us).forEach(function (e) {
+      if (withinDays(e.first_seen, 7)) out.push('New: ' + dname(e.disease) + (e.level === 'Confirmed' ? ' (confirmed)' : ''));
+      else if ((e.since_yesterday || []).length) out.push('Updated: ' + dname(e.disease) + ' – ' + e.since_yesterday[0]);
+    });
+    var w = state.ww && state.ww.states && state.ww.states[st] || {};
+    WW_DET.forEach(function (k) { if ((!d || d === k) && w[k] && w[k].detected_sites && withinDays(w[k].last_detect, 7)) out.push('Wastewater: ' + dname(k) + ' detected this week'); });
+    var er = state.clinical && state.clinical.states && state.clinical.states[st] && state.clinical.states[st].er || {};
+    CL_ORDER.forEach(function (k) { if ((!d || d === k) && er[k] && er[k].trend === 'rising') out.push('ER visits rising: ' + dname(k)); });
+    return out;
+  }
+  function mapDiseases(us) {
+    var set = {};
+    us.forEach(function (e) { set[e.disease] = 1; });
+    WW_DET.concat(CL_ORDER).forEach(function (k) { set[k] = 1; });
+    return Object.keys(set).sort();
+  }
+  function mapCard(us) {
+    var st = state.usState; if (!st) return '';
+    var cards = stateCards(st, us), lines = [];
+    cards.forEach(function (e) { lines.push(dname(e.disease) + ' – ' + e.level.toLowerCase() + (e.trend ? ', ' + e.trend.toLowerCase() : '')); });
+    var w = state.ww && state.ww.states && state.ww.states[st] || {};
+    var det = WW_DET.filter(function (k) { return w[k] && w[k].detected_sites; }).map(dname);
+    if (det.length) lines.push('Wastewater: ' + det.join(', ') + ' detected');
+    var er = state.clinical && state.clinical.states && state.clinical.states[st] && state.clinical.states[st].er || {};
+    var erl = CL_ORDER.filter(function (k) { return er[k]; }).map(function (k) { return dname(k) + ' ' + er[k].level.toLowerCase() + (ARROW[er[k].trend] || ''); });
+    if (erl.length) lines.push('ER visits: ' + erl.join(', '));
+    if (state.socialByState && state.socialByState[st]) lines.push('Social and safety risks this week: ' + state.socialByState[st]);
+    var ch = changesFor(st, us);
+    return '<div class="mapcard" aria-live="polite"><h3>' + esc(st) + '</h3>' +
+      (lines.length ? '<ul>' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '<p class="meta" style="margin:4px 0 8px">No active threats or elevated signals.</p>') +
+      (ch.length ? '<p class="meta" style="margin:0 0 8px"><b>This week:</b> ' + esc(ch.join('; ')) + '</p>' : '') +
+      '<div class="row">' + (PAGE_STATE ? '' : '<a class="chip" href="' + esc(stateUrl(st)) + '">Open the ' + esc(st) + ' page</a>') +
+      (PAGE_STATE ? '<a class="chip" href="' + esc(stateUrl('')) + '">All states</a>' : '<button class="chip" data-mapst="' + esc(st) + '">Clear</button>') + '</div></div>';
+  }
   function mapValue(st, us) {
     var layer = state.mapLayer || 'threats';
     if (layer === 'threats') {
-      var evs = us.filter(function (e) { return hasStateCards() ? (e.scope === 'state' && e.state === st) : (e.states || []).indexOf(st) >= 0; });
+      var evs = stateCards(st, us);
       var conf = evs.some(function (e) { return e.level === 'Confirmed'; });
-      var n = evs.length;
+      var n = evs.length, dd = state.mapDisease;
+      if (!n && dd && WW_DET.indexOf(dd) >= 0) {
+        var ws = state.ww && state.ww.states && state.ww.states[st] && state.ww.states[st][dd];
+        if (ws && ws.detected_sites) return { shade: 1, label: 'W', tip: 'No news threat, but ' + dname(dd) + ' detected in wastewater at ' + ws.detected_sites + ' of ' + ws.sites + ' sites' };
+      }
       return { shade: n === 0 ? 0 : n === 1 ? (conf ? 2 : 1) : n === 2 ? 3 : 4, label: n ? String(n) : '',
         tip: n ? n + (n === 1 ? ' active threat' : ' active threats') + (conf ? ', at least one confirmed' : '') + ': ' + evs.map(function (e) { return e.disease; }).join(', ') : 'No active threats' };
+    }
+    if (layer === 'changed') {
+      var ch = changesFor(st, us);
+      return { shade: Math.min(4, ch.length), label: ch.length ? String(ch.length) : '', tip: ch.length ? ch.join('; ') : 'No changes this week' };
+    }
+    if (layer === 'social') {
+      var c = state.socialByState && state.socialByState[st] || 0;
+      return { shade: c === 0 ? 0 : c === 1 ? 1 : c <= 3 ? 2 : c <= 6 ? 3 : 4, label: c ? String(c) : '', tip: c ? c + ' social or safety risk ' + (c === 1 ? 'report' : 'reports') + ' this week' : 'No social or safety risk reports this week' };
     }
     if (layer === 'ww') {
       var w = state.ww && state.ww.states && state.ww.states[st];
@@ -764,11 +823,15 @@ footer{background:transparent}
         (v.shade < 0 ? ';opacity:.45' : '') + '" data-mapst="' + esc(st) + '" title="' + esc(st + ': ' + v.tip) + '" aria-label="' + esc(st + ': ' + v.tip) + '">' + code + (v.label ? '<small>' + esc(v.label) + '</small>' : '') + '</button>';
     }).join('');
     var legend = layer === 'threats' ? '<span><i style="background:#ECEAE4"></i>None</span><span><i style="background:#F5EBD3"></i>1</span><span><i style="background:#F0C98E"></i>1 confirmed</span><span><i style="background:#E08A4F"></i>2</span><span><i style="background:#B4421A"></i>3 or more</span>'
+      : layer === 'changed' ? '<span>Number of changes in the last 7 days: new threats, updates, new wastewater detections, rising ER visits</span>'
+      : layer === 'social' ? '<span>Reports this week of conflict, unrest, strikes, crime, outages or pollution</span>'
       : layer === 'ww' ? '<span>Number of viruses detected (measles, mpox, H5 bird flu), last 3 weeks</span>'
       : '<span><i style="background:#ECEAE4"></i>Very low</span><span><i style="background:#F5EBD3"></i>Low</span><span><i style="background:#F0C98E"></i>Moderate</span><span><i style="background:#E08A4F"></i>High</span><span><i style="background:#B4421A"></i>Very high</span><span>↑ rising ↓ falling</span>';
     return '<div class="usmap"><div class="mapbar" role="group" aria-label="Map layer">' + MAP_LAYERS.map(function (l) {
       return '<button class="chip" data-maplayer="' + l[0] + '" aria-pressed="' + (l[0] === layer) + '">' + l[1] + '</button>';
-    }).join('') + '</div><div class="tiles">' + tiles + '</div><div class="maplegend">' + legend + '<span>Tap a state to open it.</span></div></div>';
+    }).join('') + ((layer === 'threats' || layer === 'changed') ? '<label class="sr" for="map-disease">Disease</label><select id="map-disease" class="mapsel"><option value="">All diseases</option>' +
+      mapDiseases(us).map(function (k) { return '<option value="' + esc(k) + '"' + (k === state.mapDisease ? ' selected' : '') + '>' + esc(dname(k)) + '</option>'; }).join('') + '</select>' : '') +
+      '</div><div class="tiles">' + tiles + '</div><div class="maplegend">' + legend + (layer === 'threats' && state.mapDisease && WW_DET.indexOf(state.mapDisease) >= 0 ? '<span>W = found in wastewater only</span>' : '') + '<span>Tap a state for details.</span></div>' + mapCard(us) + '</div>';
   }
   function renderStrip() {
     var el = $('strip');
@@ -1028,6 +1091,7 @@ footer{background:transparent}
     renderMain();
   });
   document.addEventListener('change', function (e) {
+    if (e.target.id === 'map-disease') { state.mapDisease = e.target.value; renderStrip(); var md = $('map-disease'); if (md) md.focus(); return; }
     if (e.target.id === 'us-state') {
       state.usState = e.target.value; save('sanivius.state', state.usState);
       if (PAGE_STATE) { location.href = stateUrl(state.usState); return; }
@@ -1095,7 +1159,8 @@ footer{background:transparent}
       var vis = load('sanivius.visit') || {}, nowMs = Date.now();
       if (!vis.touch || nowMs - vis.touch > 30 * 60 * 1000) vis = { since: vis.touch || 0, touch: nowMs }; else vis.touch = nowMs;
       save('sanivius.visit', vis); state.since = vis.since || 0;
-      state.events = d.events || []; state.ww = d.wastewater || null; state.clinical = d.clinical || null; state.guidance = d.guidance || {}; state.stateHealth = d.state_health || {}; state.guidanceUpdated = d.guidance_updated || ''; state.items = d.items || []; state.sources = d.sources || [];
+      state.events = d.events || []; state.ww = d.wastewater || null; state.clinical = d.clinical || null; state.socialByState = {};
+      (d.items || []).forEach(function (i) { if (i.kind === 'Social risk' && withinDays(i.published, 7)) (i.states || []).forEach(function (st) { state.socialByState[st] = (state.socialByState[st] || 0) + 1; }); }); state.guidance = d.guidance || {}; state.stateHealth = d.state_health || {}; state.guidanceUpdated = d.guidance_updated || ''; state.items = d.items || []; state.sources = d.sources || [];
       var live = state.sources.filter(function (s) { return s.ok; }).length;
       $('updated').textContent = 'Updated ' + new Date(d.generated_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '';
       setTitle(); renderSide(); renderWatch(); renderMain(); applyHash();

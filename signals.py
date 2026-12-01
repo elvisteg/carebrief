@@ -571,3 +571,34 @@ def track_changes(events, history, now, keep_days=60):
                 changes.append(f"reported cases {cur['cases']:,} (was {prev['cases']:,})")
         e["since_yesterday"] = changes
     return history
+
+
+# Social and safety risks (US and global): conflict, unrest, strikes, crime, outages, pollution, disasters.
+SOCIAL_TOPICS = [
+    ("Travel advisory", re.compile(r"\bLevel [34]:", re.I)),
+    ("Disasters", re.compile(r"\b(?:orange|red) (?:alert|earthquake|tropical cyclone|flood|drought|volcan\w*|forest fire|wildfire)\b|"
+                             r"\b(earthquake|hurricane|typhoon|cyclone|tsunami|flash floods?|flooding|wildfires?|landslide)\b.{0,60}\b(killed|dead|deaths|evacuat\w+|missing|destroyed)\b", re.I)),
+    ("Conflict and war", re.compile(r"\b(war|wars|airstrikes?|air strikes?|drone strikes?|missiles?|shelling|armed conflict|ceasefire|offensive|militias?|"
+                                    r"insurgents?|rebels?|troops|invasion|bombing|jihadists?|armed groups?|hostages?)\b", re.I)),
+    ("Protests and unrest", re.compile(r"\b(protests?|protesters?|riots?|rioters?|unrest|curfew|demonstrat\w+|clashes|tear gas|coup|uprising|state of emergency)\b", re.I)),
+    ("Strikes", re.compile(r"\b(strikes?|walkouts?|picket\w*|work stoppage|lockout)\b.{0,80}\b(workers|union|nurses|employees|staff|teachers|drivers|doctors|dockworkers|members)\b|"
+                           r"\b(workers|union|nurses|employees|staff|teachers|drivers|doctors|dockworkers)\b.{0,80}\b(strike|walkout|picket\w*)\b", re.I)),
+    ("Crime and gang violence", re.compile(r"\b(gangs?|gang violence|cartels?|mass shooting|shootings?|carjack\w+|homicides?|murders?|stabbings?|kidnapp\w+|"
+                                           r"armed robbery|crime wave|gunman|gunfire)\b", re.I)),
+    ("Outages", re.compile(r"\b(outages?|systems? (?:are |is |went )?down|cyber ?attacks?|ransomware|blackouts?|power cuts?|service disruption|data breach)\b", re.I)),
+    ("Pollution and environment", re.compile(r"\b(air quality|smog|boil water|chemical spill|toxic (?:leak|spill|smoke|fumes)|contaminat\w+|oil spill|"
+                                             r"pollut\w+|hazardous (?:materials?|waste)|wildfire smoke|gas leak|sewage spill)\b", re.I)),
+]
+NOT_SOCIAL_RE = re.compile(r"\b(anniversary|(?:years|months) (?:since|after|ago)|marks? \d+ (?:years|months)|drug war|mourners?|memorial|remember\w*|documentary|video games?|grand theft auto|"
+                           r"movie|film|trailer|review|classic cars?|sports?|nfl|nba|mlb|nhl|soccer|football|baseball|basketball|lucky strike|"
+                           r"strike(?:s)? a deal|strikes? back|culture war|price war|trade war|war of words|bidding war|war on (?:drugs|cancer))\b", re.I)
+
+
+def social_topic(text):
+    """The kind of social or safety risk a headline describes, or '' if it does not describe a current one."""
+    if NOT_SOCIAL_RE.search(text):
+        return ""
+    for name, rx in SOCIAL_TOPICS:
+        if rx.search(text):
+            return name
+    return ""
