@@ -489,8 +489,9 @@ def main():
             if i["states"]:
                 i["counties"], i["cities"] = places.find_local(i["title"] + " " + i["summary"], i["states"])
             if i["kind"] == "Provider safety":
-                if i.get("countries") and "United States" not in i["countries"]:
-                    i["drop"] = True  # US-only category
+                # US only: needs a US state or city (any spelling find_states knows) or a US agency, and no foreign country
+                if (i.get("countries") and "United States" not in i["countries"]) or not (i["states"] or providers.US_HINT_RE.search(i["title"] + " " + i["summary"])):
+                    i["drop"] = True
                 text = (i["title"] + " " + i["summary"]).lower()
                 i["states"] = [st for st in i["states"] if st.lower() in text]
                 i["counties"], i["cities"] = places.find_local(i["title"] + " " + i["summary"], i["states"])

@@ -48,7 +48,8 @@ ALLEGATION_RE = re.compile(r"\b(sue[sd]?|suing|lawsuits?|alleg\w+|accus\w+|compl
 NOT_PROVIDER_RE = re.compile(r"\b(anniversary|(?:years|months) (?:since|after|ago)|opinion|op-ed|podcast|stocks?|shares|earnings|"
                              r"video games?|movie|tv show|season|episode|grey's anatomy|the pitt|tips|how to|rs\.?|lakh|crore|taka|tk\d*|"
                              r"india|indian|pakistan|bangladesh|nigeria|kenya|philippines|uk|nhs|ukraine|telangana|odisha|gujarat|surat|guwahati|"
-                             r"chattogram|dhaka|mumbai|delhi|bollywood)\b|₹", re.I)
+                             r"chattogram|dhaka|mumbai|delhi|bollywood|hong kong|lawsuit investigation|class action investigation|"
+                             r"data breach settlement|claim (?:now|today|form)|eligible for)\b|₹|settlement: \$", re.I)
 
 
 def provider_news(text):
@@ -149,3 +150,7 @@ def fetch_cms(local_data, now=None, days=180):
     for code in IJ:
         deficiencies += _cms(_http, DEFICIENCIES, [("scope_severity_code", "=", code), ("survey_date", ">=", since)])
     return summarize_cms(penalties, deficiencies, local_data, now)
+
+
+US_HINT_RE = re.compile(r"\b(medicare|medicaid|cms|hhs|fda|attorney general|state (?:health )?department|department of (?:public )?health|"
+                        r"county|u\.s\.|united states)\b", re.I)

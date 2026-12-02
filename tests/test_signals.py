@@ -750,6 +750,9 @@ class ProviderSafety(unittest.TestCase):
             "Board of Nursing investigates complaints against nurse practitioner": ("Discipline and licenses", "Allegation"),
             "Hospital stocks rise on earnings": ("", ""),
             "Clinic opens new wing": ("", ""),
+            "Gibson Area Hospital Data Breach Lawsuit Investigation": ("", ""),
+            "Doctors Imaging Group Data Breach Settlement: $2,500": ("", ""),
+            "Hong Kong Adventist Hospital reports data breach": ("", ""),
         }
         for text, want in cases.items():
             self.assertEqual(providers.provider_news(text), want, text)
