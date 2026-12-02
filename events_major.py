@@ -27,11 +27,13 @@ NOT_EVENT_RE = re.compile(r"\b(score[sd]?|beats?|defeats?|wins?|won|loses|lost t
                           r"draft|injury report|trade|signs|contract|coach|anniversary|film festival lineup|years ago|obituary|"
                           r"poll|polls|stream|how to watch|tv channel|livestream|ranking|rankings|predictions?|mock|recipes?|"
                           r"critici[sz]\w*|petition|urges?|scrap|proposed|proposes|controversy|lineup|reveals|speaks out|says|complain\w*|"
+                          r"raises|fundrais\w*|charity|headliners?|announced as|among a|"
                           r"draws? (?:\w+ )?crowds|delights? crowds|crowds (?:turn out|gather\w*|flock\w*)|page \d+)\b", re.I)
 # "Stampede" is also a name (Calgary Stampede, Stampede Gap) and old stampedes return in court news.
 NOT_INCIDENT_RE = re.compile(r"\b(gap|association|project|claims|copper|mining|tickets?|case|probe|chargesheet|court|hc|inquiry|family|families|"
-                             r"appeals?|blames?|fires back|compensation|years? after|rodeo|calgary stampede|stampede (?:park|grounds|days|rodeo))\b", re.I)
-HIGH_RE = re.compile(r"\b(stampede|crush|trampl\w+|killed|dead|deaths?|hospitali[sz]ed|injur\w+|shooting|evacuat\w+|heat stroke|collapsed)\b", re.I)
+                             r"appeals?|blames?|fires back|compensation|jurors?|awarded|verdict|lawsuit|sues|headliners?|title matches|dinner show|dolly parton|"
+                             r"years? after|rodeo|calgary stampede|stampede (?:park|grounds|days|rodeo))\b", re.I)
+HIGH_RE = re.compile(r"\b(stampede|crush|trampl\w+|kill(?:s|ed|ing)|dies|died|injures|dead|deaths?|hospitali[sz]ed|injur\w+|shooting|evacuat\w+|heat stroke|collapsed)\b", re.I)
 
 IMPACT = {
     "Crowd incidents": "Crowd crushes cause injuries and deaths; local ERs may be overwhelmed.",
@@ -50,7 +52,9 @@ def event_news(text):
         return "", "", ""
     for name, rx in EVENT_TOPICS:
         if rx.search(text):
-            if name == "Crowd incidents" and (NOT_INCIDENT_RE.search(text) or not HIGH_RE.search(text.replace("stampede", ""))):
+            if re.search(r"stampede|crush|surge", text, re.I) and NOT_INCIDENT_RE.search(text):
+                return "", "", ""  # a name ("Calgary Stampede") or court and family follow-ups to an old incident
+            if name == "Crowd incidents" and not HIGH_RE.search(re.sub(r"stampede|crush|trampl\w+", "", text, flags=re.I)):
                 continue
             if name != "Crowd incidents" and not DISRUPT_RE.search(text):
                 continue
