@@ -27,7 +27,8 @@ NOT_INCIDENT_RE = re.compile(r"\b(sentenc\w+|pleads?|pleaded|convicted|acquitted
                              r"basketball|nba|wnba|ncaa|3-point|three-point|hockey|soccer|golf|shot (?:clock|put|glass)|flu shots?|vaccine shots?|"
                              r"booster shots?|lockdown (?:defense|defence|corner|drills?)|drill|exercise|study|research|report finds|statistics|"
                              r"bill|legislation|lawmakers|policy|ban on|gun laws?|hearing|lawsuit|sues|settlement|fundrais\w*|vigil|"
-                             r"plot|co-conspirator|charges? dropped|survivors?|no victims|no threat|threat(?:en\w*)? (?:of|to commit) (?:a )?mass|"
+                             r"plot|co-conspirator|commentary|on this day|foil\w*|thwart\w*|denies|dismiss\w*|resume\w*|bond|accused|wwii|world war|campaign|"
+                             r"commemorat\w*|bystander|shooting threat|threat at|raid of|charges? dropped|survivors?|no victims|no threat|threat(?:en\w*)? (?:of|to commit) (?:a )?mass|"
                              r"condemns|reflects|honou?r\w*|a year on|warns|fears|history|19\d{2}|20[01]\d|202[0-4]|"
                              r"war|airstrikes?|drones?|missiles?|boats?|embassy|ukraine|russia\w*|gaza|israel\w*|iran\w*|tehran|houthis?)\b", re.I)
 HIGH_RE = re.compile(r"\b(mass shooting|active shooter|shelter[- ]in[- ]place|lockdown|locked down|"
@@ -50,6 +51,9 @@ def incident_news(text):
         return "", "", ""
     for name, rx in INCIDENT_TOPICS:
         if rx.search(text):
+            if name == "Attacks" and (re.search(r"\bthreat", text, re.I) or not re.search(
+                    r"\b(kill\w*|dead|deaths?|died|injur\w+|wounded|martyred|explosion|blast|evacuat\w+|casualt\w+)\b", text, re.I)):
+                continue  # attacks only when people were hurt or a place was evacuated; threats are police operations
             high = name in ("Mass shootings", "Attacks") or bool(HIGH_RE.search(text))
             if name == "Police and security operations" and re.search(r"\b(lifted|all clear|cleared|ended)\b", text, re.I):
                 high = False  # the lockdown or threat is over
