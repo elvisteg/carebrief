@@ -12,7 +12,7 @@ CPSC_URL = "https://www.saferproducts.gov/RestWebServices/Recall"
 
 PRODUCT_TOPICS = [
     ("Children's products", re.compile(r"\b(child(?:ren)?'?s?|kids?|baby|babies|infants?|toddlers?|cribs?|bassinets?|strollers?|high chairs?|toys?|"
-                                       r"pacifiers?|teethers?|youth|nursery|play ?yards?|car seats?|booster seats?)\b", re.I)),
+                                       r"pacifiers?|teethers?|youth|nursery|play ?yards?|playsets?|swings?|slides?|car seats?|booster seats?)\b", re.I)),
     ("Electronics and batteries", re.compile(r"\b(batter(?:y|ies)|lithium|power banks?|chargers?|charging|e-?bikes?|e-?scooters?|scooters?|hoverboards?|"
                                              r"laptops?|phones?|tablets?|headphones?|earbuds?|speakers?|electrical|power strips?|extension cords?|"
                                              r"adapters?|usb|smart watch\w*|cameras?|electronics?|lamps?|lights?|space heaters?|heaters?|electric blankets?)\b", re.I)),
@@ -20,7 +20,7 @@ PRODUCT_TOPICS = [
                                        r"dishwashers?|washers?|dryers?|refrigerators?|freezers?|microwaves?|air fryers?|blenders?|cookers?|kettles?|"
                                        r"coffee makers?|appliances?|dehumidifiers?|humidifiers?|fans?|grills?|candles?|gas|window coverings?|blinds?|"
                                        r"ladders?|tools?|saws?|generators?|pressure cookers?)\b", re.I)),
-    ("Outdoor and sports", re.compile(r"\b(atvs?|all-terrain|utvs?|off-road|bikes?|bicycles?|helmets?|boats?|snowmobiles?|golf carts?|mowers?|"
+    ("Outdoor and sports", re.compile(r"\b(atvs?|all-terrain|utvs?|rovs?|off-road|off highway|bikes?|bicycles?|helmets?|boats?|snowmobiles?|golf carts?|mowers?|"
                                       r"trampolines?|exercise|fitness|treadmills?|weights?|kayaks?)\b", re.I)),
 ]
 HIGH_RE = re.compile(r"\b(deaths?|died|killed|fatal\w*|carbon monoxide|fire|burn|explo\w+|electrocution|asphyxia\w*|suffocat\w+|strangulat\w+|"
@@ -66,11 +66,12 @@ def summarize_nhtsa(rows, min_units=500):
         dnd, park = r.get("do_not_drive") == "Yes", r.get("fire_risk_when_parked") == "Yes"
         cons = r.get("consequence_summary") or ""
         high = dnd or park or bool(re.search(r"\b(death|fire|carbon monoxide|burn)\b", cons, re.I))
-        if units < min_units and not high:
+        if units < min_units and not (high and units >= 100) and not dnd:
             continue
         rtype = r.get("recall_type") or "Vehicle"
         what = {"Vehicle": "vehicles", "Tires": "tires", "Child Seat": "child car seats", "Equipment": "units of equipment"}.get(rtype, "units")
-        maker = re.sub(r",?\s+(?:LLC|Inc\.?|Co\.?|Ltd\.?|Corporation|Corp\.?|Company|USA|America|North America|Motor Company|Motors)\b\.?", "", r.get("manufacturer") or "").strip() or "Manufacturer"
+        maker = re.sub(r"\s+of (?:North )?America\b|\s+Motor (?:Engineering|North America|Manufacturing).*|\s*\(.*?\)", "", r.get("manufacturer") or "")
+        maker = re.sub(r",?\s+(?:LLC|Inc\.?|Co\.?|Ltd\.?|Corporation|Corp\.?|Company|USA|America|North America|Motor Company|Motors)\b\.?", "", maker).strip(" ,") or "Manufacturer"
         title = f"{maker} recalls {units:,} {what}: {r.get('subject') or 'safety defect'}" if units else f"{maker} recall: {r.get('subject') or 'safety defect'}"
         advisory = "Do not drive these vehicles until repaired. " if dnd else "Park outside and away from buildings until repaired. " if park else ""
         out.append({
