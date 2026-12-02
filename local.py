@@ -83,7 +83,7 @@ def find_local(text, states):
     return counties, cities
 
 
-def write_local_files(site, ww, clinical):
+def write_local_files(site, ww, clinical, facilities=None):
     """Write site/local/XX.json for every state from the cached wastewater and ER county data."""
     d = _data()
     out_dir = Path(site) / "local"
@@ -106,6 +106,15 @@ def write_local_files(site, ww, clinical):
             if w:
                 c["ww"] = w
             counties[name] = c
+        for f in (facilities or {}).values():
+            if f["st"] != st:
+                continue
+            for cn in f["counties"][:1]:
+                if cn in counties:
+                    counties[cn].setdefault("facilities", []).append(
+                        {"name": f["name"], "city": f["city"], "ccn": f["ccn"],
+                         "fines": sorted(f["fines"], key=lambda x: x["date"], reverse=True)[:3],
+                         "ij": sorted(f["ij"], key=lambda x: x["date"], reverse=True)[:3]})
         cities = {c: v[0] for c, v in d["cities"].get(st, {}).items()}
         (out_dir / f"{st}.json").write_text(json.dumps({"state": state, "week_end": (clinical or {}).get("county_week", ""),
                                                         "counties": counties, "cities": cities}, separators=(",", ":")))

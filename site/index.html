@@ -202,6 +202,8 @@ body{zoom:var(--zoom,1)}
 .imock{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f2f2f7;color:#000;border-radius:10px;padding:10px 12px;font:500 15px -apple-system,system-ui,sans-serif;flex:1}
 .imock svg{flex:0 0 auto}.ikey{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:7px;background:#f2f2f7;color:#007aff;font:600 14px -apple-system,system-ui,sans-serif}
 .iqr{display:flex;gap:14px;align-items:center;margin:12px 0 4px}.iqr img{width:120px;height:120px;background:#fff;padding:6px;border-radius:8px;border:1px solid var(--line)}
+.abadge.st-Official-action{background:#DCEFE3;color:#1f5b3a}.abadge.st-Allegation{background:#F5EBD3;color:#7a5410}.abadge.st-Reported-incident{background:#E6F0F7;color:#1d4f73}
+[data-theme=dark] .abadge.st-Official-action{background:#1f3b2b;color:#bfe5cc}[data-theme=dark] .abadge.st-Allegation{background:#43361b;color:#f2d79b}[data-theme=dark] .abadge.st-Reported-incident{background:#1e3443;color:#c4def0}
 [data-theme=dark] .evt,[data-theme=dark] .evmini,[data-theme=dark] .howto{background:var(--soft)}
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--ink);color:#14171b}
 [data-theme=dark] .chip,[data-theme=dark] .seg{background:#2a3038;color:var(--ink)}
@@ -462,7 +464,9 @@ footer{background:transparent}
       if (state.cat !== 'All' && i.category !== state.cat) return false;
       if (state.cat === 'Alerts' && !inWindow(i.published)) return false;
       if (state.cat === 'Alerts' && !state.kind && i.kind === 'Social risk' && !i.health_link) return false;  // only health-linked social risks in the main list
-      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Natural hazard' && (i.risk !== 'High' || i.social)) return false;  // only high-risk hazards, not personal posts, in the main list
+      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Natural hazard' && (i.risk !== 'High' || i.social)) return false;
+      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Provider safety' && (i.status !== 'Official action' || i.facility)) return false;  // official actions from news only; nursing home records under their filter and in My area
+      if (state.cat === 'Alerts' && state.kind === 'Provider safety' && state.hz && i.status !== state.hz) return false;  // only high-risk hazards, not personal posts, in the main list
       if (state.cat === 'Alerts' && state.kind === 'Natural hazard' && state.hz) {
         if (state.hz === 'Personal' ? !i.social : /^(High|Low)$/.test(state.hz) ? i.risk !== state.hz : i.status !== state.hz) return false;
       }
@@ -505,22 +509,26 @@ footer{background:transparent}
     }).join('');
     var bar = $('kindbar');
     if (!on) { bar.hidden = true; return; }
-    var kinds = [], hasOut = false, hasSocial = false, hasHz = false;
+    var kinds = [], hasOut = false, hasSocial = false, hasHz = false, hasProv = false;
     state.items.forEach(function (i) {
       if (i.category !== 'Alerts') return;
       if (isOutbreak(i)) hasOut = true;
-      if (i.kind && i.kind !== 'Outbreak notice' && i.kind !== 'Social risk' && i.kind !== 'Natural hazard' && kinds.indexOf(i.kind) === -1) kinds.push(i.kind);
+      if (i.kind && i.kind !== 'Outbreak notice' && i.kind !== 'Social risk' && i.kind !== 'Natural hazard' && i.kind !== 'Provider safety' && kinds.indexOf(i.kind) === -1) kinds.push(i.kind);
+      if (i.kind === 'Provider safety') hasProv = true;
       if (i.kind === 'Natural hazard') hasHz = true;
       if (i.kind === 'Social risk') hasSocial = true;
     });
-    var opts = [''].concat(hasOut ? ['Outbreaks'] : [], hasHz ? ['Natural hazard'] : [], kinds, hasSocial ? ['Social risk'] : []);
+    var opts = [''].concat(hasOut ? ['Outbreaks'] : [], hasHz ? ['Natural hazard'] : [], hasProv ? ['Provider safety'] : [], kinds, hasSocial ? ['Social risk'] : []);
     bar.hidden = opts.length < 3;
     bar.innerHTML = opts.map(function (k) {
-      return '<button class="chip" data-kind="' + esc(k) + '" aria-pressed="' + (k === state.kind) + '">' + (k === 'Social risk' ? 'Social and environmental' : k === 'Natural hazard' ? 'Natural hazards' : k ? esc(k) : 'All alerts') + '</button>';
+      return '<button class="chip" data-kind="' + esc(k) + '" aria-pressed="' + (k === state.kind) + '">' + (k === 'Social risk' ? 'Social and environmental' : k === 'Natural hazard' ? 'Natural hazards' : k === 'Provider safety' ? 'Provider and facility safety' : k ? esc(k) : 'All alerts') + '</button>';
     }).join('') + (state.kind === 'Natural hazard' ? '<div class="hzbar" role="group" aria-label="Status and risk">' +
       [['', 'All'], ['Confirmed', 'Confirmed'], ['Possible', 'Possible'], ['Unconfirmed', 'Unconfirmed'], ['Personal', 'Personal posts'], ['High', 'High risk'], ['Low', 'Low risk']].map(function (h) {
         return '<button class="chip" data-hz="' + h[0] + '" aria-pressed="' + ((state.hz || '') === h[0]) + '">' + h[1] + '</button>';
-      }).join('') + '</div>' : '');
+      }).join('') + '</div>' : state.kind === 'Provider safety' ? '<div class="hzbar" role="group" aria-label="Status">' +
+      [['', 'All'], ['Official action', 'Official actions'], ['Allegation', 'Allegations'], ['Reported incident', 'Reported incidents']].map(function (h) {
+        return '<button class="chip" data-hz="' + h[0] + '" aria-pressed="' + ((state.hz || '') === h[0]) + '">' + h[1] + '</button>';
+      }).join('') + '</div><p class="meta" style="margin:6px 0 0">An allegation is not a finding of wrongdoing. Official actions are fines, citations, license actions, verdicts or settlements.</p>' : '');
   }
   function dayLabel(iso) {
     var d = new Date(iso), t = new Date();
@@ -533,7 +541,7 @@ footer{background:transparent}
   }
   function alertRow(i) {
     var when = new Date(i.published).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind === 'Social risk' ? 'Social and environmental' : i.kind === 'Natural hazard' ? 'Natural hazard' : (i.kind || 'Alert')) + '</span>' + (i.topic ? '<span class="abadge">' + esc(i.topic) + '</span>' : '') + (i.status ? '<span class="abadge st-' + esc(i.status) + '">' + esc(i.status) + '</span>' : '') + (i.kind === 'Natural hazard' && i.social ? '<span class="abadge">Personal post</span>' : i.kind === 'Natural hazard' && i.status === 'Unconfirmed' ? '<span class="abadge">News report</span>' : '') + (i.risk ? '<span class="abadge rk-' + esc(i.risk) + '">' + esc(i.risk) + ' risk</span>' : '') + (watchedText(i) ? '<span class="abadge">★ Following</span>' : '') + (i.country ? '<span class="abadge">' + esc(where(i)) + '</span>' : '') + '<span>' +
+    return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind === 'Social risk' ? 'Social and environmental' : i.kind === 'Provider safety' ? 'Provider and facility safety' : (i.kind || 'Alert')) + '</span>' + (i.topic ? '<span class="abadge">' + esc(i.topic) + '</span>' : '') + (i.status ? '<span class="abadge st-' + esc(i.status.replace(/\s+/g, '-')) + '">' + esc(i.status) + '</span>' : '') + (i.kind === 'Natural hazard' && i.social ? '<span class="abadge">Personal post</span>' : i.kind === 'Natural hazard' && i.status === 'Unconfirmed' ? '<span class="abadge">News report</span>' : '') + (i.risk ? '<span class="abadge rk-' + esc(i.risk) + '">' + esc(i.risk) + ' risk</span>' : '') + (watchedText(i) ? '<span class="abadge">★ Following</span>' : '') + (i.country ? '<span class="abadge">' + esc(where(i)) + '</span>' : '') + '<span>' +
       esc(i.source) + ' · ' + esc(when) + ' · ' + ago(i.published) + '</span></div>' +
       '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
       (i.original_title ? '<div class="meta" lang="' + esc(i.lang) + '">' + esc(tr(i)) + ' (machine translation). Original: ' + esc(i.original_title) + '</div>' : '') +
@@ -968,6 +976,18 @@ footer{background:transparent}
         return '<li>' + (s.pop ? 'Site serving ' + s.pop.toLocaleString() + ' people' : 'Sampling site') + ': ' + esc(lv.concat(det).join(', ') || 'no recent results') + '</li>';
       }).join('') + '</ul>';
     } else body += '<h4>Wastewater</h4><p class="meta" style="margin:0">No CDC wastewater site serves this area.</p>';
+    var facs = [];
+    cs.forEach(function (c) { ((d.counties[c] || {}).facilities || []).forEach(function (f) { if (a.type !== 'city' || f.city === a.name || cs.length > 0) facs.push(f); }); });
+    if (a.type === 'city') facs = facs.filter(function (f) { return f.city === a.name; }).concat(facs.filter(function (f) { return f.city !== a.name; }));
+    if (facs.length) {
+      body += '<h4>Nursing homes with recent federal penalties or serious violations</h4><ul>' + facs.slice(0, 6).map(function (f) {
+        var bits = [];
+        f.fines.filter(function (x) { return x.amount; }).slice(0, 1).forEach(function (x) { bits.push('fined $' + x.amount.toLocaleString() + ' (' + dayFmt(x.date) + ')'); });
+        f.fines.filter(function (x) { return !x.amount; }).slice(0, 1).forEach(function (x) { bits.push('Medicare payments denied (' + dayFmt(x.date) + ')'); });
+        if (f.ij.length) bits.push('immediate-jeopardy citation (' + dayFmt(f.ij[0].date) + ')');
+        return '<li><a href="https://www.medicare.gov/care-compare/details/nursing-home/' + esc(f.ccn) + '" target="_blank" rel="noopener">' + esc(f.name) + '</a>, ' + esc(f.city) + ': ' + esc(bits.join('; ')) + '</li>';
+      }).join('') + '</ul><p class="meta" style="margin:2px 0 0">CMS data for the last 6 months. Official actions; follow the link for star ratings and inspection reports.</p>';
+    }
     var reps = areaReports(a, d);
     body += '<h4>Local reports, last 3 weeks</h4>' + (reps.length ? '<ul>' + reps.slice(0, 8).map(function (i) {
       return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a> <span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>';
@@ -1013,13 +1033,14 @@ footer{background:transparent}
       if (watchedText(i)) { keep = true; kind = 'Followed topic'; }
       else if (i.kind === 'Natural hazard') keep = i.official && i.status !== 'Unconfirmed' && (inArea || inState || (!st && us && i.risk === 'High'));
       else if (i.kind === 'Social risk') keep = i.health_link && (inArea || inState);
+      else if (i.kind === 'Provider safety') keep = inArea || (inState && i.status === 'Official action' && !i.facility);
       else if (i.kind === 'Scam and fraud') keep = i.official && us;
       else if (i.kind === 'Early signal') keep = false;
       else if (i.kind === 'Outbreak notice') keep = i.official && (inState || (!(i.states || []).length && us));
       else keep = us && i.official;  // recalls and safety notices
       if (!keep) return;
       if (inArea && kind !== 'Followed topic') kind = 'Your area · ' + kind;
-      out.push({ key: 'i' + i.id, t: i.published, kind: kind === 'Natural hazard' ? 'Weather and hazards' : kind === 'Social risk' ? 'Social and environmental' : kind,
+      out.push({ key: 'i' + i.id, t: i.published, kind: kind === 'Natural hazard' ? 'Weather and hazards' : kind === 'Social risk' ? 'Social and environmental' : kind === 'Provider safety' ? 'Provider and facility safety' : kind,
         title: i.title, url: i.url, meta: i.source + (i.risk ? ' · ' + i.risk.toLowerCase() + ' risk' : '') + (i.status ? ' · ' + i.status.toLowerCase() : '') });
     });
     out.sort(function (a, b) { return Date.parse(b.t) - Date.parse(a.t); });

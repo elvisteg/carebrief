@@ -24,6 +24,7 @@ from xml.sax.saxutils import escape
 import feedparser
 
 import hazards
+import providers
 import local as places
 import pages
 import surveillance
@@ -388,6 +389,13 @@ def main():
                     kept_social[feed["name"]] = kept_social.get(feed["name"], 0) + 1
                     if kept_social[feed["name"]] > feed.get("max_items", 12):
                         continue
+                elif feed.get("kind") == "Provider safety":
+                    topic, status = providers.provider_news(title + " " + summary)
+                    if not topic:
+                        continue
+                    kept_social[feed["name"]] = kept_social.get(feed["name"], 0) + 1
+                    if kept_social[feed["name"]] > feed.get("max_items", 12):
+                        continue
                 elif feed.get("kind") == "Social risk":
                     topic = feed.get("topic") or social_topic(title)
                     if not topic:
@@ -457,6 +465,15 @@ def main():
                       "original_title": "", **h})
     for h in hz:
         print("HZJSON " + json.dumps(h, separators=(",", ":")))
+    # CMS nursing home penalties and immediate-jeopardy citations (official, monthly).
+    (facilities, cms_items), cms_err = within(150, lambda: (providers.fetch_cms(places._data(), now), []), (({}, []), ["timed out"]))
+    for err in cms_err:
+        print(f"[warn] CMS {err}")
+    for h in cms_items:
+        items.append({"id": hashlib.sha1((h["url"] + h["title"]).encode()).hexdigest()[:12], "feed": h["source"], "social": False,
+                      "origin": "", "category": "Alerts", "kind": "Provider safety", "image": "", "lang": "", "language": "",
+                      "original_title": "", **h})
+    print(f"CMS: {len(facilities)} nursing homes with penalties or immediate-jeopardy citations in 6 months; {len(cms_items)} alerts")
     print(f"Hazards: {len(hz)} official alerts (" + ", ".join(f"{k}: {sum(1 for h in hz if h['source'].startswith(k))}" for k in ("National", "GDACS", "InciWeb"))
           + f"); high risk: {sum(1 for h in hz if h['risk'] == 'High')}")
     for i in items:
@@ -465,11 +482,15 @@ def main():
             i["category"], i["kind"] = "Alerts", "Outbreak notice"
         if i["category"] == "Alerts" and not i["kind"]:
             i["kind"] = "Recall news"
-        if i["kind"] == "Natural hazard" and i.get("official"):
+        if (i["kind"] == "Natural hazard" and i.get("official")) or (i["kind"] == "Provider safety" and i.get("facility")):
             pass  # states and counties come from the agency
-        elif i["kind"] in ("Outbreak notice", "Early signal", "Social risk", "Natural hazard"):
+        elif i["kind"] in ("Outbreak notice", "Early signal", "Social risk", "Natural hazard", "Provider safety"):
             i["states"] = find_states(i["title"], i["summary"], bool(i.get("official")))
             if i["states"]:
+                i["counties"], i["cities"] = places.find_local(i["title"] + " " + i["summary"], i["states"])
+            if i["kind"] == "Provider safety":
+                text = (i["title"] + " " + i["summary"]).lower()
+                i["states"] = [st for st in i["states"] if st.lower() in text]
                 i["counties"], i["cities"] = places.find_local(i["title"] + " " + i["summary"], i["states"])
             if i["kind"] == "Natural hazard":
                 i["impact"] = hazards.HEALTH_IMPACT.get(i.get("topic", ""), "")
@@ -539,6 +560,8 @@ def main():
     for st_name, per in sorted((ww.get("clinical") or {}).get("states", {}).items()):
         print("CLST " + json.dumps({st_name: per}))
     for i in items:
+        if i.get("kind") == "Provider safety":
+            print(f"  PROVIDER [{i['topic']} | {i.get('status')}] {', '.join(i.get('states') or [])[:30]} | {i['source'][:25]}: {i['title'][:100]}")
         if i.get("kind") == "Natural hazard":
             print(f"  HAZARD [{i['topic']} | {i.get('status')} | {i.get('risk')}] {', '.join(i.get('states') or i.get('countries') or [])[:40]} | {i['source'][:25]}: {i['title'][:90]}")
         if i.get("kind") == "Social risk":
@@ -622,7 +645,7 @@ def main():
     print(f"Wrote {len(items)} items to {out}")
     try:
         print(f"State pages: {pages.write_state_pages(out.parent)} written, plus sitemap.xml")
-        n_local = places.write_local_files(out.parent, ww, ww.get("clinical"))
+        n_local = places.write_local_files(out.parent, ww, ww.get("clinical"), facilities)
         print(f"Local files: {n_local} states; counties with ER data: {sum(len(v) for v in (ww.get('clinical') or {}).get('counties', {}).values())}, "
               f"with wastewater sites: {sum(len(v) for v in ww.get('counties', {}).values())}; "
               f"reports naming a county or city: {sum(1 for i in items if i.get('counties') or i.get('cities'))}")

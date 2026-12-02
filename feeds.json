@@ -1008,5 +1008,65 @@
     "name": "Medium #hurricane",
     "label": "Medium posts",
     "url": "https://medium.com/feed/tag/hurricane"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Provider safety",
+    "fixed": true,
+    "max_age_days": 10,
+    "publisher": true,
+    "group": "Provider and facility safety news",
+    "pause": 0.8,
+    "scan": 40,
+    "name": "News: medical board actions",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28%22medical+board%22+OR+%22board+of+medicine%22+OR+%22board+of+nursing%22+OR+%22medical+license%22%29+%28suspended+OR+revoked+OR+disciplined+OR+reprimand+OR+surrender%29+when%3A7d"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Provider safety",
+    "fixed": true,
+    "max_age_days": 10,
+    "publisher": true,
+    "group": "Provider and facility safety news",
+    "pause": 0.8,
+    "scan": 40,
+    "name": "News: malpractice cases",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28malpractice+OR+%22wrongful+death%22+OR+%22medical+negligence%22%29+%28hospital+OR+doctor+OR+surgeon+OR+clinic%29+%28verdict+OR+lawsuit+OR+settlement%29+when%3A7d"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Provider safety",
+    "fixed": true,
+    "max_age_days": 10,
+    "publisher": true,
+    "group": "Provider and facility safety news",
+    "pause": 0.8,
+    "scan": 40,
+    "name": "News: facility violations",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28%22nursing+home%22+OR+%22assisted+living%22+OR+hospital+OR+clinic%29+%28cited+OR+violations+OR+fined+OR+%22immediate+jeopardy%22+OR+neglect+OR+%22shut+down%22%29+when%3A7d"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Provider safety",
+    "fixed": true,
+    "max_age_days": 10,
+    "publisher": true,
+    "group": "Provider and facility safety news",
+    "pause": 0.8,
+    "scan": 40,
+    "name": "News: patient data breaches",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28hospital+OR+clinic+OR+%22health+system%22+OR+medical+OR+pharmacy%29+%22data+breach%22+patients+when%3A7d"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Provider safety",
+    "fixed": true,
+    "max_age_days": 10,
+    "publisher": true,
+    "group": "Provider and facility safety news",
+    "pause": 0.8,
+    "scan": 40,
+    "name": "News: unlicensed practice",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28unlicensed+OR+%22posing+as+a+doctor%22+OR+%22posing+as+a+nurse%22+OR+%22fake+doctor%22+OR+%22med+spa%22%29+%28arrested+OR+charged+OR+%22shut+down%22%29+when%3A14d"
   }
 ]

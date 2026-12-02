@@ -738,5 +738,39 @@ class Hazards(unittest.TestCase):
             self.assertEqual(hazards.hazard_news(text), ("", ""), text)
 
 
+class ProviderSafety(unittest.TestCase):
+    def test_news_topic_and_status(self):
+        import providers
+        cases = {
+            "Doctor's medical license suspended after patient deaths": ("Discipline and licenses", "Official action"),
+            "Jury awards $12 million in malpractice verdict against Ohio hospital": ("Malpractice", "Official action"),
+            "Family sues hospital alleging wrongful death after surgery": ("Malpractice", "Allegation"),
+            "Nursing home cited for neglect after resident injured": ("Facility violations", "Official action"),
+            "Hospital data breach exposes 500,000 patients' records": ("Patient data breaches", "Reported incident"),
+            "Board of Nursing investigates complaints against nurse practitioner": ("Discipline and licenses", "Allegation"),
+            "Hospital stocks rise on earnings": ("", ""),
+            "Clinic opens new wing": ("", ""),
+        }
+        for text, want in cases.items():
+            self.assertEqual(providers.provider_news(text), want, text)
+
+    def test_cms_alerts_and_facilities(self):
+        import providers
+        now = datetime(2026, 12, 2, tzinfo=timezone.utc)
+        local_data = {"cities": {"AL": {"Elmore": [["Elmore County"], 3000]}}}
+        pen = [{"cms_certification_number_ccn": "015019", "provider_name": "MERRY WOOD LODGE", "citytown": "ELMORE", "state": "AL",
+                "penalty_date": "2026-10-01", "penalty_type": "Fine", "fine_amount": "182968"},
+               {"cms_certification_number_ccn": "015060", "provider_name": "SMALL PLACE", "citytown": "ELMORE", "state": "AL",
+                "penalty_date": "2026-10-01", "penalty_type": "Fine", "fine_amount": "5782"}]
+        dfc = [{"cms_certification_number_ccn": "015060", "provider_name": "SMALL PLACE", "citytown": "ELMORE", "state": "AL",
+                "survey_date": "2026-11-01", "scope_severity_code": "J", "deficiency_category": "Quality of Life and Care Deficiencies"}]
+        fac, items = providers.summarize_cms(pen, dfc, local_data, now)
+        titles = sorted(i["title"] for i in items)
+        self.assertEqual(titles, ["Nursing home fined $182,968: Merry Wood Lodge, Elmore, AL",
+                                  "Serious violation cited (residents at immediate risk): Small Place, Elmore, AL"])
+        self.assertTrue(all(i["status"] == "Official action" and i["counties"] == ["AL|Elmore County"] for i in items))
+        self.assertEqual(len(fac), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
