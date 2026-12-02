@@ -1,0 +1,91 @@
+"""One-time Brevo setup, run from the "Brevo setup" workflow. Never prints the API key.
+
+- checks the account and plan
+- creates the subscriber list "Sanivius daily briefing" and the contact fields STATE, AREA, TOPICS, INSTANT
+- registers sanivius.com as a sending domain and prints the DNS records to add
+- lists senders
+"""
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+API = "https://api.brevo.com/v3"
+KEY = os.environ.get("BREVO_API_KEY", "").strip()
+DOMAIN = "sanivius.com"
+LIST_NAME = "Sanivius daily briefing"
+
+
+def call(method, path, body=None):
+    req = urllib.request.Request(API + path, method=method, data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"api-key": KEY, "accept": "application/json", "content-type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            raw = r.read()
+            return r.status, (json.loads(raw) if raw else {})
+    except urllib.error.HTTPError as e:
+        raw = e.read()
+        try:
+            return e.code, json.loads(raw)
+        except ValueError:
+            return e.code, {"raw": raw[:300].decode("utf-8", "replace")}
+
+
+def main():
+    if not KEY:
+        print("BREVO_API_KEY is not set or not visible to this workflow.")
+        sys.exit(1)
+    st, acct = call("GET", "/account")
+    if st != 200:
+        print(f"Key check failed: HTTP {st} {acct}")
+        sys.exit(1)
+    plans = [f"{p.get('type')} ({p.get('credits', '?')} {p.get('creditsType', '')})" for p in acct.get("plan", [])]
+    print(f"Key works. Account: {acct.get('companyName') or '(no company name)'}; plan: {', '.join(plans)}")
+
+    # List
+    st, folders = call("GET", "/contacts/folders?limit=50")
+    folder_id = (folders.get("folders") or [{}])[0].get("id")
+    if not folder_id:
+        st, f = call("POST", "/contacts/folders", {"name": "Sanivius"})
+        folder_id = f.get("id")
+    st, lists = call("GET", "/contacts/lists?limit=50")
+    lst = next((l for l in lists.get("lists", []) if l.get("name") == LIST_NAME), None)
+    if not lst:
+        st, lst = call("POST", "/contacts/lists", {"name": LIST_NAME, "folderId": folder_id})
+        print(f"Created list '{LIST_NAME}': HTTP {st} id={lst.get('id')}")
+    else:
+        print(f"List '{LIST_NAME}' exists: id={lst.get('id')}, {lst.get('uniqueSubscribers', 0)} subscribers")
+
+    # Attributes
+    st, attrs = call("GET", "/contacts/attributes")
+    have = {a.get("name") for a in attrs.get("attributes", [])}
+    for name in ("STATE", "AREA", "TOPICS", "INSTANT"):
+        if name in have:
+            print(f"Field {name} exists")
+            continue
+        st, r = call("POST", f"/contacts/attributes/normal/{name}", {"type": "text"})
+        print(f"Created field {name}: HTTP {st} {r if st >= 300 else ''}")
+
+    # Domain
+    st, doms = call("GET", "/senders/domains")
+    dom = next((d for d in doms.get("domains", []) if d.get("domain_name") == DOMAIN), None)
+    if not dom:
+        st, r = call("POST", "/senders/domains", {"name": DOMAIN})
+        print(f"Registered domain {DOMAIN}: HTTP {st}")
+    st, d = call("GET", f"/senders/domains/{DOMAIN}")
+    print(f"Domain {DOMAIN}: authenticated={d.get('authenticated')} verified={d.get('verified')}")
+    recs = d.get("dns_records") or {}
+    print("DNS records to add at your domain provider:")
+    for k, v in recs.items():
+        if isinstance(v, dict):
+            print(f"  [{k}] type={v.get('type')} host={v.get('host_name')} value={v.get('value')} ok={v.get('status')}")
+
+    # Senders
+    st, s = call("GET", "/senders")
+    for x in s.get("senders", []):
+        print(f"Sender: {x.get('name')} <{x.get('email')}> active={x.get('active')}")
+
+
+if __name__ == "__main__":
+    main()
