@@ -1,55 +1,23 @@
-"""Look at CDC open-data datasets from GitHub's network: columns, sample rows, latest dates."""
-import json
-import urllib.request
+"""Probe recall sources from GitHub's network."""
+import json, urllib.request, urllib.parse
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Sanivius/1.0 (+https://sanivius.com)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Sanivius/1.0 (+https://sanivius.com)", "Accept": "*/*"})
     with urllib.request.urlopen(req, timeout=40) as r:
         return r.status, r.read()
 
-def search(q):
-    try:
-        st, body = get("https://api.us.socrata.com/api/catalog/v1?domains=data.cdc.gov&limit=25&q=" + q)
-        for r in json.loads(body)["results"]:
-            res = r["resource"]
-            print(f"   {res['id']}  {res['name'][:90]}  updated {res.get('data_updated_at','')[:10]}")
-    except Exception as e:
-        print("   ERR", e)
-
-import urllib.parse
-def q(ds, soql):
-    st, body = get(f"https://data.cdc.gov/resource/{ds}.json?" + urllib.parse.urlencode({"$query": soql}))
-    return json.loads(body)
-def show(title, ds, soql):
-    print("##", title)
-    try:
-        for r in q(ds, soql)[:8]: print("   ", json.dumps(r)[:500])
-    except Exception as e:
-        print("   ERR", e)
-def head(url, n=600):
+def head(url, n=900):
     print("## GET", url)
     try:
         st, body = get(url)
         print("  ", st, len(body), "bytes")
-        if url.endswith(".zip"):
-            import io, zipfile
-            z = zipfile.ZipFile(io.BytesIO(body)); name = z.namelist()[0]; txt = z.read(name).decode("latin-1")
-            print("   file", name); print("   ", txt[:n].replace("\n", " / "))
-        else:
-            print("   ", body[:n].decode("latin-1").replace("\n", " / "))
+        print("   ", body[:n].decode("utf-8", "replace").replace("\n", " / "))
     except Exception as e:
         print("   ERR", e)
-import urllib.request, collections
-def raw(url, accept="*/*"):
-    req = urllib.request.Request(url, headers={"User-Agent": "Sanivius/1.0 (+https://sanivius.com)", "Accept": accept})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return r.status, r.read()
-for u in ["https://data.cms.gov/provider-data/api/1/datastore/query/r5ix-sfxw/0?limit=2&sort=survey_date&sort-order=desc",
-          "https://data.cms.gov/provider-data/api/1/datastore/query/r5ix-sfxw/0?limit=1&conditions[0][property]=scope_severity_code&conditions[0][value]=J&conditions[0][operator]=%3D&sort=survey_date&sort-order=desc",
-          "https://data.cms.gov/provider-data/api/1/datastore/query/g6vv-u9sr/0?limit=3&sort=penalty_date&sort-order=desc",
-          "https://data.cms.gov/provider-data/api/1/datastore/query/g6vv-u9sr/0?limit=1&count=true&conditions[0][property]=penalty_date&conditions[0][value]=2026-06-01&conditions[0][operator]=%3E%3D&results=false"]:
-    try:
-        st, body = raw(u); print("## GET", u[60:160], st, len(body)//1024, "KB")
-        print("   ", body.decode("utf-8","replace")[:1300])
-    except Exception as e:
-        print("## ERR", u[60:160], e)
+
+head("https://www.cpsc.gov/Newsroom/CPSC-RSS-Feed/Recalls-RSS")
+head("https://www.saferproducts.gov/RestWebServices/Recall?format=json&RecallDateStart=2026-11-15", 2500)
+head("https://www.fsis.usda.gov/fsis-content/rss/recalls.xml")
+q = urllib.parse.urlencode({"$query": "SELECT * ORDER BY report_received_date DESC LIMIT 3"})
+head("https://datahub.transportation.gov/resource/6axg-epim.json?" + q, 3000)
+head("https://api.nhtsa.gov/recalls/recallsByVehicle?make=ford&model=f-150&modelYear=2024", 400)
