@@ -12,7 +12,14 @@ import urllib.error
 import urllib.request
 
 API = "https://api.brevo.com/v3"
-KEY = os.environ.get("BREVO_API_KEY", "").strip()
+import re
+
+_RAW = os.environ.get("BREVO_API_KEY", "")
+_M = re.search(r"xkeysib-[A-Za-z0-9-]{20,}", _RAW)
+KEY = _M.group(0) if _M else _RAW.strip()
+KEY_NOTE = ("" if not _RAW else "the secret holds only the key" if _RAW.strip() == KEY
+            else "found a Brevo key inside a longer secret; it is better to save just the key" if _M
+            else "the secret does not contain a Brevo API key (they start with xkeysib-)")
 DOMAIN = "sanivius.com"
 LIST_NAME = "Sanivius daily briefing"
 
@@ -35,6 +42,10 @@ def call(method, path, body=None):
 def main():
     if not KEY:
         print("BREVO_API_KEY is not set or not visible to this workflow.")
+        sys.exit(1)
+    print(f"Secret check: {KEY_NOTE}; {len(_RAW.splitlines())} line(s)")
+    if "\n" in KEY or not KEY.startswith("xkeysib-"):
+        print("Stopping: save only the API key (one line, starting with xkeysib-) as BREVO_API_KEY.")
         sys.exit(1)
     st, acct = call("GET", "/account")
     if st != 200:
