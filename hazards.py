@@ -108,7 +108,7 @@ def _fips_index(local_data):
     """county FIPS (5 digits) -> (state name, county name) from data/us_local.json."""
     out = {}
     for st, rows in (local_data or {}).get("counties", {}).items():
-        for name, fips, _ in rows:
+        for name, fips, *_ in rows:
             out[fips] = (POSTAL.get(st, ""), name, st)
     return out
 

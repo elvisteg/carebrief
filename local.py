@@ -94,9 +94,11 @@ def write_local_files(site, ww, clinical, facilities=None):
     for st, rows in d["counties"].items():
         state = POSTAL.get(st, "")
         counties = {}
-        for name, fips, pop in rows:
+        for name, fips, pop, *ll in rows:
             key = county_key(name)
             c = {"fips": fips}
+            if ll:
+                c["ll"] = ll
             if pop:
                 c["pop"] = pop
             er = erc.get(state, {}).get(key)
@@ -116,7 +118,8 @@ def write_local_files(site, ww, clinical, facilities=None):
                          "fines": sorted(f["fines"], key=lambda x: x["date"], reverse=True)[:3],
                          "ij": sorted(f["ij"], key=lambda x: x["date"], reverse=True)[:3]})
         cities = {c: v[0] for c, v in d["cities"].get(st, {}).items()}
+        city_ll = {c: v[2:4] for c, v in d["cities"].get(st, {}).items() if len(v) >= 4}
         (out_dir / f"{st}.json").write_text(json.dumps({"state": state, "week_end": (clinical or {}).get("county_week", ""),
-                                                        "counties": counties, "cities": cities}, separators=(",", ":")))
+                                                        "counties": counties, "cities": cities, "city_ll": city_ll}, separators=(",", ":")))
         n += 1
     return n

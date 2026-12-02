@@ -17,6 +17,24 @@ from signals import POSTAL  # noqa: E402
 
 URL = "https://www2.census.gov/programs-surveys/popest/datasets/2020-2023/cities/totals/sub-est2023.csv"
 PR_URL = "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_counties_national.zip"
+PLACE_GAZ = "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_place_national.zip"
+
+
+def gazetteer(url):
+    """GEOID -> (USPS, NAME, lat, lon) from a Census gazetteer zip (tab separated, header row)."""
+    import zipfile
+    z = zipfile.ZipFile(io.BytesIO(get(url)))
+    lines = z.read(z.namelist()[0]).decode("latin-1").splitlines()
+    head = [h.strip() for h in lines[0].split("\t")]
+    ix = {h: i for i, h in enumerate(head)}
+    out = {}
+    for line in lines[1:]:
+        f = [x.strip() for x in line.split("\t")]
+        try:
+            out[f[ix["GEOID"]]] = (f[ix["USPS"]], f[ix["NAME"]], round(float(f[ix["INTPTLAT"]]), 3), round(float(f[ix["INTPTLONG"]]), 3))
+        except (KeyError, IndexError, ValueError):
+            continue
+    return out
 MIN_POP = 2500
 SUFFIX = re.compile(r"\s+(city and borough|consolidated government|metropolitan government|metro government|unified government|"
                     r"city|town|village|borough|township|municipality|urban county|charter township|plantation|CDP)$", re.I)
@@ -46,14 +64,19 @@ def main():
                 fips = r["STATE"] + r["COUNTY"]
                 county_name[fips] = r["NAME"]
                 counties.setdefault(st, []).append([r["NAME"], fips, int(r["POPESTIMATE2023"] or 0)])
-    # Puerto Rico municipios are not in the city file; take them from the gazetteer.
-    import zipfile
-    z = zipfile.ZipFile(io.BytesIO(get(PR_URL)))
-    for line in z.read(z.namelist()[0]).decode("latin-1").splitlines()[1:]:
-        f = line.split("\t")
-        if f[0] == "PR":
-            counties.setdefault("PR", []).append([f[3].strip(), f[1].strip(), 0])
-            county_name[f[1].strip()] = f[3].strip()
+    # Puerto Rico municipios are not in the city file; take them from the gazetteer. The gazetteer also gives
+    # each county's center point, used for the local weather forecast.
+    cgaz = gazetteer(PR_URL)
+    for fips, (usps, name, lat, lon) in cgaz.items():
+        if usps == "PR":
+            counties.setdefault("PR", []).append([name, fips, 0])
+            county_name[fips] = name
+    for rows_ in counties.values():
+        for row in rows_:
+            g = cgaz.get(row[1])
+            if g:
+                row += [g[2], g[3]]
+    pgaz = gazetteer(PLACE_GAZ)
     place_pop, parts = {}, {}
     for r in rows:
         key = r["STATE"] + r["PLACE"]
@@ -79,16 +102,19 @@ def main():
         for nm in names:
             old = cities.setdefault(st, {}).get(nm)
             if not old or old["pop"] < pop:  # two places with the same short name: keep the bigger
-                cities[st][nm] = {"counties": cs, "pop": pop}
+                g = pgaz.get(key)
+                cities[st][nm] = {"counties": cs, "pop": pop, "ll": [g[2], g[3]] if g else None}
     for st in counties:
         counties[st].sort()
     out = {"source": "US Census Bureau, Vintage 2023 population estimates and 2023 Gazetteer",
-           "counties": counties, "cities": {st: {c: [v["counties"], v["pop"]] for c, v in sorted(d.items())} for st, d in cities.items()}}
+           "counties": counties, "cities": {st: {c: [v["counties"], v["pop"]] + (v["ll"] or []) for c, v in sorted(d.items())} for st, d in cities.items()}}
     path = ROOT / "data" / "us_local.json"
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     print(f"{sum(len(v) for v in counties.values())} counties, {sum(len(v) for v in cities.values())} cities; "
           f"{path.stat().st_size // 1024} KB")
     print("Checks:", {k: out["cities"].get(st, {}).get(k, [None])[0] for st, k in (("OK", "Oklahoma City"), ("MO", "Kansas City"), ("UT", "Salt Lake City"), ("TN", "Nashville"), ("KY", "Louisville"), ("KY", "Lexington"), ("GA", "Augusta"), ("IN", "Indianapolis"), ("NJ", "Jersey City"))})
+    print("Coords:", sum(len(r) == 5 for v in counties.values() for r in v), "counties,",
+          sum(len(v) == 4 for d in out["cities"].values() for v in d.values()), "cities")
     print("TX sample:", list(out["cities"]["TX"].items())[:3], "| Houston:", out["cities"]["TX"].get("Houston"))
 
 
