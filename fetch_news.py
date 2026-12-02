@@ -509,9 +509,18 @@ def main():
                 i["states"] = [st for st in i["states"] if st.lower() in text]
             if i["kind"] == "Major event":
                 i["impact"] = events_major.IMPACT.get(i.get("topic", ""), "")
-                text = (i["title"] + " " + i["summary"]).lower()
-                i["states"] = [st for st in i["states"] if st.lower() in text]
-                i["counties"], i["cities"] = places.find_local(i["title"] + " " + i["summary"], i["states"])
+                # Local event news names the city more often than the state: keep a state when it is named, written
+                # as a postal code after a place ("Lynchburg, VA"), or when a county or a city find_local trusts is named.
+                raw = i["title"] + " " + i["summary"]
+                text = raw.lower()
+                keep = []
+                for st in i["states"]:
+                    code = places.CODE.get(st, "")
+                    lc, lci = places.find_local(raw, [st])
+                    if st.lower() in text or (code and re.search(r",\s*" + code + r"\b", raw)) or lc or lci:
+                        keep.append(st)
+                i["states"] = keep
+                i["counties"], i["cities"] = places.find_local(raw, keep)
             if i["kind"] == "Social risk":
                 i["impact"] = HEALTH_IMPACT.get(i.get("topic", ""), "")
                 i["health_link"] = health_link(i["title"] + " " + i["summary"]) or i.get("topic") in ("Pollution and environment", "Disasters")

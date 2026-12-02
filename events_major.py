@@ -8,7 +8,7 @@ import re
 
 EVENT_TOPICS = [
     ("Crowd incidents", re.compile(r"\b(stampede|crowd (?:crush|surge)|crush of (?:people|fans)|trampl\w+)\b", re.I)),
-    ("Marathons and races", re.compile(r"\b(marathon|half[- ]marathon|road race|turkey trot|triathlon|ironman|fun run|5k|10k|grand prix|bike race|cycling race)\b", re.I)),
+    ("Marathons and races", re.compile(r"\b(marathon|half[- ]marathon|running festival|road race|turkey trot|triathlon|ironman|fun run|5k|10k|grand prix|bike race|cycling race)\b", re.I)),
     ("Parades and holidays", re.compile(r"\b(parades?|fireworks|new year'?s eve|ball drop|tree lighting|christmas market|holiday (?:crowds|market|lights)|"
                                         r"mardi gras|carnival|st\.? patrick'?s|fourth of july|july 4th?|thanksgiving day)\b", re.I)),
     ("Concerts and festivals", re.compile(r"\b(concerts?|music festival|festival|fest|tour stop|halftime show|sold[- ]out show|stadium show)\b", re.I)),
@@ -19,13 +19,18 @@ EVENT_TOPICS = [
                                       r"un general assembly|national special security event)\b", re.I)),
 ]
 DISRUPT_RE = re.compile(r"\b(road closures?|street closures?|closures?|closed roads?|roads? (?:will be |are )?closed|streets? (?:will be |are )?closed|"
-                        r"traffic|detours?|gridlock|crowds?|expected to draw|attendees|spectators|security (?:zone|perimeter|plan|measures)|"
+                        r"traffic|detours?|gridlock|(?:large|huge|heavy|big|record|massive) crowds|crowds? (?:are |is )?expected|crowd control|expected to draw|attendees|spectators|security (?:zone|perimeter|plan|measures)|"
                         r"no[- ]fly zone|parking (?:restrictions|bans?)|transit (?:changes|delays)|road restrictions|evacuat\w+|"
                         r"hospitali[sz]ed|injur\w+|heat (?:illness|stroke|exhaustion)|medical tents?|ems|ambulances?)\b", re.I)
 NOT_EVENT_RE = re.compile(r"\b(score[sd]?|beats?|defeats?|wins?|won|loses|lost to|recap|highlights|odds|betting|fantasy|lineup announced|"
                           r"tickets? (?:on sale|go on sale)|presale|review|stock|shares|market rally|rall(?:y|ies|ied) (?:to|past|from) |"
                           r"draft|injury report|trade|signs|contract|coach|anniversary|film festival lineup|years ago|obituary|"
-                          r"poll|polls|stream|how to watch|tv channel|livestream|ranking|rankings|predictions?|mock|recipes?)\b", re.I)
+                          r"poll|polls|stream|how to watch|tv channel|livestream|ranking|rankings|predictions?|mock|recipes?|"
+                          r"critici[sz]\w*|petition|urges?|scrap|proposed|proposes|controversy|lineup|reveals|speaks out|says|complain\w*|"
+                          r"draws? (?:\w+ )?crowds|delights? crowds|crowds (?:turn out|gather\w*|flock\w*)|page \d+)\b", re.I)
+# "Stampede" is also a name (Calgary Stampede, Stampede Gap) and old stampedes return in court news.
+NOT_INCIDENT_RE = re.compile(r"\b(gap|association|project|claims|copper|mining|tickets?|case|probe|chargesheet|court|hc|inquiry|family|families|"
+                             r"appeals?|blames?|fires back|compensation|years? after|rodeo|calgary stampede|stampede (?:park|grounds|days|rodeo))\b", re.I)
 HIGH_RE = re.compile(r"\b(stampede|crush|trampl\w+|killed|dead|deaths?|hospitali[sz]ed|injur\w+|shooting|evacuat\w+|heat stroke|collapsed)\b", re.I)
 
 IMPACT = {
@@ -45,6 +50,8 @@ def event_news(text):
         return "", "", ""
     for name, rx in EVENT_TOPICS:
         if rx.search(text):
+            if name == "Crowd incidents" and (NOT_INCIDENT_RE.search(text) or not HIGH_RE.search(text.replace("stampede", ""))):
+                continue
             if name != "Crowd incidents" and not DISRUPT_RE.search(text):
                 continue
             high = bool(HIGH_RE.search(text)) or name == "Crowd incidents"
