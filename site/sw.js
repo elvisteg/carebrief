@@ -1,6 +1,6 @@
 // Sanivius offline support. Pages and data: network first, falling back to the last copy saved here when offline.
 // Icons and other files: saved copy first. Other websites (fonts, story images) are not stored.
-var CACHE = 'sanivius-v1';
+var CACHE = 'sanivius-v2';
 var SHELL = ['./', 'index.html', 'about.html', 'methodology.html', 'privacy.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
