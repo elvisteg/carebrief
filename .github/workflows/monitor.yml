@@ -1,0 +1,29 @@
+name: Site health check
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/check_live.py problems.txt
+      - name: Open or update an issue when something is wrong; close it when all is well
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -s problems.txt ]; then
+            python scripts/report_problem.py "Site health problem" "$(cat problems.txt)
+
+          Checked by ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          else
+            python scripts/report_problem.py --resolve "Site is healthy again."
+          fi

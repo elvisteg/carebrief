@@ -186,6 +186,44 @@ def fetch_feed(url):
         return exc.code, exc.headers.get("Content-Type", "") if exc.headers else "", b""
 
 
+FEED_BUDGET = 8 * 60   # seconds for downloading all feeds; later feeds are skipped (and keep their last stories)
+
+
+def prefetch(feeds, budget=FEED_BUDGET):
+    """Download every feed in parallel. Google News is fetched by two workers in turn with the feed's pause,
+    because it throttles bursts; agency and other feeds use ten workers. Returns {index: result or exception}."""
+    from concurrent.futures import ThreadPoolExecutor
+    start = time.time()
+    results = {}
+
+    def one(ix):
+        feed = feeds[ix]
+        if time.time() - start > budget:
+            results[ix] = TimeoutError("skipped: time budget for feeds used up")
+            return
+        if feed.get("pause"):
+            time.sleep(feed["pause"])
+        try:
+            results[ix] = fetch_feed(feed["url"])
+        except Exception as exc:  # noqa: BLE001
+            results[ix] = exc
+
+    def run_lane(ixs):
+        for ix in ixs:
+            one(ix)
+
+    google = [ix for ix, f in enumerate(feeds) if "news.google.com" in f["url"]]
+    other = [ix for ix, f in enumerate(feeds) if "news.google.com" not in f["url"]]
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        lanes = [ex.submit(run_lane, google[0::2]), ex.submit(run_lane, google[1::2])]
+        list(ex.map(one, other))
+        for lane in lanes:
+            lane.result()
+    print(f"Downloaded {len(feeds)} feeds in {time.time() - start:.0f}s "
+          f"({sum(1 for r in results.values() if isinstance(r, Exception))} errors or skipped)")
+    return results
+
+
 def classify(title, default):
     for name, rx in RULES:
         if rx.search(title):
@@ -315,13 +353,16 @@ def main():
     seen_urls, seen_titles = set(), set()
     first_seen = {canonical(i["url"]): i["published"] for i in previous}
 
-    for feed in feeds:
+    run_start = time.time()
+    downloaded = prefetch(feeds)
+    for fx, feed in enumerate(feeds):
         count, ok, problem, total_entries, newest = 0, True, "", 0, None
         cutoff = now - timedelta(days=feed.get("max_age_days", MAX_AGE_DAYS))
-        if feed.get("pause"):
-            time.sleep(feed["pause"])
         try:
-            status, ctype, body = fetch_feed(feed["url"])
+            got = downloaded.get(fx) or TimeoutError("not downloaded")
+            if isinstance(got, Exception):
+                raise got
+            status, ctype, body = got
             if status != 200:
                 raise ValueError(f"HTTP {status}")
             parsed = feedparser.parse(body)
@@ -697,12 +738,14 @@ def main():
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(
-        {"generated_at": now.isoformat(), "sources": sources, "items": items, "events": events,
+        {"generated_at": now.isoformat(), "health": {"feeds": len(sources), "failed": sum(1 for x in sources if not x["ok"]),
+                                                     "seconds": round(time.time() - run_start)}, "sources": sources, "items": items, "events": events,
          "guidance": guidance, "state_health": state_health if guidance else {}, "guidance_updated": guidance_doc.get("updated", ""),
          "wastewater": {k: ww.get(k) for k in ("week_end", "fetched_at", "states", "national") if ww.get(k)},
          "clinical": {k: v for k, v in (ww.get("clinical") or {}).items() if k not in ("counties", "county_week")}},
         ensure_ascii=False, indent=1))
     print(f"Wrote {len(items)} items to {out}")
+    print(f"HEALTH feeds={len(sources)} failed={sum(1 for x in sources if not x['ok'])} seconds={round(time.time() - run_start)}")
     try:
         print(f"State pages: {pages.write_state_pages(out.parent)} written, plus sitemap.xml")
         n_local = places.write_local_files(out.parent, ww, ww.get("clinical"), facilities)
