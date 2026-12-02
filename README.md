@@ -142,3 +142,7 @@ Alerts include a "Social risk" type, framed as social and environmental determin
 ## Install as an app
 
 Sanivius is a progressive web app: `site/manifest.webmanifest`, icons in `site/icons/` (drawn by `scripts/make_icons.py`), and `site/sw.js`, a service worker that keeps the last pages and data for offline use (network first for pages and JSON, saved copy first for icons). An "Install app" button sits in the header on every visit (hidden once installed): it opens the browser's install prompt where supported, or step-by-step instructions for iPhone, Android, Safari and other browsers. Phone visitors also see a one-time "Install Sanivius" hint (Android install prompt, or iPhone "Share → Add to Home Screen" steps); the About page has instructions. Bump `CACHE` in `sw.js` to force all devices to refresh their saved copies.
+
+## Provider and facility safety
+
+`providers.py` adds a "Provider safety" alert type. Official data: CMS nursing home penalties (`g6vv-u9sr`) and immediate-jeopardy health citations (`r5ix-sfxw`, scope/severity J/K/L) from data.cms.gov for the last 6 months; fines of $50,000+ and IJ citations from the last 4 months become alerts, and every flagged nursing home is written into `site/local/XX.json` under its county. News: five Google News searches classified by `provider_news()` into topics (discipline and licenses, malpractice, facility violations, patient data breaches, unsafe or unlicensed practice) and a status (Official action, Allegation, Reported incident). US only.

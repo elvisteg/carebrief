@@ -30,7 +30,7 @@ PROVIDER_TOPICS = [
                                            r"restricted|suspension|revocation)|(?:suspends?|revokes?|revoked|suspended) .{0,40}licen[cs]e|disciplin\w+|"
                                            r"probation|reprimand\w*|lost (?:his|her|their) licen[cs]e)\b", re.I)),
     ("Malpractice", re.compile(r"\b(malpractice|wrongful death|medical negligence|negligen\w+|botched|surgical error|misdiagnos\w+|birth injur\w+|"
-                               r"verdict|jury award\w*)\b", re.I)),
+                               r"verdict|jury award\w*|unnecessary (?:surger\w+|procedures?|treatments?))\b", re.I)),
     ("Facility violations", re.compile(r"\b(cited|citations?|violations?|deficienc\w+|immediate jeopardy|fined|penalt\w+|inspection|health code|"
                                        r"shut down|closed by|loses? (?:accreditation|certification|medicare)|accreditation|unsanitary|"
                                        r"infection control|abuse|neglect)\b", re.I)),
@@ -42,11 +42,13 @@ PROVIDER_WORDS = re.compile(r"\b(doctors?|physicians?|surgeons?|nurses?|dentists
                             r"surgery center|urgent care|health system|healthcare|health care|dialysis|hospice|home health|psychiatr\w+|"
                             r"behavioral health|rehab\w*|medical board|board of (?:medicine|nursing))\b", re.I)
 OFFICIAL_RE = re.compile(r"\b(suspend\w*|revok\w+|revocation|surrender\w*|reprimand\w*|probation|fined|fines?|penalt\w+|cited|citations?|"
-                         r"verdict|jury award\w*|awarded|convicted|sentenced|pleaded guilty|settle\w*|ordered|shut down|closed by|"
+                         r"verdict|jury award\w*|awarded|convicted|sentenc\w+|jailed|pleaded guilty|settle\w*|ordered|shut down|closed by|"
                          r"loses? (?:accreditation|certification|licen[cs]e)|disciplined|immediate jeopardy|terminat\w+ from medicare)\b", re.I)
 ALLEGATION_RE = re.compile(r"\b(sue[sd]?|suing|lawsuits?|alleg\w+|accus\w+|complaints?|investigat\w+|probe|claims?|charged|arrested|indicted)\b", re.I)
 NOT_PROVIDER_RE = re.compile(r"\b(anniversary|(?:years|months) (?:since|after|ago)|opinion|op-ed|podcast|stocks?|shares|earnings|"
-                             r"video games?|movie|tv show|season|episode|grey's anatomy|the pitt|tips|how to)\b", re.I)
+                             r"video games?|movie|tv show|season|episode|grey's anatomy|the pitt|tips|how to|rs\.?|lakh|crore|taka|tk\d*|"
+                             r"india|indian|pakistan|bangladesh|nigeria|kenya|philippines|uk|nhs|ukraine|telangana|odisha|gujarat|surat|guwahati|"
+                             r"chattogram|dhaka|mumbai|delhi|bollywood)\b|₹", re.I)
 
 
 def provider_news(text):

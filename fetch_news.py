@@ -489,6 +489,8 @@ def main():
             if i["states"]:
                 i["counties"], i["cities"] = places.find_local(i["title"] + " " + i["summary"], i["states"])
             if i["kind"] == "Provider safety":
+                if i.get("countries") and "United States" not in i["countries"]:
+                    i["drop"] = True  # US-only category
                 text = (i["title"] + " " + i["summary"]).lower()
                 i["states"] = [st for st in i["states"] if st.lower() in text]
                 i["counties"], i["cities"] = places.find_local(i["title"] + " " + i["summary"], i["states"])
@@ -617,6 +619,7 @@ def main():
         print(f"  EVENT {e['level']:<12} {e['trend']:<8} {e['disease']:<20} {e['country'] or '(no country)':<30} {e['sources']}src {e['reports']}rep {figs}" + (f" [{', '.join(e['states'])}]" if e.get("states") else ""))
         print(f"        e.g. {e['items'][0]['source']}: {e['items'][0]['title'][:90]}")
     used = {it["url"] for e in events for it in e["items"]}
+    items = [i for i in items if not i.pop("drop", False)]
     items = [i for i in items if not i.get("social") or i["url"] in used]  # lone personal posts never show
     alerts = [i for i in items if i["category"] == "Alerts"][:60]
     others = [i for i in items if i["category"] != "Alerts"][:MAX_TOTAL]
