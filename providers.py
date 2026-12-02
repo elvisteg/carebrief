@@ -49,7 +49,7 @@ NOT_PROVIDER_RE = re.compile(r"\b(anniversary|(?:years|months) (?:since|after|ag
                              r"video games?|movie|tv show|season|episode|grey's anatomy|the pitt|tips|how to|rs\.?|lakh|crore|taka|tk\d*|"
                              r"india|indian|pakistan|bangladesh|nigeria|kenya|philippines|uk|nhs|ukraine|telangana|odisha|gujarat|surat|guwahati|"
                              r"chattogram|dhaka|mumbai|delhi|bollywood|hong kong|lawsuit investigation|class action investigation|"
-                             r"data breach settlement|claim (?:now|today|form)|eligible for)\b|₹|settlement: \$", re.I)
+                             r"data breach settlement|(?:injury|malpractice|negligence) (?:lawyers?|attorneys?)|law firm|shields? (?:physicians|doctors|hospitals)|tort reform|claim (?:now|today|form)|eligible for)\b|₹|settlement: \$", re.I)
 
 
 def provider_news(text):

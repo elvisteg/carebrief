@@ -753,6 +753,8 @@ class ProviderSafety(unittest.TestCase):
             "Gibson Area Hospital Data Breach Lawsuit Investigation": ("", ""),
             "Doctors Imaging Group Data Breach Settlement: $2,500": ("", ""),
             "Hong Kong Adventist Hospital reports data breach": ("", ""),
+            "Bakersfield Memorial Hospital Birth Injury Lawyer | Bakersfield, CA": ("", ""),
+            "Utah Shields Physicians From Malpractice Suits": ("", ""),
         }
         for text, want in cases.items():
             self.assertEqual(providers.provider_news(text), want, text)
