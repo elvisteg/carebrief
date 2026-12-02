@@ -27,7 +27,7 @@ NOT_EVENT_RE = re.compile(r"\b(score[sd]?|beats?|defeats?|wins?|won|loses|lost t
                           r"draft|injury report|trade|signs|contract|coach|anniversary|film festival lineup|years ago|obituary|"
                           r"poll|polls|stream|how to watch|tv channel|livestream|ranking|rankings|predictions?|mock|recipes?|"
                           r"critici[sz]\w*|petition|urges?|scrap|proposed|proposes|controversy|lineup|reveals|speaks out|says|complain\w*|"
-                          r"raises|fundrais\w*|charity|headliners?|announced as|among a|"
+                          r"raises|fundrais\w*|charity|headliners?|announced as|among|"
                           r"draws? (?:\w+ )?crowds|delights? crowds|crowds (?:turn out|gather\w*|flock\w*)|page \d+)\b", re.I)
 # "Stampede" is also a name (Calgary Stampede, Stampede Gap) and old stampedes return in court news.
 NOT_INCIDENT_RE = re.compile(r"\b(gap|association|project|claims|copper|mining|tickets?|case|probe|chargesheet|court|hc|inquiry|family|families|"
