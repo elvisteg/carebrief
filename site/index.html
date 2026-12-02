@@ -166,7 +166,10 @@ body{zoom:var(--zoom,1)}
 .areabox h3{margin:0 0 6px;font:600 17px Inter,system-ui,sans-serif}.areapick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
 .areapick input{flex:1 1 220px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:var(--card);color:var(--ink)}
 .areabox h4{margin:12px 0 4px;font:600 14px Inter,system-ui,sans-serif}.areabox ul{margin:0;padding-left:18px}.areabox li{font-size:14px;margin:3px 0}
-@media (max-width:640px){.areabox{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0;background:transparent}}
+.fc{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;margin:4px 0 0}.fcd{border:1px solid var(--line);border-radius:6px;padding:6px;font-size:13px;line-height:1.3}
+.fcd b{display:block;font:600 13px Inter,system-ui,sans-serif}.fcd .t{font-size:15px;font-weight:600}.fcd .t span{color:var(--muted);font-weight:400}.fcd .s{color:var(--muted);font-size:12px}
+.fcd.hot{border-color:#C2410C}.fcd.cold{border-color:#2563EB}.fcw{margin:6px 0 0;padding-left:18px}.fcw li{font-size:14px}
+@media (max-width:640px){.fc{grid-template-columns:repeat(4,1fr)}.areabox{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0;background:transparent}}
 .abadge.st-Confirmed{background:#DCEFE3;color:#1f5b3a}.abadge.st-Possible{background:#F5EBD3;color:#7a5410}.abadge.st-Unconfirmed{background:#ECEAE4;color:#4a4a44}
 .abadge.rk-High{background:#B4421A;color:#fff}.abadge.rk-Low{background:#E6F0F7;color:#1d4f73}
 [data-theme=dark] .abadge.st-Confirmed{background:#1f3b2b;color:#bfe5cc}[data-theme=dark] .abadge.st-Possible{background:#43361b;color:#f2d79b}[data-theme=dark] .abadge.rk-Low{background:#1e3443;color:#c4def0}
@@ -909,7 +912,7 @@ footer{background:transparent}
       mapDiseases(us).map(function (k) { return '<option value="' + esc(k) + '"' + (k === state.mapDisease ? ' selected' : '') + '>' + esc(dname(k)) + '</option>'; }).join('') + '</select>' : '') +
       '</div><div class="tiles">' + tiles + '</div><div class="maplegend">' + legend + (layer === 'threats' && state.mapDisease && WW_DET.indexOf(state.mapDisease) >= 0 ? '<span>W = found in wastewater only</span>' : '') + '<span>Tap a state for details.</span></div>' + mapCard(us) + '</div>';
   }
-  state.localData = {};
+  state.localData = {}; state.fc = {};
   function loadArea() { var a = load('sanivius.area'); return a && typeof a === 'object' ? a : null; }
   state.area = loadArea();
   function hashArea() { var m = /area=([a-z0-9-]+)/.exec(location.hash || ''); return m ? m[1] : ''; }
@@ -936,6 +939,64 @@ footer{background:transparent}
       return withinDays(i.published, 21) && ((i.counties || []).concat(i.cities || [])).some(function (k) { return keys[k]; });
     });
   }
+  // Local forecast from the National Weather Service, fetched by the browser for the chosen county or city.
+  var FC_TTL = 30 * 60 * 1000;
+  function fcKey(ll) { return ll[0].toFixed(2) + ',' + ll[1].toFixed(2); }
+  function loadForecast(ll) {
+    var k = fcKey(ll), cache = state.fc[k];
+    if (cache && (cache === 'loading' || cache.at > Date.now() - FC_TTL || cache.err > Date.now() - 5 * 60 * 1000)) return;
+    state.fc[k] = 'loading';
+    var hdr = { headers: { Accept: 'application/geo+json' } };
+    fetch('https://api.weather.gov/points/' + k, hdr).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (p) { return fetch(p.properties.forecast, hdr); })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (f) { state.fc[k] = { at: Date.now(), periods: f.properties.periods || [] }; renderStrip(); })
+      .catch(function () { state.fc[k] = { err: Date.now() }; renderStrip(); });
+  }
+  function fcDays(periods) {
+    var days = [];
+    periods.forEach(function (p) {
+      var d = p.startTime.slice(0, 10), last = days[days.length - 1];
+      if (!last || last.date !== d) { last = { date: d, name: p.isDaytime ? p.name : 'Tonight', text: [] }; days.push(last); }
+      if (p.isDaytime) { last.hi = p.temperature; last.short = p.shortForecast; } else { last.lo = p.temperature; if (!last.short) last.short = p.shortForecast; }
+      if (p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value != null) last.pop = Math.max(last.pop || 0, p.probabilityOfPrecipitation.value);
+      last.text.push(p.shortForecast + ' ' + (p.detailedForecast || ''));
+    });
+    return days.slice(0, 7);
+  }
+  // Health notes for the week, from the forecast numbers and wording. Plain thresholds, in Fahrenheit.
+  function fcWarnings(days) {
+    var w = [], when = function (f) { return days.filter(f).map(function (d) { return d.name.replace(/ Night$/, ''); }).slice(0, 3).join(', '); };
+    var all = function (re) { return function (d) { return re.test(d.text.join(' ')); }; };
+    var x;
+    if ((x = when(function (d) { return d.hi >= 100; }))) w.push(['hot', 'Dangerous heat (' + x + '): heat stroke risk. Stay in air conditioning in the afternoon, drink water, and check on older neighbors.']);
+    else if ((x = when(function (d) { return d.hi >= 90; }))) w.push(['hot', 'Heat (' + x + '): drink water, limit hard outdoor work midday, and never leave anyone in a parked car.']);
+    if ((x = when(function (d) { return d.lo != null && d.lo <= 0; })) || (x = when(all(/wind chill values? (?:as low as|between) -/i)))) w.push(['cold', 'Dangerous cold (' + x + '): frostbite in under 30 minutes. Cover skin, and check on older neighbors and people outdoors.']);
+    else if ((x = when(function (d) { return d.lo != null && d.lo <= 20; }))) w.push(['cold', 'Hard freeze (' + x + '): dress in layers and keep space heaters away from bedding. Never run a generator or grill indoors (carbon monoxide).']);
+    if ((x = when(all(/snow|sleet|freezing rain|ice/i)))) w.push(['cold', 'Snow or ice (' + x + '): falls and crashes rise. Shovel slowly; heavy shoveling strains the heart.']);
+    if ((x = when(all(/thunderstorm|t-storm/i)))) w.push(['', 'Thunderstorms (' + x + '): go indoors when you hear thunder. People with asthma may react to storm pollen.']);
+    if ((x = when(all(/smoke|haze/i)))) w.push(['', 'Smoke or haze (' + x + '): limit time outdoors if you have asthma, heart or lung disease.']);
+    return w;
+  }
+  function fcLabel(n) {
+    if (/^(Today|This Afternoon|This Morning)$/.test(n)) return 'Today';
+    if (/^(Tonight|Overnight)$/.test(n)) return 'Tonight';
+    return n.replace(/ Night$/, '').slice(0, 3);
+  }
+  function forecastHtml(ll) {
+    var c = state.fc[fcKey(ll)];
+    if (!c || c === 'loading') { loadForecast(ll); return '<p class="meta" style="margin:0">Loading the forecast…</p>'; }
+    if (!c.periods) return '<p class="meta" style="margin:0">The forecast is not available right now. <a href="https://forecast.weather.gov/MapClick.php?lat=' + ll[0] + '&lon=' + ll[1] + '" target="_blank" rel="noopener">Open weather.gov</a></p>';
+    loadForecast(ll);
+    var days = fcDays(c.periods), warn = fcWarnings(days);
+    return (warn.length ? '<ul class="fcw">' + warn.map(function (x) { return '<li>' + esc(x[1]) + '</li>'; }).join('') + '</ul>' : '') +
+      '<div class="fc">' + days.map(function (d) {
+        var cls = d.hi >= 90 ? ' hot' : d.lo != null && d.lo <= 20 ? ' cold' : '';
+        return '<div class="fcd' + cls + '"><b>' + esc(fcLabel(d.name)) + '</b>' +
+          '<div class="t">' + (d.hi != null ? d.hi + '°' : '') + (d.lo != null ? ' <span>' + d.lo + '°</span>' : '') + '</div>' +
+          '<div class="s">' + esc(d.short || '') + (d.pop ? ' · ' + d.pop + '%' : '') + '</div></div>';
+      }).join('') + '</div><p class="meta" style="margin:4px 0 0">National Weather Service forecast, °F. <a href="https://forecast.weather.gov/MapClick.php?lat=' + ll[0] + '&lon=' + ll[1] + '" target="_blank" rel="noopener">Hourly and details</a></p>';
+  }
   function areaBox() {
     var st = state.usState; if (!st) return '';
     var d = state.localData[POSTAL[st]];
@@ -961,6 +1022,8 @@ footer{background:transparent}
       return '<li><b>' + esc(i.title.split(' in ')[0]) + '</b> <span class="abadge st-' + esc(i.status) + '">' + esc(i.status) + '</span> <span class="abadge rk-' + esc(i.risk) + '">' + esc(i.risk) + ' risk</span>' +
         (i.impact ? '<div class="meta" style="margin:2px 0 0">' + esc(i.impact) + '</div>' : '') + '</li>';
     }).join('') + '</ul><p class="meta" style="margin:2px 0 0"><a href="https://www.weather.gov/alerts" target="_blank" rel="noopener">National Weather Service alerts</a></p>' : '<p class="meta" style="margin:0">No active National Weather Service alerts.</p>');
+    var ll = (a.type === 'city' && d.city_ll && d.city_ll[a.name]) || ((d.counties[cs[0]] || {}).ll);
+    if (ll) body += '<h4>7-day forecast</h4>' + forecastHtml(ll);
     var c0 = d.counties[cs[0]] || {};
     if (c0.er) {
       body += '<h4>ER visits</h4><ul>' + CL_ORDER.filter(function (k) { return c0.er[k]; }).map(function (k) {
