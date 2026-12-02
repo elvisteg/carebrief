@@ -40,25 +40,23 @@ def head(url, n=600):
     except Exception as e:
         print("   ERR", e)
 import urllib.request, collections
-def raw(url, accept="application/geo+json"):
-    req = urllib.request.Request(url, headers={"User-Agent": "Sanivius/1.0 (+https://sanivius.com; contact via site)", "Accept": accept})
+def raw(url, accept="*/*"):
+    req = urllib.request.Request(url, headers={"User-Agent": "Sanivius/1.0 (+https://sanivius.com)", "Accept": accept})
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.status, r.read()
-try:
-    st, body = raw("https://api.weather.gov/alerts/active?status=actual")
-    j = json.loads(body); feats = j["features"]
-    print("## NWS active", st, len(body)//1024, "KB", len(feats), "alerts")
-    c = collections.Counter(f["properties"]["event"] for f in feats); print("   events:", c.most_common(40))
-    c2 = collections.Counter((f["properties"]["severity"], f["properties"]["certainty"], f["properties"]["urgency"]) for f in feats); print("   sev/cert/urg:", c2.most_common(12))
-    p0 = feats[0]["properties"]; print("   keys:", list(p0.keys()))
-    print("   sample:", json.dumps({k: p0[k] for k in ("event","headline","areaDesc","severity","certainty","urgency","messageType","effective","expires","senderName")})[:700])
-    print("   geocode:", json.dumps(p0.get("geocode"))[:300])
-except Exception as e:
-    print("## NWS ERR", e)
-for u in ["https://inciweb.wildfire.gov/incidents/rss.xml",
-          "https://usdmdataservices.unl.edu/api/StateStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=TX&startdate=11/1/2026&enddate=12/1/2026&statisticsType=1",
-          "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=EQ;TC;FL;VO;DR;WF&alertlevel=Green;Orange;Red&fromdate=2026-11-20&todate=2026-12-01"]:
+for u in ["https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/warning-letters/rss.xml",
+          "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medwatch/rss.xml",
+          "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/g6vv-u9sr",
+          "https://data.cms.gov/provider-data/api/1/datastore/query/g6vv-u9sr/0?limit=2&sort=pnlty_date&sort-order=desc",
+          "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items?show-reference-ids=false",
+          "https://ocrportal.hhs.gov/ocr/breach/breach_report.jsf"]:
     try:
-        st, body = raw(u, "*/*"); print("## GET", u[:90], st, len(body)//1024, "KB"); print("   ", body[:700].decode("utf-8","replace").replace("\n"," "))
+        st, body = raw(u); print("## GET", u[:100], st, len(body)//1024, "KB")
+        txt = body.decode("utf-8", "replace")
+        if "metastore/schemas/dataset/items?" in u:
+            j = json.loads(body); hits = [(d.get("identifier"), d.get("title")) for d in j if any(w in (d.get("title") or "").lower() for w in ("penalt", "deficien", "inspection", "citation", "health deficiencies", "enforcement"))]
+            print("   datasets:", hits[:20])
+        else:
+            print("   ", txt[:900].replace("\n", " "))
     except Exception as e:
-        print("## ERR", u[:90], e)
+        print("## ERR", u[:100], e)
