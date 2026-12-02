@@ -23,6 +23,7 @@ from xml.sax.saxutils import escape
 
 import feedparser
 
+import events_major
 import hazards
 import providers
 import local as places
@@ -389,6 +390,13 @@ def main():
                     kept_social[feed["name"]] = kept_social.get(feed["name"], 0) + 1
                     if kept_social[feed["name"]] > feed.get("max_items", 12):
                         continue
+                elif feed.get("kind") == "Major event":
+                    topic, status, risk = events_major.event_news(title + " " + summary)
+                    if not topic:
+                        continue
+                    kept_social[feed["name"]] = kept_social.get(feed["name"], 0) + 1
+                    if kept_social[feed["name"]] > feed.get("max_items", 12):
+                        continue
                 elif feed.get("kind") == "Provider safety":
                     topic, status = providers.provider_news(title + " " + summary)
                     if not topic:
@@ -484,7 +492,7 @@ def main():
             i["kind"] = "Recall news"
         if (i["kind"] == "Natural hazard" and i.get("official")) or (i["kind"] == "Provider safety" and i.get("facility")):
             pass  # states and counties come from the agency
-        elif i["kind"] in ("Outbreak notice", "Early signal", "Social risk", "Natural hazard", "Provider safety"):
+        elif i["kind"] in ("Outbreak notice", "Early signal", "Social risk", "Natural hazard", "Provider safety", "Major event"):
             i["states"] = find_states(i["title"], i["summary"], bool(i.get("official")))
             if i["states"]:
                 i["counties"], i["cities"] = places.find_local(i["title"] + " " + i["summary"], i["states"])
@@ -499,6 +507,11 @@ def main():
                 i["impact"] = hazards.HEALTH_IMPACT.get(i.get("topic", ""), "")
                 text = (i["title"] + " " + i["summary"]).lower()
                 i["states"] = [st for st in i["states"] if st.lower() in text]
+            if i["kind"] == "Major event":
+                i["impact"] = events_major.IMPACT.get(i.get("topic", ""), "")
+                text = (i["title"] + " " + i["summary"]).lower()
+                i["states"] = [st for st in i["states"] if st.lower() in text]
+                i["counties"], i["cities"] = places.find_local(i["title"] + " " + i["summary"], i["states"])
             if i["kind"] == "Social risk":
                 i["impact"] = HEALTH_IMPACT.get(i.get("topic", ""), "")
                 i["health_link"] = health_link(i["title"] + " " + i["summary"]) or i.get("topic") in ("Pollution and environment", "Disasters")
@@ -569,6 +582,8 @@ def main():
             print(f"  HAZARD [{i['topic']} | {i.get('status')} | {i.get('risk')}] {', '.join(i.get('states') or i.get('countries') or [])[:40]} | {i['source'][:25]}: {i['title'][:90]}")
         if i.get("kind") == "Social risk":
             print(f"  SOCIAL [{i['topic']}] {', '.join(i.get('states') or i.get('countries') or [])[:40]} | {i['source']}: {i['title'][:100]}")
+        if i.get("kind") == "Major event":
+            print(f"  MAJOR [{i['topic']} | {i.get('status')} | {i.get('risk')}] {', '.join(i.get('states') or i.get('countries') or [])[:40]} | {i['source'][:25]}: {i['title'][:100]}")
         if i.get("kind") == "Scam and fraud":
             print(f"  SCAM [{i['topic']}] {i['source']}: {i['title'][:110]}")
     print(f"Recalls linked: {attach_recalls(events, items, now)} recalls matched to foodborne cards; "
@@ -622,7 +637,15 @@ def main():
     used = {it["url"] for e in events for it in e["items"]}
     items = [i for i in items if not i.pop("drop", False)]
     items = [i for i in items if not i.get("social") or i["url"] in used]  # lone personal posts never show
-    alerts = [i for i in items if i["category"] == "Alerts"][:60]
+    alerts, per_kind = [], {}
+    for i in items:  # newest first; cap each alert kind so one busy kind cannot push the others out
+        if i["category"] != "Alerts":
+            continue
+        k = i.get("kind") or ""
+        per_kind[k] = per_kind.get(k, 0) + 1
+        if per_kind[k] <= (150 if k == "Provider safety" else 60):
+            alerts.append(i)
+    print("Alerts kept per kind:", {k: min(v, 150 if k == "Provider safety" else 60) for k, v in per_kind.items()}, "of", per_kind)
     others = [i for i in items if i["category"] != "Alerts"][:MAX_TOTAL]
     items = sorted(alerts + others, key=lambda i: i["published"], reverse=True)
 

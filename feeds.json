@@ -1068,5 +1068,83 @@
     "scan": 40,
     "name": "News: unlicensed practice",
     "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28unlicensed+OR+%22posing+as+a+doctor%22+OR+%22posing+as+a+nurse%22+OR+%22fake+doctor%22+OR+%22med+spa%22%29+%28arrested+OR+charged+OR+%22shut+down%22%29+when%3A14d"
+  },
+  {
+    "category": "Alerts",
+    "kind": "Major event",
+    "fixed": true,
+    "max_age_days": 7,
+    "name": "News: marathons and races",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28marathon+OR+%22half+marathon%22+OR+%22turkey+trot%22+OR+%22road+race%22%29+%28%22road+closures%22+OR+%22street+closures%22+OR+traffic+OR+detours%29+when%3A3d",
+    "publisher": true,
+    "group": "Major events news",
+    "pause": 0.8,
+    "scan": 40,
+    "max_items": 15
+  },
+  {
+    "category": "Alerts",
+    "kind": "Major event",
+    "fixed": true,
+    "max_age_days": 7,
+    "name": "News: game day and stadium traffic",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28%22game+day%22+OR+stadium+OR+%22bowl+game%22+OR+playoff+OR+%22championship+parade%22%29+%28%22road+closures%22+OR+traffic+OR+crowds+OR+parking%29+when%3A3d",
+    "publisher": true,
+    "group": "Major events news",
+    "pause": 0.8,
+    "scan": 40,
+    "max_items": 15
+  },
+  {
+    "category": "Alerts",
+    "kind": "Major event",
+    "fixed": true,
+    "max_age_days": 7,
+    "name": "News: concerts and festivals",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28concert+OR+festival+OR+%22tour+stop%22%29+%28%22road+closures%22+OR+traffic+OR+crowds+OR+%22expected+to+draw%22%29+when%3A3d",
+    "publisher": true,
+    "group": "Major events news",
+    "pause": 0.8,
+    "scan": 40,
+    "max_items": 15
+  },
+  {
+    "category": "Alerts",
+    "kind": "Major event",
+    "fixed": true,
+    "max_age_days": 7,
+    "name": "News: parades and holiday crowds",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28parade+OR+fireworks+OR+%22tree+lighting%22+OR+%22new+year%27s+eve%22+OR+%22christmas+market%22%29+%28%22road+closures%22+OR+%22street+closures%22+OR+crowds%29+when%3A3d",
+    "publisher": true,
+    "group": "Major events news",
+    "pause": 0.8,
+    "scan": 40,
+    "max_items": 15
+  },
+  {
+    "category": "Alerts",
+    "kind": "Major event",
+    "fixed": true,
+    "max_age_days": 7,
+    "name": "News: rallies, visits and summits",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28rally+OR+march+OR+motorcade+OR+summit+OR+%22presidential+visit%22%29+%28%22road+closures%22+OR+%22street+closures%22+OR+%22security+zone%22%29+when%3A3d",
+    "publisher": true,
+    "group": "Major events news",
+    "pause": 0.8,
+    "scan": 40,
+    "max_items": 15
+  },
+  {
+    "category": "Alerts",
+    "kind": "Major event",
+    "fixed": true,
+    "max_age_days": 7,
+    "name": "News: crowd incidents worldwide",
+    "url": "https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q=%28stampede+OR+%22crowd+crush%22+OR+%22crowd+surge%22%29+when%3A3d",
+    "publisher": true,
+    "group": "Major events news",
+    "pause": 0.8,
+    "scan": 40,
+    "max_items": 15
   }
 ]

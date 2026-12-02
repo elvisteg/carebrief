@@ -777,5 +777,24 @@ class ProviderSafety(unittest.TestCase):
         self.assertEqual(len(fac), 2)
 
 
+
+
+class MajorEvents(unittest.TestCase):
+    def test_classify(self):
+        import events_major as m
+        cases = {
+            "Chicago Marathon road closures: what to know": ("Marathons and races", "Low"),
+            "Road closures for Saturday's Christmas parade in downtown Raleigh": ("Parades and holidays", "Low"),
+            "Stampede at temple kills 7": ("Crowd incidents", "High"),
+            "Presidential visit to Phoenix brings road closures Friday": ("Visits and summits", "Low"),
+            "Runner hospitalized after collapsing at Philadelphia Marathon": ("Marathons and races", "High"),
+            "Bulls beat Knicks in overtime": ("", ""),
+            "Stocks rally to record": ("", ""),
+            "Festival lineup announced": ("", ""),
+        }
+        for text, (topic, risk) in cases.items():
+            got = m.event_news(text)
+            self.assertEqual((got[0], got[2]), (topic, risk), text)
+
 if __name__ == "__main__":
     unittest.main()
