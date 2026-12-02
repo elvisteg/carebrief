@@ -825,5 +825,23 @@ class ProductRecalls(unittest.TestCase):
         self.assertEqual(pr.food_drug_topic("Company recalls insulin pumps"), "Drugs and medical devices")
         self.assertEqual(pr.food_drug_topic("Recall of ground beef over E. coli"), "Food")
 
+
+class PublicSafety(unittest.TestCase):
+    def test_classify(self):
+        import incidents as m
+        cases = {
+            "4 people shot in shooting at Atlanta mall": ("Mass shootings", "Reported", "High"),
+            "Active shooter at Texas school; students shelter in place": ("Mass shootings", "Ongoing", "High"),
+            "Man fatally shot in drive-by on South Side": ("Shootings and gun violence", "Reported", "Low"),
+            "Hospital on lockdown after bomb threat": ("Police and security operations", "Ongoing", "High"),
+            "National Guard troops deployed to Memphis streets": ("Police and security operations", "Reported", "Low"),
+            "Curry hits 10 threes, shooting 60%": ("", "", ""),
+            "Gunman sentenced for 2019 shooting": ("", "", ""),
+            "Flu shots available at pharmacies": ("", "", ""),
+            "Senate passes gun violence bill": ("", "", ""),
+        }
+        for text, want in cases.items():
+            self.assertEqual(m.incident_news(text), want, text)
+
 if __name__ == "__main__":
     unittest.main()

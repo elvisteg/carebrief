@@ -25,6 +25,7 @@ import feedparser
 
 import events_major
 import hazards
+import incidents
 import product_recalls
 import providers
 import local as places
@@ -391,6 +392,13 @@ def main():
                     kept_social[feed["name"]] = kept_social.get(feed["name"], 0) + 1
                     if kept_social[feed["name"]] > feed.get("max_items", 12):
                         continue
+                elif feed.get("kind") == "Public safety":
+                    topic, status, risk = incidents.incident_news(title + " " + summary)
+                    if not topic:
+                        continue
+                    kept_social[feed["name"]] = kept_social.get(feed["name"], 0) + 1
+                    if kept_social[feed["name"]] > feed.get("max_items", 12):
+                        continue
                 elif feed.get("kind") == "Major event":
                     topic, status, risk = events_major.event_news(title + " " + summary)
                     if not topic:
@@ -506,7 +514,7 @@ def main():
             i["topic"] = product_recalls.food_drug_topic(i["title"] + " " + i["summary"])
         if (i["kind"] == "Natural hazard" and i.get("official")) or (i["kind"] == "Provider safety" and i.get("facility")):
             pass  # states and counties come from the agency
-        elif i["kind"] in ("Outbreak notice", "Early signal", "Social risk", "Natural hazard", "Provider safety", "Major event"):
+        elif i["kind"] in ("Outbreak notice", "Early signal", "Social risk", "Natural hazard", "Provider safety", "Major event", "Public safety"):
             i["states"] = find_states(i["title"], i["summary"], bool(i.get("official")))
             if i["states"]:
                 i["counties"], i["cities"] = places.find_local(i["title"] + " " + i["summary"], i["states"])
@@ -521,8 +529,8 @@ def main():
                 i["impact"] = hazards.HEALTH_IMPACT.get(i.get("topic", ""), "")
                 text = (i["title"] + " " + i["summary"]).lower()
                 i["states"] = [st for st in i["states"] if st.lower() in text]
-            if i["kind"] == "Major event":
-                i["impact"] = events_major.IMPACT.get(i.get("topic", ""), "")
+            if i["kind"] in ("Major event", "Public safety"):
+                i["impact"] = (events_major.IMPACT if i["kind"] == "Major event" else incidents.IMPACT).get(i.get("topic", ""), "")
                 # Local event news names the city more often than the state: keep a state when it is named, written
                 # as a postal code after a place ("Lynchburg, VA"), or when a county or a city find_local trusts is named.
                 raw = i["title"] + " " + i["summary"]
@@ -605,6 +613,8 @@ def main():
             print(f"  HAZARD [{i['topic']} | {i.get('status')} | {i.get('risk')}] {', '.join(i.get('states') or i.get('countries') or [])[:40]} | {i['source'][:25]}: {i['title'][:90]}")
         if i.get("kind") == "Social risk":
             print(f"  SOCIAL [{i['topic']}] {', '.join(i.get('states') or i.get('countries') or [])[:40]} | {i['source']}: {i['title'][:100]}")
+        if i.get("kind") == "Public safety":
+            print(f"  SAFETY [{i['topic']} | {i.get('status')} | {i.get('risk')}] {', '.join(i.get('states') or i.get('countries') or [])[:40]} | {i['source'][:25]}: {i['title'][:100]}")
         if i.get("kind") == "Major event":
             print(f"  MAJOR [{i['topic']} | {i.get('status')} | {i.get('risk')}] {', '.join(i.get('states') or i.get('countries') or [])[:40]} | {i['source'][:25]}: {i['title'][:100]}")
         if i.get("kind") == "Scam and fraud":
