@@ -563,7 +563,7 @@ def main():
     for st_name, per in sorted((ww.get("clinical") or {}).get("states", {}).items()):
         print("CLST " + json.dumps({st_name: per}))
     for i in items:
-        if i.get("kind") == "Provider safety":
+        if i.get("kind") == "Provider safety" and not i.get("drop"):
             print(f"  PROVIDER [{i['topic']} | {i.get('status')}] {', '.join(i.get('states') or [])[:30]} | {i['source'][:25]}: {i['title'][:100]}")
         if i.get("kind") == "Natural hazard":
             print(f"  HAZARD [{i['topic']} | {i.get('status')} | {i.get('risk')}] {', '.join(i.get('states') or i.get('countries') or [])[:40]} | {i['source'][:25]}: {i['title'][:90]}")
