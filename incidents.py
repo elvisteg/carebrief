@@ -8,9 +8,10 @@ ambulances, roads close, and people cannot reach care.
 import re
 
 INCIDENT_TOPICS = [
-    ("Mass shootings", re.compile(r"\b(mass shootings?|active shooter|shooting spree|(?:\w+ )?(?:people|persons|victims) (?:shot|killed|wounded)|"
-                                  r"(?:three|four|five|six|seven|eight|nine|ten|\d{1,3}) (?:people |persons )?(?:shot|killed|dead|wounded|injured) in (?:a )?shooting|"
-                                  r"shooting (?:leaves|kills|injures|wounds) (?:three|four|five|six|seven|eight|nine|ten|\d{1,3}))\b", re.I)),
+    ("Mass shootings", re.compile(r"\b(mass shootings?|active shooter|shooting spree|shooting rampage|"
+                                  r"(?:multiple|several|three|four|five|six|seven|eight|nine|ten|dozen|dozens of|[3-9]|[1-9]\d) (?:\w+ )?(?:people|persons|victims|students|children|adults) "
+                                  r"(?:were )?(?:shot|killed|dead|wounded|injured)|"
+                                  r"shooting (?:leaves|kills|injures|wounds) (?:three|four|five|six|seven|eight|nine|ten|[3-9]|[1-9]\d))\b", re.I)),
     ("Attacks", re.compile(r"\b(terror(?:ist)? attack|bombing|explosive device|pipe bomb|stabbing spree|mass stabbing|vehicle ramming|car ramming|"
                            r"(?:car|truck|vehicle) (?:plows?|drove|rams?) into (?:a )?crowd|arson attack)\b", re.I)),
     ("Shootings and gun violence", re.compile(r"\b(shootings?|shot (?:dead|and killed|multiple times)|gunfire|gunman|gunmen|gun violence|shots fired|"
@@ -25,9 +26,13 @@ NOT_INCIDENT_RE = re.compile(r"\b(sentenc\w+|pleads?|pleaded|convicted|acquitted
                              r"photo ?shoot|shooting \d+(?:\.\d+)?%|threes|three-pointers?|free throws?|shooting (?:guard|percentage|star|stars|range|schedule|location|wraps|begins)|film shooting|"
                              r"basketball|nba|wnba|ncaa|3-point|three-point|hockey|soccer|golf|shot (?:clock|put|glass)|flu shots?|vaccine shots?|"
                              r"booster shots?|lockdown (?:defense|defence|corner|drills?)|drill|exercise|study|research|report finds|statistics|"
-                             r"bill|legislation|lawmakers|policy|ban on|gun laws?|hearing|lawsuit|sues|settlement|fundrais\w*|vigil)\b", re.I)
+                             r"bill|legislation|lawmakers|policy|ban on|gun laws?|hearing|lawsuit|sues|settlement|fundrais\w*|vigil|"
+                             r"plot|co-conspirator|charges? dropped|survivors?|no victims|no threat|threat(?:en\w*)? (?:of|to commit) (?:a )?mass|"
+                             r"condemns|reflects|honou?r\w*|a year on|warns|fears|history|19\d{2}|20[01]\d|202[0-4]|"
+                             r"war|airstrikes?|drones?|missiles?|boats?|embassy|ukraine|russia\w*|gaza|israel\w*|iran\w*|tehran|houthis?)\b", re.I)
 HIGH_RE = re.compile(r"\b(mass shooting|active shooter|shelter[- ]in[- ]place|lockdown|locked down|"
                      r"evacuat\w+|terror|bomb\w*|multiple (?:people|victims)|(?:three|four|five|six|seven|eight|nine|ten|\d{2}) (?:people )?(?:shot|killed|wounded|injured))\b", re.I)
+ENDED_RE = re.compile(r"\b(lifted|ends?|ended|all clear|cleared|surrender\w*|arrested|in custody|identif\w+|charged)\b", re.I)
 ONGOING_RE = re.compile(r"\b(active shooter|shelter[- ]in[- ]place|lockdown|locked down|standoff|barricaded|manhunt|on the loose|at large|"
                         r"avoid the area|ongoing|developing|police activity|road closed)\b", re.I)
 
@@ -46,5 +51,7 @@ def incident_news(text):
     for name, rx in INCIDENT_TOPICS:
         if rx.search(text):
             high = name in ("Mass shootings", "Attacks") or bool(HIGH_RE.search(text))
-            return name, ("Ongoing" if ONGOING_RE.search(text) else "Reported"), ("High" if high else "Low")
+            if name == "Police and security operations" and re.search(r"\b(lifted|all clear|cleared|ended)\b", text, re.I):
+                high = False  # the lockdown or threat is over
+            return name, ("Ongoing" if ONGOING_RE.search(text) and not ENDED_RE.search(text) else "Reported"), ("High" if high else "Low")
     return "", "", ""
