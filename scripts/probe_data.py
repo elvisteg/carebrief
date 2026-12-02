@@ -44,19 +44,12 @@ def raw(url, accept="*/*"):
     req = urllib.request.Request(url, headers={"User-Agent": "Sanivius/1.0 (+https://sanivius.com)", "Accept": accept})
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.status, r.read()
-for u in ["https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/warning-letters/rss.xml",
-          "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medwatch/rss.xml",
-          "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/g6vv-u9sr",
-          "https://data.cms.gov/provider-data/api/1/datastore/query/g6vv-u9sr/0?limit=2&sort=pnlty_date&sort-order=desc",
-          "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items?show-reference-ids=false",
-          "https://ocrportal.hhs.gov/ocr/breach/breach_report.jsf"]:
+for u in ["https://data.cms.gov/provider-data/api/1/datastore/query/r5ix-sfxw/0?limit=2&sort=survey_date&sort-order=desc",
+          "https://data.cms.gov/provider-data/api/1/datastore/query/r5ix-sfxw/0?limit=1&conditions[0][property]=scope_severity_code&conditions[0][value]=J&conditions[0][operator]=%3D&sort=survey_date&sort-order=desc",
+          "https://data.cms.gov/provider-data/api/1/datastore/query/g6vv-u9sr/0?limit=3&sort=penalty_date&sort-order=desc",
+          "https://data.cms.gov/provider-data/api/1/datastore/query/g6vv-u9sr/0?limit=1&count=true&conditions[0][property]=penalty_date&conditions[0][value]=2026-06-01&conditions[0][operator]=%3E%3D&results=false"]:
     try:
-        st, body = raw(u); print("## GET", u[:100], st, len(body)//1024, "KB")
-        txt = body.decode("utf-8", "replace")
-        if "metastore/schemas/dataset/items?" in u:
-            j = json.loads(body); hits = [(d.get("identifier"), d.get("title")) for d in j if any(w in (d.get("title") or "").lower() for w in ("penalt", "deficien", "inspection", "citation", "health deficiencies", "enforcement"))]
-            print("   datasets:", hits[:20])
-        else:
-            print("   ", txt[:900].replace("\n", " "))
+        st, body = raw(u); print("## GET", u[60:160], st, len(body)//1024, "KB")
+        print("   ", body.decode("utf-8","replace")[:1300])
     except Exception as e:
-        print("## ERR", u[:100], e)
+        print("## ERR", u[60:160], e)
