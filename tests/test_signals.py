@@ -796,5 +796,34 @@ class MajorEvents(unittest.TestCase):
             got = m.event_news(text)
             self.assertEqual((got[0], got[2]), (topic, risk), text)
 
+
+class ProductRecalls(unittest.TestCase):
+    def test_nhtsa(self):
+        import product_recalls as pr
+        rows = [{"report_received_date": "2026-11-24T00:00:00.000", "nhtsa_id": "26V782000", "manufacturer": "Ford Motor Company",
+                 "subject": "Carbon Monoxide May Enter Passenger Cabin", "recall_type": "Vehicle", "potentially_affected": "704152",
+                 "defect_summary": "Cracks.", "consequence_summary": "Risk of injury or death from carbon monoxide poisoning.",
+                 "do_not_drive": "No", "fire_risk_when_parked": "No", "recall_link": {"url": "https://www.nhtsa.gov/recalls?nhtsaId=26V782000"}},
+                {"report_received_date": "2026-11-25T00:00:00.000", "nhtsa_id": "26V788000", "manufacturer": "Grand Design RV, LLC",
+                 "subject": "Pitman Arm May Loosen", "recall_type": "Vehicle", "potentially_affected": "32",
+                 "consequence_summary": "Increases the risk of a crash.", "do_not_drive": "No", "fire_risk_when_parked": "No"},
+                {"report_received_date": "2026-11-25T00:00:00.000", "nhtsa_id": "26C001000", "manufacturer": "Graco Children's Products Inc.",
+                 "subject": "Harness may loosen", "recall_type": "Child Seat", "potentially_affected": "12,000",
+                 "consequence_summary": "Increases the risk of injury in a crash.", "do_not_drive": "No", "fire_risk_when_parked": "Yes"}]
+        out = pr.summarize_nhtsa(rows)
+        self.assertEqual(len(out), 2)  # tiny RV campaign skipped
+        self.assertEqual(out[0]["title"], "Ford recalls 704,152 vehicles: Carbon Monoxide May Enter Passenger Cabin")
+        self.assertEqual(out[0]["risk"], "High")
+        self.assertEqual((out[1]["topic"], out[1]["advisory"]), ("Child car seats", "Park outside"))
+
+    def test_topics(self):
+        import product_recalls as pr
+        self.assertEqual(pr.product_topic("Anker Recalls Power Banks Due to Fire Hazard"), "Electronics and batteries")
+        self.assertEqual(pr.product_topic("Recalls Infant Swings Due to Suffocation Risk"), "Children's products")
+        self.assertEqual(pr.product_topic("IKEA Recalls Dressers Due to Tip-Over Hazard"), "Home and appliances")
+        self.assertEqual(pr.product_topic("Recalls Youth ATVs Due to Crash Hazard"), "Children's products")
+        self.assertEqual(pr.food_drug_topic("Company recalls insulin pumps"), "Drugs and medical devices")
+        self.assertEqual(pr.food_drug_topic("Recall of ground beef over E. coli"), "Food")
+
 if __name__ == "__main__":
     unittest.main()

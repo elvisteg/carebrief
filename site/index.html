@@ -472,8 +472,10 @@ footer{background:transparent}
       if (state.cat === 'Alerts' && !state.kind && i.kind === 'Natural hazard' && (i.risk !== 'High' || i.social)) return false;
       if (state.cat === 'Alerts' && !state.kind && i.kind === 'Provider safety' && (i.status !== 'Official action' || i.facility)) return false;  // official actions from news only; nursing home records under their filter and in My area
       if (state.cat === 'Alerts' && state.kind === 'Provider safety' && state.hz && i.status !== state.hz) return false;
-      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Major event' && i.risk !== 'High') return false;  // only crowd incidents in the main list
-      if (state.cat === 'Alerts' && state.kind === 'Major event' && state.hz && i.status !== state.hz && i.topic !== state.hz) return false;  // only high-risk hazards, not personal posts, in the main list
+      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Major event' && i.risk !== 'High') return false;
+      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Recall' && !FOODDRUG[i.topic] && i.risk !== 'High') return false;  // dangerous vehicle and product recalls only in the main list
+      if (state.cat === 'Alerts' && state.kind === 'Recall' && state.hz && (state.hz === 'High' ? i.risk !== 'High' : i.topic !== state.hz)) return false;
+      if (state.cat === 'Alerts' && state.kind === 'Major event' && state.hz && i.status !== state.hz && i.topic !== state.hz) return false;
       if (state.cat === 'Alerts' && state.kind === 'Natural hazard' && state.hz) {
         if (state.hz === 'Personal' ? !i.social : /^(High|Low)$/.test(state.hz) ? i.risk !== state.hz : i.status !== state.hz) return false;
       }
@@ -537,6 +539,10 @@ footer{background:transparent}
       [['', 'All'], ['Official action', 'Official actions'], ['Allegation', 'Allegations'], ['Reported incident', 'Reported incidents']].map(function (h) {
         return '<button class="chip" data-hz="' + h[0] + '" aria-pressed="' + ((state.hz || '') === h[0]) + '">' + h[1] + '</button>';
       }).join('') + '</div><p class="meta" style="margin:6px 0 0">An allegation is not a finding of wrongdoing. Official actions are fines, citations, license actions, verdicts or settlements.</p>' :
+      state.kind === 'Recall' ? '<div class="hzbar" role="group" aria-label="Type of product">' +
+      RECALL_TOPICS.filter(function (h) { return !h[0] || h[0] === 'High' || state.items.some(function (i) { return i.kind === 'Recall' && i.topic === h[0]; }); }).map(function (h) {
+        return '<button class="chip" data-hz="' + esc(h[0]) + '" aria-pressed="' + ((state.hz || '') === h[0]) + '">' + esc(h[1]) + '</button>';
+      }).join('') + '</div><p class="meta" style="margin:6px 0 0">Official recalls from the FDA and CDC (food, drugs, devices), NHTSA (cars, tires, car seats) and CPSC (electronics, appliances, furniture, children\'s and other products).</p>' :
       state.kind === 'Major event' ? '<div class="hzbar" role="group" aria-label="Type of event">' +
       [['', 'All'], ['Incident reported', 'Incidents'], ['Marathons and races', 'Marathons and races'], ['Sports events', 'Sports'], ['Concerts and festivals', 'Concerts and festivals'], ['Parades and holidays', 'Parades and holidays'], ['Rallies and marches', 'Rallies and marches'], ['Visits and summits', 'Visits and summits']].map(function (h) {
         return '<button class="chip" data-hz="' + h[0] + '" aria-pressed="' + ((state.hz || '') === h[0]) + '">' + h[1] + '</button>';
@@ -551,13 +557,16 @@ footer{background:transparent}
     if (diff === 1) return 'Yesterday';
     return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
   }
+  var FOODDRUG = { 'Food': 1, 'Drugs and medical devices': 1, 'Cosmetics and personal care': 1 };
+  var RECALL_TOPICS = [['', 'All'], ['High', 'High risk'], ['Vehicles', 'Cars and vehicles'], ['Child car seats', 'Car seats'], ['Electronics and batteries', 'Electronics and batteries'], ["Children's products", "Children's products"], ['Home and appliances', 'Home and appliances'], ['Outdoor and sports', 'Outdoor and sports'], ['Food', 'Food'], ['Drugs and medical devices', 'Drugs and devices'], ['Other products', 'Other']];
   function alertRow(i) {
     var when = new Date(i.published).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind === 'Social risk' ? 'Social and environmental' : i.kind === 'Provider safety' ? 'Provider and facility safety' : (i.kind || 'Alert')) + '</span>' + (i.topic ? '<span class="abadge">' + esc(i.topic) + '</span>' : '') + (i.status ? '<span class="abadge st-' + esc(i.status.replace(/\s+/g, '-')) + '">' + esc(i.status) + '</span>' : '') + (i.kind === 'Natural hazard' && i.social ? '<span class="abadge">Personal post</span>' : i.kind === 'Natural hazard' && i.status === 'Unconfirmed' ? '<span class="abadge">News report</span>' : '') + (i.risk ? '<span class="abadge rk-' + esc(i.risk) + '">' + esc(i.risk) + ' risk</span>' : '') + (watchedText(i) ? '<span class="abadge">★ Following</span>' : '') + (i.country ? '<span class="abadge">' + esc(where(i)) + '</span>' : '') + '<span>' +
+    return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind === 'Social risk' ? 'Social and environmental' : i.kind === 'Provider safety' ? 'Provider and facility safety' : (i.kind || 'Alert')) + '</span>' + (i.topic ? '<span class="abadge">' + esc(i.topic) + '</span>' : '') + (i.status ? '<span class="abadge st-' + esc(i.status.replace(/\s+/g, '-')) + '">' + esc(i.status) + '</span>' : '') + (i.kind === 'Natural hazard' && i.social ? '<span class="abadge">Personal post</span>' : i.kind === 'Natural hazard' && i.status === 'Unconfirmed' ? '<span class="abadge">News report</span>' : '') + (i.risk ? '<span class="abadge rk-' + esc(i.risk) + '">' + esc(i.risk) + ' risk</span>' : '') + (i.advisory ? '<span class="abadge rk-High">' + esc(i.advisory) + '</span>' : '') + (watchedText(i) ? '<span class="abadge">★ Following</span>' : '') + (i.country ? '<span class="abadge">' + esc(where(i)) + '</span>' : '') + '<span>' +
       esc(i.source) + ' · ' + esc(when) + ' · ' + ago(i.published) + '</span></div>' +
       '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
       (i.original_title ? '<div class="meta" lang="' + esc(i.lang) + '">' + esc(tr(i)) + ' (machine translation). Original: ' + esc(i.original_title) + '</div>' : '') +
       (i.impact ? '<p class="meta" style="margin:4px 0 0"><b>Health impact:</b> ' + esc(i.impact) + '</p>' : '') +
+      (i.kind === 'Recall' && i.action ? '<p class="meta" style="margin:4px 0 0"><b>What to do:</b> ' + esc(i.action) + '</p>' : '') +
       (isSignal(i) ? '<div class="meta"><b>Unverified.</b> Not confirmed by an official agency.</div>' : '') +
       (i.summary ? '<p>' + esc(i.summary) + '</p>' : '') + note(i) +
       '<div><a class="olink" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">View the original notice</a></div></article>';
@@ -1122,6 +1131,7 @@ footer{background:transparent}
       else if (i.kind === 'Scam and fraud') keep = i.official && us;
       else if (i.kind === 'Early signal') keep = false;
       else if (i.kind === 'Outbreak notice') keep = i.official && (inState || (!(i.states || []).length && us));
+      else if (i.kind === 'Recall' && !FOODDRUG[i.topic]) keep = i.risk === 'High';  // vehicles and products: dangerous ones only
       else keep = us && i.official;  // recalls and safety notices
       if (!keep) return;
       if (inArea && kind !== 'Followed topic') kind = 'Your area · ' + kind;

@@ -25,6 +25,7 @@ import feedparser
 
 import events_major
 import hazards
+import product_recalls
 import providers
 import local as places
 import pages
@@ -481,6 +482,17 @@ def main():
         items.append({"id": hashlib.sha1((h["url"] + h["title"]).encode()).hexdigest()[:12], "feed": h["source"], "social": False,
                       "origin": "", "category": "Alerts", "kind": "Provider safety", "image": "", "lang": "", "language": "",
                       "original_title": "", **h})
+    # Vehicle (NHTSA) and consumer product (CPSC) recalls, official, daily.
+    (prod_items, prod_err), _ = within(90, lambda: (product_recalls.fetch(now), []), (([], ["timed out"]), []))
+    for err in prod_err:
+        print(f"[warn] product recalls {err}")
+    for h in prod_items:
+        items.append({"id": hashlib.sha1((h["url"] + h["title"]).encode()).hexdigest()[:12], "feed": h["source"], "social": False,
+                      "origin": "", "category": "Alerts", "kind": "Recall", "lang": "", "language": "", "original_title": "",
+                      "image": "", **h})
+    print(f"Product recalls: {len(prod_items)} (" + ", ".join(f"{t}: {sum(1 for h in prod_items if h['topic'] == t)}" for t in sorted({h['topic'] for h in prod_items})) + ")")
+    for h in prod_items[:80]:
+        print(f"  PRODUCT [{h['topic']} | {h['risk']}{' | ' + h['advisory'] if h.get('advisory') else ''}] {h['source'][:5]}: {h['title'][:110]}")
     print(f"CMS: {len(facilities)} nursing homes with penalties or immediate-jeopardy citations in 6 months; {len(cms_items)} alerts")
     print(f"Hazards: {len(hz)} official alerts (" + ", ".join(f"{k}: {sum(1 for h in hz if h['source'].startswith(k))}" for k in ("National", "GDACS", "InciWeb"))
           + f"); high risk: {sum(1 for h in hz if h['risk'] == 'High')}")
@@ -490,6 +502,8 @@ def main():
             i["category"], i["kind"] = "Alerts", "Outbreak notice"
         if i["category"] == "Alerts" and not i["kind"]:
             i["kind"] = "Recall news"
+        if i["kind"] == "Recall" and not i.get("topic"):
+            i["topic"] = product_recalls.food_drug_topic(i["title"] + " " + i["summary"])
         if (i["kind"] == "Natural hazard" and i.get("official")) or (i["kind"] == "Provider safety" and i.get("facility")):
             pass  # states and counties come from the agency
         elif i["kind"] in ("Outbreak notice", "Early signal", "Social risk", "Natural hazard", "Provider safety", "Major event"):
@@ -652,9 +666,9 @@ def main():
             continue
         k = i.get("kind") or ""
         per_kind[k] = per_kind.get(k, 0) + 1
-        if per_kind[k] <= (150 if k == "Provider safety" else 60):
+        if per_kind[k] <= (150 if k in ("Provider safety", "Recall") else 60):
             alerts.append(i)
-    print("Alerts kept per kind:", {k: min(v, 150 if k == "Provider safety" else 60) for k, v in per_kind.items()}, "of", per_kind)
+    print("Alerts kept per kind:", {k: min(v, 150 if k in ("Provider safety", "Recall") else 60) for k, v in per_kind.items()}, "of", per_kind)
     others = [i for i in items if i["category"] != "Alerts"][:MAX_TOTAL]
     items = sorted(alerts + others, key=lambda i: i["published"], reverse=True)
 
