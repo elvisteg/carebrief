@@ -103,6 +103,23 @@ def deepl_translate(text, lang, api_key):
 
 
 _fails = [0]
+_via = {"deepl": 0, "google": 0}
+
+
+def deepl_status():
+    """Log whether a DeepL key is set and working (never prints the key)."""
+    key = os.environ.get("DEEPL_API_KEY", "").strip()
+    if not key:
+        print("DEEPL: no key set; using the free Google endpoint")
+        return
+    host = "api-free.deepl.com" if key.endswith(":fx") else "api.deepl.com"
+    try:
+        req = urllib.request.Request(f"https://{host}/v2/usage", headers={"Authorization": "DeepL-Auth-Key " + key, "User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            u = json.loads(r.read())
+        print(f"DEEPL: key works ({'free' if key.endswith(':fx') else 'pro'} plan); used {u.get('character_count', 0):,} of {u.get('character_limit', 0):,} characters this month")
+    except Exception as exc:  # noqa: BLE001
+        print(f"DEEPL: key is set ({len(key)} characters, {'free' if key.endswith(':fx') else 'pro'} format) but the check failed: {str(exc)[:80]}")
 
 
 def translate(text, lang):
@@ -125,14 +142,17 @@ def translate(text, lang):
         if out:
             _new[0] += 1
             _fails[0] = 0
+            _via["deepl"] += 1
             _cache[key] = out
             return out
-        _fails[0] += 1
-        return None
+        if GoogleTranslator is None:
+            _fails[0] += 1
+            return None  # otherwise fall back to the Google endpoint below
     time.sleep(0.4)
     try:
         out = GoogleTranslator(source=lang, target="en").translate(text[:480])
         _new[0] += 1
+        _via["google"] += 1
         _fails[0] = 0
     except Exception as exc:
         _fails[0] += 1
@@ -341,6 +361,7 @@ def main():
 
     socket.setdefaulttimeout(20)
     load_translation_cache(here / ".cache" / "translations.json")
+    deepl_status()
     feeds = expand_feeds(json.loads(Path(args.feeds).read_text()))
     now = datetime.now(timezone.utc)
 
@@ -745,6 +766,7 @@ def main():
          "clinical": {k: v for k, v in (ww.get("clinical") or {}).items() if k not in ("counties", "county_week")}},
         ensure_ascii=False, indent=1))
     print(f"Wrote {len(items)} items to {out}")
+    print(f"Translations this run: {_via['deepl']} by DeepL, {_via['google']} by Google, {len(_cache)} cached")
     print(f"HEALTH feeds={len(sources)} failed={sum(1 for x in sources if not x['ok'])} seconds={round(time.time() - run_start)}")
     try:
         print(f"State pages: {pages.write_state_pages(out.parent)} written, plus sitemap.xml")
