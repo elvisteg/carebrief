@@ -1,6 +1,11 @@
 name: Live site check
 on:
   workflow_dispatch:
+    inputs:
+      quick:
+        description: "Only save data files (no browser)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -14,6 +19,8 @@ jobs:
           python-version: "3.12"
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python scripts/site_check.py
+        env:
+          QUICK: ${{ inputs.quick && '1' || '' }}
       - name: Save screenshots to the site-check branch
         if: always()
         run: |

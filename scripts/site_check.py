@@ -95,7 +95,13 @@ def run(pw, name, vp, mobile):
 
 check_links()
 with urllib.request.urlopen(BASE + "news.json", timeout=30) as r:
-    d = json.loads(r.read())
+    raw = r.read(); d = json.loads(raw)
+open("shots/news.json", "wb").write(raw)
+for st in ("TX", "WI"):
+    with urllib.request.urlopen(BASE + f"local/{st}.json", timeout=30) as r:
+        open(f"shots/local-{st}.json", "wb").write(r.read())
+if os.environ.get("QUICK"):
+    sys.exit(0)
 from collections import Counter
 log("news.json:", d["generated_at"], "items", len(d["items"]), "health", d.get("health"))
 log("by kind:", dict(Counter(i.get("kind") or i.get("category") for i in d["items"])))
