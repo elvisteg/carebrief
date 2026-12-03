@@ -151,6 +151,7 @@ body{zoom:var(--zoom,1)}
 [data-theme=dark] .since{background:#3a2a1c}
 .usmap{margin:10px 0 6px}
 .mapbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.mapbar .chip{min-height:32px;padding:4px 12px;font-size:13px}
+@media (max-width:640px){.mapbar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.mapbar::-webkit-scrollbar{display:none}.mapbar .chip,.mapbar select{flex:0 0 auto}}
 .tiles{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;max-width:560px}
 .tile{aspect-ratio:1;border:0;border-radius:4px;background:#ECEAE4;color:#4a4a44;font:600 11px Inter,system-ui,sans-serif;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;min-width:0}
 .tile small{font-size:10px;font-weight:700}
@@ -368,7 +369,6 @@ footer{background:transparent}
           <label class="chk"><input type="checkbox" name="types" value="outbreaks"> Outbreak notices</label>
           <label class="chk"><input type="checkbox" name="types" value="scams-fraud" checked> Health, insurance and food scams</label>
           <label class="chk"><input type="checkbox" name="types" value="social-risk"> Social and environmental health risks (conflict, unrest, strikes, crime, outages, pollution)</label>
-          <label class="chk" style="color:#4a5260"><input type="checkbox" disabled> Hospital safety reports (coming soon)</label>
         </fieldset>
         <label for="al-email" style="position:absolute;left:-9999px">Email address</label>
         <input id="al-email" class="nl-input" name="email" type="email" required placeholder="you@work.com">
@@ -1643,7 +1643,7 @@ footer{background:transparent}
     f.addEventListener('submit', function (e) {
       if (!url) {
         e.preventDefault();
-        $(msgId).textContent = 'Signup is not connected yet. See the README to connect an email service.';
+        $(msgId).textContent = 'Email alerts are launching in the next few days. Until then, tap the bell at the top for alerts in your state and area, or install the app.';
       } else {
         $(msgId).textContent = 'Thanks! Check your email to confirm.';
       }

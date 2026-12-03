@@ -571,7 +571,7 @@ def main():
         if i["category"] != "Alerts" and OUTBREAK_RE.search(i["title"]) and is_event_text(i["title"], i["source"]):
             i["category"], i["kind"] = "Alerts", "Outbreak notice"
         if i["category"] == "Alerts" and not i["kind"]:
-            i["kind"] = "Recall news"
+            i["kind"] = "Recall"  # recall stories from news outlets sit with the official recalls
         if i["kind"] == "Recall" and not i.get("topic"):
             i["topic"] = product_recalls.food_drug_topic(i["title"] + " " + i["summary"])
         if (i["kind"] == "Natural hazard" and i.get("official")) or (i["kind"] == "Provider safety" and i.get("facility")):

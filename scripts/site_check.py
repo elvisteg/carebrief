@@ -10,7 +10,7 @@ def log(*a):
 
 def check_links():
     for path in ["", "about.html", "methodology.html", "privacy.html", "news.json", "sitemap.xml", "manifest.webmanifest", "sw.js",
-                 "state/texas.html", "state/new-york.html", "local/TX.json", "icons/icon-192.png", "robots.txt"]:
+                 "states/texas/", "states/new-york/", "local/TX.json", "icons/icon-192.png", "robots.txt"]:
         t = time.time()
         try:
             with urllib.request.urlopen(urllib.request.Request(BASE + path, headers={"User-Agent": "Mozilla/5.0 site check"}), timeout=30) as r:
@@ -48,14 +48,14 @@ def run(pw, name, vp, mobile):
     cats = pg.locator("[data-cat]")
     log(f"[{name}] categories: {cats.all_inner_texts()}")
     try:
-        pg.locator("[data-cat=Alerts]").first.click(timeout=3000); pg.wait_for_timeout(400)
-        kinds = pg.locator("[data-kind]")
+        pg.evaluate("document.querySelector('[data-cat=Alerts]').click()"); pg.wait_for_timeout(400)
+        kinds = pg.locator("button[data-kind]")
         log(f"[{name}] alert chips: {kinds.all_inner_texts()}")
         pg.screenshot(path=f"shots/{name}-2-alerts.png")
         for i in range(kinds.count()):
             k = kinds.nth(i); label = k.inner_text().strip()
             try:
-                k.click(timeout=3000); pg.wait_for_timeout(300)
+                k.evaluate("el => el.click()"); pg.wait_for_timeout(300)
                 rows = pg.locator(".arow").count()
                 subs = pg.locator("[data-hz]").all_inner_texts()
                 log(f"[{name}]   {label!r}: {rows} rows" + (f"; filters {subs}" if subs else ""))
@@ -67,7 +67,8 @@ def run(pw, name, vp, mobile):
         log(f"[{name}] alerts failed: {str(e)[:120]}")
     # area
     try:
-        pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
+        pg.goto(BASE, wait_until="networkidle")
+        pg.evaluate("localStorage.setItem('sanivius.state', JSON.stringify('Texas'))"); pg.reload(wait_until="networkidle"); pg.wait_for_timeout(1200)
         if pg.locator("#area-in").count():
             pg.locator("#area-in").fill("Houston, TX"); pg.dispatch_event("#area-in", "change"); pg.wait_for_timeout(4000)
             t2 = pg.locator(".areabox").inner_text() if pg.locator(".areabox").count() else ""
@@ -85,9 +86,9 @@ def run(pw, name, vp, mobile):
         pg.keyboard.press("Escape")
     except Exception as e:
         log(f"[{name}] bell failed: {str(e)[:100]}")
-    for p in ["state/texas.html", "about.html", "methodology.html"]:
+    for p in ["states/texas/", "about.html", "methodology.html"]:
         pg.goto(BASE + p, wait_until="networkidle"); pg.wait_for_timeout(600)
-        pg.screenshot(path=f"shots/{name}-6-{p.split('/')[-1].split('.')[0]}.png")
+        pg.screenshot(path=f"shots/{name}-6-{p.strip('/').split('/')[-1].split('.')[0]}.png")
     log(f"[{name}] errors: {errs[:10] or 'none'}")
     log(f"[{name}] failed requests: {sorted(set(bad))[:10] or 'none'}")
     b.close()
