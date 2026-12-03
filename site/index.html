@@ -517,8 +517,8 @@ footer{background:transparent}
       note: 'Outbreak notices come from health agencies. Early signals are unverified posts that can come before an official notice.' },
     recalls: { opts: null,  // filled from RECALL_TOPICS when shown
       note: 'Official recalls and safety notices from the FDA and CDC (food, drugs, devices), NHTSA (cars, tires, car seats) and CPSC (electronics, appliances, furniture, children\'s and other products).' },
-    weather: { opts: [['', 'All'], ['High', 'High risk'], ['Confirmed', 'Confirmed'], ['Possible', 'Possible'], ['Unconfirmed', 'Unconfirmed'], ['Personal', 'Personal posts']] },
-    community: { opts: [['', 'All'], ['Ongoing', 'Ongoing now'], ['High', 'High risk'], ['Public safety', 'Shootings and security'], ['Major event', 'Major events'], ['Social risk', 'Social and environmental']],
+    weather: { opts: [['', 'All'], ['Confirmed', 'Confirmed'], ['Possible', 'Possible'], ['Unconfirmed', 'Unconfirmed'], ['Personal', 'Personal posts']] },
+    community: { opts: [['', 'All'], ['Ongoing', 'Ongoing now'], ['Public safety', 'Shootings and security'], ['Major event', 'Major events'], ['Social risk', 'Social and environmental']],
       note: 'Shootings, lockdowns, big events that close roads, and social risks such as strikes, unrest and outages, from news reports. In an emergency call 911; for crisis support call or text 988.' },
     care: { opts: [['', 'All'], ['Official action', 'Official actions'], ['Allegation', 'Allegations'], ['Reported incident', 'Reported incidents']],
       note: 'Hospitals, nursing homes and clinicians: fines, citations, license actions, lawsuits and data breaches. An allegation is not a finding of wrongdoing.' }
@@ -563,7 +563,8 @@ footer{background:transparent}
     state.items.forEach(function (i) { if (i.category === 'Alerts') have[groupOf(i)] = (have[groupOf(i)] || 0) + 1; });
     bar.hidden = false;
     var sub = SUBS[state.kind], subOpts = state.kind === 'recalls' ? RECALL_TOPICS.map(function (h) { return h[0] === 'Vehicles' ? ['Vehicles', 'Cars'] : h; }).filter(function (h) {
-      return !h[0] || h[0] === 'High' || h[0] === 'Drugs and medical devices' || state.items.some(function (i) { return i.kind === 'Recall' && i.topic === h[0]; });
+      if (h[0] === 'High') return false;  // risk is a label on each alert, not a filter
+      return !h[0] || h[0] === 'Drugs and medical devices' || state.items.some(function (i) { return i.kind === 'Recall' && i.topic === h[0]; });
     }) : sub && sub.opts;
     bar.innerHTML = '<div class="gbar" role="group" aria-label="Type of alert">' + GROUPS.filter(function (g) { return !g[0] || have[g[0]]; }).map(function (g) {
       return '<button class="chip" data-kind="' + g[0] + '" aria-pressed="' + (g[0] === state.kind) + '">' + esc(g[1]) + '</button>';
