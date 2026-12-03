@@ -1,0 +1,104 @@
+"""Load the live site in Chromium and check it: errors, sections, links, speed. Saves screenshots to shots/."""
+import json, os, sys, time, urllib.request
+from playwright.sync_api import sync_playwright
+
+BASE = "https://sanivius.com/"
+os.makedirs("shots", exist_ok=True)
+report = []
+def log(*a):
+    line = " ".join(str(x) for x in a); print(line); report.append(line)
+
+def check_links():
+    for path in ["", "about.html", "methodology.html", "privacy.html", "news.json", "sitemap.xml", "manifest.webmanifest", "sw.js",
+                 "state/texas.html", "state/new-york.html", "local/TX.json", "icons/icon-192.png", "robots.txt"]:
+        t = time.time()
+        try:
+            with urllib.request.urlopen(urllib.request.Request(BASE + path, headers={"User-Agent": "Mozilla/5.0 site check"}), timeout=30) as r:
+                b = r.read(); log(f"LINK {r.status} {len(b)//1024:>5} KB {time.time()-t:.2f}s /{path}")
+        except Exception as e:
+            log(f"LINK FAIL /{path}: {e}")
+
+def run(pw, name, vp, mobile):
+    b = pw.chromium.launch()
+    ctx = b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile, device_scale_factor=2 if mobile else 1,
+                        user_agent=("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" if mobile else None))
+    pg = ctx.new_page(); errs = []; bad = []
+    pg.on("pageerror", lambda e: errs.append("JS: " + str(e)[:200]))
+    pg.on("console", lambda m: m.type == "error" and errs.append("console: " + m.text[:200]))
+    pg.on("response", lambda r: r.status >= 400 and bad.append(f"{r.status} {r.url[:120]}"))
+    t = time.time(); pg.goto(BASE, wait_until="networkidle", timeout=60000)
+    log(f"[{name}] loaded in {time.time()-t:.1f}s; updated line: {pg.locator('#updated').inner_text()!r}")
+    pg.wait_for_timeout(1500)
+    log(f"[{name}] horizontal overflow: {pg.evaluate('document.documentElement.scrollWidth > innerWidth')}")
+    pg.screenshot(path=f"shots/{name}-1-home.png", full_page=False)
+    pg.screenshot(path=f"shots/{name}-1-home-full.png", full_page=True)
+    # state + area
+    try:
+        sel = pg.locator("select").first
+        log(f"[{name}] selects: {pg.locator('select').count()}")
+    except Exception: pass
+    # map layers
+    layers = pg.locator("[data-maplayer]")
+    log(f"[{name}] map layers: {layers.all_inner_texts()}")
+    for i in range(layers.count()):
+        try:
+            layers.nth(i).click(timeout=3000); pg.wait_for_timeout(150)
+        except Exception as e: log(f"[{name}] map layer {i} click failed: {str(e)[:80]}")
+    # categories
+    cats = pg.locator("[data-cat]")
+    log(f"[{name}] categories: {cats.all_inner_texts()}")
+    try:
+        pg.locator("[data-cat=Alerts]").first.click(timeout=3000); pg.wait_for_timeout(400)
+        kinds = pg.locator("[data-kind]")
+        log(f"[{name}] alert chips: {kinds.all_inner_texts()}")
+        pg.screenshot(path=f"shots/{name}-2-alerts.png")
+        for i in range(kinds.count()):
+            k = kinds.nth(i); label = k.inner_text().strip()
+            try:
+                k.click(timeout=3000); pg.wait_for_timeout(300)
+                rows = pg.locator(".arow").count()
+                subs = pg.locator("[data-hz]").all_inner_texts()
+                log(f"[{name}]   {label!r}: {rows} rows" + (f"; filters {subs}" if subs else ""))
+                if label in ("Recall", "Shootings and security", "Major events", "Provider and facility safety", "Natural hazards"):
+                    pg.screenshot(path=f"shots/{name}-3-{label[:12].replace(' ','_')}.png")
+            except Exception as e:
+                log(f"[{name}]   {label!r} click failed: {str(e)[:80]}")
+    except Exception as e:
+        log(f"[{name}] alerts failed: {str(e)[:120]}")
+    # area
+    try:
+        pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
+        if pg.locator("#area-in").count():
+            pg.locator("#area-in").fill("Houston, TX"); pg.dispatch_event("#area-in", "change"); pg.wait_for_timeout(4000)
+            t2 = pg.locator(".areabox").inner_text() if pg.locator(".areabox").count() else ""
+            log(f"[{name}] My area Houston: {len(t2)} chars; sections: " + ", ".join(l for l in t2.split("\n") if l and len(l) < 60 and l[0].isupper())[:400])
+            pg.locator(".areabox").screenshot(path=f"shots/{name}-4-area.png")
+        else:
+            log(f"[{name}] no #area-in on page")
+    except Exception as e:
+        log(f"[{name}] area failed: {str(e)[:120]}")
+    # bell
+    try:
+        pg.click("#bell", timeout=3000); pg.wait_for_timeout(400)
+        pg.screenshot(path=f"shots/{name}-5-bell.png")
+        log(f"[{name}] bell panel items: {pg.locator('#npanel li, #npanel .nitem').count()}")
+        pg.keyboard.press("Escape")
+    except Exception as e:
+        log(f"[{name}] bell failed: {str(e)[:100]}")
+    for p in ["state/texas.html", "about.html", "methodology.html"]:
+        pg.goto(BASE + p, wait_until="networkidle"); pg.wait_for_timeout(600)
+        pg.screenshot(path=f"shots/{name}-6-{p.split('/')[-1].split('.')[0]}.png")
+    log(f"[{name}] errors: {errs[:10] or 'none'}")
+    log(f"[{name}] failed requests: {sorted(set(bad))[:10] or 'none'}")
+    b.close()
+
+check_links()
+with urllib.request.urlopen(BASE + "news.json", timeout=30) as r:
+    d = json.loads(r.read())
+from collections import Counter
+log("news.json:", d["generated_at"], "items", len(d["items"]), "health", d.get("health"))
+log("by kind:", dict(Counter(i.get("kind") or i.get("category") for i in d["items"])))
+with sync_playwright() as pw:
+    run(pw, "phone", {"width": 390, "height": 844}, True)
+    run(pw, "desktop", {"width": 1366, "height": 900}, False)
+open("shots/report.txt", "w").write("\n".join(report))
