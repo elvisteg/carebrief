@@ -1,0 +1,24 @@
+name: Scheduler
+# Keeps the site on time: GitHub's cron can skip runs for hours, so one long job dispatches the
+# update every 30 minutes, the health check every 2 hours and the daily briefing, then restarts itself.
+# The cron below only restarts the chain if it ever breaks; a new run waits while one is active.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7,37 * * * *"
+concurrency:
+  group: scheduler
+  cancel-in-progress: false
+permissions:
+  actions: write
+  contents: read
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the timetable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/scheduler.py
