@@ -168,6 +168,18 @@ body{zoom:var(--zoom,1)}
 .areabox h3{margin:0 0 6px;font:600 17px Inter,system-ui,sans-serif}.areapick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
 .areapick input{flex:1 1 220px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:var(--card);color:var(--ink)}
 .areabox h4{margin:12px 0 4px;font:600 14px Inter,system-ui,sans-serif}.areabox ul{margin:0;padding-left:18px}.areabox li{font-size:14px;margin:3px 0}
+.dsheet{position:fixed;inset:0;z-index:60;background:rgba(20,22,26,.45);display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px}
+.dpanel{background:var(--bg);color:var(--ink);width:100%;max-width:640px;max-height:90vh;overflow:auto;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.25);-webkit-overflow-scrolling:touch}
+.dbar{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
+.dbar button{min-height:40px;min-width:40px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;padding:0 12px;cursor:pointer}
+.dbar .dcrumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:13px}
+.dbody{padding:14px 18px 22px}.dbody h2{font:600 24px/1.2 Newsreader,Georgia,serif;margin:6px 0 8px}.dbody p{margin:8px 0;line-height:1.5}
+.dorig{display:inline-block;background:var(--ink);color:var(--bg)!important;text-decoration:none;font:600 15px Inter,system-ui,sans-serif;padding:10px 18px;border-radius:22px;margin-right:6px}
+.drel{margin:18px 0 0;border-top:1px solid var(--line);padding-top:12px}.drel h3{font:600 18px Newsreader,Georgia,serif;margin:0 0 6px}
+.drel button{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;color:var(--ink);font:600 15px/1.35 Inter,system-ui,sans-serif;cursor:pointer}
+.drel button .meta{display:block;font-weight:400;margin-top:3px}.drel button:hover{border-color:var(--ink)}
+.evtop h4 a,.arow h3 a{color:inherit;text-decoration:none}.evtop h4 a:hover{text-decoration:underline}
+@media (max-width:640px){.dsheet{padding:0;align-items:flex-end}.dpanel{max-width:none;max-height:94vh;border-radius:16px 16px 0 0}}
 .rlink{margin-left:12px;font-size:13px;color:var(--muted)}
 .stale{color:#B4421A;font-weight:600}
 .fc{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;margin:4px 0 0}.fcd{border:1px solid var(--line);border-radius:6px;padding:6px;font-size:13px;line-height:1.3}
@@ -510,6 +522,127 @@ footer{background:transparent}
       return (i.title + ' ' + i.source + ' ' + i.summary).toLowerCase().indexOf(q) !== -1;
     });
   }
+  // ---------- Detail pop-up: open an alert or a threat, then keep following related ones ----------
+  var DSTOP = {};
+  'about after again against also among amid another around because been before being between both cases could does down during each every from have health here into just more most much near news only other over people public report reports said says says since some such than that their them then there these they this those through under until very warn warns were what when where which while will with would year years your new state states county city officials official update updates'.split(' ').forEach(function (w) { DSTOP[w] = 1; });
+  function words(t) {
+    var out = {};
+    (t || '').toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).forEach(function (w) { if (w.length >= 4 && !DSTOP[w]) out[w] = 1; });
+    return out;
+  }
+  function overlap(a, b) { var n = 0; for (var k in a) if (b[k]) n++; return n; }
+  function shares(a, b) { return (a || []).some(function (x) { return (b || []).indexOf(x) >= 0; }); }
+  function diseaseIn(t) {
+    var low = (t || '').toLowerCase(), hit = null;
+    (state.events || []).forEach(function (e) { var d = e.disease.toLowerCase(); if (!hit && d.length > 3 && low.indexOf(d) >= 0) hit = e.disease; });
+    return hit;
+  }
+  function evPlace(e) { return e.scope === 'state' ? e.state : e.country && e.country !== 'Global' ? e.country : 'several countries'; }
+  function findItem(id) { return state.items.filter(function (i) { return i.id === id; })[0]; }
+  function findEvent(id) { return (state.events || []).filter(function (e) { return e.id === id; })[0]; }
+  function relatedTo(ref) {
+    var out = [], seen = {}, base, w, dis;
+    if (ref.type === 'i') {
+      base = findItem(ref.id); if (!base) return out;
+      w = words(base.title); dis = diseaseIn(base.title);
+      seen[base.url] = 1;
+      if (dis) (state.events || []).filter(function (e) { return e.disease === dis && (shares(e.states, base.states) || e.country === (base.country || 'United States')); }).slice(0, 2).forEach(function (e) { out.push({ ref: 'e:' + e.id, score: 99, title: e.disease + ' in ' + evPlace(e), meta: 'Threat · ' + e.level + ' · ' + e.trend }); });
+      state.items.forEach(function (i) {
+        if (seen[i.url] || i.id === base.id || !withinDays(i.published, 30)) return;
+        var ov = overlap(w, words(i.title)), sc = ov * 3;
+        if (i.kind && i.kind === base.kind) sc += 1;
+        if (i.topic && i.topic === base.topic) sc += 2;
+        if (shares(i.counties, base.counties) || shares(i.cities, base.cities)) sc += 3;
+        else if (shares(i.states, base.states)) sc += 2;
+        if (dis && i.title.toLowerCase().indexOf(dis.toLowerCase()) >= 0) sc += 4;
+        if (sc >= 5 && (ov >= 1 || (i.topic && i.topic === base.topic && shares(i.states, base.states)))) { seen[i.url] = 1; out.push({ ref: 'i:' + i.id, score: sc, title: i.title, meta: detailKind(i) + ' · ' + i.source + ' · ' + ago(i.published) }); }
+      });
+    } else {
+      base = findEvent(ref.id); if (!base) return out;
+      dis = base.disease.toLowerCase();
+      (base.items || []).forEach(function (r) { seen[r.url] = 1; });
+      (state.events || []).filter(function (e) { return e.id !== base.id && e.disease === base.disease; })
+        .sort(function (a, b) { return ((b.country === base.country) - (a.country === base.country)) || ((b.level === 'Confirmed') - (a.level === 'Confirmed')); })
+        .slice(0, 2).forEach(function (e) { out.push({ ref: 'e:' + e.id, score: 50, title: e.disease + ' in ' + evPlace(e), meta: 'Threat · ' + e.level + ' · ' + e.trend }); });
+      state.items.forEach(function (i) {
+        if (seen[i.url] || !withinDays(i.published, 30)) return;
+        var t = (i.title + ' ' + (i.summary || '')).toLowerCase();
+        if (t.indexOf(dis) < 0) return;
+        var sc = 10 + (i.category === 'Alerts' ? 3 : 0) + (shares(i.states, base.states) ? 2 : 0) + (i.official ? 2 : 0);
+        seen[i.url] = 1; out.push({ ref: 'i:' + i.id, score: sc, title: i.title, meta: detailKind(i) + ' · ' + i.source + ' · ' + ago(i.published) });
+      });
+    }
+    return out.sort(function (a, b) { return b.score - a.score; }).slice(0, 6);
+  }
+  function detailKind(i) {
+    if (i.category !== 'Alerts') return i.category;
+    return i.kind === 'Social risk' ? 'Social and environmental' : i.kind === 'Provider safety' ? 'Care providers' : i.kind === 'Public safety' ? 'Shootings and security' : (i.kind || 'Alert');
+  }
+  function detailHtml(ref) {
+    var h = '', rel = relatedTo(ref);
+    if (ref.type === 'i') {
+      var i = findItem(ref.id); if (!i) return '<p>This item is no longer on the site.</p>';
+      h = '<div class="ameta"><span class="abadge">' + esc(detailKind(i)) + '</span>' + (i.status ? '<span class="abadge st-' + esc(String(i.status).replace(/ /g, '-')) + '">' + esc(i.status) + '</span>' : '') +
+        (i.risk ? '<span class="abadge rk-' + esc(i.risk) + '">' + esc(i.risk) + ' risk</span>' : '') + (i.advisory ? '<span class="abadge rk-High">' + esc(i.advisory) + '</span>' : '') + (i.topic ? '<span class="abadge">' + esc(i.topic) + '</span>' : '') + '</div>' +
+        '<h2>' + esc(i.title) + '</h2><div class="meta">' + esc(i.source) + ' · ' + new Date(i.published).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' · ' + ago(i.published) +
+        (i.states && i.states.length ? ' · ' + esc(i.states.slice(0, 4).join(', ')) : i.country ? ' · ' + esc(i.country) : '') + '</div>' +
+        (i.original_title ? '<p class="meta">' + esc(tr(i)) + ' (machine translation). Original: ' + esc(i.original_title) + '</p>' : '') +
+        (i.summary ? '<p>' + esc(i.summary) + '</p>' : '') +
+        (i.impact ? '<p><b>Health impact:</b> ' + esc(i.impact) + '</p>' : '') +
+        (i.action ? '<p><b>What to do:</b> ' + esc(i.action) + '</p>' : '') +
+        (isSignal(i) ? '<p class="meta"><b>Unverified.</b> Not confirmed by an official agency.</p>' : '') +
+        '<p><a class="dorig" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">Read the original ↗</a> <a class="rlink" href="' + esc(reportLink('an alert', i.title, i.url)) + '">Report a problem</a></p>';
+    } else {
+      var e = findEvent(ref.id); if (!e) return '<p>This threat is no longer on the site.</p>';
+      h = '<div class="ameta"><span class="abadge">Threat</span><span class="lv lv-' + esc(e.level.toLowerCase()) + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span></div>' +
+        '<h2>' + esc(e.disease) + ' in ' + esc(evPlace(e)) + '</h2><div class="meta">' + esc(e.reports + (e.reports === 1 ? ' report' : ' reports') + ' · ' + e.sources + (e.sources === 1 ? ' source' : ' sources') + ' · updated ' + ago(e.last_seen)) + (e.states && e.states.length && e.scope !== 'state' ? ' · States: ' + esc(e.states.join(', ')) : '') + '</div>' +
+        '<p class="meta">' + esc(e.why) + '</p>' + sinceHtml(e) + extraLines(e) + guideHtml(e) +
+        '<h3 style="font:600 18px Newsreader,Georgia,serif;margin:16px 0 4px">Latest reports</h3>' + (e.items || []).slice(0, 5).map(function (r) {
+          return '<a class="evrep" href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.title) + '<span class="meta">' + (r.official ? '<b>Official</b> · ' : 'Unverified · ') + esc(r.source) + ' · ' + ago(r.published) + '</span></a>';
+        }).join('') +
+        '<p style="margin-top:12px"><button class="chip" data-share="' + esc(e.id) + '">Share</button> <a class="rlink" href="' + esc(reportLink('a threat', e.disease, '')) + '">Report a problem</a></p>';
+    }
+    h += '<div class="drel"><h3>Related</h3>' + (rel.length ? rel.map(function (r) {
+      return '<button data-detail="' + esc(r.ref) + '">' + esc(r.title) + '<span class="meta">' + esc(r.meta) + '</span></button>';
+    }).join('') : '<p class="meta">Nothing closely related on the site right now.</p>') + '</div>';
+    return h;
+  }
+  var dstack = [];
+  function showDetail() {
+    var sh = $('dsheet'), cur = dstack[dstack.length - 1];
+    if (!cur) { if (sh) sh.remove(); document.body.style.overflow = ''; return; }
+    if (!sh) {
+      sh = document.createElement('div'); sh.id = 'dsheet'; sh.className = 'dsheet';
+      sh.innerHTML = '<div class="dpanel" role="dialog" aria-modal="true" aria-label="Details"><div class="dbar"><button data-dback="1" aria-label="Back">←</button><span class="dcrumb"></span><button data-dclose="1" aria-label="Close">✕</button></div><div class="dbody"></div></div>';
+      document.body.appendChild(sh); document.body.style.overflow = 'hidden';
+      sh.addEventListener('click', function (ev) { if (ev.target === sh) closeDetail(); });
+    }
+    sh.querySelector('[data-dback]').style.visibility = dstack.length > 1 ? 'visible' : 'hidden';
+    var prev = dstack[dstack.length - 2], pt = prev ? (prev.type === 'i' ? (findItem(prev.id) || {}).title : (function (e) { return e ? e.disease + ' in ' + evPlace(e) : ''; })(findEvent(prev.id))) : '';
+    sh.querySelector('.dcrumb').textContent = prev ? 'Back to: ' + (pt || 'previous') : '';
+    sh.querySelector('.dbody').innerHTML = detailHtml(cur);
+    sh.querySelector('.dpanel').scrollTop = 0;
+    sh.querySelector('[data-dclose]').focus({ preventScroll: true });
+  }
+  function openDetail(refStr, fromHistory) {
+    var p = refStr.split(':'), ref = { type: p[0], id: p.slice(1).join(':') };
+    if (ref.type === 'i' ? !findItem(ref.id) : !findEvent(ref.id)) return false;
+    dstack.push(ref); showDetail();
+    if (!fromHistory) try { history.pushState({ detail: dstack.length }, ''); } catch (x) { /* file:// preview */ }
+    return true;
+  }
+  function closeDetail() { var n = dstack.length; dstack = []; showDetail(); try { if (n && history.state && history.state.detail) history.go(-n); } catch (x) {} }
+  function backDetail() { try { if (history.state && history.state.detail) { history.back(); return; } } catch (x) {} dstack.pop(); showDetail(); }
+  window.addEventListener('popstate', function () { if (dstack.length) { dstack.pop(); showDetail(); } });
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('[data-detail],[data-dback],[data-dclose]');
+    if (!t || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button > 0) return;
+    if (t.dataset.dclose) { ev.preventDefault(); ev.stopPropagation(); closeDetail(); return; }
+    if (t.dataset.dback) { ev.preventDefault(); ev.stopPropagation(); backDetail(); return; }
+    if (openDetail(t.dataset.detail)) { ev.preventDefault(); ev.stopPropagation(); }
+  }, true);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && dstack.length) closeDetail(); });
+
   // Alerts are shown in six groups instead of one chip per alert type.
   var GROUPS = [['', 'Top alerts'], ['disease', 'Disease'], ['access', 'Care access'], ['recalls', 'Recalls and safety'], ['scams', 'Scams'], ['weather', 'Weather and hazards'], ['community', 'Community safety'], ['care', 'Care providers']];
   var GROUP_NAME = {}; GROUPS.forEach(function (g) { GROUP_NAME[g[0]] = g[1]; });
@@ -600,7 +733,7 @@ footer{background:transparent}
     var when = new Date(i.published).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     return '<article class="arow"><div class="ameta"><span class="abadge">' + esc(i.kind === 'Social risk' ? 'Social and environmental' : i.kind === 'Provider safety' ? 'Provider and facility safety' : i.kind === 'Public safety' ? 'Shootings and security' : (i.kind || 'Alert')) + '</span>' + (i.topic ? '<span class="abadge">' + esc(i.topic) + '</span>' : '') + (i.status ? '<span class="abadge st-' + esc(i.status.replace(/\s+/g, '-')) + '">' + esc(i.status) + '</span>' : '') + (i.kind === 'Natural hazard' && i.social ? '<span class="abadge">Personal post</span>' : i.kind === 'Natural hazard' && i.status === 'Unconfirmed' ? '<span class="abadge">News report</span>' : '') + (i.risk ? '<span class="abadge rk-' + esc(i.risk) + '">' + esc(i.risk) + ' risk</span>' : '') + (i.advisory ? '<span class="abadge rk-High">' + esc(i.advisory) + '</span>' : '') + (watchedText(i) ? '<span class="abadge">★ Following</span>' : '') + (i.country ? '<span class="abadge">' + esc(where(i)) + '</span>' : '') + '<span>' +
       esc(i.source) + ' · ' + esc(when) + ' · ' + ago(i.published) + '</span></div>' +
-      '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
+      '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a></h3>' +
       (i.original_title ? '<div class="meta" lang="' + esc(i.lang) + '">' + esc(tr(i)) + ' (machine translation). Original: ' + esc(i.original_title) + '</div>' : '') +
       (i.impact ? '<p class="meta" style="margin:4px 0 0"><b>Health impact:</b> ' + esc(i.impact) + '</p>' : '') +
       (i.kind === 'Recall' && i.action ? '<p class="meta" style="margin:4px 0 0"><b>What to do:</b> ' + esc(i.action) + '</p>' : '') +
@@ -780,7 +913,7 @@ footer{background:transparent}
         (filtering ? '<button class="chip" data-clear="1">Clear filters</button>' : '') + '</div>' + (evs.length ? '' : '<div class="empty">No events match these filters.</div>') +
       '<div class="evgrid">' + shown.map(function (e) {
         var w = e.scope === 'state' ? e.state : e.country ? (e.country === 'United States' || e.country === 'Global' ? e.country : e.country + ' · International') : 'Location unclear';
-        return '<article class="evt" id="ev-' + esc(e.id) + '"><div class="evtop"><h4>' + esc(e.disease) + '</h4><span class="ctry' + (e.country && e.country !== 'United States' ? ' intl' : '') + '">' + esc(w) + '</span></div>' +
+        return '<article class="evt" id="ev-' + esc(e.id) + '"><div class="evtop"><h4><a href="#ev-' + esc(e.id) + '" data-detail="e:' + esc(e.id) + '">' + esc(e.disease) + '</a></h4><span class="ctry' + (e.country && e.country !== 'United States' ? ' intl' : '') + '">' + esc(w) + '</span></div>' +
           (e.scope !== 'state' && e.states && e.states.length ? '<p class="meta" style="margin:6px 0 0">States: ' + esc(e.states.join(', ')) + '</p>' : '') +
           '<div class="evbadges"><span class="lv lv-' + esc(e.level.toLowerCase()) + '" title="' + esc(LV_HELP[e.level] || '') + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span>' +
           (watched(e) ? '<span class="tg">★ Following</span>' : '') + (fresh(e) ? '<span class="tg tg-new">Updated since your visit</span>' : '') + '</div>' +
@@ -1140,13 +1273,13 @@ footer{background:transparent}
     var saf = reps.filter(function (i) { return i.kind === 'Public safety' && withinDays(i.published, 7); });
     reps = reps.filter(function (i) { return i.kind !== 'Major event' && i.kind !== 'Public safety'; });
     if (saf.length) body += '<h4>Shootings and security incidents, last 7 days</h4><ul>' + saf.slice(0, 6).map(function (i) {
-      return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a> ' + (i.status === 'Ongoing' ? '<span class="abadge st-Ongoing">Ongoing</span> ' : '') + '<span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>';
+      return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a> ' + (i.status === 'Ongoing' ? '<span class="abadge st-Ongoing">Ongoing</span> ' : '') + '<span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>';
     }).join('') + '</ul><p class="meta" style="margin:2px 0 0">News reports. In an emergency call 911; for crisis support call or text 988.</p>';
     if (evs.length) body += '<h4>Major events: closures and crowds</h4><ul>' + evs.slice(0, 6).map(function (i) {
-      return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a> ' + (i.risk === 'High' ? '<span class="abadge st-Incident-reported">Incident</span> ' : '') + '<span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>';
+      return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a> ' + (i.risk === 'High' ? '<span class="abadge st-Incident-reported">Incident</span> ' : '') + '<span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>';
     }).join('') + '</ul><p class="meta" style="margin:2px 0 0">Allow extra time to reach care; road closures can slow ambulances.</p>';
     body += '<h4>Local reports, last 3 weeks</h4>' + (reps.length ? '<ul>' + reps.slice(0, 8).map(function (i) {
-      return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a> <span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>';
+      return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a> <span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>';
     }).join('') + '</ul>' : '<p class="meta" style="margin:0">No reports naming ' + esc(a.label) + ' yet. State-wide threats are above.</p>');
     return head + body + '</div>';
   }
@@ -1252,6 +1385,8 @@ footer{background:transparent}
     var it = ev.target.closest('[data-nk]');
     if (it) {
       var n = (state.panelList || [])[+it.dataset.nk]; openPanel(false);
+      if (n && n.ev && openDetail('e:' + n.ev)) return;
+      if (n && n.key && n.key.charAt(0) === 'i' && openDetail('i:' + n.key.slice(1))) return;
       if (n && n.url) window.open(n.url, '_blank', 'noopener');
       else if (n && n.ev) { location.hash = 'event=' + n.ev; applyHash(); }
       return;
@@ -1394,7 +1529,7 @@ footer{background:transparent}
       '<p class="meta strip-intro" style="margin:0 0 10px">Outbreaks and safety signals reported in the United States, from agencies, news and blogs, grouped by event. Labels show how well supported a report is, not how risky it is for you. <a href="methodology.html">How we label threats</a>' +
       (newCount ? ' <b>' + newCount + (newCount === 1 ? ' event' : ' events') + ' updated since your last visit.</b>' : '') + '</p>' +
       (order.length ? '<div class="stripgrid">' + order.slice(0, 3).map(function (e) {
-        return '<button class="evmini" data-evid="' + esc(e.id) + '"><b>' + esc(e.disease) + '</b><span class="ctry">' + esc(usLabel(e)) + '</span>' +
+        return '<button class="evmini" data-evid="' + esc(e.id) + '" data-detail="e:' + esc(e.id) + '"><b>' + esc(e.disease) + '</b><span class="ctry">' + esc(usLabel(e)) + '</span>' +
           '<span class="evbadges" style="margin:0"><span class="lv lv-' + esc(e.level.toLowerCase()) + '" title="' + esc(LV_HELP[e.level] || '') + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span>' +
           (watched(e) ? '<span class="tg">★</span>' : '') + (fresh(e) ? '<span class="tg tg-new">Updated</span>' : '') + '</span>' +
           '<span class="meta" style="margin:0">Updated ' + ago(e.last_seen) + '</span>' + chgTag(e) + '</button>';
