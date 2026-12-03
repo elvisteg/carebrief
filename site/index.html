@@ -212,6 +212,8 @@ body{zoom:var(--zoom,1)}
 .imock{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f2f2f7;color:#000;border-radius:10px;padding:10px 12px;font:500 15px -apple-system,system-ui,sans-serif;flex:1}
 .imock svg{flex:0 0 auto}.ikey{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:7px;background:#f2f2f7;color:#007aff;font:600 14px -apple-system,system-ui,sans-serif}
 .iqr{display:flex;gap:14px;align-items:center;margin:12px 0 4px}.iqr img{width:120px;height:120px;background:#fff;padding:6px;border-radius:8px;border:1px solid var(--line)}
+.abadge.st-Planned{background:#F5EBD3;color:#7a5410}.abadge.st-Official{background:#1d2129;color:#fff}.abadge.st-Resolved{background:#E3F1E6;color:#1f5f33}
+[data-theme=dark] .abadge.st-Official{background:#e8e6e0;color:#1d2129}
 .abadge.st-Ongoing{background:#B4421A;color:#fff}.abadge.st-Reported{background:#ECEAE4;color:#4a4a44}
 .abadge.st-Disruption-expected{background:#F5EBD3;color:#7a5410}.abadge.st-Incident-reported{background:#B4421A;color:#fff}
 [data-theme=dark] .abadge.st-Disruption-expected{background:#43361b;color:#f2d79b}
@@ -370,6 +372,7 @@ footer{background:transparent}
         <fieldset style="border:0;padding:0;margin:10px 0">
           <legend class="meta" style="margin:0 0 4px;padding:0">Include:</legend>
           <label class="chk"><input type="checkbox" data-topic="threats" checked> Disease threats</label>
+          <label class="chk"><input type="checkbox" data-topic="access" checked> Care access (drug shortages, closures, outages, strikes, coverage)</label>
           <label class="chk"><input type="checkbox" data-topic="recalls" checked> Recalls (food, drugs, cars, products)</label>
           <label class="chk"><input type="checkbox" data-topic="drug-device-safety" checked> Drug and device safety</label>
           <label class="chk"><input type="checkbox" data-topic="scams-fraud" checked> Health, insurance and food scams</label>
@@ -489,11 +492,13 @@ footer{background:transparent}
           if (i.kind === 'Provider safety' && (i.status !== 'Official action' || i.facility)) return false;
           if ((i.kind === 'Major event' || i.kind === 'Public safety') && i.risk !== 'High') return false;
           if (i.kind === 'Recall' && !FOODDRUG[i.topic] && i.risk !== 'High') return false;
+          if (i.kind === 'Care access' && (i.risk !== 'High' || i.status === 'Resolved')) return false;
         } else {
           if (groupOf(i) !== state.kind) return false;
           var h = state.hz;
           if (h) {
             if (state.kind === 'disease') { if (h === 'signal' ? !isSignal(i) : isSignal(i)) return false; }
+            else if (state.kind === 'access') { if (h === 'Ongoing' ? i.status !== 'Ongoing' : i.topic !== h) return false; }
             else if (state.kind === 'recalls') { if (h === 'High' ? i.risk !== 'High' : h === 'Drugs and medical devices' ? !(i.topic === h || i.kind === 'Drug and device safety') : i.topic !== h) return false; }
             else if (state.kind === 'weather') { if (h === 'Personal' ? !i.social : /^(High|Low)$/.test(h) ? i.risk !== h : i.status !== h) return false; }
             else if (state.kind === 'community') { if (h === 'High' ? i.risk !== 'High' : h === 'Ongoing' ? i.status !== 'Ongoing' : i.kind !== h) return false; }
@@ -506,11 +511,12 @@ footer{background:transparent}
     });
   }
   // Alerts are shown in six groups instead of one chip per alert type.
-  var GROUPS = [['', 'Top alerts'], ['disease', 'Disease'], ['recalls', 'Recalls and safety'], ['scams', 'Scams'], ['weather', 'Weather and hazards'], ['community', 'Community safety'], ['care', 'Care providers']];
+  var GROUPS = [['', 'Top alerts'], ['disease', 'Disease'], ['access', 'Care access'], ['recalls', 'Recalls and safety'], ['scams', 'Scams'], ['weather', 'Weather and hazards'], ['community', 'Community safety'], ['care', 'Care providers']];
   var GROUP_NAME = {}; GROUPS.forEach(function (g) { GROUP_NAME[g[0]] = g[1]; });
   function groupOf(i) {
     var k = i.kind;
     if (k === 'Recall' || k === 'Recall news' || k === 'Drug and device safety') return 'recalls';
+    if (k === 'Care access') return 'access';
     if (k === 'Scam and fraud') return 'scams';
     if (k === 'Natural hazard') return 'weather';
     if (k === 'Public safety' || k === 'Major event' || k === 'Social risk') return 'community';
@@ -522,6 +528,8 @@ footer{background:transparent}
       note: 'Outbreak notices come from health agencies. Early signals are unverified posts that can come before an official notice.' },
     recalls: { opts: null,  // filled from RECALL_TOPICS when shown
       note: 'Official recalls and safety notices from the FDA and CDC (food, drugs, devices), NHTSA (cars, tires, car seats) and CPSC (electronics, appliances, furniture, children\'s and other products).' },
+    access: { opts: [['', 'All'], ['Ongoing', 'Ongoing now'], ['Drug shortages', 'Drug shortages'], ['Cyberattacks and outages', 'Cyberattacks and outages'], ['Diversions and closures', 'Diversions and closures'], ['Strikes', 'Strikes'], ['Coverage changes', 'Coverage changes']],
+      note: 'Threats to getting care: drug shortages (from the FDA), hospital cyberattacks and outages, ambulance diversions, closures of hospitals, ERs, maternity units and pharmacies, healthcare strikes, and coverage changes (from US news reports).' },
     weather: { opts: [['', 'All'], ['Confirmed', 'Confirmed'], ['Possible', 'Possible'], ['Unconfirmed', 'Unconfirmed'], ['Personal', 'Personal posts']] },
     community: { opts: [['', 'All'], ['Ongoing', 'Ongoing now'], ['Public safety', 'Shootings and security'], ['Major event', 'Major events'], ['Social risk', 'Social and environmental']],
       note: 'Shootings, lockdowns, big events that close roads, and social risks such as strikes, unrest and outages, from news reports. In an emergency call 911; for crisis support call or text 988.' },
@@ -575,7 +583,7 @@ footer{background:transparent}
       return '<button class="chip" data-kind="' + g[0] + '" aria-pressed="' + (g[0] === state.kind) + '">' + esc(g[1]) + '</button>';
     }).join('') + '</div>' + (subOpts ? '<div class="hzbar" role="group" aria-label="Filter ' + esc(GROUP_NAME[state.kind]) + '">' + subOpts.map(function (h) {
       return '<button class="chip" data-hz="' + esc(h[0]) + '" aria-pressed="' + ((state.hz || '') === h[0]) + '">' + esc(h[1]) + '</button>';
-    }).join('') + '</div>' : '') + (sub && sub.note ? '<p class="meta" style="margin:6px 0 0">' + sub.note + '</p>' : '');
+    }).join('') + '</div>' : '') + (state.kind === 'access' && state.shortages && state.shortages.current ? '<p class="meta" style="margin:6px 0 0"><b>' + state.shortages.current + ' drugs are in shortage now</b>, according to the FDA. <a href="https://dps.fda.gov/drugshortages" target="_blank" rel="noopener">Check a medicine</a></p>' : '') + (sub && sub.note ? '<p class="meta" style="margin:6px 0 0">' + sub.note + '</p>' : '');
   }
   function dayLabel(iso) {
     var d = new Date(iso), t = new Date();
@@ -853,7 +861,7 @@ footer{background:transparent}
     KY:[4,6],WV:[4,7],VA:[4,8],MD:[4,9],DE:[4,10],AZ:[5,2],NM:[5,3],KS:[5,4],AR:[5,5],TN:[5,6],NC:[5,7],SC:[5,8],DC:[5,9],OK:[6,4],LA:[6,5],MS:[6,6],
     AL:[6,7],GA:[6,8],HI:[7,0],TX:[7,4],FL:[7,9],PR:[7,11]};
   var POSTAL = {Alabama:'AL',Alaska:'AK',Arizona:'AZ',Arkansas:'AR',California:'CA',Colorado:'CO',Connecticut:'CT',Delaware:'DE','District of Columbia':'DC',Florida:'FL',Georgia:'GA',Hawaii:'HI',Idaho:'ID',Illinois:'IL',Indiana:'IN',Iowa:'IA',Kansas:'KS',Kentucky:'KY',Louisiana:'LA',Maine:'ME',Maryland:'MD',Massachusetts:'MA',Michigan:'MI',Minnesota:'MN',Mississippi:'MS',Missouri:'MO',Montana:'MT',Nebraska:'NE',Nevada:'NV','New Hampshire':'NH','New Jersey':'NJ','New Mexico':'NM','New York':'NY','North Carolina':'NC','North Dakota':'ND',Ohio:'OH',Oklahoma:'OK',Oregon:'OR',Pennsylvania:'PA','Puerto Rico':'PR','Rhode Island':'RI','South Carolina':'SC','South Dakota':'SD',Tennessee:'TN',Texas:'TX',Utah:'UT',Vermont:'VT',Virginia:'VA',Washington:'WA','West Virginia':'WV',Wisconsin:'WI',Wyoming:'WY'};
-  var MAP_LAYERS = [['threats', 'Threats'], ['changed', 'Changed this week'], ['ww', 'Wastewater'], ['flu', 'Flu ER'], ['covid', 'COVID ER'], ['weather', 'Weather and hazards'], ['community', 'Community safety']];
+  var MAP_LAYERS = [['threats', 'Threats'], ['changed', 'Changed this week'], ['ww', 'Wastewater'], ['flu', 'Flu ER'], ['covid', 'COVID ER'], ['access', 'Care access'], ['weather', 'Weather and hazards'], ['community', 'Community safety']];
   var LVL_SHADE = { 'Very Low': 0, Low: 1, Moderate: 2, High: 3, 'Very High': 4 };
   var WW_DET = ['Measles', 'Mpox', 'Avian influenza'];
   function dname(k) { return k === 'Avian influenza' ? 'H5 bird flu' : k === 'Influenza' ? 'Flu' : k; }
@@ -891,6 +899,7 @@ footer{background:transparent}
     var er = state.clinical && state.clinical.states && state.clinical.states[st] && state.clinical.states[st].er || {};
     var erl = CL_ORDER.filter(function (k) { return er[k]; }).map(function (k) { return dname(k) + ' ' + er[k].level.toLowerCase() + (ARROW[er[k].trend] || ''); });
     if (erl.length) lines.push('ER visits: ' + erl.join(', '));
+    if (state.accessByState && state.accessByState[st]) lines.push('Care access reports this week: ' + state.accessByState[st].length);
     if (state.safetyByState && state.safetyByState[st]) lines.push('Shootings and security incidents this week: ' + state.safetyByState[st].length);
     if (state.eventsByState && state.eventsByState[st]) lines.push('Major events this week: ' + state.eventsByState[st].length);
     if (state.socialByState && state.socialByState[st]) lines.push('Social and environmental health risks this week: ' + state.socialByState[st]);
@@ -935,6 +944,11 @@ footer{background:transparent}
       return { shade: me.length === 0 ? 0 : me.length === 1 ? 1 : me.length <= 3 ? 2 : me.length <= 6 ? 3 : 4, label: me.length ? String(me.length) : '',
         tip: me.length ? me.slice(0, 4).map(function (t) { return t.length > 70 ? t.slice(0, 68) + '…' : t; }).join('; ') : 'No major events reported this week' };
     }
+    if (layer === 'access') {
+      var ca = (state.accessByState || {})[st] || [], cah = ca.filter(function (x) { return x.risk === 'High'; }).length;
+      return { shade: ca.length === 0 ? 0 : cah >= 2 ? 4 : cah === 1 ? 3 : ca.length <= 2 ? 1 : 2, label: ca.length ? String(ca.length) : '',
+        tip: ca.length ? ca.slice(0, 4).map(function (x) { return x.title.length > 70 ? x.title.slice(0, 68) + '…' : x.title; }).join('; ') : 'No care access reports this week' };
+    }
     if (layer === 'community') {  // shootings and security, major events, social risks together
       var sa = (state.safetyByState || {})[st] || [], mev = (state.eventsByState || {})[st] || [], so = state.socialByState && state.socialByState[st] || 0;
       var tot = sa.length + mev.length + so, hi = sa.filter(function (x) { return x.risk === 'High'; }).length;
@@ -971,6 +985,7 @@ footer{background:transparent}
       : layer === 'weather' ? '<span><i style="background:#F5EBD3"></i>Low-risk alerts</span><span><i style="background:#E08A4F"></i>1 high-risk</span><span><i style="background:#B4421A"></i>2+ high-risk</span><span>National Weather Service, InciWeb</span>'
       : layer === 'safety' ? '<span><i style="background:#F5EBD3"></i>Reports</span><span><i style="background:#E08A4F"></i>1 high-risk</span><span><i style="background:#B4421A"></i>2+ high-risk (mass shootings, attacks, lockdowns)</span><span>News reports, last 7 days</span>'
       : layer === 'events' ? '<span>Marathons, big games, concerts, parades, rallies and visits reported this week to close roads or draw crowds</span>'
+      : layer === 'access' ? '<span><i style="background:#F5EBD3"></i>1–2</span><span><i style="background:#E8B97E"></i>3+</span><span><i style="background:#E08A4F"></i>1 high-risk</span><span><i style="background:#B4421A"></i>2+ high-risk</span><span>Hospital cyberattacks, diversions, closures, strikes and coverage changes reported this week. Drug shortages are national.</span>'
       : layer === 'community' ? '<span><i style="background:#F5EBD3"></i>1–2</span><span><i style="background:#E8B97E"></i>3+</span><span><i style="background:#E08A4F"></i>1 high-risk</span><span><i style="background:#B4421A"></i>2+ high-risk</span><span>Shootings and security, major events and social risks reported this week</span>'
       : layer === 'social' ? '<span>Reports this week of conflict, unrest, strikes, crime, outages or pollution</span>'
       : layer === 'ww' ? '<span>Number of viruses detected (measles, mpox, H5 bird flu), last 3 weeks</span>'
@@ -1177,6 +1192,7 @@ footer{background:transparent}
       else if (i.kind === 'Social risk') keep = i.health_link && (inArea || inState);
       else if (i.kind === 'Major event') keep = inArea || (inState && i.risk === 'High');
       else if (i.kind === 'Public safety') keep = inArea || (inState && i.risk === 'High');
+      else if (i.kind === 'Care access') keep = i.status !== 'Resolved' && (inArea || (inState && i.risk === 'High') || (i.official && i.risk === 'High'));
       else if (i.kind === 'Provider safety') keep = inArea || (inState && i.status === 'Official action' && !i.facility);
       else if (i.kind === 'Scam and fraud') keep = i.official && us;
       else if (i.kind === 'Early signal') keep = false;
@@ -1703,9 +1719,10 @@ footer{background:transparent}
       var vis = load('sanivius.visit') || {}, nowMs = Date.now();
       if (!vis.touch || nowMs - vis.touch > 30 * 60 * 1000) vis = { since: vis.touch || 0, touch: nowMs }; else vis.touch = nowMs;
       save('sanivius.visit', vis); state.since = vis.since || 0;
-      state.events = d.events || []; state.ww = d.wastewater || null; state.clinical = d.clinical || null; state.socialByState = {}; state.hzByState = {}; state.eventsByState = {}; state.safetyByState = {};
+      state.events = d.events || []; state.ww = d.wastewater || null; state.clinical = d.clinical || null; state.socialByState = {}; state.hzByState = {}; state.eventsByState = {}; state.safetyByState = {}; state.accessByState = {}; state.shortages = d.shortages || {};
       (d.items || []).forEach(function (i) { if (i.kind === 'Natural hazard' && i.official && i.status !== 'Unconfirmed') (i.states || []).forEach(function (st) { (state.hzByState[st] = state.hzByState[st] || []).push(i); }); });
       (d.items || []).forEach(function (i) { if (i.kind === 'Public safety' && withinDays(i.published, 7)) (i.states || []).forEach(function (st) { (state.safetyByState[st] = state.safetyByState[st] || []).push({ title: i.title, risk: i.risk }); }); });
+      (d.items || []).forEach(function (i) { if (i.kind === 'Care access' && withinDays(i.published, 7)) (i.states || []).forEach(function (st) { (state.accessByState[st] = state.accessByState[st] || []).push({ title: i.title, risk: i.risk }); }); });
       (d.items || []).forEach(function (i) { if (i.kind === 'Major event' && withinDays(i.published, 7)) (i.states || []).forEach(function (st) { (state.eventsByState[st] = state.eventsByState[st] || []).push(i.title); }); });
       (d.items || []).forEach(function (i) { if (i.kind === 'Social risk' && withinDays(i.published, 7)) (i.states || []).forEach(function (st) { state.socialByState[st] = (state.socialByState[st] || 0) + 1; }); }); state.guidance = d.guidance || {}; state.stateHealth = d.state_health || {}; state.guidanceUpdated = d.guidance_updated || ''; state.items = d.items || []; state.sources = d.sources || [];
       var live = state.sources.filter(function (s) { return s.ok; }).length;

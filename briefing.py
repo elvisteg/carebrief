@@ -28,6 +28,7 @@ DAILY_LIMIT = int(os.environ.get("BREVO_DAILY_LIMIT", "290"))  # free plan: 300 
 
 TOPICS = {
     "threats": "Disease threats",
+    "access": "Care access",
     "recalls": "Recalls",
     "drug-device-safety": "Drug and device safety",
     "scams-fraud": "Scams and fraud",
@@ -37,7 +38,7 @@ TOPICS = {
     "social": "Social and environmental risks",
     "providers": "Provider and facility safety",
 }
-DEFAULT_TOPICS = ["threats", "recalls", "drug-device-safety", "scams-fraud", "hazards"]
+DEFAULT_TOPICS = ["threats", "access", "recalls", "drug-device-safety", "scams-fraud", "hazards"]
 # old sign-up values (before December 2026) mapped to the new codes
 ALIASES = {"health-alerts": "threats", "outbreaks": "threats", "social-risk": "social"}
 FOREIGN_RE = re.compile(r"\b(canad\w+|ontario|quebec|british columbia|fnha|northern health|nhs|uk|britain|british|england|scotland|wales|ireland|"
@@ -171,6 +172,9 @@ def build(news, state, area_label, county_keys, city_keys, topics, local, now, h
         if rows:
             sections.append((heading, rows, foot))
 
+    add("access", "Care access in " + state, lambda i: i.get("kind") == "Care access" and recent(i, now, 48) and i.get("status") != "Resolved"
+        and (in_state(i, state) or (i.get("official") and i.get("risk") == "High") or (nearby(i) and i.get("topic") == "Coverage changes")), 6,
+        (f"{news['shortages']['current']} drugs are in shortage now (FDA)." if (news.get("shortages") or {}).get("current") else ""))
     add("recalls", "Recalls", lambda i: i.get("kind") == "Recall" and recent(i, now, hours) and i.get("official")
         and (i.get("topic") in FOODDRUG or i.get("risk") == "High"), 8)
     add("drug-device-safety", "Drug and device safety", lambda i: i.get("kind") == "Drug and device safety" and recent(i, now, hours))

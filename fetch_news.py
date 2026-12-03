@@ -26,6 +26,7 @@ import feedparser
 import events_major
 import hazards
 import incidents
+import care_access
 import product_recalls
 import providers
 import local as places
@@ -454,6 +455,13 @@ def main():
                     kept_social[feed["name"]] = kept_social.get(feed["name"], 0) + 1
                     if kept_social[feed["name"]] > feed.get("max_items", 12):
                         continue
+                elif feed.get("kind") == "Care access":
+                    topic, status, risk = care_access.access_news(title + " " + summary)
+                    if not topic:
+                        continue
+                    kept_social[feed["name"]] = kept_social.get(feed["name"], 0) + 1
+                    if kept_social[feed["name"]] > feed.get("max_items", 12):
+                        continue
                 elif feed.get("kind") == "Public safety":
                     topic, status, risk = incidents.incident_news(title + " " + summary)
                     if not topic:
@@ -552,6 +560,14 @@ def main():
         items.append({"id": hashlib.sha1((h["url"] + h["title"]).encode()).hexdigest()[:12], "feed": h["source"], "social": False,
                       "origin": "", "category": "Alerts", "kind": "Provider safety", "image": "", "lang": "", "language": "",
                       "original_title": "", **h})
+    # FDA drug shortages (official): new and resolved shortages, plus a count of current ones.
+    (short_items, shortages), _ = within(60, lambda: (care_access.fetch_shortages(now), []), (([], {}), []))
+    for h in short_items:
+        items.append({"id": hashlib.sha1((h["title"] + h["published"]).encode()).hexdigest()[:12], "feed": h["source"], "social": False,
+                      "origin": "", "category": "Alerts", "kind": "Care access", "lang": "", "language": "", "original_title": "", "image": "", **h})
+    print(f"FDA drug shortages: {shortages}")
+    for h in short_items[:15]:
+        print(f"  SHORTAGE [{h['status']} | {h['risk']}] {h['title'][:100]}")
     # Vehicle (NHTSA) and consumer product (CPSC) recalls, official, daily.
     (prod_items, prod_err), _ = within(90, lambda: (product_recalls.fetch(now), []), (([], ["timed out"]), []))
     for err in prod_err:
@@ -576,10 +592,20 @@ def main():
             i["topic"] = product_recalls.food_drug_topic(i["title"] + " " + i["summary"])
         if (i["kind"] == "Natural hazard" and i.get("official")) or (i["kind"] == "Provider safety" and i.get("facility")):
             pass  # states and counties come from the agency
-        elif i["kind"] in ("Outbreak notice", "Early signal", "Social risk", "Natural hazard", "Provider safety", "Major event", "Public safety"):
+        elif i["kind"] in ("Outbreak notice", "Early signal", "Social risk", "Natural hazard", "Provider safety", "Major event", "Public safety", "Care access"):
             i["states"] = find_states(i["title"], i["summary"], bool(i.get("official")))
             if i["states"]:
                 i["counties"], i["cities"] = places.find_local(i["title"] + " " + i["summary"], i["states"])
+            if i["kind"] == "Care access" and not i.get("official"):
+                i["impact"] = care_access.IMPACT.get(i.get("topic", ""), "")
+                raw = i["title"] + " " + i["summary"]
+                national = re.search(r"\b(medicaid|medicare|cms|hhs|fda|aca|obamacare|federal|congress|nationwide|u\.s\.|americans)\b", raw, re.I)
+                if (i.get("countries") and "United States" not in i["countries"]) or not (i["states"] or national):
+                    i["drop"] = True  # US only
+                text = raw.lower()
+                i["states"] = [st for st in i["states"] if st.lower() in text or (places.CODE.get(st) and re.search(r",\s*" + places.CODE[st] + r"\b", raw))
+                               or any(places.find_local(raw, [st]))]
+                i["counties"], i["cities"] = places.find_local(raw, i["states"])
             if i["kind"] == "Provider safety":
                 # US only: needs a US state or city (any spelling find_states knows) or a US agency, and no foreign country
                 if (i.get("countries") and "United States" not in i["countries"]) or not (i["states"] or providers.US_HINT_RE.search(i["title"] + " " + i["summary"])):
@@ -675,6 +701,8 @@ def main():
             print(f"  HAZARD [{i['topic']} | {i.get('status')} | {i.get('risk')}] {', '.join(i.get('states') or i.get('countries') or [])[:40]} | {i['source'][:25]}: {i['title'][:90]}")
         if i.get("kind") == "Social risk":
             print(f"  SOCIAL [{i['topic']}] {', '.join(i.get('states') or i.get('countries') or [])[:40]} | {i['source']}: {i['title'][:100]}")
+        if i.get("kind") == "Care access" and not i.get("drop"):
+            print(f"  ACCESS [{i['topic']} | {i.get('status')} | {i.get('risk')}] {', '.join(i.get('states') or [])[:40]} | {i['source'][:25]}: {i['title'][:100]}")
         if i.get("kind") == "Public safety":
             print(f"  SAFETY [{i['topic']} | {i.get('status')} | {i.get('risk')}] {', '.join(i.get('states') or i.get('countries') or [])[:40]} | {i['source'][:25]}: {i['title'][:100]}")
         if i.get("kind") == "Major event":
@@ -759,7 +787,7 @@ def main():
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(
-        {"generated_at": now.isoformat(), "health": {"feeds": len(sources), "failed": sum(1 for x in sources if not x["ok"]),
+        {"generated_at": now.isoformat(), "shortages": shortages, "health": {"feeds": len(sources), "failed": sum(1 for x in sources if not x["ok"]),
                                                      "seconds": round(time.time() - run_start)}, "sources": sources, "items": items, "events": events,
          "guidance": guidance, "state_health": state_health if guidance else {}, "guidance_updated": guidance_doc.get("updated", ""),
          "wastewater": {k: ww.get(k) for k in ("week_end", "fetched_at", "states", "national") if ww.get(k)},

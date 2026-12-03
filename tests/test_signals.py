@@ -873,5 +873,36 @@ class Briefing(unittest.TestCase):
         self.assertEqual(secs["Recalls"], ["Car recall fire"])
         self.assertIn("Shooting in Houston", secs["In Houston"])
 
+
+class CareAccess(unittest.TestCase):
+    def test_news(self):
+        import care_access as m
+        cases = {
+            "Ransomware attack forces Ohio hospital to divert ambulances": ("Cyberattacks and outages", "High"),
+            "Nurses at Kaiser hospitals in California go on strike": ("Strikes", "High"),
+            "St. Mary's to close labor and delivery unit in Maine next year": ("Diversions and closures", "High"),
+            "Thousands could lose Medicaid coverage under new Georgia work requirements": ("Coverage changes", "High"),
+            "IV fluid shortage forces Texas hospitals to cancel surgeries": ("Drug shortages", "High"),
+            "Pharmacies closed on Thanksgiving: hours": ("", ""),
+            "Microsoft outage hits airlines": ("", ""),
+            "Ontario nurses strike": ("", ""),
+        }
+        for text, (topic, risk) in cases.items():
+            got = m.access_news(text)
+            self.assertEqual((got[0], got[2]), (topic, risk), text)
+
+    def test_shortages(self):
+        import care_access as m
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 3, tzinfo=timezone.utc)
+        rows = [{"generic_name": "Cefazolin Injection", "status": "Current", "initial_posting_date": "11/20/2026", "update_date": "12/02/2026",
+                 "availability": "Unavailable", "therapeutic_category": ["Anti-infective"], "dosage_form": "Injection"},
+                {"generic_name": "Furosemide Injection", "status": "Current", "initial_posting_date": "04/07/2020", "update_date": "12/02/2026", "availability": "Available"},
+                {"generic_name": "Amoxicillin Capsule", "status": "Resolved", "initial_posting_date": "01/01/2024", "update_date": "11/28/2026"}]
+        items, summary = m.summarize_shortages(rows, now)
+        self.assertEqual(summary, {"current": 2, "new": 1, "resolved": 1})
+        self.assertEqual(items[0]["title"], "FDA lists a new shortage of Cefazolin (injection)")
+        self.assertEqual(items[0]["risk"], "High")
+
 if __name__ == "__main__":
     unittest.main()
