@@ -168,6 +168,7 @@ body{zoom:var(--zoom,1)}
 .areabox h3{margin:0 0 6px;font:600 17px Inter,system-ui,sans-serif}.areapick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
 .areapick input{flex:1 1 220px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:var(--card);color:var(--ink)}
 .areabox h4{margin:12px 0 4px;font:600 14px Inter,system-ui,sans-serif}.areabox ul{margin:0;padding-left:18px}.areabox li{font-size:14px;margin:3px 0}
+.rlink{margin-left:12px;font-size:13px;color:var(--muted)}
 .stale{color:#B4421A;font-weight:600}
 .fc{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;margin:4px 0 0}.fcd{border:1px solid var(--line);border-radius:6px;padding:6px;font-size:13px;line-height:1.3}
 .fcd b{display:block;font:600 13px Inter,system-ui,sans-serif}.fcd .t{font-size:15px;font-weight:600}.fcd .t span{color:var(--muted);font-weight:400}.fcd .s{color:var(--muted);font-size:12px}
@@ -396,7 +397,7 @@ footer{background:transparent}
     <section class="panel hide-m"><h2 class="label" style="margin-bottom:14px">Trending now</h2><div class="chips" id="trending"></div></section>
   </aside>
 </main>
-<footer><div class="wrap">Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="about.html#install" style="text-decoration:underline">Install the app</a> · <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a></div></footer>
+<footer><div class="wrap">Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="about.html#install" style="text-decoration:underline">Install the app</a> · <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius" style="text-decoration:underline">Report a problem</a> · Contact <a href="mailto:hello@sanivius.com" style="text-decoration:underline">hello@sanivius.com</a></div></footer>
 
 <script>
 (function () {
@@ -439,7 +440,11 @@ footer{background:transparent}
     save('sanivius.watch', state.watch); renderWatch();
   }
   var $ = function (id) { return document.getElementById(id); };
-  var SITE = { name: 'Sanivius', newsletterUrl: '', alertsUrl: '', contact: '[YOUR EMAIL]' };
+  var SITE = { name: 'Sanivius', newsletterUrl: '', alertsUrl: '', contact: 'hello@sanivius.com' };
+  function reportLink(what, title, url) {
+    return 'mailto:' + SITE.contact + '?subject=' + encodeURIComponent('Problem with ' + what + ': ' + (title || '').slice(0, 90)) +
+      '&body=' + encodeURIComponent((url ? 'Link: ' + url + '\n' : '') + 'Page: ' + location.href + '\n\nWhat is wrong (wrong place, wrong label, not a real threat, broken link...):\n');
+  }
   var CATS = ['All', 'Alerts', 'Policy', 'Hospitals', 'Health Tech', 'Insurance', 'Drugs', 'Voices'];
   var TONES = { Alerts: '#FBE3DC', Policy: '#DCE8F5', Hospitals: '#D9EEE4', 'Health Tech': '#E3E0F5', Insurance: '#F5EBD3', Drugs: '#F8DFD6', Voices: '#F3E6EE' };
   var STOP = new Set('the a an and or of to in on for with from at by is are was were be as it its this that these those after over new says say will has have had how why what who not but more than into up out about their his her they you your our us we can could would may just amid via vs'.split(' '));
@@ -593,7 +598,7 @@ footer{background:transparent}
       (i.kind === 'Recall' && i.action ? '<p class="meta" style="margin:4px 0 0"><b>What to do:</b> ' + esc(i.action) + '</p>' : '') +
       (isSignal(i) ? '<div class="meta"><b>Unverified.</b> Not confirmed by an official agency.</div>' : '') +
       (i.summary ? '<p>' + esc(i.summary) + '</p>' : '') + note(i) +
-      '<div><a class="olink" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">View the original notice</a></div></article>';
+      '<div><a class="olink" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">View the original notice</a> <a class="rlink" href="' + esc(reportLink('an alert', i.title, i.url)) + '">Report a problem</a></div></article>';
   }
   function hasStateCards() { return state.events.some(function (e) { return e.scope === 'state'; }); }
   // National and country cards by default; a state's own cards only once that state is picked (or when a link points at one).
@@ -775,7 +780,7 @@ footer{background:transparent}
           (e.figures ? '<p class="meta" style="margin:4px 0 0"><b>Figures reported:</b> ' + [e.figures.deaths ? e.figures.deaths.toLocaleString() + ' deaths' : '', e.figures.cases ? e.figures.cases.toLocaleString() + ' cases' : ''].filter(Boolean).join(', ') + ' (' + (e.figures.url ? '<a href="' + esc(safeUrl(e.figures.url)) + '" target="_blank" rel="noopener">' + esc(e.figures.source) + '</a>' : esc(e.figures.source)) + (e.figures.as_of ? ', as of ' + esc(new Date(e.figures.as_of + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) : '') + (e.figures.official ? '' : ', unverified') + ')</p>' : '') +
           '<p class="meta" style="margin:4px 0 0">' + e.reports + (e.reports === 1 ? ' report' : ' reports') + ' · ' + e.sources + (e.sources === 1 ? ' source' : ' sources') + ' · updated ' + ago(e.last_seen) + '</p>' +
           sinceHtml(e) + extraLines(e) + (e.related ? '<p class="meta" style="margin:6px 0 0"><b>Related official notice:</b> <a href="' + esc(safeUrl(e.related.url)) + '" target="_blank" rel="noopener">' + esc(e.related.title) + '</a> (' + esc(e.related.source) + ')</p>' : '') +
-          '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-share="' + esc(e.id) + '">Share</button><button class="chip" data-watch="' + esc(e.disease) + '" aria-pressed="' + state.watch.some(function (w) { return w.toLowerCase() === e.disease.toLowerCase(); }) + '">★ Follow ' + esc(e.disease) + '</button></div>' +
+          '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-share="' + esc(e.id) + '">Share</button><button class="chip" data-watch="' + esc(e.disease) + '" aria-pressed="' + state.watch.some(function (w) { return w.toLowerCase() === e.disease.toLowerCase(); }) + '">★ Follow ' + esc(e.disease) + '</button><a class="rlink" style="align-self:center" href="' + esc(reportLink('a threat', e.disease + (e.states && e.states.length ? ' in ' + e.states.slice(0, 3).join(', ') : ''), '')) + '">Report a problem</a></div>' +
           guideHtml(e) + timelineHtml(e) + '<details' + (e.id === state.focus ? ' open' : '') + '><summary>See the reports</summary>' + e.items.map(function (r) {
             return '<a class="evrep" href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.title) +
               '<span class="meta">' + (r.official ? '<b>Official</b> · ' : 'Unverified · ') + esc(r.source) + ' · ' + ago(r.published) + (r.language ? ' · translated from ' + esc(r.language) : '') + '</span></a>';
