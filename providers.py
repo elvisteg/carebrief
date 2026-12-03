@@ -88,6 +88,7 @@ def _http(url):
 
 
 def _title(s):
+    s = re.sub(r"[\s,;-]+$", "", s or "")  # some CMS names end in " -" or ","
     return " ".join(w if len(w) <= 3 and w.isupper() and w in ("LLC", "INC", "LP", "II", "III") else w.capitalize() for w in (s or "").split())
 
 
