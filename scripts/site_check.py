@@ -49,7 +49,7 @@ def run(pw, name, vp, mobile):
     log(f"[{name}] categories: {cats.all_inner_texts()}")
     try:
         pg.evaluate("document.querySelector('[data-cat=Alerts]').click()"); pg.wait_for_timeout(400)
-        kinds = pg.locator("button[data-kind]")
+        kinds = pg.locator(".gbar button[data-kind]")
         log(f"[{name}] alert chips: {kinds.all_inner_texts()}")
         pg.screenshot(path=f"shots/{name}-2-alerts.png")
         for i in range(kinds.count()):
@@ -59,7 +59,7 @@ def run(pw, name, vp, mobile):
                 rows = pg.locator(".arow").count()
                 subs = pg.locator("[data-hz]").all_inner_texts()
                 log(f"[{name}]   {label!r}: {rows} rows" + (f"; filters {subs}" if subs else ""))
-                if label in ("Recall", "Shootings and security", "Major events", "Provider and facility safety", "Natural hazards"):
+                if label in ("Recalls and safety", "Community safety", "Care providers", "Weather and hazards"):
                     pg.screenshot(path=f"shots/{name}-3-{label[:12].replace(' ','_')}.png")
             except Exception as e:
                 log(f"[{name}]   {label!r} click failed: {str(e)[:80]}")
