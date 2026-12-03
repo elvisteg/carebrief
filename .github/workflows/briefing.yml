@@ -1,0 +1,48 @@
+name: Daily email briefing
+on:
+  schedule:
+    - cron: "41 11 * * *"   # 6:41 AM Eastern (7:41 AM in summer)
+  workflow_dispatch:
+    inputs:
+      test_email:
+        description: "Send one test briefing to this address only (leave empty to send to all subscribers)"
+        type: string
+        default: ""
+      state:
+        description: "State for the test (full name)"
+        type: string
+        default: "Texas"
+      area:
+        description: "County or city for the test (optional)"
+        type: string
+        default: ""
+permissions:
+  contents: read
+  issues: write
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          TEST_EMAIL: ${{ inputs.test_email }}
+          TEST_STATE: ${{ inputs.state }}
+          TEST_AREA: ${{ inputs.area }}
+        run: |
+          if [ -n "$TEST_EMAIL" ]; then
+            python briefing.py --test-email "$TEST_EMAIL" --state "$TEST_STATE" --area "$TEST_AREA"
+          else
+            python briefing.py
+          fi
+      - name: Report a failed briefing
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/report_problem.py "Daily email briefing failed" "Details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

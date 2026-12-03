@@ -94,8 +94,12 @@ def main():
         if isinstance(v, dict):
             print(f"  [{k}] type={v.get('type')} host={v.get('host_name')} value={v.get('value')} ok={v.get('status')}")
 
-    # Senders
+    # Senders: add alerts@sanivius.com once the domain is authenticated
     st, s = call("GET", "/senders")
+    if d.get("authenticated") and not any(x.get("email") == "alerts@" + DOMAIN for x in s.get("senders", [])):
+        st2, r = call("POST", "/senders", {"name": "Sanivius", "email": "alerts@" + DOMAIN})
+        print(f"Created sender alerts@{DOMAIN}: HTTP {st2} {r}")
+        st, s = call("GET", "/senders")
     for x in s.get("senders", []):
         print(f"Sender: {x.get('name')} <{x.get('email')}> active={x.get('active')}")
 

@@ -843,5 +843,35 @@ class PublicSafety(unittest.TestCase):
         for text, want in cases.items():
             self.assertEqual(m.incident_news(text), want, text)
 
+
+class Briefing(unittest.TestCase):
+    def test_topics_and_area(self):
+        import briefing as b
+        self.assertEqual(b.parse_topics("recalls,outbreaks,bogus"), ["recalls", "threats"])
+        self.assertEqual(b.parse_topics(""), b.DEFAULT_TOPICS)
+        local = {"counties": {"Harris County": {}, "Houston County": {}}, "cities": {"Houston": ["Harris County", "Fort Bend County"]}}
+        self.assertEqual(b.resolve_area("Texas", "Houston", local)[0], "Houston")
+        self.assertEqual(b.resolve_area("Texas", "Harris", local)[1], ["TX|Harris County"])
+        self.assertEqual(b.resolve_area("Texas", "Nowhere", local), ("", [], []))
+
+    def test_build_filters(self):
+        import briefing as b
+        from datetime import datetime, timezone, timedelta
+        now = datetime(2026, 12, 3, 12, tzinfo=timezone.utc)
+        t = (now - timedelta(hours=2)).isoformat()
+        items = [
+            {"category": "Alerts", "kind": "Scam and fraud", "title": "Medicare scam warning", "url": "u1", "published": t, "country": ""},
+            {"category": "Alerts", "kind": "Scam and fraud", "title": "Punjab warns of fake medicines", "url": "u2", "published": t, "country": ""},
+            {"category": "Alerts", "kind": "Scam and fraud", "title": "Florida man convicted in fraud", "url": "u3", "published": t, "country": ""},
+            {"category": "Alerts", "kind": "Recall", "title": "Car recall", "url": "u4", "published": t, "official": True, "topic": "Vehicles", "risk": "Low"},
+            {"category": "Alerts", "kind": "Recall", "title": "Car recall fire", "url": "u5", "published": t, "official": True, "topic": "Vehicles", "risk": "High"},
+            {"category": "Alerts", "kind": "Public safety", "title": "Shooting in Houston", "url": "u6", "published": t, "states": ["Texas"], "cities": ["TX|Houston"]},
+        ]
+        secs = dict((h, [r[0] for r in rows]) for h, rows, _ in b.build({"items": items, "events": []}, "Texas", "Houston", ["TX|Harris County"], ["TX|Houston"],
+                                                                         ["recalls", "scams-fraud", "safety"], {}, now))
+        self.assertEqual(secs["Scams and fraud"], ["Medicare scam warning"])
+        self.assertEqual(secs["Recalls"], ["Car recall fire"])
+        self.assertIn("Shooting in Houston", secs["In Houston"])
+
 if __name__ == "__main__":
     unittest.main()
