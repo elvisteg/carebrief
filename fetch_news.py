@@ -553,7 +553,14 @@ def main():
     for h in hz:
         print("HZJSON " + json.dumps(h, separators=(",", ":")))
     # CMS nursing home penalties and immediate-jeopardy citations (official, monthly).
-    (facilities, cms_items), cms_err = within(150, lambda: (providers.fetch_cms(places._data(), now), []), (({}, []), ["timed out"]))
+    (facilities, cms_items), cms_err = within(150, lambda: (providers.fetch_cms(places._data(), now), []), (({}, []), ["failed or timed out"]))
+    cms_cache = here / ".cache" / "cms.json"
+    if facilities:
+        cms_cache.write_text(json.dumps({"facilities": facilities, "items": cms_items}))
+    elif cms_cache.exists():  # CMS data changes monthly: reuse the last good copy when the API fails
+        c = json.loads(cms_cache.read_text())
+        facilities, cms_items = c.get("facilities", {}), c.get("items", [])
+        print(f"[warn] CMS unavailable; reusing cached data ({len(facilities)} nursing homes)")
     for err in cms_err:
         print(f"[warn] CMS {err}")
     for h in cms_items:
@@ -600,12 +607,12 @@ def main():
                 i["impact"] = care_access.IMPACT.get(i.get("topic", ""), "")
                 raw = i["title"] + " " + i["summary"]
                 national = re.search(r"\b(medicaid|medicare|cms|hhs|fda|aca|obamacare|federal|congress|nationwide|u\.s\.|americans)\b", raw, re.I)
-                if (i.get("countries") and "United States" not in i["countries"]) or not (i["states"] or national):
-                    i["drop"] = True  # US only
                 text = raw.lower()
                 i["states"] = [st for st in i["states"] if st.lower() in text or (places.CODE.get(st) and re.search(r",\s*" + places.CODE[st] + r"\b", raw))
                                or any(places.find_local(raw, [st]))]
                 i["counties"], i["cities"] = places.find_local(raw, i["states"])
+                if (i.get("countries") and "United States" not in i["countries"]) or not (i["states"] or national):
+                    i["drop"] = True  # US only: a named US place or a national program
             if i["kind"] == "Provider safety":
                 # US only: needs a US state or city (any spelling find_states knows) or a US agency, and no foreign country
                 if (i.get("countries") and "United States" not in i["countries"]) or not (i["states"] or providers.US_HINT_RE.search(i["title"] + " " + i["summary"])):

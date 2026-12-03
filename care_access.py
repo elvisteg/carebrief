@@ -43,7 +43,8 @@ NOT_ACCESS_RE = re.compile(r"\b(opinion|op-ed|editorial|column|podcast|webinar|s
                            r"settle\w*|lawsuit|class action|anniversary|years? (?:ago|after)|cyber ?security (?:month|training|awareness|firm|startup)|"
                            r"power outage|internet outage|cloud outage|microsoft outage|aws outage|game|gaming|sports?|film|movie|"
                            r"canad\w+|ontario|quebec|alberta|british columbia|nhs|uk|britain|england|scotland|wales|ireland|australia\w*|"
-                           r"new zealand|india\w*|pakistan\w*|nigeria\w*|kenya\w*|philippines|south africa\w*|europe\w*)\b", re.I)
+                           r"regrets?|demands?|calls? (?:for|to)|push(?:es)? to|urg\w+|criticiz\w+|blast\w*|slams?|rips|vows?|we'?re all|"
+                           r"new zealand|sri lanka\w*|provinces?|india\w*|pakistan\w*|nigeria\w*|kenya\w*|philippines|south africa\w*|europe\w*)\b", re.I)
 HIGH_RE = re.compile(r"\b(divert\w*|diversion|ransomware|systems? (?:down|offline)|cancel\w* (?:surgeries|procedures|appointments)|"
                      r"(?:emergency room|er|emergency department|hospital|trauma center|maternity|labor and delivery|icu)s? (?:to )?(?:clos\w*|shut\w*)|"
                      r"clos\w* (?:its |the )?(?:hospital|emergency room|er|emergency department|maternity|labor and delivery)|"
