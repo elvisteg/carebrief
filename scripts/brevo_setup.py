@@ -84,6 +84,8 @@ def main():
     if not dom:
         st, r = call("POST", "/senders/domains", {"name": DOMAIN})
         print(f"Registered domain {DOMAIN}: HTTP {st}")
+    st, r = call("PUT", f"/senders/domains/{DOMAIN}/authenticate")  # ask Brevo to re-check the DNS records now
+    print(f"Asked Brevo to check DNS: HTTP {st} {r if isinstance(r, dict) and r.get('message') else ''}")
     st, d = call("GET", f"/senders/domains/{DOMAIN}")
     print(f"Domain {DOMAIN}: authenticated={d.get('authenticated')} verified={d.get('verified')}")
     recs = d.get("dns_records") or {}
