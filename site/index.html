@@ -591,7 +591,8 @@ footer{background:transparent}
         (i.impact ? '<p><b>Health impact:</b> ' + esc(i.impact) + '</p>' : '') +
         (i.action ? '<p><b>What to do:</b> ' + esc(i.action) + '</p>' : '') +
         (isSignal(i) ? '<p class="meta"><b>Unverified.</b> Not confirmed by an official agency.</p>' : '') +
-        '<p><a class="dorig" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">Read the original ↗</a> <a class="rlink" href="' + esc(reportLink('an alert', i.title, i.url)) + '">Report a problem</a></p>';
+        '<p><a class="dorig" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">Read the original ↗</a></p>' + saveBtn(i) +
+        '<p style="margin-top:4px"><a class="rlink" style="margin-left:0" href="' + esc(reportLink('an alert', i.title, i.url)) + '">Report a problem</a></p>';
     } else {
       var e = findEvent(ref.id); if (!e) return '<p>This threat is no longer on the site.</p>';
       h = '<div class="ameta"><span class="abadge">Threat</span><span class="lv lv-' + esc(e.level.toLowerCase()) + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span></div>' +
@@ -600,7 +601,7 @@ footer{background:transparent}
         '<h3 style="font:600 18px Newsreader,Georgia,serif;margin:16px 0 4px">Latest reports</h3>' + (e.items || []).slice(0, 5).map(function (r) {
           return '<a class="evrep" href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.title) + '<span class="meta">' + (r.official ? '<b>Official</b> · ' : 'Unverified · ') + esc(r.source) + ' · ' + ago(r.published) + '</span></a>';
         }).join('') +
-        '<p style="margin-top:12px"><button class="chip" data-share="' + esc(e.id) + '">Share</button> <a class="rlink" href="' + esc(reportLink('a threat', e.disease, '')) + '">Report a problem</a></p>';
+        '<p style="margin-top:12px"><button class="chip" data-share="' + esc(e.id) + '">Share</button> <button class="chip" data-next="e:' + esc(e.id) + '">Next ›</button> <a class="rlink" href="' + esc(reportLink('a threat', e.disease, '')) + '">Report a problem</a></p>';
     }
     h += '<div class="drel"><h3>Related</h3>' + (rel.length ? rel.map(function (r) {
       return '<button data-detail="' + esc(r.ref) + '">' + esc(r.title) + '<span class="meta">' + esc(r.meta) + '</span></button>';
@@ -631,10 +632,28 @@ footer{background:transparent}
     if (!fromHistory) try { history.pushState({ detail: dstack.length }, ''); } catch (x) { /* file:// preview */ }
     return true;
   }
+  // "Next ›" on a post: open the most related item; Back returns to the post.
+  function nextFrom(refStr) {
+    var p = refStr.split(':'), ref = { type: p[0], id: p.slice(1).join(':') }, cur = dstack[dstack.length - 1];
+    var shown = {}; dstack.forEach(function (r) { shown[r.type + ':' + r.id] = 1; });
+    var nxt = relatedTo(ref).filter(function (r) { return !shown[r.ref]; })[0];
+    if (!cur || cur.type !== ref.type || cur.id !== ref.id) { if (!openDetail(refStr)) return; }
+    if (!nxt && ref.type === 'i') {  // nothing closely related: the next newest post in the same section
+      var base = findItem(ref.id), same = state.items.filter(function (i) {
+        return base && i.category === base.category && (base.category !== 'Alerts' || groupOf(i) === groupOf(base)) && !shown['i:' + i.id] && i.id !== base.id;
+      }).sort(function (a, b) { return b.published < a.published ? -1 : 1; });
+      var after = same.filter(function (i) { return i.published <= base.published; })[0] || same[0];
+      if (after) nxt = { ref: 'i:' + after.id };
+    }
+    if (nxt) openDetail(nxt.ref);
+    else toast('Nothing more to show right now.');
+  }
   function closeDetail() { var n = dstack.length; dstack = []; showDetail(); try { if (n && history.state && history.state.detail) history.go(-n); } catch (x) {} }
   function backDetail() { try { if (history.state && history.state.detail) { history.back(); return; } } catch (x) {} dstack.pop(); showDetail(); }
   window.addEventListener('popstate', function () { if (dstack.length) { dstack.pop(); showDetail(); } });
   document.addEventListener('click', function (ev) {
+    var nx = ev.target.closest && ev.target.closest('[data-next]');
+    if (nx) { ev.preventDefault(); ev.stopPropagation(); nextFrom(nx.dataset.next); return; }
     var t = ev.target.closest && ev.target.closest('[data-detail],[data-dback],[data-dclose]');
     if (!t || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button > 0) return;
     if (t.dataset.dclose) { ev.preventDefault(); ev.stopPropagation(); closeDetail(); return; }
@@ -739,7 +758,7 @@ footer{background:transparent}
       (i.kind === 'Recall' && i.action ? '<p class="meta" style="margin:4px 0 0"><b>What to do:</b> ' + esc(i.action) + '</p>' : '') +
       (isSignal(i) ? '<div class="meta"><b>Unverified.</b> Not confirmed by an official agency.</div>' : '') +
       (i.summary ? '<p>' + esc(i.summary) + '</p>' : '') + note(i) +
-      '<div><a class="olink" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">View the original notice</a> <a class="rlink" href="' + esc(reportLink('an alert', i.title, i.url)) + '">Report a problem</a></div></article>';
+      saveBtn(i) + '<div><a class="olink" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">View the original notice</a> <a class="rlink" href="' + esc(reportLink('an alert', i.title, i.url)) + '">Report a problem</a></div></article>';
   }
   function hasStateCards() { return state.events.some(function (e) { return e.scope === 'state'; }); }
   // National and country cards by default; a state's own cards only once that state is picked (or when a link points at one).
@@ -921,7 +940,7 @@ footer{background:transparent}
           (e.figures ? '<p class="meta" style="margin:4px 0 0"><b>Figures reported:</b> ' + [e.figures.deaths ? e.figures.deaths.toLocaleString() + ' deaths' : '', e.figures.cases ? e.figures.cases.toLocaleString() + ' cases' : ''].filter(Boolean).join(', ') + ' (' + (e.figures.url ? '<a href="' + esc(safeUrl(e.figures.url)) + '" target="_blank" rel="noopener">' + esc(e.figures.source) + '</a>' : esc(e.figures.source)) + (e.figures.as_of ? ', as of ' + esc(new Date(e.figures.as_of + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) : '') + (e.figures.official ? '' : ', unverified') + ')</p>' : '') +
           '<p class="meta" style="margin:4px 0 0">' + e.reports + (e.reports === 1 ? ' report' : ' reports') + ' · ' + e.sources + (e.sources === 1 ? ' source' : ' sources') + ' · updated ' + ago(e.last_seen) + '</p>' +
           sinceHtml(e) + extraLines(e) + (e.related ? '<p class="meta" style="margin:6px 0 0"><b>Related official notice:</b> <a href="' + esc(safeUrl(e.related.url)) + '" target="_blank" rel="noopener">' + esc(e.related.title) + '</a> (' + esc(e.related.source) + ')</p>' : '') +
-          '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-share="' + esc(e.id) + '">Share</button><button class="chip" data-watch="' + esc(e.disease) + '" aria-pressed="' + state.watch.some(function (w) { return w.toLowerCase() === e.disease.toLowerCase(); }) + '">★ Follow ' + esc(e.disease) + '</button><a class="rlink" style="align-self:center" href="' + esc(reportLink('a threat', e.disease + (e.states && e.states.length ? ' in ' + e.states.slice(0, 3).join(', ') : ''), '')) + '">Report a problem</a></div>' +
+          '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-share="' + esc(e.id) + '">Share</button><button class="chip" data-next="e:' + esc(e.id) + '">Next ›</button><button class="chip" data-watch=""' + esc(e.disease) + '" aria-pressed="' + state.watch.some(function (w) { return w.toLowerCase() === e.disease.toLowerCase(); }) + '">★ Follow ' + esc(e.disease) + '</button><a class="rlink" style="align-self:center" href="' + esc(reportLink('a threat', e.disease + (e.states && e.states.length ? ' in ' + e.states.slice(0, 3).join(', ') : ''), '')) + '">Report a problem</a></div>' +
           guideHtml(e) + timelineHtml(e) + '<details' + (e.id === state.focus ? ' open' : '') + '><summary>See the reports</summary>' + e.items.map(function (r) {
             return '<a class="evrep" href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.title) +
               '<span class="meta">' + (r.official ? '<b>Official</b> · ' : 'Unverified · ') + esc(r.source) + ' · ' + ago(r.published) + (r.language ? ' · translated from ' + esc(r.language) : '') + '</span></a>';
@@ -1579,7 +1598,8 @@ footer{background:transparent}
   function saveBtn(i) {
     var on = isSaved(i.id);
     return '<div class="acts"><button class="save" data-save="' + esc(i.id) + '" aria-pressed="' + on + '">' + (on ? '★ Saved' : '☆ Save for later') + '</button>' +
-      '<button class="save" data-sharestory="' + esc(i.id) + '" aria-label="Share: ' + esc(i.title) + '">↗ Share</button></div>';
+      '<button class="save" data-sharestory="' + esc(i.id) + '" aria-label="Share: ' + esc(i.title) + '">↗ Share</button>' +
+      '<button class="save" data-next="i:' + esc(i.id) + '" aria-label="Next related to: ' + esc(i.title) + '">Next ›</button></div>';
   }
   function shareStory(id) {
     var i = state.items.filter(function (x) { return x.id === id; })[0] || state.saved.filter(function (x) { return x.id === id; })[0]; if (!i) return;
