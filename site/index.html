@@ -1334,6 +1334,7 @@ footer{background:transparent}
   window.addEventListener('appinstalled', updateInstallBtn);
   updateInstallBtn();
   if (/[?&]install=1/.test(location.search) && !isStandalone()) setTimeout(openInstall, 900);
+  if (/[?&]subscribed=1/.test(location.search)) setTimeout(function () { toast('You are subscribed. Your first briefing arrives tomorrow morning.'); }, 800);
   function renderStrip() {
     var el = $('strip');
     if (state.cat !== 'All' || state.q || !state.loaded) { el.hidden = true; el.innerHTML = ''; return; }
