@@ -359,35 +359,36 @@ footer{background:transparent}
         <input id="wi" class="nl-input" list="wopts" placeholder="e.g. Measles or Michigan" autocomplete="off" maxlength="40">
         <datalist id="wopts"></datalist><button class="btn" type="submit">Follow</button></form>
       <div class="chips" id="wchips" style="margin-top:10px"></div></section>
-    <section class="panel" id="alert-signup"><h2 class="label" style="margin-bottom:8px">Alert subscriptions</h2>
-      <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">Get recalls, safety notices, health alerts and scam warnings by email.</p>
-      <form id="al" method="post" target="_blank">
-        <fieldset style="border:0;padding:0;margin:0 0 10px">
-          <legend class="meta" style="margin:0 0 4px;padding:0">Send me:</legend>
-          <label class="chk"><input type="checkbox" name="types" value="recalls" checked> Recalls</label>
-          <label class="chk"><input type="checkbox" name="types" value="drug-device-safety" checked> Drug and device safety</label>
-          <label class="chk"><input type="checkbox" name="types" value="health-alerts" checked> Health alerts</label>
-          <label class="chk"><input type="checkbox" name="types" value="outbreaks"> Outbreak notices</label>
-          <label class="chk"><input type="checkbox" name="types" value="scams-fraud" checked> Health, insurance and food scams</label>
-          <label class="chk"><input type="checkbox" name="types" value="social-risk"> Social and environmental health risks (conflict, unrest, strikes, crime, outages, pollution)</label>
+    <section class="panel" id="alert-signup"><h2 class="label" style="margin-bottom:8px">Daily threat briefing by email</h2>
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">One short email each morning with what changed for your state and county or city. Free. Unsubscribe anytime.</p>
+      <form id="al" method="post" target="al-frame" novalidate>
+        <label for="al-email" class="sr">Email address</label>
+        <input id="al-email" class="nl-input" name="EMAIL" type="email" required autocomplete="email" placeholder="you@example.com">
+        <label for="al-state" class="meta" style="display:block;margin:8px 0 2px">State</label>
+        <select id="al-state" name="STATE" class="nl-input" required></select>
+        <label for="al-area" class="meta" style="display:block;margin:8px 0 2px">County or city (optional)</label>
+        <input id="al-area" name="AREA" class="nl-input" autocomplete="off" placeholder="e.g. Harris County or Houston">
+        <fieldset style="border:0;padding:0;margin:10px 0">
+          <legend class="meta" style="margin:0 0 4px;padding:0">Include:</legend>
+          <label class="chk"><input type="checkbox" data-topic="threats" checked> Disease threats</label>
+          <label class="chk"><input type="checkbox" data-topic="recalls" checked> Recalls (food, drugs, cars, products)</label>
+          <label class="chk"><input type="checkbox" data-topic="drug-device-safety" checked> Drug and device safety</label>
+          <label class="chk"><input type="checkbox" data-topic="scams-fraud" checked> Health, insurance and food scams</label>
+          <label class="chk"><input type="checkbox" data-topic="hazards" checked> Weather and natural hazards</label>
+          <label class="chk"><input type="checkbox" data-topic="safety"> Shootings and security</label>
+          <label class="chk"><input type="checkbox" data-topic="events"> Major events (closures and crowds)</label>
+          <label class="chk"><input type="checkbox" data-topic="social"> Social and environmental risks</label>
+          <label class="chk"><input type="checkbox" data-topic="providers"> Provider and facility safety</label>
         </fieldset>
-        <label for="al-email" style="position:absolute;left:-9999px">Email address</label>
-        <input id="al-email" class="nl-input" name="email" type="email" required placeholder="you@work.com">
-        <input type="hidden" name="embed" value="1">
-        <button class="btn" type="submit">Subscribe to alerts</button>
+        <input type="hidden" name="TOPICS" id="al-topics" value="">
+        <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+        <input type="hidden" name="locale" value="en">
+        <button class="btn" type="submit">Get the daily briefing</button>
       </form>
+      <iframe name="al-frame" title="Sign-up" style="display:none"></iframe>
       <div id="al-msg" class="meta" role="status"></div>
-      <div class="meta"><a href="alerts.xml">Alerts RSS feed</a></div></section>
+      <div class="meta">Your email is kept by our email service, Brevo, only to send this briefing. <a href="privacy.html">Privacy</a> · <a href="alerts.xml">RSS feed</a></div></section>
     <section class="panel hide-m"><h2 class="label" style="margin-bottom:8px">Latest alerts</h2><div id="latest-alerts"></div></section>
-    <section class="panel"><h2 class="label" style="margin-bottom:8px">Daily threat briefing</h2>
-      <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">New US health threats, recalls and scams, plus the top healthcare news, in one short email each morning.</p>
-      <form id="nl" method="post" target="_blank">
-        <label for="nl-email" style="position:absolute;left:-9999px">Email address</label>
-        <input id="nl-email" class="nl-input" name="email" type="email" required placeholder="you@work.com">
-        <input type="hidden" name="embed" value="1">
-        <button class="btn" type="submit">Subscribe free</button>
-      </form>
-      <div id="nl-msg" class="meta" role="status"></div></section>
     <section class="panel hide-m"><h2 class="label" style="margin-bottom:14px">Trending now</h2><div class="chips" id="trending"></div></section>
   </aside>
 </main>
@@ -1113,7 +1114,8 @@ footer{background:transparent}
     var d = state.localData[POSTAL[st]]; if (!d) return false;
     var v = value.trim(), code = POSTAL[st];
     var city = v.replace(new RegExp(',\\s*' + code + '$'), '').trim();
-    var county = Object.keys(d.counties).filter(function (c) { return c.toLowerCase() === v.toLowerCase() || c.toLowerCase() === (v + ' county').toLowerCase(); })[0];
+    var exactCity = !/county|parish|borough/i.test(v) && Object.keys(d.cities).some(function (c) { return c.toLowerCase() === city.toLowerCase(); });
+    var county = Object.keys(d.counties).filter(function (c) { return c.toLowerCase() === v.toLowerCase() || (!exactCity && c.toLowerCase() === (v + ' county').toLowerCase()); })[0];
     if (county) state.area = { state: st, type: 'county', name: county, label: county };
     else {
       var cname = Object.keys(d.cities).filter(function (c) { return c.toLowerCase() === city.toLowerCase(); })[0];
@@ -1638,20 +1640,32 @@ footer{background:transparent}
 
   document.title = SITE.name + ' – US Health Threat Intelligence';
   $('site-name').textContent = SITE.name;
-  function wire(formId, msgId, url) {
-    var f = $(formId);
-    if (url) f.action = url;
+  // Sign-up posts to Brevo's hosted form (double opt-in: Brevo emails a confirmation link first).
+  (function signup() {
+    var f = $('al'), sel = $('al-state');
+    if (!f) return;
+    sel.innerHTML = '<option value="">Choose your state</option>' + US52.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
+    function prefill() {
+      if (state.usState && !sel.value) sel.value = state.usState;
+      var a = state.area && state.area.state === state.usState ? state.area : null;
+      if (a && !$('al-area').value) $('al-area').value = a.name || '';
+    }
+    prefill(); window.addEventListener('focusin', function (e) { if (e.target === $('al-email')) prefill(); });
+    if (SITE.alertsUrl) f.action = SITE.alertsUrl;
     f.addEventListener('submit', function (e) {
-      if (!url) {
+      var msg = $('al-msg'), email = $('al-email').value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { e.preventDefault(); msg.textContent = 'Please enter a valid email address.'; return; }
+      if (!sel.value) { e.preventDefault(); msg.textContent = 'Please choose your state.'; return; }
+      $('al-topics').value = Array.prototype.map.call(f.querySelectorAll('[data-topic]:checked'), function (x) { return x.dataset.topic; }).join(',') || 'threats';
+      if (!SITE.alertsUrl) {
         e.preventDefault();
-        $(msgId).textContent = 'Email alerts are launching in the next few days. Until then, tap the bell at the top for alerts in your state and area, or install the app.';
-      } else {
-        $(msgId).textContent = 'Thanks! Check your email to confirm.';
+        msg.textContent = 'Email briefings open in the next few days. Until then, tap the bell at the top for alerts in your state and area, or install the app.';
+        return;
       }
+      msg.textContent = 'Almost done: check ' + email + ' and tap the confirmation link. (Look in spam or promotions if you do not see it.)';
+      setTimeout(function () { f.reset(); prefill(); }, 500);
     });
-  }
-  wire('nl', 'nl-msg', SITE.newsletterUrl);
-  wire('al', 'al-msg', SITE.alertsUrl || SITE.newsletterUrl);
+  })();
   renderTabs();
   var newsP = fetch(ROOT + 'news.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
   var picksP = fetch(ROOT + 'picks.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; });

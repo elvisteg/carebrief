@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unsubscribe · Sanivius</title><meta name="robots" content="noindex">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+body{margin:0;background:#F7F6F2;color:#1d2129;font:16px/1.5 Inter,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:480px;margin:0 auto;padding:40px 20px}h1{font:700 28px Georgia,serif;margin:0 0 8px}
+input{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid #D9D5CA;border-radius:10px;margin:10px 0;background:#fff}
+button{font:600 16px inherit;background:#1d2129;color:#fff;border:0;border-radius:22px;padding:12px 22px;cursor:pointer}
+.meta{color:#5b6270;font-size:14px}a{color:inherit}
+</style></head><body><div class="wrap">
+<a href="./" style="text-decoration:none;font:700 22px Georgia,serif"><span style="display:inline-block;width:11px;height:11px;background:#C2410C;border-radius:2px;margin-right:8px"></span>Sanivius</a>
+<h1 style="margin-top:28px">Unsubscribe</h1>
+<p>Stop the daily threat briefing for this address:</p>
+<form id="u" method="post" target="u-frame">
+  <label for="u-email" class="meta">Email address</label>
+  <input id="u-email" name="EMAIL" type="email" required autocomplete="email">
+  <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <input type="hidden" name="locale" value="en">
+  <button type="submit">Unsubscribe</button>
+</form>
+<iframe name="u-frame" title="Unsubscribe" style="display:none"></iframe>
+<p id="msg" role="status"></p>
+<p class="meta">Changed your mind, or want a different state, area or topics? <a href="./#alert-signup">Sign up again</a> with your new choices.</p>
+</div>
+<script>
+(function () {
+  var UNSUB_URL = '';  // Brevo unsubscribe form address
+  var f = document.getElementById('u'), m = document.getElementById('msg');
+  var e = new URLSearchParams(location.search).get('e'); if (e) document.getElementById('u-email').value = e;
+  if (UNSUB_URL) f.action = UNSUB_URL;
+  f.addEventListener('submit', function (ev) {
+    if (!UNSUB_URL) { ev.preventDefault(); m.textContent = 'Unsubscribe is being set up. Please try again later today.'; return; }
+    m.textContent = 'Done. You will not get more briefings at ' + document.getElementById('u-email').value + '. It can take a day for the last one already scheduled.';
+  });
+})();
+</script></body></html>
