@@ -85,8 +85,7 @@ h2.label{margin:0 0 4px;font-size:14px;font-weight:600;text-transform:uppercase;
 .ctry.tr{background:#f3ece0}
 .ctry.intl{background:#e6eef8}
 .orow b{display:block;font:600 17px/1.3 Newsreader,Georgia,serif}
-#alert-note{margin-bottom:-22px!important}
-#kindbar{margin:0 0 -22px!important}
+#ahead{display:flex;flex-direction:column;gap:10px}#ahead[hidden]{display:none}#alert-note{margin:0}#whenbar .chip{min-height:32px;padding:4px 12px;font-size:13px}
 #strip{flex:0 0 auto}
 .evboard{flex:1 1 100%;background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:16px}
 .evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
@@ -150,6 +149,8 @@ body{zoom:var(--zoom,1)}
 .tl time{display:block;font-size:12px;color:var(--muted)}.evmini .chg{font-size:12px;color:var(--accent);font-weight:600}
 [data-theme=dark] .since{background:#3a2a1c}
 .usmap{margin:10px 0 6px}
+.picker{margin:10px 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.picker label{display:block;font:600 14px Inter,system-ui,sans-serif;margin:0 0 6px}.picker select{width:100%}
+.subh{margin:16px 0 6px;font:600 17px Newsreader,Georgia,serif}
 .mapbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.mapbar .chip{min-height:32px;padding:4px 12px;font-size:13px}
 @media (max-width:640px){.mapbar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.mapbar::-webkit-scrollbar{display:none}.mapbar .chip,.mapbar select{flex:0 0 auto}}
 .tiles{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;max-width:560px}
@@ -172,10 +173,12 @@ body{zoom:var(--zoom,1)}
 .fcd b{display:block;font:600 13px Inter,system-ui,sans-serif}.fcd .t{font-size:15px;font-weight:600}.fcd .t span{color:var(--muted);font-weight:400}.fcd .s{color:var(--muted);font-size:12px}
 .fcd.hot{border-color:#C2410C}.fcd.cold{border-color:#2563EB}.fcw{margin:6px 0 0;padding-left:18px}.fcw li{font-size:14px}
 @media (max-width:640px){.fc{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}.fc::-webkit-scrollbar{display:none}.fcd{flex:0 0 92px;min-width:0}
-#kindbar,.hzbar{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}#kindbar::-webkit-scrollbar,.hzbar::-webkit-scrollbar{display:none}#kindbar .chip,.hzbar .chip{flex:0 0 auto}.areabox{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0;background:transparent}}
+.gbar,.hzbar{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.gbar::-webkit-scrollbar,.hzbar::-webkit-scrollbar{display:none}.gbar .chip,.hzbar .chip{flex:0 0 auto}
+.seg4 button{padding-left:4px;padding-right:4px}.areabox{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0;background:transparent}}
 .abadge.st-Confirmed{background:#DCEFE3;color:#1f5b3a}.abadge.st-Possible{background:#F5EBD3;color:#7a5410}.abadge.st-Unconfirmed{background:#ECEAE4;color:#4a4a44}
 .abadge.rk-High{background:#B4421A;color:#fff}.abadge.rk-Low{background:#E6F0F7;color:#1d4f73}
 [data-theme=dark] .abadge.st-Confirmed{background:#1f3b2b;color:#bfe5cc}[data-theme=dark] .abadge.st-Possible{background:#43361b;color:#f2d79b}[data-theme=dark] .abadge.rk-Low{background:#1e3443;color:#c4def0}
+#kindbar{display:block}.gbar{display:flex;flex-wrap:wrap;gap:8px}
 .hzbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.hzbar .chip{min-height:32px;padding:4px 12px;font-size:13px}
 .tool{position:relative}.nbadge{position:absolute;top:3px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#B4421A;color:#fff;font:700 11px/18px Inter,system-ui,sans-serif;padding:0 4px;text-align:center}
 .npanel{position:fixed;right:16px;width:400px;max-height:72vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:60}
@@ -274,8 +277,7 @@ main.wrap{padding-top:16px;padding-bottom:40px;gap:28px}
 .col{flex-basis:100%;gap:28px}
 aside{flex-basis:100%;max-width:none}
 .lead{gap:20px}
-#alert-note{margin-bottom:-14px!important}
-#kindbar{margin:0 0 -14px!important}
+
 .hero .img{height:200px}
 .hero h1{font-size:28px}
 .hero p{font-size:16px}
@@ -335,15 +337,17 @@ footer{background:transparent}
   <label for="q" style="position:absolute;left:-9999px">Search headlines</label>
   <input id="q" class="search" type="search" placeholder="Search threats, alerts and news">
   <div class="updated"><i></i><span id="updated">Loading…</span><span class="tools"><button id="installbtn" class="tool installbtn" type="button" aria-haspopup="dialog" title="Install Sanivius as an app" hidden><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Install app</span></button><button id="bell" class="tool" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="npanel" aria-label="Notifications" title="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 15v1.5h15V15L18 12.5V9a6 6 0 0 0-6-6zM10 18.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="nbadge" id="nbadge" hidden></span></button><button id="theme" class="tool" type="button" aria-label="Switch to dark mode" title="Light or dark"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="tsize" class="tool" type="button" aria-label="Change text size" title="Text size">Aa</button></span></div>
-  <a class="tab get-alerts-m" href="#alert-signup">Get threat alerts</a>
+  <a class="tab get-alerts-m" href="#alert-signup">Daily briefing</a>
 </div></header>
 <div id="npanel" class="npanel" role="dialog" aria-labelledby="ntitle" hidden></div>
 <nav aria-label="Categories"><div class="wrap" id="tabs"></div><div class="wrap mnav" id="mnav"></div></nav>
 <main class="wrap">
   <div class="col">
-    <div id="alert-note" class="note" hidden style="margin-bottom:16px">Alerts are listed as each agency published them. Read the original notice for affected products, lot numbers and what to do. For a medical emergency, call 911.</div>
-      <div class="chips" id="whenbar" hidden style="margin-bottom:10px"></div>
-      <div class="chips" id="kindbar" hidden style="margin-bottom:16px"></div>
+    <div id="ahead" hidden>
+      <div class="chips" id="kindbar" hidden></div>
+      <div class="chips" id="whenbar" hidden></div>
+      <p id="alert-note" class="meta" hidden>Open each notice for product details, lot numbers and what to do. For a medical emergency, call 911.</p>
+    </div>
     <section id="strip" class="evboard" hidden aria-label="Threat watch summary"></section>
     <section class="lead" id="lead" aria-label="Top stories"><div class="skel" aria-hidden="true"><div class="sk sk-hero"></div><div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line s"></div></div></div></section>
     <section aria-label="Latest">
@@ -353,12 +357,6 @@ footer{background:transparent}
     </section>
   </div>
   <aside>
-    <section class="panel hide-m" id="watch"><h2 class="label" style="margin-bottom:8px">My watchlist</h2>
-      <p style="margin:0 0 10px;font-size:15px;line-height:1.5;color:#3b424d">Follow a disease, state, country or any keyword. Matches collect under My feed and matching events are starred. Saved only in this browser.</p>
-      <form id="wf"><label for="wi" style="position:absolute;left:-9999px">Disease or country to follow</label>
-        <input id="wi" class="nl-input" list="wopts" placeholder="e.g. Measles or Michigan" autocomplete="off" maxlength="40">
-        <datalist id="wopts"></datalist><button class="btn" type="submit">Follow</button></form>
-      <div class="chips" id="wchips" style="margin-top:10px"></div></section>
     <section class="panel" id="alert-signup"><h2 class="label" style="margin-bottom:8px">Daily threat briefing by email</h2>
       <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">One short email each morning with what changed for your state and county or city. Free. Unsubscribe anytime.</p>
       <form id="al" method="post" target="al-frame" novalidate>
@@ -388,6 +386,12 @@ footer{background:transparent}
       <iframe name="al-frame" title="Sign-up" style="display:none"></iframe>
       <div id="al-msg" class="meta" role="status"></div>
       <div class="meta">Your email is kept by our email service, Brevo, only to send this briefing. <a href="privacy.html">Privacy</a> · <a href="alerts.xml">RSS feed</a></div></section>
+    <section class="panel hide-m" id="watch"><h2 class="label" style="margin-bottom:8px">My watchlist</h2>
+      <p style="margin:0 0 10px;font-size:15px;line-height:1.5;color:#3b424d">Follow a disease, state, country or any keyword. Matches collect under My feed and matching events are starred. Saved only in this browser.</p>
+      <form id="wf"><label for="wi" style="position:absolute;left:-9999px">Disease or country to follow</label>
+        <input id="wi" class="nl-input" list="wopts" placeholder="e.g. Measles or Michigan" autocomplete="off" maxlength="40">
+        <datalist id="wopts"></datalist><button class="btn" type="submit">Follow</button></form>
+      <div class="chips" id="wchips" style="margin-top:10px"></div></section>
     <section class="panel hide-m"><h2 class="label" style="margin-bottom:8px">Latest alerts</h2><div id="latest-alerts"></div></section>
     <section class="panel hide-m"><h2 class="label" style="margin-bottom:14px">Trending now</h2><div class="chips" id="trending"></div></section>
   </aside>
@@ -470,42 +474,65 @@ footer{background:transparent}
   function filtered() {
     var q = state.q.trim().toLowerCase();
     return state.items.filter(function (i) {
-      if (state.cat !== 'All' && i.category !== state.cat) return false;
-      if (state.cat === 'Alerts' && !inWindow(i.published)) return false;
-      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Social risk' && !i.health_link) return false;  // only health-linked social risks in the main list
-      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Natural hazard' && (i.risk !== 'High' || i.social)) return false;
-      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Provider safety' && (i.status !== 'Official action' || i.facility)) return false;  // official actions from news only; nursing home records under their filter and in My area
-      if (state.cat === 'Alerts' && state.kind === 'Provider safety' && state.hz && i.status !== state.hz) return false;
-      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Major event' && i.risk !== 'High') return false;
-      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Public safety' && i.risk !== 'High') return false;  // mass shootings, attacks, lockdowns in the main list
-      if (state.cat === 'Alerts' && state.kind === 'Public safety' && state.hz && (state.hz === 'High' ? i.risk !== 'High' : i.status !== state.hz && i.topic !== state.hz)) return false;
-      if (state.cat === 'Alerts' && !state.kind && i.kind === 'Recall' && !FOODDRUG[i.topic] && i.risk !== 'High') return false;  // dangerous vehicle and product recalls only in the main list
-      if (state.cat === 'Alerts' && state.kind === 'Recall' && state.hz && (state.hz === 'High' ? i.risk !== 'High' : i.topic !== state.hz)) return false;
-      if (state.cat === 'Alerts' && state.kind === 'Major event' && state.hz && i.status !== state.hz && i.topic !== state.hz) return false;
-      if (state.cat === 'Alerts' && state.kind === 'Natural hazard' && state.hz) {
-        if (state.hz === 'Personal' ? !i.social : /^(High|Low)$/.test(state.hz) ? i.risk !== state.hz : i.status !== state.hz) return false;
-      }
-      if (state.cat === 'Alerts' && state.kind) {
-        if (state.kind === 'Outbreaks') { if (!isOutbreak(i)) return false; }
-        else if (i.kind !== state.kind) return false;
+      if (state.cat === 'News') { if (i.category === 'Alerts') return false; }
+      else if (state.cat !== 'All' && i.category !== state.cat) return false;
+      if (state.cat === 'Alerts') {
+        if (!inWindow(i.published)) return false;
+        if (!state.kind) {  // Top alerts: the most important items of every kind
+          if (i.kind === 'Social risk' && !i.health_link) return false;
+          if (i.kind === 'Natural hazard' && (i.risk !== 'High' || i.social)) return false;
+          if (i.kind === 'Provider safety' && (i.status !== 'Official action' || i.facility)) return false;
+          if ((i.kind === 'Major event' || i.kind === 'Public safety') && i.risk !== 'High') return false;
+          if (i.kind === 'Recall' && !FOODDRUG[i.topic] && i.risk !== 'High') return false;
+        } else {
+          if (groupOf(i) !== state.kind) return false;
+          var h = state.hz;
+          if (h) {
+            if (state.kind === 'disease') { if (h === 'signal' ? !isSignal(i) : isSignal(i)) return false; }
+            else if (state.kind === 'recalls') { if (h === 'High' ? i.risk !== 'High' : h === 'Drugs and medical devices' ? !(i.topic === h || i.kind === 'Drug and device safety') : i.topic !== h) return false; }
+            else if (state.kind === 'weather') { if (h === 'Personal' ? !i.social : /^(High|Low)$/.test(h) ? i.risk !== h : i.status !== h) return false; }
+            else if (state.kind === 'community') { if (h === 'High' ? i.risk !== 'High' : h === 'Ongoing' ? i.status !== 'Ongoing' : i.kind !== h) return false; }
+            else if (state.kind === 'care') { if (i.status !== h) return false; }
+          }
+        }
       }
       if (!q) return true;
       return (i.title + ' ' + i.source + ' ' + i.summary).toLowerCase().indexOf(q) !== -1;
     });
   }
+  // Alerts are shown in six groups instead of one chip per alert type.
+  var GROUPS = [['', 'Top alerts'], ['disease', 'Disease'], ['recalls', 'Recalls and safety'], ['scams', 'Scams'], ['weather', 'Weather and hazards'], ['community', 'Community safety'], ['care', 'Care providers']];
+  var GROUP_NAME = {}; GROUPS.forEach(function (g) { GROUP_NAME[g[0]] = g[1]; });
+  function groupOf(i) {
+    var k = i.kind;
+    if (k === 'Recall' || k === 'Recall news' || k === 'Drug and device safety') return 'recalls';
+    if (k === 'Scam and fraud') return 'scams';
+    if (k === 'Natural hazard') return 'weather';
+    if (k === 'Public safety' || k === 'Major event' || k === 'Social risk') return 'community';
+    if (k === 'Provider safety') return 'care';
+    return 'disease';  // outbreak notices, early signals and other health alerts
+  }
+  var SUBS = {
+    disease: { opts: [['', 'All'], ['outbreak', 'Outbreak notices'], ['signal', 'Early signals']],
+      note: 'Outbreak notices come from health agencies. Early signals are unverified posts that can come before an official notice.' },
+    recalls: { opts: null,  // filled from RECALL_TOPICS when shown
+      note: 'Official recalls and safety notices from the FDA and CDC (food, drugs, devices), NHTSA (cars, tires, car seats) and CPSC (electronics, appliances, furniture, children\'s and other products).' },
+    weather: { opts: [['', 'All'], ['High', 'High risk'], ['Confirmed', 'Confirmed'], ['Possible', 'Possible'], ['Unconfirmed', 'Unconfirmed'], ['Personal', 'Personal posts']] },
+    community: { opts: [['', 'All'], ['Ongoing', 'Ongoing now'], ['High', 'High risk'], ['Public safety', 'Shootings and security'], ['Major event', 'Major events'], ['Social risk', 'Social and environmental']],
+      note: 'Shootings, lockdowns, big events that close roads, and social risks such as strikes, unrest and outages, from news reports. In an emergency call 911; for crisis support call or text 988.' },
+    care: { opts: [['', 'All'], ['Official action', 'Official actions'], ['Allegation', 'Allegations'], ['Reported incident', 'Reported incidents']],
+      note: 'Hospitals, nursing homes and clinicians: fines, citations, license actions, lawsuits and data breaches. An allegation is not a finding of wrongdoing.' }
+  };
+  var NEWS_CATS = ['Policy', 'Hospitals', 'Health Tech', 'Insurance', 'Drugs', 'Voices'];
+  function inNews() { return state.cat === 'News' || NEWS_CATS.indexOf(state.cat) >= 0; }
   function renderTabs() {
-    $('tabs').innerHTML = CATS.map(function (c) {
-      return '<button class="tab" data-cat="' + c + '" aria-pressed="' + (c === state.cat) + '">' + (c === 'All' ? 'Overview' : c === 'Alerts' ? 'Threats and alerts' : c) + '</button>';
-    }).join('') + '<button class="tab" data-cat="Mine" aria-pressed="' + (state.cat === 'Mine') + '">My feed' + (mineCount() ? ' <span class="tg">' + mineCount() + ' new</span>' : '') + '</button><a class="tab get-alerts" href="#alert-signup">Get threat alerts</a>';
-    var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine';
-    var topics = CATS.filter(function (c) { return c !== 'Alerts'; });
-    $('mnav').innerHTML =
-      '<div class="seg" role="group" aria-label="Section">' +
-      '<button data-cat="' + esc(state.lastNews) + '" aria-pressed="' + (!inAlerts && !inMine) + '">Overview</button>' +
-      '<button data-cat="Alerts" aria-pressed="' + inAlerts + '">Threats</button><button data-cat="Mine" aria-pressed="' + inMine + '">My feed</button></div>' +
-      (inAlerts || inMine ? '' : '<select id="topic" class="sel" aria-label="Topic">' + topics.map(function (c) {
-        return '<option value="' + esc(c) + '"' + (c === state.cat ? ' selected' : '') + '>' + (c === 'All' ? 'All topics' : esc(c)) + '</option>';
-      }).join('') + '</select>');
+    var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine', news = inNews(), today = state.cat === 'All';
+    var top = [['All', 'Today', today], ['Alerts', 'Alerts', inAlerts], ['News', 'News', news], ['Mine', 'My feed' + (mineCount() ? ' <span class="tg">' + mineCount() + '</span>' : ''), inMine]];
+    $('tabs').innerHTML = top.map(function (t) { return '<button class="tab" data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>'; }).join('') +
+      '<a class="tab get-alerts" href="#alert-signup">Get the daily briefing</a>';
+    $('mnav').innerHTML = '<div class="seg seg4" role="group" aria-label="Section">' + top.map(function (t) {
+      return '<button data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>';
+    }).join('') + '</div>';
   }
   var OUTBREAK_RE = /\b(outbreak|outbreaks|epidemic|pandemic|measles|cholera|ebola|marburg|mpox|avian influenza|h5n1|dengue|polio)\b/i;
   function where(i) {
@@ -523,41 +550,26 @@ footer{background:transparent}
       return '<button class="chip" data-when="' + w[0] + '" aria-pressed="' + (w[0] === state.when) + '">' + w[1] + '</button>';
     }).join('');
     var bar = $('kindbar');
+    $('ahead').hidden = !(on || inNews());
+    if (inNews()) {  // News: one chip per topic
+      bar.hidden = false;
+      bar.innerHTML = '<div class="gbar" role="group" aria-label="News topic">' + [['News', 'All news']].concat(NEWS_CATS.map(function (c) { return [c, c]; })).map(function (c) {
+        return '<button class="chip" data-cat="' + esc(c[0]) + '" aria-pressed="' + (state.cat === c[0]) + '">' + esc(c[1]) + '</button>';
+      }).join('') + '</div>';
+      return;
+    }
     if (!on) { bar.hidden = true; return; }
-    var kinds = [], hasOut = false, hasSocial = false, hasHz = false, hasProv = false, hasMaj = false, hasSafe = false;
-    state.items.forEach(function (i) {
-      if (i.category !== 'Alerts') return;
-      if (isOutbreak(i)) hasOut = true;
-      if (i.kind && i.kind !== 'Outbreak notice' && i.kind !== 'Social risk' && i.kind !== 'Natural hazard' && i.kind !== 'Provider safety' && i.kind !== 'Major event' && i.kind !== 'Public safety' && kinds.indexOf(i.kind) === -1) kinds.push(i.kind);
-      if (i.kind === 'Provider safety') hasProv = true;
-      if (i.kind === 'Major event') hasMaj = true;
-      if (i.kind === 'Public safety') hasSafe = true;
-      if (i.kind === 'Natural hazard') hasHz = true;
-      if (i.kind === 'Social risk') hasSocial = true;
-    });
-    var opts = [''].concat(hasOut ? ['Outbreaks'] : [], hasHz ? ['Natural hazard'] : [], hasProv ? ['Provider safety'] : [], kinds, hasSafe ? ['Public safety'] : [], hasSocial ? ['Social risk'] : [], hasMaj ? ['Major event'] : []);
-    bar.hidden = opts.length < 3;
-    bar.innerHTML = opts.map(function (k) {
-      return '<button class="chip" data-kind="' + esc(k) + '" aria-pressed="' + (k === state.kind) + '">' + (k === 'Social risk' ? 'Social and environmental' : k === 'Natural hazard' ? 'Natural hazards' : k === 'Provider safety' ? 'Provider and facility safety' : k === 'Major event' ? 'Major events' : k === 'Public safety' ? 'Shootings and security' : k ? esc(k) : 'All alerts') + '</button>';
-    }).join('') + (state.kind === 'Natural hazard' ? '<div class="hzbar" role="group" aria-label="Status and risk">' +
-      [['', 'All'], ['Confirmed', 'Confirmed'], ['Possible', 'Possible'], ['Unconfirmed', 'Unconfirmed'], ['Personal', 'Personal posts'], ['High', 'High risk'], ['Low', 'Low risk']].map(function (h) {
-        return '<button class="chip" data-hz="' + h[0] + '" aria-pressed="' + ((state.hz || '') === h[0]) + '">' + h[1] + '</button>';
-      }).join('') + '</div>' : state.kind === 'Provider safety' ? '<div class="hzbar" role="group" aria-label="Status">' +
-      [['', 'All'], ['Official action', 'Official actions'], ['Allegation', 'Allegations'], ['Reported incident', 'Reported incidents']].map(function (h) {
-        return '<button class="chip" data-hz="' + h[0] + '" aria-pressed="' + ((state.hz || '') === h[0]) + '">' + h[1] + '</button>';
-      }).join('') + '</div><p class="meta" style="margin:6px 0 0">An allegation is not a finding of wrongdoing. Official actions are fines, citations, license actions, verdicts or settlements.</p>' :
-      state.kind === 'Recall' ? '<div class="hzbar" role="group" aria-label="Type of product">' +
-      RECALL_TOPICS.filter(function (h) { return !h[0] || h[0] === 'High' || state.items.some(function (i) { return i.kind === 'Recall' && i.topic === h[0]; }); }).map(function (h) {
-        return '<button class="chip" data-hz="' + esc(h[0]) + '" aria-pressed="' + ((state.hz || '') === h[0]) + '">' + esc(h[1]) + '</button>';
-      }).join('') + '</div><p class="meta" style="margin:6px 0 0">Official recalls from the FDA and CDC (food, drugs, devices), NHTSA (cars, tires, car seats) and CPSC (electronics, appliances, furniture, children\'s and other products).</p>' :
-      state.kind === 'Public safety' ? '<div class="hzbar" role="group" aria-label="Type of incident">' +
-      [['', 'All'], ['Ongoing', 'Ongoing'], ['High', 'High risk'], ['Mass shootings', 'Mass shootings'], ['Shootings and gun violence', 'Shootings and gun violence'], ['Attacks', 'Attacks'], ['Police and security operations', 'Lockdowns and security operations']].map(function (h) {
-        return '<button class="chip" data-hz="' + esc(h[0]) + '" aria-pressed="' + ((state.hz || '') === h[0]) + '">' + esc(h[1]) + '</button>';
-      }).join('') + '</div><p class="meta" style="margin:6px 0 0">From news reports, not yet confirmed by officials. Ongoing means the report describes an active shooter, lockdown, shelter-in-place order, standoff or manhunt. In an emergency call 911; for crisis support call or text 988.</p>' :
-      state.kind === 'Major event' ? '<div class="hzbar" role="group" aria-label="Type of event">' +
-      [['', 'All'], ['Incident reported', 'Incidents'], ['Marathons and races', 'Marathons and races'], ['Sports events', 'Sports'], ['Concerts and festivals', 'Concerts and festivals'], ['Parades and holidays', 'Parades and holidays'], ['Rallies and marches', 'Rallies and marches'], ['Visits and summits', 'Visits and summits']].map(function (h) {
-        return '<button class="chip" data-hz="' + h[0] + '" aria-pressed="' + ((state.hz || '') === h[0]) + '">' + h[1] + '</button>';
-      }).join('') + '</div><p class="meta" style="margin:6px 0 0">Big events that close roads or draw crowds can slow ambulances, fill ERs and spread flu and COVID. From news reports.</p>' : '');
+    var have = {};
+    state.items.forEach(function (i) { if (i.category === 'Alerts') have[groupOf(i)] = (have[groupOf(i)] || 0) + 1; });
+    bar.hidden = false;
+    var sub = SUBS[state.kind], subOpts = state.kind === 'recalls' ? RECALL_TOPICS.map(function (h) { return h[0] === 'Vehicles' ? ['Vehicles', 'Cars'] : h; }).filter(function (h) {
+      return !h[0] || h[0] === 'High' || h[0] === 'Drugs and medical devices' || state.items.some(function (i) { return i.kind === 'Recall' && i.topic === h[0]; });
+    }) : sub && sub.opts;
+    bar.innerHTML = '<div class="gbar" role="group" aria-label="Type of alert">' + GROUPS.filter(function (g) { return !g[0] || have[g[0]]; }).map(function (g) {
+      return '<button class="chip" data-kind="' + g[0] + '" aria-pressed="' + (g[0] === state.kind) + '">' + esc(g[1]) + '</button>';
+    }).join('') + '</div>' + (subOpts ? '<div class="hzbar" role="group" aria-label="Filter ' + esc(GROUP_NAME[state.kind]) + '">' + subOpts.map(function (h) {
+      return '<button class="chip" data-hz="' + esc(h[0]) + '" aria-pressed="' + ((state.hz || '') === h[0]) + '">' + esc(h[1]) + '</button>';
+    }).join('') + '</div>' : '') + (sub && sub.note ? '<p class="meta" style="margin:6px 0 0">' + sub.note + '</p>' : '');
   }
   function dayLabel(iso) {
     var d = new Date(iso), t = new Date();
@@ -792,11 +804,11 @@ footer{background:transparent}
         '</section>';
     }
     var panel = sectioned ? renderEvents() : '';
-    if (outs.length) panel += box('Medical outbreaks', outs.length, 'Includes notices from around the world, with the country shown. Listed as published by health agencies. If you have symptoms or may have been exposed, contact a healthcare provider or your local health department.', outs, 'Outbreaks');
-    if (sigs.length) panel += box('Early signals', sigs.length, '<b>Unverified.</b> Posts from blogs and local media that mention a possible outbreak or safety problem, sometimes before an official notice. Non-English posts are machine-translated. Treat them as leads and check official sources.', sigs, 'Early signal');
+    if (outs.length) panel += box('Medical outbreaks', outs.length, 'Includes notices from around the world, with the country shown. Listed as published by health agencies. If you have symptoms or may have been exposed, contact a healthcare provider or your local health department.', outs, 'disease|outbreak');
+    if (sigs.length) panel += box('Early signals', sigs.length, '<b>Unverified.</b> Posts from blogs and local media that mention a possible outbreak or safety problem, sometimes before an official notice. Non-English posts are machine-translated. Treat them as leads and check official sources.', sigs, 'disease|signal');
     $('lead').innerHTML = panel;
     $('latest-tools').textContent = 'Newest first';
-    $('latest-title').textContent = state.kind === 'Outbreaks' ? 'Medical outbreaks' : state.kind === 'Early signal' ? 'Early signals' : (outs.length || sigs.length ? 'Recalls and safety notices' : 'Latest alerts');
+    $('latest-title').textContent = state.kind ? GROUP_NAME[state.kind] : (outs.length || sigs.length ? 'More top alerts' : 'Top alerts');
     if (!rest.length) {
       $('grid').innerHTML = (outs.length || sigs.length) ? '<div class="empty">No recalls or safety notices right now.</div>' : '<div class="empty">No alerts match. Try another search or kind.</div>';
       $('more').hidden = true; return;
@@ -835,7 +847,7 @@ footer{background:transparent}
     KY:[4,6],WV:[4,7],VA:[4,8],MD:[4,9],DE:[4,10],AZ:[5,2],NM:[5,3],KS:[5,4],AR:[5,5],TN:[5,6],NC:[5,7],SC:[5,8],DC:[5,9],OK:[6,4],LA:[6,5],MS:[6,6],
     AL:[6,7],GA:[6,8],HI:[7,0],TX:[7,4],FL:[7,9],PR:[7,11]};
   var POSTAL = {Alabama:'AL',Alaska:'AK',Arizona:'AZ',Arkansas:'AR',California:'CA',Colorado:'CO',Connecticut:'CT',Delaware:'DE','District of Columbia':'DC',Florida:'FL',Georgia:'GA',Hawaii:'HI',Idaho:'ID',Illinois:'IL',Indiana:'IN',Iowa:'IA',Kansas:'KS',Kentucky:'KY',Louisiana:'LA',Maine:'ME',Maryland:'MD',Massachusetts:'MA',Michigan:'MI',Minnesota:'MN',Mississippi:'MS',Missouri:'MO',Montana:'MT',Nebraska:'NE',Nevada:'NV','New Hampshire':'NH','New Jersey':'NJ','New Mexico':'NM','New York':'NY','North Carolina':'NC','North Dakota':'ND',Ohio:'OH',Oklahoma:'OK',Oregon:'OR',Pennsylvania:'PA','Puerto Rico':'PR','Rhode Island':'RI','South Carolina':'SC','South Dakota':'SD',Tennessee:'TN',Texas:'TX',Utah:'UT',Vermont:'VT',Virginia:'VA',Washington:'WA','West Virginia':'WV',Wisconsin:'WI',Wyoming:'WY'};
-  var MAP_LAYERS = [['threats', 'Threats'], ['changed', 'Changed this week'], ['ww', 'Wastewater'], ['flu', 'Flu ER'], ['covid', 'COVID ER'], ['weather', 'Weather and hazards'], ['social', 'Social risks'], ['safety', 'Shootings and security'], ['events', 'Major events']];
+  var MAP_LAYERS = [['threats', 'Threats'], ['changed', 'Changed this week'], ['ww', 'Wastewater'], ['flu', 'Flu ER'], ['covid', 'COVID ER'], ['weather', 'Weather and hazards'], ['community', 'Community safety']];
   var LVL_SHADE = { 'Very Low': 0, Low: 1, Moderate: 2, High: 3, 'Very High': 4 };
   var WW_DET = ['Measles', 'Mpox', 'Avian influenza'];
   function dname(k) { return k === 'Avian influenza' ? 'H5 bird flu' : k === 'Influenza' ? 'Flu' : k; }
@@ -917,6 +929,12 @@ footer{background:transparent}
       return { shade: me.length === 0 ? 0 : me.length === 1 ? 1 : me.length <= 3 ? 2 : me.length <= 6 ? 3 : 4, label: me.length ? String(me.length) : '',
         tip: me.length ? me.slice(0, 4).map(function (t) { return t.length > 70 ? t.slice(0, 68) + '…' : t; }).join('; ') : 'No major events reported this week' };
     }
+    if (layer === 'community') {  // shootings and security, major events, social risks together
+      var sa = (state.safetyByState || {})[st] || [], mev = (state.eventsByState || {})[st] || [], so = state.socialByState && state.socialByState[st] || 0;
+      var tot = sa.length + mev.length + so, hi = sa.filter(function (x) { return x.risk === 'High'; }).length;
+      var parts = [sa.length ? sa.length + ' shooting or security ' + (sa.length === 1 ? 'report' : 'reports') : '', mev.length ? mev.length + ' major ' + (mev.length === 1 ? 'event' : 'events') : '', so ? so + ' social risk ' + (so === 1 ? 'report' : 'reports') : ''].filter(Boolean);
+      return { shade: tot === 0 ? 0 : hi >= 2 ? 4 : hi === 1 ? 3 : tot <= 2 ? 1 : 2, label: tot ? String(tot) : '', tip: tot ? parts.join(', ') + ' this week' + (hi ? '; ' + hi + ' high-risk' : '') : 'Nothing reported this week' };
+    }
     if (layer === 'social') {
       var c = state.socialByState && state.socialByState[st] || 0;
       return { shade: c === 0 ? 0 : c === 1 ? 1 : c <= 3 ? 2 : c <= 6 ? 3 : 4, label: c ? String(c) : '', tip: c ? c + ' social or environmental health risk ' + (c === 1 ? 'report' : 'reports') + ' this week' : 'No social or environmental risk reports this week' };
@@ -947,6 +965,7 @@ footer{background:transparent}
       : layer === 'weather' ? '<span><i style="background:#F5EBD3"></i>Low-risk alerts</span><span><i style="background:#E08A4F"></i>1 high-risk</span><span><i style="background:#B4421A"></i>2+ high-risk</span><span>National Weather Service, InciWeb</span>'
       : layer === 'safety' ? '<span><i style="background:#F5EBD3"></i>Reports</span><span><i style="background:#E08A4F"></i>1 high-risk</span><span><i style="background:#B4421A"></i>2+ high-risk (mass shootings, attacks, lockdowns)</span><span>News reports, last 7 days</span>'
       : layer === 'events' ? '<span>Marathons, big games, concerts, parades, rallies and visits reported this week to close roads or draw crowds</span>'
+      : layer === 'community' ? '<span><i style="background:#F5EBD3"></i>1–2</span><span><i style="background:#E8B97E"></i>3+</span><span><i style="background:#E08A4F"></i>1 high-risk</span><span><i style="background:#B4421A"></i>2+ high-risk</span><span>Shootings and security, major events and social risks reported this week</span>'
       : layer === 'social' ? '<span>Reports this week of conflict, unrest, strikes, crime, outages or pollution</span>'
       : layer === 'ww' ? '<span>Number of viruses detected (measles, mpox, H5 bird flu), last 3 weeks</span>'
       : '<span><i style="background:#ECEAE4"></i>Very low</span><span><i style="background:#F5EBD3"></i>Low</span><span><i style="background:#F0C98E"></i>Moderate</span><span><i style="background:#E08A4F"></i>High</span><span><i style="background:#B4421A"></i>Very high</span><span>↑ rising ↓ falling</span>';
@@ -1346,9 +1365,10 @@ footer{background:transparent}
     var newCount = mine.filter(fresh).length;
     var opts = '<option value="">All 52 states and territories</option>' + US52.map(function (s) { return '<option' + (s === state.usState ? ' selected' : '') + ' value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
     el.hidden = false;
-    el.innerHTML = '<div class="ohead"><h2 style="margin:0;font:600 22px Newsreader,Georgia,serif">US Threat watch</h2>' +
-      (mine.length ? '<button class="chip" data-us="1">See all ' + mine.length + (mine.length === 1 ? ' event' : ' events') + '</button>' : '') + '</div>' + (state.usState ? stateSummary(mine) : threatSummary(us)) + mapHtml(us) + areaBox() +
-      '<div class="evfilters" style="margin:8px 0 6px"><label class="sr" for="us-state">US state or territory</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' +
+    el.innerHTML = '<div class="ohead"><h2 style="margin:0;font:600 22px Newsreader,Georgia,serif">' + (state.usState ? esc(state.usState) + ' threat watch' : 'US threat watch') + '</h2>' +
+      (mine.length ? '<button class="chip" data-us="1">See all ' + mine.length + (mine.length === 1 ? ' event' : ' events') + '</button>' : '') + '</div>' +
+      '<div class="picker"><label for="us-state">' + (state.usState ? 'Your state' : 'Choose your state for local threats, weather and alerts') + '</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' +
+      (state.usState ? stateSummary(mine) : threatSummary(us)) + areaBox() +
       '<p class="meta strip-intro" style="margin:0 0 10px">Outbreaks and safety signals reported in the United States, from agencies, news and blogs, grouped by event. Labels show how well supported a report is, not how risky it is for you. <a href="methodology.html">How we label threats</a>' +
       (newCount ? ' <b>' + newCount + (newCount === 1 ? ' event' : ' events') + ' updated since your last visit.</b>' : '') + '</p>' +
       (order.length ? '<div class="stripgrid">' + order.slice(0, 3).map(function (e) {
@@ -1360,7 +1380,7 @@ footer{background:transparent}
       : '<div class="empty" style="padding:16px 0">' + (state.usState
           ? 'No reports for ' + esc(state.usState) + ' in the last 21 days from the sources we follow. That does not mean nothing is happening, because coverage varies by state. Check your state health department.'
           : 'No US events right now.') + '</div>') +
-      wwBox() + clinBox() + (state.usState ? '<p style="margin:12px 0 0"><button class="chip" data-sharestate="1">↗ Share the ' + esc(state.usState) + ' page</button></p>' : '') + '<p class="meta" style="margin:10px 0 0">Outside the US? <button class="chip" data-global="1">See global events</button></p>';
+      '<h3 class="subh">Map</h3>' + mapHtml(us) + wwBox() + clinBox() + (state.usState ? '<p style="margin:12px 0 0"><button class="chip" data-sharestate="1">↗ Share the ' + esc(state.usState) + ' page</button></p>' : '') + '<p class="meta" style="margin:10px 0 0">Outside the US? <button class="chip" data-global="1">See global events</button></p>';
   }
   function renderWatch() {
     var opts = DISEASE_NAMES.concat(US52);
@@ -1565,7 +1585,7 @@ footer{background:transparent}
     if (!t) return;
     if (t.dataset.cat) { state.cat = t.dataset.cat; if (state.cat !== 'Alerts' && state.cat !== 'Mine') state.lastNews = state.cat; state.kind = ''; state.shown = 24; renderTabs(); }
     else if ('hz' in t.dataset) { state.hz = t.dataset.hz; state.shown = 24; }
-    else if ('kind' in t.dataset) { state.kind = t.dataset.kind; state.hz = ''; state.shown = 24; }
+    else if ('kind' in t.dataset) { var kp = t.dataset.kind.split('|'); state.kind = kp[0]; state.hz = kp[1] || ''; state.shown = 24; if (kp[1]) window.scrollTo(0, 0); }
     else if (t.dataset.q) { state.q = t.dataset.q; $('q').value = t.dataset.q; state.shown = 24; }
     else if (t.dataset.areaclear) { state.area = null; save('sanivius.area', null); renderStrip(); return; }
     else if (t.dataset.areashare) { shareLink(stateUrl(state.usState) + '#area=' + slugOf(state.area.name), state.area.label + ' health threats – ' + SITE.name); return; }
