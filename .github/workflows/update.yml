@@ -37,18 +37,27 @@ jobs:
       - run: python fetch_news.py
         env:
           DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
-      - name: Turn on phone notifications in the pages (OneSignal app ID is public)
-        if: ${{ vars.ONESIGNAL_APP_ID != '' }}
-        env:
-          APP_ID: ${{ vars.ONESIGNAL_APP_ID }}
-        run: |
-          grep -rl "pushAppId: ''" site | xargs -r sed -i "s/pushAppId: ''/pushAppId: '$APP_ID'/"
-      - name: Send phone notifications
+      - name: Phone notifications (OneSignal)
         continue-on-error: true
         env:
-          ONESIGNAL_APP_ID: ${{ vars.ONESIGNAL_APP_ID }}
-          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
-        run: python push.py
+          A1: ${{ vars.ONESIGNAL_APP_ID }}
+          A2: ${{ secrets.ONESIGNAL_APP_ID }}
+          A3: ${{ vars.ONE_SIGNAL_APP_ID }}
+          A4: ${{ secrets.ONE_SIGNAL_APP_ID }}
+          K1: ${{ secrets.ONESIGNAL_API_KEY }}
+          K2: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          K3: ${{ vars.ONESIGNAL_API_KEY }}
+          K4: ${{ secrets.ONE_SIGNAL_API_KEY }}
+          K5: ${{ secrets.ONESIGNAL_KEY }}
+        run: |
+          for n in A1 A2 A3 A4 K1 K2 K3 K4 K5; do v="${!n}"; [ -n "$v" ] && echo "found $n (${#v} characters)"; done
+          export ONESIGNAL_APP_ID="$(echo "${A1:-${A2:-${A3:-$A4}}}" | tr -d '[:space:]')"
+          export ONESIGNAL_API_KEY="$(echo "${K1:-${K2:-${K3:-${K4:-$K5}}}}" | tr -d '[:space:]')"
+          if [ -n "$ONESIGNAL_APP_ID" ]; then
+            grep -rl "pushAppId: ''" site | xargs -r sed -i "s/pushAppId: ''/pushAppId: '$ONESIGNAL_APP_ID'/"
+            echo "pages: notifications switched on"
+          fi
+          python push.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
