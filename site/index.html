@@ -196,6 +196,11 @@ body{zoom:var(--zoom,1)}
 .evtop h4 a,.arow h3 a{color:inherit;text-decoration:none}.evtop h4 a:hover{text-decoration:underline}
 @media (max-width:640px){.dsheet{padding:0;align-items:flex-end}.dpanel{max-width:none;max-height:94vh;border-radius:16px 16px 0 0}}
 .sharelink{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--accent);font:600 12px Inter,system-ui,sans-serif;cursor:pointer;vertical-align:middle;white-space:nowrap}.sharelink:hover{background:var(--accent);color:#fff}
+.carebox{margin:4px 0 18px}.carebox h3{font:600 19px Newsreader,Georgia,serif;margin:0 0 8px}
+.medrow,.placecard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card)}
+.medtop{display:flex;align-items:baseline;gap:6px;margin-bottom:4px}.medtop .x{margin-left:auto;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;min-width:32px;min-height:32px}
+.medlist{margin:6px 0 2px;padding-left:18px}.medlist li{margin:3px 0;font-size:14px}
+.placeform{display:grid;grid-template-columns:1fr 1fr 1.3fr auto;gap:6px;margin:0 0 8px}@media (max-width:640px){.placeform{grid-template-columns:1fr 1fr}.placeform .btn{grid-column:1/-1}}
 .pushbox{margin:10px 12px 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;line-height:1.45}.pushbox.on{border-color:#2f7d4a}
 .rlink{margin-left:12px;font-size:13px;color:var(--muted)}
 .stale{color:#B4421A;font-weight:600}
@@ -434,7 +439,7 @@ footer{background:transparent}
 <script src="us-states.js"></script>
 <script>
 (function () {
-  var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24, events: [], guidance: {}, stateHealth: {}, guidanceUpdated: '', evAll: false, evf: '', watch: [], since: 0, focus: '', when: '', evDisease: '', evCountry: '', evState: '', usState: '', loaded: false, saved: [], mine: 'follow', onlyNew: false };
+  var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24, events: [], guidance: {}, stateHealth: {}, guidanceUpdated: '', evAll: false, evf: '', watch: [], since: 0, focus: '', when: '', evDisease: '', evCountry: '', evState: '', usState: '', loaded: false, saved: [], mine: 'care', onlyNew: false };
   var mem = {};
   function load(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : (mem[k] || null); } catch (e) { return mem[k] || null; } }
   function save(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -1356,6 +1361,7 @@ footer{background:transparent}
     body += '<h4>Local reports, last 3 weeks</h4>' + (reps.length ? '<ul>' + reps.slice(0, 8).map(function (i) {
       return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a> <span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>';
     }).join('') + '</ul>' : '<p class="meta" style="margin:0">No reports naming ' + esc(a.label) + ' yet. State-wide threats are above.</p>');
+    body += '<p style="margin:12px 0 0"><button class="chip" data-gocare="1">💊 Watch your medicines and family</button></p>';
     return head + body + '</div>';
   }
   function setArea(st, value) {
@@ -1396,7 +1402,9 @@ footer{background:transparent}
       var inArea = areaKeys.length && (i.counties || []).some(function (k) { return areaKeys.indexOf(k) >= 0; });
       var us = !i.country || i.country === 'United States' || (i.countries || []).indexOf('United States') >= 0;
       var keep = false, kind = i.kind || 'Alert';
-      if (watchedText(i)) { keep = true; kind = 'Followed topic'; }
+      if (state.meds.length && (i.category === 'Alerts') && medHit(i)) { keep = true; kind = 'Your medicine'; }
+      else if (state.places.length && placeHit(i)) { keep = true; kind = 'Watched place'; }
+      else if (watchedText(i)) { keep = true; kind = 'Followed topic'; }
       else if (i.kind === 'Natural hazard') keep = i.official && i.status !== 'Unconfirmed' && (inArea || inState || (!st && us && i.risk === 'High'));
       else if (i.kind === 'Social risk') keep = i.health_link && (inArea || inState);
       else if (i.kind === 'Major event') keep = inArea || (inState && i.risk === 'High');
@@ -1754,14 +1762,134 @@ footer{background:transparent}
     var term = known || v;
     if (!state.watch.some(function (w) { return w.toLowerCase() === term.toLowerCase(); })) toggleWatch(term);
   }
+  // ---------- My medicines and my people ----------
+  var BRANDS = { adderall: 'amphetamine', vyvanse: 'lisdexamfetamine', ritalin: 'methylphenidate', concerta: 'methylphenidate', focalin: 'dexmethylphenidate',
+    ozempic: 'semaglutide', wegovy: 'semaglutide', rybelsus: 'semaglutide', mounjaro: 'tirzepatide', zepbound: 'tirzepatide', trulicity: 'dulaglutide', victoza: 'liraglutide',
+    lipitor: 'atorvastatin', crestor: 'rosuvastatin', zocor: 'simvastatin', synthroid: 'levothyroxine', levoxyl: 'levothyroxine', zoloft: 'sertraline', lexapro: 'escitalopram',
+    prozac: 'fluoxetine', wellbutrin: 'bupropion', xanax: 'alprazolam', klonopin: 'clonazepam', ativan: 'lorazepam', neurontin: 'gabapentin', lyrica: 'pregabalin',
+    lasix: 'furosemide', norvasc: 'amlodipine', zestril: 'lisinopril', prinivil: 'lisinopril', cozaar: 'losartan', toprol: 'metoprolol', lopressor: 'metoprolol',
+    glucophage: 'metformin', jardiance: 'empagliflozin', farxiga: 'dapagliflozin', lantus: 'insulin glargine', basaglar: 'insulin glargine', humalog: 'insulin lispro',
+    novolog: 'insulin aspart', eliquis: 'apixaban', xarelto: 'rivaroxaban', coumadin: 'warfarin', plavix: 'clopidogrel', ventolin: 'albuterol', proair: 'albuterol',
+    singulair: 'montelukast', flonase: 'fluticasone', epipen: 'epinephrine', amoxil: 'amoxicillin', augmentin: 'amoxicillin', zithromax: 'azithromycin', zpak: 'azithromycin',
+    keflex: 'cephalexin', cipro: 'ciprofloxacin', bactrim: 'sulfamethoxazole', tamiflu: 'oseltamivir', paxlovid: 'nirmatrelvir', narcan: 'naloxone', suboxone: 'buprenorphine',
+    tylenol: 'acetaminophen', advil: 'ibuprofen', motrin: 'ibuprofen', aleve: 'naproxen', nexium: 'esomeprazole', prilosec: 'omeprazole', protonix: 'pantoprazole',
+    zyrtec: 'cetirizine', claritin: 'loratadine', benadryl: 'diphenhydramine', deltasone: 'prednisone', medrol: 'methylprednisolone', depakote: 'divalproex',
+    lamictal: 'lamotrigine', keppra: 'levetiracetam', seroquel: 'quetiapine', abilify: 'aripiprazole', risperdal: 'risperidone', imitrex: 'sumatriptan', viagra: 'sildenafil' };
+  var COMMON_MEDS = ['Acetaminophen', 'Albuterol', 'Amlodipine', 'Amoxicillin', 'Amphetamine', 'Atorvastatin', 'Azithromycin', 'Bupropion', 'Cephalexin', 'Clonazepam',
+    'Escitalopram', 'Furosemide', 'Gabapentin', 'Hydrochlorothiazide', 'Ibuprofen', 'Insulin', 'Levothyroxine', 'Lisinopril', 'Losartan', 'Metformin', 'Methylphenidate',
+    'Metoprolol', 'Montelukast', 'Omeprazole', 'Pantoprazole', 'Prednisone', 'Rosuvastatin', 'Semaglutide', 'Sertraline', 'Simvastatin', 'Tirzepatide', 'Trazodone', 'Warfarin'];
+  state.meds = (function () { var m = load('sanivius.meds'); return Array.isArray(m) ? m : []; })();
+  state.places = (function () { var m = load('sanivius.places'); return Array.isArray(m) ? m : []; })();
+  function cap1(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
+  function medTerms(m) { var t = [m.name.toLowerCase()]; if (m.generic && t.indexOf(m.generic) < 0) t.push(m.generic); return t; }
+  function medRe(m) { return new RegExp('\\b(' + medTerms(m).map(function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'); }).join('|') + ')\\b', 'i'); }
+  function medShortage(m) {
+    var drugs = (state.shortages || {}).drugs || [];
+    return drugs.filter(function (d) {
+      var n = d.name.toLowerCase();
+      return medTerms(m).some(function (t) { return t.split(/\s+/).every(function (w) { return n.indexOf(w) >= 0; }); });
+    });
+  }
+  function medNews(m) {
+    var re = medRe(m);
+    return state.items.filter(function (i) {
+      return withinDays(i.published, 45) && (i.category === 'Alerts' || i.category === 'Drugs') && re.test(i.title + ' ' + (i.summary || ''));
+    }).slice(0, 4);
+  }
+  function medHit(i) { return state.meds.some(function (m) { return medRe(m).test(i.title + ' ' + (i.summary || '')); }); }
+  function resolveArea(st, value) {
+    var d = state.localData[POSTAL[st]]; if (!d || !value) return null;
+    var v = value.trim(), code = POSTAL[st], city = v.replace(new RegExp(',\\s*' + code + '$'), '').trim();
+    var exactCity = !/county|parish|borough/i.test(v) && Object.keys(d.cities).some(function (c) { return c.toLowerCase() === city.toLowerCase(); });
+    var county = Object.keys(d.counties).filter(function (c) { return c.toLowerCase() === v.toLowerCase() || (!exactCity && c.toLowerCase() === (v + ' county').toLowerCase()); })[0];
+    if (county) return { state: st, type: 'county', name: county };
+    var cname = Object.keys(d.cities).filter(function (c) { return c.toLowerCase() === city.toLowerCase(); })[0];
+    return cname ? { state: st, type: 'city', name: cname } : null;
+  }
+  function placeKeys(pl) {
+    var d = state.localData[POSTAL[pl.state]]; if (!pl.area || !d) return [];
+    var code = POSTAL[pl.state]; return areaCounties(pl.area, d).map(function (c) { return code + '|' + c; }).concat(pl.area.type === 'city' ? [code + '|' + pl.area.name] : []);
+  }
+  function placeHit(i) {
+    return state.places.some(function (pl) {
+      var k = placeKeys(pl);
+      return (k.length && ((i.counties || []).concat(i.cities || [])).some(function (x) { return k.indexOf(x) >= 0; })) || ((i.states || []).indexOf(pl.state) >= 0 && i.risk === 'High');
+    });
+  }
+  function careHtml() {
+    var medOpts = Object.keys(BRANDS).map(cap1).concat(COMMON_MEDS).concat(((state.shortages || {}).drugs || []).map(function (d) { return d.name; }));
+    var h = '<section class="carebox"><h3>My medicines</h3>' +
+      '<form id="medform" class="mine-add"><label class="sr" for="medin">Medicine name</label><input id="medin" class="nl-input" list="medopts" autocomplete="off" placeholder="Add a medicine, e.g. Adderall"><datalist id="medopts">' +
+      medOpts.filter(function (x, k, a) { return a.indexOf(x) === k; }).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist><button class="btn" type="submit">Add</button></form>';
+    if (!state.meds.length) h += '<p class="meta">Add the medicines you or your family take. We check them against the FDA drug shortage list and recalls and safety notices, and the bell tells you when something changes.</p>';
+    h += state.meds.map(function (m, k) {
+      var sh = medShortage(m), news = medNews(m), worst = sh.some(function (d) { return d.avail === 'Unavailable'; });
+      var status = sh.length ? '<span class="abadge ' + (worst ? 'rk-High' : 'st-Planned') + '">' + (worst ? 'In shortage: some products unavailable' : 'In shortage: limited supply') + '</span>' : '<span class="abadge st-Resolved">No FDA shortage listed</span>';
+      return '<div class="medrow"><div class="medtop"><b>' + esc(cap1(m.name)) + '</b>' + (m.generic && m.generic !== m.name.toLowerCase() ? ' <span class="meta" style="margin:0">(' + esc(m.generic) + ')</span>' : '') +
+        '<button class="x" data-medrm="' + k + '" aria-label="Remove ' + esc(m.name) + '">✕</button></div>' + status +
+        (sh.length ? '<p class="meta" style="margin:4px 0 0">' + sh.slice(0, 3).map(function (d) { return esc(d.name) + (d.since ? ' (since ' + esc(d.since) + ')' : ''); }).join('; ') + '. <a href="https://dps.fda.gov/drugshortages" target="_blank" rel="noopener">FDA details</a></p>' : '') +
+        (news.length ? '<ul class="medlist">' + news.map(function (i) { return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a> <span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>'; }).join('') + '</ul>' : '<p class="meta" style="margin:4px 0 0">No recalls or safety notices in the last weeks.</p>') +
+        '</div>';
+    }).join('');
+    if (state.meds.length) h += '<p class="meta">Ask your pharmacist or doctor before changing or stopping any medicine.</p>';
+    h += '</section><section class="carebox"><h3>People and places I watch</h3>' +
+      '<form id="placeform" class="placeform"><input id="plname" class="nl-input" placeholder="Who, e.g. Mom" maxlength="30"><select id="plstate" class="nl-input"><option value="">State</option>' +
+      US52.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select><input id="plarea" class="nl-input" placeholder="County or city (optional)"><button class="btn" type="submit">Watch</button></form>';
+    if (!state.places.length) h += '<p class="meta">Watch where your parents, children or patients live. You will see threats, ER levels and local alerts there, and the bell includes them.</p>';
+    h += state.places.map(function (pl, k) {
+      var code = POSTAL[pl.state], d = state.localData[code], keys = placeKeys(pl);
+      var evs = state.events.filter(function (e) { return e.scope === 'state' && e.state === pl.state; });
+      var er = (((state.clinical || {}).states || {})[pl.state] || {}).er || {};
+      var local = pl.area && d ? areaReports(pl.area, d).sort(function (a, b) { return (b.risk === 'High') - (a.risk === 'High') || (b.published > a.published ? 1 : -1); }).slice(0, 4) : [];
+      var st = state.items.filter(function (i) { return i.category === 'Alerts' && withinDays(i.published, 7) && i.risk === 'High' && (i.states || []).indexOf(pl.state) >= 0 && !(keys.length && local.indexOf(i) >= 0); }).slice(0, 3);
+      return '<div class="placecard"><div class="medtop"><b>' + esc(pl.label || 'Place') + '</b> <span class="meta" style="margin:0">' + esc((pl.area ? pl.area.name + ', ' : '') + pl.state) + '</span><button class="x" data-placerm="' + k + '" aria-label="Stop watching">✕</button></div>' +
+        '<p class="meta" style="margin:2px 0">' + (evs.length ? 'Threats: ' + evs.map(function (e) { return esc(dname(e.disease)) + ' (' + esc(e.level.toLowerCase()) + ')'; }).join(', ') : 'No active disease threats') +
+        (Object.keys(er).length ? ' · ER visits: ' + Object.keys(er).map(function (x) { return esc(x.replace('Influenza', 'flu')) + ' ' + esc((er[x].level || '').toLowerCase()); }).join(', ') : '') + '</p>' +
+        ((local.length || st.length) ? '<ul class="medlist">' + local.concat(st).map(function (i) { return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a>' + (i.risk === 'High' ? ' <span class="abadge rk-High">High risk</span>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="meta" style="margin:2px 0">No high-risk alerts there this week.</p>') +
+        (pl.area && !d ? '<p class="meta">Loading local data…</p>' : '') + '<a class="rlink" style="margin-left:0" href="' + esc(stateUrl(pl.state)) + '">Open the ' + esc(pl.state) + ' page</a></div>';
+    }).join('') + '</section>';
+    return h;
+  }
+  document.addEventListener('submit', function (ev) {
+    if (ev.target.id === 'medform') {
+      ev.preventDefault();
+      var v = $('medin').value.trim(); if (!v) return;
+      var low = v.toLowerCase(), generic = BRANDS[low.replace(/[^a-z]/g, '')] || '';
+      if (!generic) { var dmatch = ((state.shortages || {}).drugs || []).filter(function (d) { return d.name.toLowerCase() === low; })[0]; if (dmatch) generic = low; }
+      if (state.meds.some(function (m) { return m.name.toLowerCase() === low; })) { toast('Already on your list.'); return; }
+      if (state.meds.length >= 20) { toast('Up to 20 medicines.'); return; }
+      state.meds.push({ name: v, generic: generic }); save('sanivius.meds', state.meds); renderMine(); renderBell(); toast(cap1(v) + ' added.');
+    } else if (ev.target.id === 'placeform') {
+      ev.preventDefault();
+      var st = $('plstate').value, label = $('plname').value.trim() || 'Place', area = $('plarea').value.trim();
+      if (!st) { toast('Choose a state.'); return; }
+      if (state.places.length >= 6) { toast('Up to 6 places.'); return; }
+      var add = function (a) { state.places.push({ label: label, state: st, area: a }); save('sanivius.places', state.places); renderMine(); renderBell(); toast('Now watching ' + label + '.'); };
+      if (!area) { add(null); return; }
+      localFor(st, function () { var a = resolveArea(st, area); if (!a) { toast('Could not find "' + area + '" in ' + st + '. Try a county name or a city.'); return; } add(a); });
+    }
+  });
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('[data-medrm],[data-placerm],[data-gocare]');
+    if (!t) return;
+    if (t.dataset.medrm) { state.meds.splice(+t.dataset.medrm, 1); save('sanivius.meds', state.meds); renderMine(); renderBell(); }
+    else if (t.dataset.placerm) { state.places.splice(+t.dataset.placerm, 1); save('sanivius.places', state.places); renderMine(); renderBell(); }
+    else if (t.dataset.gocare) { ev.preventDefault(); state.cat = 'Mine'; state.mine = 'care'; renderTabs(); renderMain(); window.scrollTo(0, 0); }
+  });
   function renderMine() {
     $('latest-tools').textContent = 'Newest first';
     var lead = function (html) { $('lead').innerHTML = '<div style="flex:1 1 100%;min-width:0">' + html + '</div>'; };
     $('grid').className = 'grid';
-    var tabs = '<div class="chips" style="margin:0 0 12px"><button class="chip" data-mine="follow" aria-pressed="' + (state.mine === 'follow') + '">Following</button>' +
+    var tabs = '<div class="chips" style="margin:0 0 12px"><button class="chip" data-mine="care" aria-pressed="' + (state.mine === 'care') + '">Medicines and people</button><button class="chip" data-mine="follow" aria-pressed="' + (state.mine === 'follow') + '">Following</button>' +
       '<button class="chip" data-mine="saved" aria-pressed="' + (state.mine === 'saved') + '">Saved' + (state.saved.length ? ' (' + state.saved.length + ')' : '') + '</button></div>';
     var q = state.q.trim().toLowerCase();
     var qok = function (i) { return !q || (i.title + ' ' + i.source + ' ' + (i.summary || '')).toLowerCase().indexOf(q) !== -1; };
+    if (state.mine === 'care') {
+      lead('<div class="mine-head"><h2>My medicines and people</h2><p class="meta" style="margin:0">Watch the medicines your family takes and the places your people live. Kept only in this browser.</p></div>' + tabs + careHtml());
+      $('grid').innerHTML = ''; $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true;
+      state.places.forEach(function (pl) { if (pl.area && !state.localData[POSTAL[pl.state]]) localFor(pl.state, function () { if (state.cat === 'Mine' && state.mine === 'care') renderMine(); }); });
+      return;
+    }
     if (state.mine === 'saved') {
       var sv = state.saved.filter(qok);
       lead('<div class="mine-head"><h2>Saved for later</h2><p class="meta" style="margin:0">Stories you saved. Kept only in this browser, up to 100.</p></div>' + tabs);

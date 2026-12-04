@@ -144,7 +144,11 @@ def summarize_shortages(rows, now, new_days=45, resolved_days=21):
                    "country": "United States", "countries": ["United States"], "impact": IMPACT["Drug shortages"],
                    "action": "Ask your pharmacist whether your medicine is affected and what alternatives exist. Do not stop a medicine on your own."})
     summary = {"current": len(current), "new": sum(1 for i in items if i["status"] == "Official"),
-               "resolved": sum(1 for i in items if i["status"] == "Resolved")}
+               "resolved": sum(1 for i in items if i["status"] == "Resolved"),
+               # every drug in shortage now, for the site's "my medicines" check
+               "drugs": sorted([{"name": n, "avail": "Unavailable" if "Unavailable" in drugs[n]["avail"] else "Limited",
+                                 "since": drugs[n]["first"].strftime("%Y-%m-%d") if drugs[n]["first"] else "",
+                                 "for": ", ".join(sorted(drugs[n]["cats"]))[:60]} for n in current], key=lambda x: x["name"])}
     return items, summary
 
 

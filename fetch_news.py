@@ -572,7 +572,7 @@ def main():
     for h in short_items:
         items.append({"id": hashlib.sha1((h["title"] + h["published"]).encode()).hexdigest()[:12], "feed": h["source"], "social": False,
                       "origin": "", "category": "Alerts", "kind": "Care access", "lang": "", "language": "", "original_title": "", "image": "", **h})
-    print(f"FDA drug shortages: {shortages}")
+    print(f"FDA drug shortages: { {k: v for k, v in shortages.items() if k != 'drugs'} }, {len(shortages.get('drugs', []))} drugs listed")
     for h in short_items[:15]:
         print(f"  SHORTAGE [{h['status']} | {h['risk']}] {h['title'][:100]}")
     # Vehicle (NHTSA) and consumer product (CPSC) recalls, official, daily.

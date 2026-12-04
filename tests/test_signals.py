@@ -900,7 +900,9 @@ class CareAccess(unittest.TestCase):
                 {"generic_name": "Furosemide Injection", "status": "Current", "initial_posting_date": "04/07/2020", "update_date": "12/02/2026", "availability": "Available"},
                 {"generic_name": "Amoxicillin Capsule", "status": "Resolved", "initial_posting_date": "01/01/2024", "update_date": "11/28/2026"}]
         items, summary = m.summarize_shortages(rows, now)
-        self.assertEqual(summary, {"current": 2, "new": 1, "resolved": 1})
+        self.assertEqual({k: summary[k] for k in ("current", "new", "resolved")}, {"current": 2, "new": 1, "resolved": 1})
+        self.assertEqual([d["name"] for d in summary["drugs"]], ["Cefazolin", "Furosemide"])
+        self.assertEqual(summary["drugs"][0]["avail"], "Unavailable")
         self.assertEqual(items[0]["title"], "FDA lists a new shortage of Cefazolin (injection)")
         self.assertEqual(items[0]["risk"], "High")
 
