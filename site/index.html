@@ -1871,6 +1871,7 @@ footer{background:transparent}
       var msg = $('al-msg'), email = $('al-email').value.trim();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { e.preventDefault(); msg.textContent = 'Please enter a valid email address.'; return; }
       if (!sel.value) { e.preventDefault(); msg.textContent = 'Please choose your state.'; return; }
+      if (!$('al-area').value.trim()) $('al-area').value = 'none';  // the Brevo form requires AREA; 'none' means statewide
       $('al-topics').value = Array.prototype.map.call(f.querySelectorAll('[data-topic]:checked'), function (x) { return x.dataset.topic; }).join(',') || 'threats';
       if (!SITE.alertsUrl) {
         e.preventDefault();

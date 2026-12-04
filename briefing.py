@@ -392,7 +392,10 @@ def main():
         state = (a.get("STATE") or "").strip()
         if state not in CODE:
             state = "United States"  # no state chosen (or the form did not pass it): national briefing
-        key = (state, (a.get("AREA") or "").strip(), ",".join(parse_topics(a.get("TOPICS"))))
+        area = (a.get("AREA") or "").strip()
+        if area.lower() in ("none", "-", "n/a", "na", "statewide", "no"):
+            area = ""
+        key = (state, area, ",".join(parse_topics(a.get("TOPICS"))))
         groups.setdefault(key, []).append(c["email"])
     sent = 0
     for (state, area, topics), emails in sorted(groups.items()):
