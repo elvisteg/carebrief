@@ -197,6 +197,7 @@ body{zoom:var(--zoom,1)}
 .evtop h4 a,.arow h3 a{color:inherit;text-decoration:none}.evtop h4 a:hover{text-decoration:underline}
 @media (max-width:640px){.dsheet{padding:0;align-items:flex-end}.dpanel{max-width:none;max-height:94vh;border-radius:16px 16px 0 0}}
 .sharelink{display:inline-flex;align-items:center;gap:4px;margin-left:0;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--accent);font:600 12px Inter,system-ui,sans-serif;cursor:pointer;vertical-align:middle;white-space:nowrap}.sharelink:hover{background:var(--accent);color:#fff}
+.evmore{margin:0 0 12px}.evmore summary{cursor:pointer;font:600 14px Inter,system-ui,sans-serif;color:var(--muted);padding:4px 0}
 .qbar{display:flex;gap:6px;align-items:center;margin:0 0 10px;flex-wrap:wrap}.qbar .qlab{font:600 13px Inter,system-ui,sans-serif;color:var(--muted);margin-right:2px;white-space:nowrap;flex:0 0 auto}
 @media (max-width:640px){.qbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.qbar::-webkit-scrollbar{display:none}.qbar .chip{flex:0 0 auto}}
 .ernote{background:#FBEAE3;border:1px solid #E9B9A3;border-radius:10px;padding:10px 12px;color:#5a1d08}[data-theme=dark] .ernote{background:#3a2219;color:#f6d3c4;border-color:#6b3a26}
@@ -965,15 +966,15 @@ footer{background:transparent}
     }).join('');
     var shown = state.evAll ? evs : evs.slice(0, 6);
     return '<section class="evboard" aria-label="Threat watch"><div class="ohead"><h3>Threat watch</h3><span class="meta" style="margin:0">' + evs.length + (evs.length === 1 ? ' event' : ' events') + '</span></div>' +
-      '<p class="meta" style="margin:4px 0 10px">Reports about the same outbreak or hazard, grouped from official agencies, blogs and local media. The label shows <b>how well supported</b> a report is, not how risky it is for you. Follow official guidance and ask a clinician about your own health.</p>' +
+      '<p class="meta" style="margin:4px 0 10px">Reports about the same outbreak, grouped. Labels show <b>how well supported</b> a report is, not how risky it is for you.</p>' +
       '<details class="howto"><summary>How to read these labels</summary><dl>' +
         '<dt>Confirmed</dt><dd>' + LV_HELP.Confirmed + '</dd><dt>Corroborated</dt><dd>' + LV_HELP.Corroborated + '</dd><dt>Unconfirmed</dt><dd>' + LV_HELP.Unconfirmed + '</dd>' +
         '<dt>New, Rising, Ongoing, Quiet</dt><dd>New: first seen in the last 48 hours. Rising: more reports in the last 3 days than before. Ongoing: still being reported. Quiet: nothing new in 3 days.</dd>' +
         '<dt>Global</dt><dd>The notice covers several countries, not one.</dd><dt>Related official notice</dt><dd>An official notice about the same disease, such as a multi-country outbreak.</dd>' +
         '</dl><p class="meta" style="margin:8px 0 0">Labels show how well supported a report is, not how risky it is for you. <a href="methodology.html">How we label threats</a></p></details>' +
       '<div class="chips" style="margin:0 0 10px">' + chips + '</div>' +
-      '<div class="evfilters">' + sel('ev-d', 'All diseases', diseases, state.evDisease) + sel('ev-c', 'All countries', countries, state.evCountry) + sel('ev-s', 'All US states', US52, state.evState) +
-        (filtering ? '<button class="chip" data-clear="1">Clear filters</button>' : '') + '</div>' + (evs.length ? '' : '<div class="empty">No events match these filters.</div>') +
+      '<details class="evmore"' + (filtering ? ' open' : '') + '><summary>Filter by disease, country or state' + (filtering ? ' (on)' : '') + '</summary><div class="evfilters" style="margin-top:8px">' + sel('ev-d', 'All diseases', diseases, state.evDisease) + sel('ev-c', 'All countries', countries, state.evCountry) + sel('ev-s', 'All US states', US52, state.evState) +
+        (filtering ? '<button class="chip" data-clear="1">Clear filters</button>' : '') + '</div></details>' + (evs.length ? '' : '<div class="empty">No events match these filters.</div>') +
       '<div class="evgrid">' + shown.map(function (e) {
         var w = e.scope === 'state' ? e.state : e.country ? (e.country === 'United States' || e.country === 'Global' ? e.country : e.country + ' · International') : 'Location unclear';
         return '<article class="evt" id="ev-' + esc(e.id) + '"><div class="evtop"><h4><a href="#ev-' + esc(e.id) + '" data-detail="e:' + esc(e.id) + '">' + esc(e.disease) + '</a></h4><span class="ctry' + (e.country && e.country !== 'United States' ? ' intl' : '') + '">' + esc(w) + '</span></div>' +
@@ -1676,7 +1677,8 @@ footer{background:transparent}
     var mine = hasStateCards()
       ? us.filter(function (e) { return state.usState ? (e.scope === 'state' && e.state === state.usState) : e.scope !== 'state'; })
       : (state.usState ? us.filter(function (e) { return (e.states || []).indexOf(state.usState) >= 0; }) : us);
-    var order = mine.map(function (e, n) { return { e: e, n: n }; }).sort(function (a, b) { return (watched(b.e) - watched(a.e)) || (a.n - b.n); }).map(function (o) { return o.e; });
+    var LVR = { Confirmed: 0, Corroborated: 1, Unconfirmed: 2 };
+    var order = mine.map(function (e, n) { return { e: e, n: n }; }).sort(function (a, b) { return (watched(b.e) - watched(a.e)) || ((LVR[a.e.level] || 0) - (LVR[b.e.level] || 0)) || (a.n - b.n); }).map(function (o) { return o.e; });
     var newCount = mine.filter(fresh).length;
     var opts = '<option value="">All 52 states and territories</option>' + US52.map(function (s) { return '<option' + (s === state.usState ? ' selected' : '') + ' value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
     el.hidden = false;
