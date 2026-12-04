@@ -36,6 +36,7 @@ button,input{font-family:inherit}
 .wrap{max-width:1280px;margin:0 auto;padding:0 32px}
 header{background:#fff;border-bottom:1px solid var(--line)}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;padding-top:14px;padding-bottom:14px}
+.brandcol{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.brandcol .tagline{flex:0 0 auto!important;max-width:none;margin:0!important;order:0!important}
 .logo{font:700 30px Newsreader,Georgia,serif;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
 .logo i{width:12px;height:12px;background:var(--accent);border-radius:3px;display:inline-block}
 .search{flex:1 1 200px;max-width:400px;height:44px;padding:0 16px;border:1px solid #cfd2d6;border-radius:22px;background:var(--bg);font-size:16px;color:var(--ink)}
@@ -195,7 +196,7 @@ body{zoom:var(--zoom,1)}
 .drel button .meta{display:block;font-weight:400;margin-top:3px}.drel button:hover{border-color:var(--ink)}
 .evtop h4 a,.arow h3 a{color:inherit;text-decoration:none}.evtop h4 a:hover{text-decoration:underline}
 @media (max-width:640px){.dsheet{padding:0;align-items:flex-end}.dpanel{max-width:none;max-height:94vh;border-radius:16px 16px 0 0}}
-.sharelink{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--accent);font:600 12px Inter,system-ui,sans-serif;cursor:pointer;vertical-align:middle;white-space:nowrap}.sharelink:hover{background:var(--accent);color:#fff}
+.sharelink{display:inline-flex;align-items:center;gap:4px;margin-left:0;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--accent);font:600 12px Inter,system-ui,sans-serif;cursor:pointer;vertical-align:middle;white-space:nowrap}.sharelink:hover{background:var(--accent);color:#fff}
 .qbar{display:flex;gap:6px;align-items:center;margin:0 0 10px;flex-wrap:wrap}.qbar .qlab{font:600 13px Inter,system-ui,sans-serif;color:var(--muted);margin-right:2px;white-space:nowrap;flex:0 0 auto}
 @media (max-width:640px){.qbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.qbar::-webkit-scrollbar{display:none}.qbar .chip{flex:0 0 auto}}
 .ernote{background:#FBEAE3;border:1px solid #E9B9A3;border-radius:10px;padding:10px 12px;color:#5a1d08}[data-theme=dark] .ernote{background:#3a2219;color:#f6d3c4;border-color:#6b3a26}
@@ -372,8 +373,8 @@ footer{background:transparent}
 <body>
 <a class="skip" href="#lead">Skip to stories</a>
 <header><div class="wrap top">
-  <a class="logo" href="./"><i></i><span id="site-name">Sanivius</span></a>
-  <span class="tagline"><span class="tl-long">US health threat intelligence: outbreaks, recalls and scams, checked against official sources.</span><span class="tl-short">US health threat intelligence</span> <button id="shareapp" class="sharelink" type="button" title="Share this website" aria-label="Share this website"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Share site</button></span>
+  <div class="brandcol"><a class="logo" href="./"><i></i><span id="site-name">Sanivius</span></a>
+  <span class="tagline"><button id="shareapp" class="sharelink" type="button" title="Share this website" aria-label="Share this website"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Share site</button></span></div>
   <label for="q" style="position:absolute;left:-9999px">Search headlines</label>
   <input id="q" class="search" type="search" placeholder="Search threats, alerts and news">
   <div class="updated"><i></i><span id="updated">Loading…</span><span class="tools"><button id="installbtn" class="tool installbtn" type="button" aria-haspopup="dialog" title="Install Sanivius as an app" hidden><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Install app</span></button><button id="bell" class="tool" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="npanel" aria-label="Notifications" title="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 15v1.5h15V15L18 12.5V9a6 6 0 0 0-6-6zM10 18.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="nbadge" id="nbadge" hidden></span></button><button id="theme" class="tool" type="button" aria-label="Switch to dark mode" title="Light or dark"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="tsize" class="tool" type="button" aria-label="Change text size" title="Text size">Aa</button></span></div>
