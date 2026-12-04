@@ -766,6 +766,9 @@ def main():
         print(f"        e.g. {e['items'][0]['source']}: {e['items'][0]['title'][:90]}")
     used = {it["url"] for e in events for it in e["items"]}
     items = [i for i in items if not i.pop("drop", False)]
+    # advice columns, studies and explainers are not early signals, whichever feed they came from
+    items = [i for i in items if not (i.get("kind") in ("Early signal", "Outbreak notice") and not i.get("official")
+                                      and not is_event_text(i["title"], i.get("source", "")))]
     items = [i for i in items if not i.get("social") or i["url"] in used]  # lone personal posts never show
     alerts, per_kind = [], {}
     for i in items:  # newest first; cap each alert kind so one busy kind cannot push the others out
