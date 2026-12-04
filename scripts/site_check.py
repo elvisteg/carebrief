@@ -10,7 +10,7 @@ def log(*a):
 
 def check_links():
     for path in ["", "about.html", "methodology.html", "privacy.html", "news.json", "sitemap.xml", "manifest.webmanifest", "sw.js",
-                 "states/texas/", "states/new-york/", "local/TX.json", "icons/icon-192.png", "robots.txt"]:
+                 "states/texas/", "states/new-york/", "local/TX.json", "icons/icon-192.png", "us-states.js", "robots.txt"]:
         t = time.time()
         try:
             with urllib.request.urlopen(urllib.request.Request(BASE + path, headers={"User-Agent": "Mozilla/5.0 site check"}), timeout=30) as r:
@@ -39,7 +39,7 @@ def run(pw, name, vp, mobile):
     except Exception: pass
     # map layers
     layers = pg.locator("[data-maplayer]")
-    log(f"[{name}] map layers: {layers.all_inner_texts()}")
+    log(f"[{name}] map layers: {layers.all_inner_texts()}; real map shapes: {pg.locator('.usvg path').count()}")
     for i in range(layers.count()):
         try:
             layers.nth(i).click(timeout=3000); pg.wait_for_timeout(150)
