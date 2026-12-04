@@ -1,7 +1,6 @@
 name: Daily email briefing
+# Started each morning by the Scheduler workflow (GitHub's own cron ran it hours late).
 on:
-  schedule:
-    - cron: "41 11 * * *"   # 6:41 AM Eastern (7:41 AM in summer)
   workflow_dispatch:
     inputs:
       test_email:

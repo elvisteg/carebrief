@@ -30,7 +30,7 @@ def dispatch(workflow):
 
 def briefing_ran_today(now):
     day = now.strftime("%Y-%m-%d")
-    r = gh("api", f"repos/{REPO}/actions/workflows/briefing.yml/runs?per_page=10&created=>={day}T{BRIEFING_UTC[0]:02d}:00:00Z", "-q",
+    r = gh("api", f"repos/{REPO}/actions/workflows/briefing.yml/runs?per_page=10&created=>={day}T00:00:00Z", "-q",
            "[.workflow_runs[] | select(.conclusion != \"failure\")] | length")
     try:
         return int(r.stdout.strip() or 0) > 0
