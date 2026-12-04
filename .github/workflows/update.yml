@@ -46,13 +46,12 @@ jobs:
           A4: ${{ secrets.ONE_SIGNAL_APP_ID }}
           K1: ${{ secrets.ONESIGNAL_API_KEY }}
           K2: ${{ secrets.ONESIGNAL_REST_API_KEY }}
-          K3: ${{ vars.ONESIGNAL_API_KEY }}
           K4: ${{ secrets.ONE_SIGNAL_API_KEY }}
           K5: ${{ secrets.ONESIGNAL_KEY }}
         run: |
-          for n in A1 A2 A3 A4 K1 K2 K3 K4 K5; do v="${!n}"; [ -n "$v" ] && echo "found $n (${#v} characters)"; done
+          for n in A1 A2 A3 A4 K1 K2 K4 K5; do v="${!n}"; [ -n "$v" ] && echo "found $n (${#v} characters)"; done
           export ONESIGNAL_APP_ID="$(echo "${A1:-${A2:-${A3:-$A4}}}" | tr -d '[:space:]')"
-          export ONESIGNAL_API_KEY="$(echo "${K1:-${K2:-${K3:-${K4:-$K5}}}}" | tr -d '[:space:]')"
+          export ONESIGNAL_API_KEY="$(echo "${K1:-${K2:-${K4:-$K5}}}" | tr -d '[:space:]')"
           if [ -n "$ONESIGNAL_APP_ID" ]; then
             grep -rl "pushAppId: ''" site | xargs -r sed -i "s/pushAppId: ''/pushAppId: '$ONESIGNAL_APP_ID'/"
             echo "pages: notifications switched on"
