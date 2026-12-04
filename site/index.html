@@ -196,6 +196,7 @@ body{zoom:var(--zoom,1)}
 .evtop h4 a,.arow h3 a{color:inherit;text-decoration:none}.evtop h4 a:hover{text-decoration:underline}
 @media (max-width:640px){.dsheet{padding:0;align-items:flex-end}.dpanel{max-width:none;max-height:94vh;border-radius:16px 16px 0 0}}
 .sharelink{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--accent);font:600 12px Inter,system-ui,sans-serif;cursor:pointer;vertical-align:middle;white-space:nowrap}.sharelink:hover{background:var(--accent);color:#fff}
+.pushbox{margin:10px 12px 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;line-height:1.45}.pushbox.on{border-color:#2f7d4a}
 .rlink{margin-left:12px;font-size:13px;color:var(--muted)}
 .stale{color:#B4421A;font-weight:600}
 .fc{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;margin:4px 0 0}.fcd{border:1px solid var(--line);border-radius:6px;padding:6px;font-size:13px;line-height:1.3}
@@ -467,8 +468,11 @@ footer{background:transparent}
     } else { location.hash = 'event=' + id; toast('Link is in the address bar'); }
   }
   function applyHash() {
+    var it = /item=([A-Za-z0-9]+)/.exec(location.hash || '');
+    if (it && state.items.length) { if (!openDetail('i:' + it[1])) toast('That alert is no longer on the site.'); history.replaceState(null, '', location.pathname + location.search); return; }
     var m = /event=([a-f0-9]+)/.exec(location.hash || '');
     if (!m || !state.events.length) return;
+    if (/[?&]from=push/.test(location.search) && openDetail('e:' + m[1])) return;
     if (!state.events.some(function (e) { return e.id === m[1]; })) { toast('That event is no longer in the last 21 days'); return; }
     state.cat = 'Alerts'; state.kind = ''; state.evf = ''; state.when = ''; state.evDisease = ''; state.evCountry = ''; state.evState = ''; state.q = ''; $('q').value = '';
     state.evAll = false; state.focus = m[1];
@@ -481,7 +485,7 @@ footer{background:transparent}
     save('sanivius.watch', state.watch); renderWatch();
   }
   var $ = function (id) { return document.getElementById(id); };
-  var SITE = { name: 'Sanivius', newsletterUrl: '', alertsUrl: 'https://1455584c.sibforms.com/serve/MUIFACVxjXG45_91WR2JXLPOoMBMpkuaxxsrr41_E27s9yA_nkxA2EJNw4brin33v4hQFt7XimU8eZ9drN3M3Mvh0BB3QYdFZcFbgZcL-UglYnAA-NY-jZV9aM6psmX15AhFrMXmkZ2AXD8NLri-EGJxeHG9P737vXpuzy1mIIPoWrIegdl1n193u0ZHnFopnvQkcSEn9W5ipFSxTw==', contact: 'hello@sanivius.com' };
+  var SITE = { name: 'Sanivius', newsletterUrl: '', alertsUrl: 'https://1455584c.sibforms.com/serve/MUIFACVxjXG45_91WR2JXLPOoMBMpkuaxxsrr41_E27s9yA_nkxA2EJNw4brin33v4hQFt7XimU8eZ9drN3M3Mvh0BB3QYdFZcFbgZcL-UglYnAA-NY-jZV9aM6psmX15AhFrMXmkZ2AXD8NLri-EGJxeHG9P737vXpuzy1mIIPoWrIegdl1n193u0ZHnFopnvQkcSEn9W5ipFSxTw==', contact: 'hello@sanivius.com', pushAppId: '' };  // pushAppId: OneSignal app ID (public)
   function reportLink(what, title, url) {
     return 'mailto:' + SITE.contact + '?subject=' + encodeURIComponent('Problem with ' + what + ': ' + (title || '').slice(0, 90)) +
       '&body=' + encodeURIComponent((url ? 'Link: ' + url + '\n' : '') + 'Page: ' + location.href + '\n\nWhat is wrong (wrong place, wrong label, not a real threat, broken link...):\n');
@@ -1355,6 +1359,7 @@ footer{background:transparent}
     return head + body + '</div>';
   }
   function setArea(st, value) {
+    setTimeout(pushSync, 800);
     var d = state.localData[POSTAL[st]]; if (!d) return false;
     var v = value.trim(), code = POSTAL[st];
     var city = v.replace(new RegExp(',\\s*' + code + '$'), '').trim();
@@ -1429,13 +1434,73 @@ footer{background:transparent}
     var area = state.area && state.area.state === st ? state.area.label : '';
     var scope = st ? 'For ' + esc(st) + (area ? ' · ' + esc(area) : '') : 'For the whole US (pick a state on the map for local alerts)';
     if (state.watch.length) scope += ' · following ' + esc(state.watch.join(', '));
-    $('npanel').innerHTML = '<header><h2 id="ntitle">Notifications</h2>' + (list.length ? '<button class="chip" data-nread="1">Mark all read</button>' : '') + '<span class="nscope">' + scope + '</span></header>' +
+    $('npanel').innerHTML = '<header><h2 id="ntitle">Notifications</h2>' + (list.length ? '<button class="chip" data-nread="1">Mark all read</button>' : '') + '<span class="nscope">' + scope + '</span></header>' + pushBox() +
       (list.length ? '<ul class="nlist">' + list.map(function (n, k) {
         return '<li class="nitem' + (Date.parse(n.t) > seen ? ' unread' : '') + '"><button data-nk="' + k + '"><span class="nk">' + esc(n.kind) + '</span><span class="nt">' + esc(n.title) + '</span><span class="nm">' + esc(n.meta) + ' · ' + ago(n.t) + '</span></button></li>';
       }).join('') + '</ul>' : '<p class="nempty">Nothing new in the last 3 days for your area and topics.</p>') +
-      '<p class="nfoot">Checked every 15 minutes while this page is open. Covers new and updated threats, official alerts, recalls, hazards for your state and county, and topics you follow.</p>';
+      '<p class="nfoot">This list is checked every 15 minutes while the page is open. Covers new and updated threats, official alerts, recalls, hazards for your state and county, and topics you follow.</p>';
     state.panelList = list;
   }
+  // ---------- Phone notifications (OneSignal web push; loaded only when the person asks) ----------
+  function pushSupported() { return !!SITE.pushAppId && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function pushBox() {
+    if (!SITE.pushAppId) return '';
+    var on = load('sanivius.push') === 'on' && window.Notification && Notification.permission === 'granted';
+    if (on) return '<div class="pushbox on"><b>Phone notifications are on</b> for ' + esc(state.usState || 'the US') + (state.area && state.area.state === state.usState ? ', ' + esc(state.area.name) : '') + '. <button class="chip" data-pushoff="1">Turn off</button></div>';
+    if (isIOS() && !isStandalone()) return '<div class="pushbox"><b>Get alerts on your iPhone, even when Sanivius is closed.</b> First install the app (Share → Add to Home Screen), then open it from your home screen and turn notifications on here. <button class="chip" data-install="1">How to install</button></div>';
+    if (!pushSupported()) return '';
+    if (window.Notification && Notification.permission === 'denied') return '<div class="pushbox">Notifications are blocked for this site in your browser settings.</div>';
+    return '<div class="pushbox"><b>Get alerts on this phone, even when Sanivius is closed.</b> Only important ones for ' + esc(state.usState || 'your state') + ': confirmed threats, high-risk alerts and anything in your county. A few a week at most. <button class="btn" data-pushon="1" style="margin-top:6px">Turn on notifications</button></div>';
+  }
+  var osLoading = null;
+  function oneSignal() {
+    if (osLoading) return osLoading;
+    osLoading = new Promise(function (resolve, reject) {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      var sc = document.createElement('script'); sc.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; sc.defer = true;
+      sc.onerror = function () { osLoading = null; reject(new Error('load')); };
+      document.head.appendChild(sc);
+      window.OneSignalDeferred.push(function (OS) {
+        return OS.init({ appId: SITE.pushAppId, serviceWorkerPath: 'sw.js', serviceWorkerParam: { scope: '/' }, notifyButton: { enable: false }, autoResubscribe: true })
+          .then(function () { resolve(OS); }, reject);
+      });
+    });
+    return osLoading;
+  }
+  function pushTags() {
+    var t = { state: POSTAL[state.usState] || '', area: '', city: '' };
+    if (state.area && state.area.state === state.usState && state.localData[POSTAL[state.usState]]) {
+      var a = state.area, code = POSTAL[state.usState];
+      if (a.type === 'city') { t.city = code + '|' + a.name; var cs = (state.localData[code].cities || {})[a.name] || []; t.area = cs[0] ? code + '|' + cs[0] : ''; }
+      else t.area = code + '|' + a.name;
+    }
+    return t;
+  }
+  function pushSync() {  // keep the phone's state and area up to date after the person changes them
+    if (load('sanivius.push') !== 'on' || !SITE.pushAppId) return;
+    oneSignal().then(function (OS) { OS.User.addTags(pushTags()); }).catch(function () {});
+  }
+  function pushOn() {
+    toast('Asking your phone for permission…');
+    oneSignal().then(function (OS) {
+      return OS.Notifications.requestPermission().then(function () {
+        if (Notification.permission !== 'granted') { toast('Notifications were not allowed.'); return; }
+        return OS.User.PushSubscription.optIn().then(function () { return OS.User.addTags(pushTags()); }).then(function () {
+          save('sanivius.push', 'on'); toast('Notifications are on. We only send the important ones.'); renderBell(); if (!$('npanel').hidden) renderPanel();
+        });
+      });
+    }).catch(function () { toast('Could not turn on notifications. Please try again.'); });
+  }
+  function pushOff() {
+    oneSignal().then(function (OS) { return OS.User.PushSubscription.optOut(); }).catch(function () {}).then(function () {
+      save('sanivius.push', 'off'); toast('Notifications are off.'); if (!$('npanel').hidden) renderPanel();
+    });
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('[data-pushon],[data-pushoff]');
+    if (!t) return;
+    ev.preventDefault(); if (t.dataset.pushon) pushOn(); else pushOff();
+  });
   function openPanel(open) {
     var p = $('npanel'), b = $('bell');
     if (open) {
@@ -1848,7 +1913,7 @@ footer{background:transparent}
     if (e.target.id === 'area-in') { if (setArea(state.usState, e.target.value)) { renderStrip(); var ai = $('area-in'); if (ai) ai.focus(); } return; }
     if (e.target.id === 'map-disease') { state.mapDisease = e.target.value; renderStrip(); var md = $('map-disease'); if (md) md.focus(); return; }
     if (e.target.id === 'us-state') {
-      state.usState = e.target.value; save('sanivius.state', state.usState);
+      state.usState = e.target.value; save('sanivius.state', state.usState); setTimeout(pushSync, 1500);
       if (PAGE_STATE) { location.href = stateUrl(state.usState); return; }
       setTitle(); renderMain(); var s0 = $('us-state'); if (s0) s0.focus(); return;
     }

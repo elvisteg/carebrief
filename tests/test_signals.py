@@ -904,5 +904,26 @@ class CareAccess(unittest.TestCase):
         self.assertEqual(items[0]["title"], "FDA lists a new shortage of Cefazolin (injection)")
         self.assertEqual(items[0]["risk"], "High")
 
+
+class Push(unittest.TestCase):
+    def test_plan(self):
+        import push
+        from datetime import datetime, timezone, timedelta
+        now = datetime(2026, 12, 4, 12, tzinfo=timezone.utc)
+        t, old = (now - timedelta(hours=1)).isoformat(), (now - timedelta(hours=9)).isoformat()
+        items = [
+            {"id": "a1", "category": "Alerts", "kind": "Public safety", "title": "Active shooter at mall", "published": t, "risk": "High", "states": ["Texas"], "counties": ["TX|Harris County"], "cities": []},
+            {"id": "a2", "category": "Alerts", "kind": "Public safety", "title": "Man shot downtown", "published": t, "risk": "Low", "states": ["Texas"], "cities": ["TX|Houston"]},
+            {"id": "a3", "category": "Alerts", "kind": "Care access", "title": "Hospital closes ER", "published": t, "risk": "High", "states": ["Ohio"]},
+            {"id": "a4", "category": "Alerts", "kind": "Recall", "title": "Car recall: do not drive", "published": t, "risk": "High", "official": True, "topic": "Vehicles", "advisory": "Do not drive"},
+            {"id": "a5", "category": "Alerts", "kind": "Public safety", "title": "Old shooting", "published": old, "risk": "High", "states": ["Texas"]},
+            {"id": "a6", "category": "Alerts", "kind": "Natural hazard", "title": "Flood news", "published": t, "risk": "High", "states": ["Texas"]},
+        ]
+        plan = push.plan({"items": items, "events": []}, now, {"Texas": "TX", "Ohio": "OH"})
+        got = {(n["scope"], n["key"].split(":")[-1]) for n in plan}
+        self.assertEqual(got, {("area", "a1"), ("state", "a3"), ("national", "a4")})
+        area = [n for n in plan if n["scope"] == "area"][0]
+        self.assertEqual(push.filters(area), [{"field": "tag", "key": "area", "relation": "=", "value": "TX|Harris County"}])
+
 if __name__ == "__main__":
     unittest.main()

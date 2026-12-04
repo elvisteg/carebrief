@@ -37,6 +37,18 @@ jobs:
       - run: python fetch_news.py
         env:
           DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+      - name: Turn on phone notifications in the pages (OneSignal app ID is public)
+        if: ${{ vars.ONESIGNAL_APP_ID != '' }}
+        env:
+          APP_ID: ${{ vars.ONESIGNAL_APP_ID }}
+        run: |
+          grep -rl "pushAppId: ''" site | xargs -r sed -i "s/pushAppId: ''/pushAppId: '$APP_ID'/"
+      - name: Send phone notifications
+        continue-on-error: true
+        env:
+          ONESIGNAL_APP_ID: ${{ vars.ONESIGNAL_APP_ID }}
+          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
+        run: python push.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

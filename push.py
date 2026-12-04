@@ -1,0 +1,154 @@
+"""Send phone notifications (OneSignal web push) for the few alerts worth interrupting someone for.
+
+Run after each update. Phones are tagged with state (postal code), area (county key "TX|Harris County")
+and city ("TX|Houston") by the site. What gets sent:
+  * area:     any alert that names the subscriber's county or city (high or low risk)
+  * state:    high-risk alerts in the subscriber's state, and threats newly Confirmed or Corroborated there
+  * national: official high-risk recalls and FDA shortages that leave products unavailable (everyone)
+Caps keep it to "a few a week": at most 3 per state and 2 national per day, and only items from the
+last 3 hours, so a restart never floods phones with old news.
+"""
+import json
+import os
+import re
+import sys
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+API = "https://api.onesignal.com/notifications"
+SITE = "https://sanivius.com/"
+STATE_CAP, NATIONAL_CAP, AREA_CAP = 3, 2, 4
+FRESH_HOURS = 3
+FOODDRUG = {"Food", "Drugs and medical devices", "Cosmetics and personal care"}
+STATE_KINDS = {"Public safety", "Care access", "Natural hazard", "Major event", "Provider safety", "Social risk"}
+
+
+def fresh(ts, now, hours=FRESH_HOURS):
+    try:
+        return datetime.fromisoformat(ts) >= now - timedelta(hours=hours)
+    except (TypeError, ValueError):
+        return False
+
+
+def short(t, n=110):
+    t = re.sub(r"\s+", " ", t or "").strip()
+    return t if len(t) <= n else t[:n - 1].rsplit(" ", 1)[0] + "…"
+
+
+def plan(news, now, postal):
+    """List of notifications to send: dicts with key, scope ('area'|'state'|'national'), target, title, body, url."""
+    out = []
+    for i in news.get("items", []):
+        if i.get("category") != "Alerts" or not fresh(i.get("published"), now) or i.get("status") == "Resolved":
+            continue
+        kind, high = i.get("kind"), i.get("risk") == "High"
+        url = SITE + "#item=" + i["id"]
+        head = {"Public safety": "Safety alert", "Care access": "Care access", "Natural hazard": "Weather and hazards", "Major event": "Major event",
+                "Provider safety": "Care providers", "Recall": "Recall", "Social risk": "Community risk"}.get(kind, "Health alert")
+        if (i.get("counties") or i.get("cities")) and kind in STATE_KINDS and not i.get("social") and (high or kind in ("Care access", "Major event")):
+            out.append({"key": "a:" + i["id"], "scope": "area", "target": {"counties": i.get("counties") or [], "cities": i.get("cities") or []},
+                        "title": head + (" · high risk" if high else ""), "body": short(i["title"]), "url": url, "high": high})
+        elif high and kind in STATE_KINDS - {"Natural hazard"} and i.get("states") and not i.get("social"):  # weather goes by county only
+            for st in i["states"][:3]:
+                code = postal.get(st)
+                if code:
+                    out.append({"key": f"s:{code}:{i['id']}", "scope": "state", "target": {"state": code}, "title": f"{head} · {st}",
+                                "body": short(i["title"]), "url": url, "high": True})
+        elif kind == "Recall" and i.get("official") and high and (i.get("topic") not in FOODDRUG or i.get("advisory")):
+            out.append({"key": "n:" + i["id"], "scope": "national", "target": {}, "title": "Recall · " + (i.get("advisory") or "high risk"),
+                        "body": short(i["title"]), "url": url, "high": True})
+        elif kind == "Recall" and i.get("official") and i.get("topic") in FOODDRUG and re.search(r"\b(death|died|salmonella|listeria|e\. ?coli|botulism)\b", i["title"], re.I):
+            out.append({"key": "n:" + i["id"], "scope": "national", "target": {}, "title": "Food or drug recall", "body": short(i["title"]), "url": url, "high": True})
+        elif kind == "Care access" and i.get("official") and high:
+            out.append({"key": "n:" + i["id"], "scope": "national", "target": {}, "title": "Drug shortage", "body": short(i["title"]), "url": url, "high": True})
+    for e in news.get("events", []):
+        if e.get("country") != "United States" or e.get("level") not in ("Confirmed", "Corroborated") or not fresh(e.get("first_seen"), now):
+            continue
+        for st in (e.get("states") or [])[:3]:
+            code = postal.get(st)
+            if code:
+                out.append({"key": f"e:{code}:{e['id']}", "scope": "state", "target": {"state": code}, "title": f"New threat · {st}",
+                            "body": short(f"{e['disease']}: {e['level'].lower()}. {e.get('why', '')}"), "url": SITE + "?from=push#event=" + e["id"], "high": True})
+    return out
+
+
+def filters(n):
+    t = n["target"]
+    if n["scope"] == "national":
+        return None  # everyone subscribed
+    if n["scope"] == "state":
+        return [{"field": "tag", "key": "state", "relation": "=", "value": t["state"]}]
+    f = []
+    for c in t.get("counties", [])[:4]:
+        f += ([{"operator": "OR"}] if f else []) + [{"field": "tag", "key": "area", "relation": "=", "value": c}]
+    for c in t.get("cities", [])[:3]:
+        f += ([{"operator": "OR"}] if f else []) + [{"field": "tag", "key": "city", "relation": "=", "value": c}]
+    return f
+
+
+def send(app_id, key, n):
+    body = {"app_id": app_id, "target_channel": "push", "headings": {"en": n["title"]}, "contents": {"en": n["body"]},
+            "web_url": n["url"], "chrome_web_icon": SITE + "icons/icon-192.png", "web_push_topic": n["key"][:60],
+            "ttl": 6 * 3600, "idempotency_key": __import__("uuid").uuid5(__import__("uuid").NAMESPACE_URL, n["key"]).hex}
+    f = filters(n)
+    if f is None:
+        body["included_segments"] = ["Total Subscriptions"]
+    else:
+        body["filters"] = f
+    req = urllib.request.Request(API, data=json.dumps(body).encode(), method="POST",
+                                 headers={"Authorization": "Key " + key, "Content-Type": "application/json", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            d = json.loads(r.read() or b"{}")
+            return r.status, d
+    except urllib.error.HTTPError as exc:
+        return exc.code, exc.read()[:300]
+
+
+def main():
+    app_id, key = os.environ.get("ONESIGNAL_APP_ID", "").strip(), os.environ.get("ONESIGNAL_API_KEY", "").strip()
+    if not (app_id and key):
+        print("PUSH: not configured (ONESIGNAL_APP_ID / ONESIGNAL_API_KEY missing); skipping")
+        return
+    here = Path(__file__).parent
+    news = json.loads((here / "site" / "news.json").read_text())
+    import local  # state name -> postal code
+    postal = dict(local.CODE)
+    now = datetime.now(timezone.utc)
+    log_path = here / ".cache" / "push_log.json"
+    log = json.loads(log_path.read_text()) if log_path.exists() else {"sent": {}, "days": {}}
+    day = now.strftime("%Y-%m-%d")
+    counts = log["days"].setdefault(day, {})
+    log["days"] = {d: v for d, v in log["days"].items() if d >= (now - timedelta(days=3)).strftime("%Y-%m-%d")}
+    log["sent"] = {k: v for k, v in log["sent"].items() if v >= (now - timedelta(days=4)).isoformat()}
+    todo = sorted(plan(news, now, postal), key=lambda n: (not n["high"], {"area": 0, "state": 1, "national": 2}[n["scope"]]))
+    sent, said = 0, []
+
+    def words(t):
+        return {w for w in re.findall(r"[a-z]{4,}", t.lower())}
+    for n in todo:
+        w = words(n["body"])
+        if any(json.dumps(n["target"]) == tgt and len(w & ow) >= 3 for tgt, ow in said):
+            continue  # the same story from another outlet
+        base = n["key"].split(":")[-1]
+        if n["key"] in log["sent"] or base in log["sent"]:
+            continue
+        bucket = "national" if n["scope"] == "national" else (n["target"].get("state") or "area:" + ",".join(n["target"].get("counties", [])[:1]))
+        cap = NATIONAL_CAP if n["scope"] == "national" else STATE_CAP if n["scope"] == "state" else AREA_CAP
+        if counts.get(bucket, 0) >= cap:
+            continue
+        st, d = send(app_id, key, n)
+        print(f"PUSH {n['scope']:8} {bucket:22} HTTP {st}: {n['title']} | {n['body'][:80]}" + ("" if st < 300 else f" | {d}"))
+        if st < 300:
+            log["sent"][n["key"]] = now.isoformat()
+            counts[bucket] = counts.get(bucket, 0) + 1
+            sent += 1
+            said.append((json.dumps(n["target"]), w))
+    log_path.parent.mkdir(exist_ok=True)
+    log_path.write_text(json.dumps(log))
+    print(f"PUSH: {sent} sent, {len(todo)} candidates")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
