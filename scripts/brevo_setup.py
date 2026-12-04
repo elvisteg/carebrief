@@ -116,6 +116,11 @@ def main():
         print(f"  contact {mask(c.get('email'))} lists={c.get('listIds')} created={c.get('createdAt', '')[:16]} "
               f"STATE={a.get('STATE')!r} AREA={a.get('AREA')!r} TOPICS={a.get('TOPICS')!r} blacklisted={c.get('emailBlacklisted')}")
     st, t = call("GET", "/smtp/templates?limit=50")
+    for x in t.get("templates", []):  # Brevo's confirmation emails should come from the Sanivius domain, not Gmail
+        if x.get("tag") in ("optin", "final_confirmation", "simple_confirmation", "followup") and x.get("sender", {}).get("email") != "alerts@" + DOMAIN:
+            st2, r = call("PUT", f"/smtp/templates/{x['id']}", {"sender": {"name": "Sanivius", "email": "alerts@" + DOMAIN}})
+            print(f"Template #{x['id']}: sender set to alerts@{DOMAIN} (HTTP {st2}{' ' + str(r) if st2 >= 300 else ''})")
+    st, t = call("GET", "/smtp/templates?limit=50")
     for x in t.get("templates", []):
         print(f"Template #{x.get('id')} {x.get('name')!r} active={x.get('isActive')} tag={x.get('tag')!r} sender={x.get('sender', {}).get('email')}")
     # transactional sends in the last 7 days
