@@ -113,6 +113,7 @@ def in_state(i, state):
 def build(news, state, area_label, county_keys, city_keys, topics, local, now, hours=26):
     """Sections for one email: list of (heading, [(title, url, meta, note)], footnote)."""
     items = [i for i in news.get("items", []) if i.get("category") == "Alerts"]
+    loc = state if state in CODE else "the US"
     us = lambda i: i.get("country") == "United States" or "United States" in (i.get("countries") or [])
     other_states = re.compile(r"\b(" + "|".join(re.escape(x) for x in CODE if x != state and x != "Washington") + r")\b")
 
@@ -172,22 +173,22 @@ def build(news, state, area_label, county_keys, city_keys, topics, local, now, h
         if rows:
             sections.append((heading, rows, foot))
 
-    add("access", "Care access in " + state, lambda i: i.get("kind") == "Care access" and recent(i, now, 48) and i.get("status") != "Resolved"
+    add("access", "Care access in " + loc, lambda i: i.get("kind") == "Care access" and recent(i, now, 48) and i.get("status") != "Resolved"
         and (in_state(i, state) or (i.get("official") and i.get("risk") == "High") or (nearby(i) and i.get("topic") == "Coverage changes")), 6,
         (f"{news['shortages']['current']} drugs are in shortage now (FDA)." if (news.get("shortages") or {}).get("current") else ""))
     add("recalls", "Recalls", lambda i: i.get("kind") == "Recall" and recent(i, now, hours) and i.get("official")
         and (i.get("topic") in FOODDRUG or i.get("risk") == "High"), 8)
     add("drug-device-safety", "Drug and device safety", lambda i: i.get("kind") == "Drug and device safety" and recent(i, now, hours))
     add("scams-fraud", "Scams and fraud", lambda i: i.get("kind") == "Scam and fraud" and recent(i, now, hours) and nearby(i), 4)
-    add("hazards", "Weather and natural hazards in " + state, lambda i: i.get("kind") == "Natural hazard" and recent(i, now, hours)
+    add("hazards", "Weather and natural hazards in " + loc, lambda i: i.get("kind") == "Natural hazard" and recent(i, now, hours)
         and in_state(i, state) and i.get("risk") == "High" and not i.get("social"))
-    add("safety", "Shootings and security in " + state, lambda i: i.get("kind") == "Public safety" and recent(i, now, hours) and in_state(i, state), 5,
+    add("safety", "Shootings and security in " + loc, lambda i: i.get("kind") == "Public safety" and recent(i, now, hours) and in_state(i, state), 5,
         "News reports. In an emergency call 911; for crisis support call or text 988.")
-    add("events", "Major events in " + state, lambda i: i.get("kind") == "Major event" and recent(i, now, 48) and in_state(i, state), 4,
+    add("events", "Major events in " + loc, lambda i: i.get("kind") == "Major event" and recent(i, now, 48) and in_state(i, state), 4,
         "Road closures and crowds can slow ambulances; allow extra time to reach care.")
-    add("social", "Social and environmental risks in " + state, lambda i: i.get("kind") == "Social risk" and recent(i, now, hours) and i.get("health_link")
+    add("social", "Social and environmental risks in " + loc, lambda i: i.get("kind") == "Social risk" and recent(i, now, hours) and i.get("health_link")
         and in_state(i, state), 4)
-    add("providers", "Provider and facility safety in " + state, lambda i: i.get("kind") == "Provider safety" and recent(i, now, 72) and in_state(i, state), 5,
+    add("providers", "Provider and facility safety in " + loc, lambda i: i.get("kind") == "Provider safety" and recent(i, now, 72) and in_state(i, state), 5,
         "An allegation is not a finding of wrongdoing.")
     return sections
 
@@ -262,7 +263,7 @@ def render_html(state, area_label, sections, topics, now):
         if foot:
             out.append(f'<div style="font-size:13px;color:#6b7280;margin-top:6px">{e(foot)}</div>')
         out.append("</div>")
-    page = SITE + "states/" + re.sub(r"[^a-z0-9]+", "-", state.lower()).strip("-") + "/"
+    page = SITE + ("states/" + re.sub(r"[^a-z0-9]+", "-", state.lower()).strip("-") + "/" if state in CODE else "")
     out.append(f"""<div style="text-align:center;margin:18px 0"><a href="{page}" style="display:inline-block;background:#C2410C;color:#fff;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:22px">See {e(state)} on Sanivius</a></div>
 <div style="font-size:12px;color:#6b7280;line-height:1.5;border-top:1px solid #E6E3DA;padding-top:12px">
 You get this because you signed up at sanivius.com for: {e(", ".join(TOPICS[t] for t in topics))}.
@@ -367,7 +368,7 @@ def main():
         return local_cache[code]
 
     def compose(state, area, topics):
-        local = local_for(state) if area else {}
+        local = local_for(state) if area and state in CODE else {}
         label, ck, ci = resolve_area(state, area, local)
         secs = build(news, state, label, ck, ci, topics, local, now)
         return subject(state, label, secs, now), render_html(state, label, secs, topics, now), render_text(state, label, secs, now)
@@ -390,8 +391,7 @@ def main():
         a = c.get("attributes") or {}
         state = (a.get("STATE") or "").strip()
         if state not in CODE:
-            print(f"  skip a contact with no valid state ({state!r})")
-            continue
+            state = "United States"  # no state chosen (or the form did not pass it): national briefing
         key = (state, (a.get("AREA") or "").strip(), ",".join(parse_topics(a.get("TOPICS"))))
         groups.setdefault(key, []).append(c["email"])
     sent = 0

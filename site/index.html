@@ -472,7 +472,7 @@ footer{background:transparent}
     save('sanivius.watch', state.watch); renderWatch();
   }
   var $ = function (id) { return document.getElementById(id); };
-  var SITE = { name: 'Sanivius', newsletterUrl: '', alertsUrl: '', contact: 'hello@sanivius.com' };
+  var SITE = { name: 'Sanivius', newsletterUrl: '', alertsUrl: 'https://1455584c.sibforms.com/serve/MUIFACVxjXG45_91WR2JXLPOoMBMpkuaxxsrr41_E27s9yA_nkxA2EJNw4brin33v4hQFt7XimU8eZ9drN3M3Mvh0BB3QYdFZcFbgZcL-UglYnAA-NY-jZV9aM6psmX15AhFrMXmkZ2AXD8NLri-EGJxeHG9P737vXpuzy1mIIPoWrIegdl1n193u0ZHnFopnvQkcSEn9W5ipFSxTw==', contact: 'hello@sanivius.com' };
   function reportLink(what, title, url) {
     return 'mailto:' + SITE.contact + '?subject=' + encodeURIComponent('Problem with ' + what + ': ' + (title || '').slice(0, 90)) +
       '&body=' + encodeURIComponent((url ? 'Link: ' + url + '\n' : '') + 'Page: ' + location.href + '\n\nWhat is wrong (wrong place, wrong label, not a real threat, broken link...):\n');
