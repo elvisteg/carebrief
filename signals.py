@@ -42,7 +42,8 @@ GLOBAL_RE = re.compile(r"\b(global|worldwide|multi-?country|multi-?region(al)?|s
 NON_EVENT_RE = re.compile(r"\b(study|studies|researchers?|scientists?|trials?|prevalence|analysis|review|survey|preprint|"
                           r"candidate vaccines?|vaccine (coverage|deal|access|rollout)|coverage|welcomes?|lift(s|ed|ing)?|restrictions?|"
                           r"conference|summit|webinar|funding|grants?|awards?|market|bred mosquitoes|evidence|"
-                          r"blame|opinion|op-ed|podcast|youtube|newsletter)\b|\?|"
+                          r"blame|opinion|op-ed|podcast|youtube|newsletter|advice|tips|how to|explained|myths?|warning signs|lessons|"
+                          r"won.?t let me|dear (abby|annie)|ask (amy|ellie|eric)|my (ex|ex-wife|ex-husband|wife|husband|son|daughter|partner|kids?|child|mom|dad|mother|father))\b|\?|"
                           r"^(Nature|Lancet|MMWR|Eurosurveillance|Microorganisms|One Health|Viruses|J\s|medRxiv|bioRxiv|Emerg Infect Dis)", re.I)
 EVENT_TRUSTED = ("CDC Travel", "ECDC")  # their titles are event titles, so the filter is not applied
 
@@ -487,7 +488,7 @@ SCAM_TOPICS = [
                                 r"telemedicine|lab tests?|genetic tests?|hospice|home health|nursing homes?|durable medical|ambulance|"
                                 r"cancer|diabetes|covid|vaccines?|hhs|cdc|fda)\b", re.I)),
 ]
-NOT_SCAM_RE = re.compile(r"\b(fake (?:news|food delivery)|shooting|murder|homicide|arson|tax (?:fraud|evasion|credits?)|crop insurance|"
+NOT_SCAM_RE = re.compile(r"\b(sa health|south africa\w*|sahpra|australia\w*|tga|canad\w+|uk|nhs|britain|ireland|nigeria\w*|kenya\w*|fake (?:news|food delivery)|shooting|murder|homicide|arson|tax (?:fraud|evasion|credits?)|crop insurance|"
                          r"walkthrough|grand theft auto|video games?|trailer|episode|stocks?|crore|lakh)\b", re.I)
 
 
@@ -589,7 +590,7 @@ SOCIAL_TOPICS = [
     ("Pollution and environment", re.compile(r"\b(air quality|smog|boil water|chemical spill|toxic (?:leak|spill|smoke|fumes)|contaminat\w+|oil spill|"
                                              r"pollut\w+|hazardous (?:materials?|waste)|wildfire smoke|gas leak|sewage spill)\b", re.I)),
 ]
-NOT_SOCIAL_RE = re.compile(r"\b(anniversary|(?:years|months) (?:since|after|ago)|marks? \d+ (?:years|months)|drug war|mourners?|memorial|remember\w*|documentary|video games?|grand theft auto|"
+NOT_SOCIAL_RE = re.compile(r"\b(takes (?:a )?major step|chapter|settle\w*|investors?|stocks?|shares|earnings|benzinga|anniversary|(?:years|months) (?:since|after|ago)|marks? \d+ (?:years|months)|drug war|mourners?|memorial|remember\w*|documentary|video games?|grand theft auto|"
                            r"movie|film|trailer|review|classic cars?|sports?|nfl|nba|mlb|nhl|soccer|football|baseball|basketball|lucky strike|"
                            r"sentenc\w+|pleads?|pleaded|convicted|acquitted|fined|lawsuit|sues|podcast|opinion|op-ed|annual|debrief|on our radar|details on \d{4}|strike(?:s)? a deal|strikes? back|culture war|price war|trade war|war of words|bidding war|war on (?:drugs|cancer))\b", re.I)
 

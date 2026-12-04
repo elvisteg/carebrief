@@ -28,7 +28,9 @@ NOT_INCIDENT_RE = re.compile(r"\b(sentenc\w+|pleads?|pleaded|convicted|acquitted
                              r"booster shots?|lockdown (?:defense|defence|corner|drills?)|drill|exercise|study|research|report finds|statistics|"
                              r"bill|legislation|lawmakers|policy|ban on|gun laws?|hearing|lawsuit|sues|settlement|fundrais\w*|vigil|"
                              r"plot|co-conspirator|commentary|on this day|foil\w*|thwart\w*|denies|dismiss\w*|resume\w*|bond|accused|wwii|world war|campaign|"
-                             r"commemorat\w*|bystander|shooting threat|threat at|raid of|charges? dropped|survivors?|no victims|no threat|threat(?:en\w*)? (?:of|to commit) (?:a )?mass|"
+                             r"commemorat\w*|bystander|shooting threat|threat at|raid of|course|training|classes?|seminar|workshop|hosting|hosts|"
+                             r"preparedness|strategies|teach\w*|self-defen[cs]e|chatbot|claude|chatgpt|"
+                             r"charges? dropped|survivors?|no victims|no threat|threat(?:en\w*)? (?:of|to commit) (?:a )?mass|"
                              r"condemns|reflects|honou?r\w*|a year on|warns|fears|history|19\d{2}|20[01]\d|202[0-4]|"
                              r"war|airstrikes?|drones?|missiles?|boats?|embassy|ukraine|russia\w*|gaza|israel\w*|iran\w*|tehran|houthis?)\b", re.I)
 HIGH_RE = re.compile(r"\b(mass shooting|active shooter|shelter[- ]in[- ]place|lockdown|locked down|"
@@ -55,6 +57,8 @@ def incident_news(text):
                     r"\b(kill\w*|dead|deaths?|died|injur\w+|wounded|martyred|explosion|blast|evacuat\w+|casualt\w+)\b", text, re.I)):
                 continue  # attacks only when people were hurt or a place was evacuated; threats are police operations
             high = name in ("Mass shootings", "Attacks") or bool(HIGH_RE.search(text))
+            if re.search(r"\b(charged|arrested|indicted|arraign\w*|in custody|plead\w*|court|identified)\b", text, re.I) and name != "Police and security operations":
+                return name, "Reported", "Low"  # a follow-up to an earlier incident, not a new one
             if name == "Police and security operations" and re.search(r"\b(lifted|all clear|cleared|ended)\b", text, re.I):
                 high = False  # the lockdown or threat is over
             return name, ("Ongoing" if ONGOING_RE.search(text) and not ENDED_RE.search(text) else "Reported"), ("High" if high else "Low")

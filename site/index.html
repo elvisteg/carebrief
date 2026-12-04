@@ -539,6 +539,7 @@ footer{background:transparent}
         if (!inWindow(i.published)) return false;
         if (!state.kind) {  // Top alerts: the most important items of every kind
           if (i.kind === 'Social risk' && !i.health_link) return false;
+          if ((i.kind === 'Social risk' || i.kind === 'Public safety' || i.kind === 'Major event') && !(i.states && i.states.length)) return false;  // US places only here
           if (i.kind === 'Natural hazard' && (i.risk !== 'High' || i.social)) return false;
           if (i.kind === 'Provider safety' && (i.status !== 'Official action' || i.facility)) return false;
           if ((i.kind === 'Major event' || i.kind === 'Public safety') && i.risk !== 'High') return false;
@@ -993,6 +994,14 @@ footer{background:transparent}
   }
   function renderAlertList() {
     var list = filtered();
+    if (!state.kind) {  // Top alerts: one entry per story, even when several outlets covered it
+      var shown = [];
+      list = list.filter(function (i) {
+        var w = words(i.title);
+        if (shown.some(function (o) { return overlap(w, o) >= 4; })) return false;
+        shown.push(w); return true;
+      });
+    }
     $('grid').className = 'alist';
     var sectioned = !state.kind;
     var outs = sectioned ? list.filter(isOutbreak) : [];
