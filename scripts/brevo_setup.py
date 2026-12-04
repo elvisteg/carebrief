@@ -103,6 +103,25 @@ def main():
     for x in s.get("senders", []):
         print(f"Sender: {x.get('name')} <{x.get('email')}> active={x.get('active')}")
 
+    # Subscribers and sign-up activity (emails masked: only the first letter and the domain are printed)
+    def mask(e):
+        u, _, dom = (e or "").partition("@")
+        return (u[:1] + "***@" + dom) if dom else "***"
+    st, lists = call("GET", "/contacts/lists?limit=50")
+    for l in lists.get("lists", []):
+        print(f"List #{l.get('id')} {l.get('name')!r}: {l.get('uniqueSubscribers', l.get('totalSubscribers'))} subscriber(s)")
+    st, cs = call("GET", "/contacts?limit=10&sort=desc")
+    for c in cs.get("contacts", []):
+        a = c.get("attributes") or {}
+        print(f"  contact {mask(c.get('email'))} lists={c.get('listIds')} created={c.get('createdAt', '')[:16]} "
+              f"STATE={a.get('STATE')!r} AREA={a.get('AREA')!r} TOPICS={a.get('TOPICS')!r} blacklisted={c.get('emailBlacklisted')}")
+    st, t = call("GET", "/smtp/templates?limit=50")
+    for x in t.get("templates", []):
+        print(f"Template #{x.get('id')} {x.get('name')!r} active={x.get('isActive')} tag={x.get('tag')!r} sender={x.get('sender', {}).get('email')}")
+    # transactional sends in the last 7 days
+    st, ev = call("GET", "/smtp/statistics/aggregatedReport?days=7")
+    print("Last 7 days email stats:", {k: ev.get(k) for k in ("requests", "delivered", "hardBounces", "softBounces", "opens", "clicks", "spamReports", "blocked")})
+
 
 if __name__ == "__main__":
     main()
