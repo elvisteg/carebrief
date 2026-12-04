@@ -196,6 +196,9 @@ body{zoom:var(--zoom,1)}
 .evtop h4 a,.arow h3 a{color:inherit;text-decoration:none}.evtop h4 a:hover{text-decoration:underline}
 @media (max-width:640px){.dsheet{padding:0;align-items:flex-end}.dpanel{max-width:none;max-height:94vh;border-radius:16px 16px 0 0}}
 .sharelink{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:3px 10px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--accent);font:600 12px Inter,system-ui,sans-serif;cursor:pointer;vertical-align:middle;white-space:nowrap}.sharelink:hover{background:var(--accent);color:#fff}
+.qbar{display:flex;gap:6px;align-items:center;margin:0 0 10px;flex-wrap:wrap}.qbar .qlab{font:600 13px Inter,system-ui,sans-serif;color:var(--muted);margin-right:2px;white-space:nowrap;flex:0 0 auto}
+@media (max-width:640px){.qbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.qbar::-webkit-scrollbar{display:none}.qbar .chip{flex:0 0 auto}}
+.ernote{background:#FBEAE3;border:1px solid #E9B9A3;border-radius:10px;padding:10px 12px;color:#5a1d08}[data-theme=dark] .ernote{background:#3a2219;color:#f6d3c4;border-color:#6b3a26}
 .carebox{margin:4px 0 18px}.carebox h3{font:600 19px Newsreader,Georgia,serif;margin:0 0 8px}
 .medrow,.placecard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card)}
 .medtop{display:flex;align-items:baseline;gap:6px;margin-bottom:4px}.medtop .x{margin-left:auto;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;min-width:32px;min-height:32px}
@@ -614,6 +617,7 @@ footer{background:transparent}
     return i.kind === 'Social risk' ? 'Social and environmental' : i.kind === 'Provider safety' ? 'Care providers' : i.kind === 'Public safety' ? 'Shootings and security' : (i.kind || 'Alert');
   }
   function detailHtml(ref) {
+    if (ref.type === 't') return TOOLS[ref.id]();
     var h = '', rel = relatedTo(ref);
     if (ref.type === 'i') {
       var i = findItem(ref.id); if (!i) return '<p>This item is no longer on the site.</p>';
@@ -654,7 +658,7 @@ footer{background:transparent}
       sh.addEventListener('click', function (ev) { if (ev.target === sh) closeDetail(); });
     }
     sh.querySelector('[data-dback]').style.visibility = dstack.length > 1 ? 'visible' : 'hidden';
-    var prev = dstack[dstack.length - 2], pt = prev ? (prev.type === 'i' ? (findItem(prev.id) || {}).title : (function (e) { return e ? e.disease + ' in ' + evPlace(e) : ''; })(findEvent(prev.id))) : '';
+    var prev = dstack[dstack.length - 2], pt = prev ? (prev.type === 't' ? 'Quick checks' : prev.type === 'i' ? (findItem(prev.id) || {}).title : (function (e) { return e ? e.disease + ' in ' + evPlace(e) : ''; })(findEvent(prev.id))) : '';
     sh.querySelector('.dcrumb').textContent = prev ? 'Back to: ' + (pt || 'previous') : '';
     sh.querySelector('.dbody').innerHTML = detailHtml(cur);
     sh.querySelector('.dpanel').scrollTop = 0;
@@ -662,7 +666,7 @@ footer{background:transparent}
   }
   function openDetail(refStr, fromHistory) {
     var p = refStr.split(':'), ref = { type: p[0], id: p.slice(1).join(':') };
-    if (ref.type === 'i' ? !findItem(ref.id) : !findEvent(ref.id)) return false;
+    if (ref.type === 't' ? !TOOLS[ref.id] : ref.type === 'i' ? !findItem(ref.id) : !findEvent(ref.id)) return false;
     dstack.push(ref); showDetail();
     if (!fromHistory) try { history.pushState({ detail: dstack.length }, ''); } catch (x) { /* file:// preview */ }
     return true;
@@ -1668,7 +1672,7 @@ footer{background:transparent}
     el.hidden = false;
     el.innerHTML = '<div class="ohead"><h2 style="margin:0;font:600 22px Newsreader,Georgia,serif">' + (state.usState ? esc(state.usState) + ' threat watch' : 'US threat watch') + '</h2>' +
       (mine.length ? '<button class="chip" data-us="1">See all ' + mine.length + (mine.length === 1 ? ' event' : ' events') + '</button>' : '') + '</div>' +
-      '<div class="picker"><label for="us-state">' + (state.usState ? 'Your state' : 'Choose your state for local threats, weather and alerts') + '</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' +
+      '<div class="picker"><label for="us-state">' + (state.usState ? 'Your state' : 'Choose your state for local threats, weather and alerts') + '</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' + quickBar() +
       (state.usState ? stateSummary(mine) : threatSummary(us)) + areaBox() +
       '<p class="meta strip-intro" style="margin:0 0 10px">Outbreaks and safety signals reported in the United States, from agencies, news and blogs, grouped by event. Labels show how well supported a report is, not how risky it is for you. <a href="methodology.html">How we label threats</a>' +
       (newCount ? ' <b>' + newCount + (newCount === 1 ? ' event' : ' events') + ' updated since your last visit.</b>' : '') + '</p>' +
@@ -1762,6 +1766,94 @@ footer{background:transparent}
     var term = known || v;
     if (!state.watch.some(function (w) { return w.toLowerCase() === term.toLowerCase(); })) toggleWatch(term);
   }
+  // ---------- Quick checks: medicine, product, car, nearest ER ----------
+  var MAKES = ['Acura', 'Audi', 'BMW', 'Buick', 'Cadillac', 'Chevrolet', 'Chrysler', 'Dodge', 'Ford', 'GMC', 'Harley-Davidson', 'Honda', 'Hyundai', 'Infiniti', 'Jaguar', 'Jeep',
+    'Kia', 'Land Rover', 'Lexus', 'Lincoln', 'Mazda', 'Mercedes-Benz', 'Mini', 'Mitsubishi', 'Nissan', 'Polaris', 'Porsche', 'Ram', 'Rivian', 'Subaru', 'Tesla', 'Toyota', 'Volkswagen', 'Volvo'];
+  function linkRow(i) {
+    return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a> ' +
+      (i.risk === 'High' ? '<span class="abadge rk-High">' + esc(i.advisory || 'High risk') + '</span> ' : '') + '<span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>';
+  }
+  function qwords(q) { return q.toLowerCase().split(/\s+/).filter(function (w) { return w.length > 1; }); }
+  var TOOLS = {
+    med: function () {
+      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is my medicine in shortage or recalled?</h2>' +
+        '<form id="tmed" class="mine-add"><label class="sr" for="tmedin">Medicine</label><input id="tmedin" class="nl-input" list="medopts2" autocomplete="off" placeholder="Brand or generic name, e.g. Ozempic"><datalist id="medopts2">' +
+        Object.keys(BRANDS).map(cap1).concat(COMMON_MEDS).concat(((state.shortages || {}).drugs || []).map(function (d) { return d.name; })).filter(function (x, k, a) { return a.indexOf(x) === k; }).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') +
+        '</datalist><button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
+        '<p class="meta">Checked against the FDA drug shortage list (' + (((state.shortages || {}).current) || 'all') + ' drugs in shortage now) and the recalls and safety notices on Sanivius from recent weeks. Ask your pharmacist before changing or stopping any medicine.</p>';
+    },
+    product: function () {
+      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is a product recalled?</h2>' +
+        '<form id="tprod" class="mine-add"><label class="sr" for="tprodin">Product or brand</label><input id="tprodin" class="nl-input" autocomplete="off" placeholder="Food, toy, appliance or brand, e.g. air fryer"><button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
+        '<p class="meta">Searches recent FDA, USDA, CDC and CPSC recalls on Sanivius. Older recalls: <a href="https://www.cpsc.gov/Recalls" target="_blank" rel="noopener">CPSC</a> (products), <a href="https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts" target="_blank" rel="noopener">FDA</a> (food, drugs), <a href="https://www.fsis.usda.gov/recalls" target="_blank" rel="noopener">USDA</a> (meat, poultry, eggs).</p>';
+    },
+    car: function () {
+      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is my car recalled?</h2>' +
+        '<form id="tvin" class="mine-add"><label class="sr" for="tvinin">VIN</label><input id="tvinin" class="nl-input" maxlength="17" autocomplete="off" autocapitalize="characters" placeholder="17-character VIN (on your registration or windshield)"><button class="btn" type="submit">Check VIN</button></form>' +
+        '<p class="meta" style="margin-top:0">Opens the official NHTSA lookup, which lists every open recall for your exact vehicle. Repairs for safety recalls are free.</p>' +
+        '<form id="tmake" class="mine-add"><label class="sr" for="tmakein">Make</label><select id="tmakein" class="nl-input"><option value="">Or pick a make to see recent recalls</option>' + MAKES.map(function (m) { return '<option>' + m + '</option>'; }).join('') + '</select></form><div id="tres"></div>';
+    },
+    er: function () {
+      var st = state.usState, a = state.area && state.area.state === st ? state.area : null, d = st ? state.localData[POSTAL[st]] : null;
+      var keys = a && d ? areaCounties(a, d).map(function (c) { return POSTAL[st] + '|' + c; }) : [];
+      var closures = state.items.filter(function (i) {
+        return i.kind === 'Care access' && /Diversions|Cyberattacks|Strikes/.test(i.topic || '') && withinDays(i.published, 14) && st && (i.states || []).indexOf(st) >= 0;
+      }).sort(function (x, y) { return ((y.counties || []).some(function (k) { return keys.indexOf(k) >= 0; })) - ((x.counties || []).some(function (k) { return keys.indexOf(k) >= 0; })); }).slice(0, 6);
+      var er = st ? (((state.clinical || {}).states || {})[st] || {}).er || {} : {};
+      var apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+      var q = encodeURIComponent('emergency room' + (a ? ' near ' + a.name + ', ' + POSTAL[st] : ''));
+      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Nearest open emergency room</h2>' +
+        '<p class="ernote"><b>In an emergency, call 911.</b> Do not drive yourself if you have chest pain, trouble breathing, stroke signs or heavy bleeding.</p>' +
+        '<p><a class="dorig" href="' + (apple ? 'https://maps.apple.com/?q=' + q : 'https://www.google.com/maps/search/' + q) + '" target="_blank" rel="noopener">Find ERs near ' + (a ? esc(a.name) : 'me') + ' ↗</a></p>' +
+        (st ? '<h3 style="font:600 18px Newsreader,Georgia,serif;margin:14px 0 4px">Before you go, in ' + esc(st) + '</h3>' +
+          (closures.length ? '<ul class="medlist">' + closures.map(linkRow).join('') + '</ul>' : '<p class="meta">No reported ER closures, ambulance diversions, hospital outages or strikes in ' + esc(st) + ' in the last two weeks.</p>') +
+          (Object.keys(er).length ? '<p class="meta">ER visits this week: ' + Object.keys(er).map(function (x) { return esc(dname(x)) + ' ' + esc((er[x].level || '').toLowerCase()); }).join(', ') + '. Busy ERs can mean longer waits; urgent care can treat minor problems.</p>' : '')
+          : '<p class="meta">Choose your state on Today to see ER closures, diversions and hospital outages near you.</p>');
+    }
+  };
+  function toolResult(id) {
+    var out = $('tres'); if (!out) return;
+    if (id === 'med') {
+      var v = $('tmedin').value.trim(); if (!v) return;
+      var low = v.toLowerCase(), m = { name: v, generic: BRANDS[low.replace(/[^a-z]/g, '')] || '' };
+      var sh = medShortage(m), news = medNews(m), worst = sh.some(function (d) { return d.avail === 'Unavailable'; }), have = state.meds.some(function (x) { return x.name.toLowerCase() === low; });
+      out.innerHTML = '<div class="medrow"><div class="medtop"><b>' + esc(cap1(v)) + '</b>' + (m.generic ? ' <span class="meta" style="margin:0">(' + esc(m.generic) + ')</span>' : '') + '</div>' +
+        (sh.length ? '<span class="abadge ' + (worst ? 'rk-High' : 'st-Planned') + '">' + (worst ? 'In shortage: some products unavailable' : 'In shortage: limited supply') + '</span><p class="meta" style="margin:4px 0 0">' + sh.slice(0, 3).map(function (d) { return esc(d.name) + (d.since ? ' (since ' + esc(d.since) + ')' : ''); }).join('; ') + '. <a href="https://dps.fda.gov/drugshortages" target="_blank" rel="noopener">FDA details</a></p>'
+          : '<span class="abadge st-Resolved">No FDA shortage listed</span>') +
+        (news.length ? '<ul class="medlist">' + news.map(linkRow).join('') + '</ul>' : '<p class="meta" style="margin:4px 0 0">No recalls or safety notices on Sanivius in recent weeks.</p>') +
+        (have ? '<p class="meta">Already on your medicines list.</p>' : '<p><button class="chip" data-addmed="' + esc(v) + '">+ Watch this medicine</button></p>') + '</div>';
+    } else if (id === 'product') {
+      var ws = qwords($('tprodin').value); if (!ws.length) return;
+      var hits = state.items.filter(function (i) { var t = (i.title + ' ' + (i.summary || '') + ' ' + (i.topic || '')).toLowerCase(); return i.kind === 'Recall' && withinDays(i.published, 60) && ws.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 10);
+      out.innerHTML = hits.length ? '<ul class="medlist">' + hits.map(linkRow).join('') + '</ul>' : '<p class="meta">No recent recalls on Sanivius match "' + esc(ws.join(' ')) + '". Search older ones at <a href="https://www.cpsc.gov/Recalls?search_combined_fields=' + encodeURIComponent(ws.join(' ')) + '" target="_blank" rel="noopener">CPSC</a>.</p>';
+    } else if (id === 'vin') {
+      var vin = $('tvinin').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) { toast('A VIN has 17 letters and numbers (no I, O or Q).'); return; }
+      window.open('https://www.nhtsa.gov/recalls?vin=' + vin, '_blank', 'noopener');
+    } else if (id === 'make') {
+      var mk = $('tmakein').value; if (!mk) { out.innerHTML = ''; return; }
+      var re = new RegExp('^' + mk.replace(/[-\s]/g, '[-\\s]?') + '\\b', 'i');
+      var cars = state.items.filter(function (i) { return i.kind === 'Recall' && (i.topic === 'Vehicles' || i.topic === 'Child car seats') && re.test(i.title); }).slice(0, 10);
+      out.innerHTML = cars.length ? '<ul class="medlist">' + cars.map(linkRow).join('') + '</ul><p class="meta">Recalls from the last 30 days. Check your VIN above for every open recall on your car.</p>' : '<p class="meta">No ' + esc(mk) + ' recalls in the last 30 days. Check your VIN above to be sure.</p>';
+    }
+  }
+  document.addEventListener('submit', function (ev) {
+    var id = { tmed: 'med', tprod: 'product', tvin: 'vin', tmake: 'make' }[ev.target.id];
+    if (id) { ev.preventDefault(); toolResult(id); }
+  });
+  document.addEventListener('change', function (ev) { if (ev.target.id === 'tmakein') toolResult('make'); });
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('[data-addmed]');
+    if (!t) return;
+    var v = t.dataset.addmed; state.meds.push({ name: v, generic: BRANDS[v.toLowerCase().replace(/[^a-z]/g, '')] || '' }); save('sanivius.meds', state.meds); renderBell();
+    t.outerHTML = '<span class="meta">Added to My feed → Medicines and people.</span>';
+  });
+  function quickBar() {
+    return '<div class="qbar" role="group" aria-label="Quick checks"><span class="qlab">Quick checks</span>' +
+      '<button class="chip" data-detail="t:med">💊 My medicine</button><button class="chip" data-detail="t:product">🧴 A product</button>' +
+      '<button class="chip" data-detail="t:car">🚗 My car</button><button class="chip" data-detail="t:er">🏥 Nearest ER</button></div>';
+  }
+
   // ---------- My medicines and my people ----------
   var BRANDS = { adderall: 'amphetamine', vyvanse: 'lisdexamfetamine', ritalin: 'methylphenidate', concerta: 'methylphenidate', focalin: 'dexmethylphenidate',
     ozempic: 'semaglutide', wegovy: 'semaglutide', rybelsus: 'semaglutide', mounjaro: 'tirzepatide', zepbound: 'tirzepatide', trulicity: 'dulaglutide', victoza: 'liraglutide',
