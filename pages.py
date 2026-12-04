@@ -30,6 +30,7 @@ def state_page(template, state, root="../../"):
     out = out.replace("</title>", "</title>\n" + extra, 1)
     for link in ROOT_LINKS:
         out = out.replace(f'href="{link}"', f'href="{root}{"" if link == "./" else link}"')
+    out = out.replace('src="us-states.js"', f'src="{root}us-states.js"')
     return out
 
 

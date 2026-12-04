@@ -163,6 +163,14 @@ body{zoom:var(--zoom,1)}
 .tiles{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;max-width:560px}
 .tile{aspect-ratio:1;border:0;border-radius:4px;background:#ECEAE4;color:#4a4a44;font:600 11px Inter,system-ui,sans-serif;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;min-width:0}
 .tile small{font-size:10px;font-weight:700}
+.usvg{display:block;width:100%;height:auto;margin:4px 0 2px}
+.usvg path{stroke:#fff;stroke-width:1.2;cursor:pointer;transition:filter .15s}.usvg path:hover,.usvg path:focus{filter:brightness(.92);outline:none}
+.usvg .s0{fill:#E4E1D8}.usvg .s1{fill:#F5E3BE}.usvg .s2{fill:#F0C98E}.usvg .s3{fill:#E08A4F}.usvg .s4{fill:#B4421A}
+.usvg path.sel{stroke:#1d2129;stroke-width:3}
+.usvg text{font:600 12px Inter,system-ui,sans-serif;fill:#3b3b36;text-anchor:middle;pointer-events:none}.usvg text.dk{fill:#fff}.usvg text.sm{font-size:9px}
+.usvg .co{cursor:pointer}.usvg .co line{stroke:#9a968c;stroke-width:.8}.usvg .co rect{stroke:#fff;stroke-width:1}.usvg .co text{font-size:10px}
+[data-theme=dark] .usvg path{stroke:#1d2129}[data-theme=dark] .usvg .s0{fill:#3a3e45}[data-theme=dark] .usvg path.sel{stroke:#fff}
+@media (max-width:640px){.usvg text{font-size:19px}.usvg text.mhide,.usvg .co{display:none}.usvg path{stroke-width:1.6}}
 .tile.t1{background:#F5EBD3;color:#7a5410}.tile.t2{background:#F0C98E;color:#5c3d08}.tile.t3{background:#E08A4F;color:#fff}.tile.t4{background:#B4421A;color:#fff}
 .tile.sel{outline:3px solid var(--ink);outline-offset:1px}.tile:hover{outline:2px solid var(--accent)}
 .maplegend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--muted);align-items:center}.maplegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
@@ -422,6 +430,7 @@ footer{background:transparent}
 </main>
 <footer><div class="wrap">Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="about.html#install" style="text-decoration:underline">Install the app</a> · <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius" style="text-decoration:underline">Report a problem</a> · Contact <a href="mailto:hello@sanivius.com" style="text-decoration:underline">hello@sanivius.com</a></div></footer>
 
+<script src="us-states.js"></script>
 <script>
 (function () {
   var state = { items: [], sources: [], cat: 'All', lastNews: 'All', kind: '', q: '', shown: 24, events: [], guidance: {}, stateHealth: {}, guidanceUpdated: '', evAll: false, evf: '', watch: [], since: 0, focus: '', when: '', evDisease: '', evCountry: '', evState: '', usState: '', loaded: false, saved: [], mine: 'follow', onlyNew: false };
@@ -678,6 +687,9 @@ footer{background:transparent}
     if (openDetail(t.dataset.detail)) { ev.preventDefault(); ev.stopPropagation(); }
   }, true);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && dstack.length) closeDetail(); });
+  document.addEventListener('keydown', function (ev) {  // map states are keyboard buttons too
+    var t = ev.target; if ((ev.key === 'Enter' || ev.key === ' ') && t && t.getAttribute && t.getAttribute('data-mapst') && t.tagName.toLowerCase() === 'path') { ev.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  });
 
   // Alerts are shown in six groups instead of one chip per alert type.
   var GROUPS = [['', 'Top alerts'], ['disease', 'Disease'], ['access', 'Care access'], ['recalls', 'Recalls and safety'], ['scams', 'Scams'], ['weather', 'Weather and hazards'], ['community', 'Community safety'], ['care', 'Care providers']];
@@ -1141,6 +1153,29 @@ footer{background:transparent}
     return { shade: LVL_SHADE[er.level] || 0, label: er.trend === 'rising' ? '↑' : er.trend === 'falling' ? '↓' : '',
       tip: (k === 'Influenza' ? 'Flu' : k) + ' ER visits: ' + er.level + (er.trend ? ', ' + er.trend : '') };
   }
+  // Real US map (state shapes from the US Census). Small Northeast states get labels in a column to the right.
+  var CALLOUT = { 'Massachusetts': 168, 'Rhode Island': 190, 'Connecticut': 212, 'New Jersey': 236, 'Delaware': 260, 'Maryland': 284, 'District of Columbia': 308 };
+  var NUDGE = { 'Florida': [14, 10], 'Louisiana': [-12, -2], 'Michigan': [10, 18], 'Idaho': [0, 18], 'Kentucky': [6, 2], 'Virginia': [10, 4], 'Hawaii': [10, 20], 'Minnesota': [-6, 8], 'California': [-8, 6] };
+  function svgMap(us) {
+    var paths = '', labels = '', sel = '';
+    US52.forEach(function (st) {
+      var sh = window.US_SHAPES[st]; if (!sh) return;
+      var v = mapValue(st, us), code = POSTAL[st], cls = 'st s' + Math.max(0, v.shade), tip = esc(st + ': ' + v.tip);
+      var p = '<path class="' + cls + (st === state.usState ? ' sel' : '') + '" d="' + sh.d + '" data-mapst="' + esc(st) + '" role="button" tabindex="0" aria-label="' + tip + '"' + (v.shade < 0 ? ' opacity=".45"' : '') + '><title>' + tip + '</title></path>';
+      if (st === state.usState) sel = p; else paths += p;
+      var txt = code + (v.label ? ' ' + v.label : ''), dark = v.shade >= 3 ? ' dk' : '';
+      if (CALLOUT[st]) {
+        var y = CALLOUT[st];
+        labels += '<g class="co" data-mapst="' + esc(st) + '"><line x1="' + sh.c[0] + '" y1="' + sh.c[1] + '" x2="936" y2="' + (y - 4) + '"/><rect class="s' + Math.max(0, v.shade) + '" x="938" y="' + (y - 13) + '" width="36" height="17" rx="4"/><text class="cot' + dark + '" x="956" y="' + y + '">' + txt + '</text></g>';
+      } else if (st === 'District of Columbia') {
+        return;
+      } else {
+        var n = NUDGE[st] || [0, 0];
+        labels += '<text class="lb' + dark + (sh.a < 1500 ? ' sm' : '') + (sh.a < 3000 && st !== 'Hawaii' ? ' mhide' : '') + '" x="' + (sh.c[0] + n[0]) + '" y="' + (sh.c[1] + 4 + n[1]) + '">' + txt + '</text>';
+      }
+    });
+    return '<svg class="usvg" viewBox="0 0 975 610" aria-label="Map of US states">' + paths + sel + labels + '</svg>';
+  }
   function mapHtml(us) {
     var layer = state.mapLayer || 'threats';
     var tiles = US52.map(function (st) {
@@ -1163,7 +1198,7 @@ footer{background:transparent}
       return '<button class="chip" data-maplayer="' + l[0] + '" aria-pressed="' + (l[0] === layer) + '">' + l[1] + '</button>';
     }).join('') + ((layer === 'threats' || layer === 'changed') ? '<label class="sr" for="map-disease">Disease</label><select id="map-disease" class="mapsel"><option value="">All diseases</option>' +
       mapDiseases(us).map(function (k) { return '<option value="' + esc(k) + '"' + (k === state.mapDisease ? ' selected' : '') + '>' + esc(dname(k)) + '</option>'; }).join('') + '</select>' : '') +
-      '</div><div class="tiles">' + tiles + '</div><div class="maplegend">' + legend + (layer === 'threats' && state.mapDisease && WW_DET.indexOf(state.mapDisease) >= 0 ? '<span>W = found in wastewater only</span>' : '') + '<span>Tap a state for details.</span></div>' + mapCard(us) + '</div>';
+      '</div>' + (window.US_SHAPES ? svgMap(us) : '<div class="tiles">' + tiles + '</div>') + '<div class="maplegend">' + legend + (layer === 'threats' && state.mapDisease && WW_DET.indexOf(state.mapDisease) >= 0 ? '<span>W = found in wastewater only</span>' : '') + '<span>Tap a state for details.</span></div>' + mapCard(us) + '</div>';
   }
   state.localData = {}; state.fc = {};
   function loadArea() { var a = load('sanivius.area'); return a && typeof a === 'object' ? a : null; }
