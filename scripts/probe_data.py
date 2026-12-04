@@ -1,15 +1,6 @@
-"""Probe drug shortage sources."""
-import json, urllib.request
-def get(url, n=1500):
-    print("## GET", url)
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Sanivius/1.0 (+https://sanivius.com)"})
-        with urllib.request.urlopen(req, timeout=40) as r:
-            b = r.read(); print("  ", r.status, len(b)); print("   ", b[:n].decode("utf-8", "replace").replace("\n", " / "))
-    except Exception as e:
-        print("   ERR", e)
-get("https://api.fda.gov/drug/shortages.json?limit=2&sort=update_date:desc", 3000)
-get("https://api.fda.gov/drug/shortages.json?search=status:%22Current%22&limit=1", 300)
-get("https://www.accessdata.fda.gov/scripts/drugshortages/default.cfm", 300)
-get("https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/drug-shortages/rss.xml", 1200)
-get("https://www.ashp.org/drug-shortages/current-shortages", 300)
+"""Probe: mail records for sanivius.com (ImprovMX forwarding, SPF, Brevo DKIM, DMARC)."""
+import subprocess
+for t, name in (("MX", "sanivius.com"), ("TXT", "sanivius.com"), ("CNAME", "brevo1._domainkey.sanivius.com"),
+                ("CNAME", "brevo2._domainkey.sanivius.com"), ("TXT", "_dmarc.sanivius.com")):
+    out = subprocess.run(["dig", "+short", t, name, "@8.8.8.8"], capture_output=True, text=True).stdout.strip()
+    print(f"## {t} {name}: {out.replace(chr(10), ' | ') or '(none)'}")
