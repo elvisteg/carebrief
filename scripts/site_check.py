@@ -112,6 +112,11 @@ def run(pw, name, vp, mobile):
             pg.screenshot(path=f"shots/{name}-8-spanish-med.png")
         except Exception as e:
             log(f"[{name}] Spanish failed: {str(e)[:150]}")
+            try:
+                pg.screenshot(path=f"shots/{name}-8-spanish-fail.png")
+                log(f"[{name}] Spanish debug: proxy code {'data-form' in pg.content()} / forms {pg.locator('form').count()} / dsheet {pg.locator('#dsheet').count()} / tmedin {pg.locator('#tmedin').count()} / script has shim {pg.evaluate('document.documentElement.outerHTML.indexOf(\"translation proxy\") >= 0')}")
+            except Exception as e2:
+                log(f"[{name}] Spanish debug failed: {str(e2)[:100]}")
     for p in ["states/texas/", "about.html", "methodology.html"]:
         pg.goto(BASE + p, wait_until="networkidle"); pg.wait_for_timeout(600)
         pg.screenshot(path=f"shots/{name}-6-{p.strip('/').split('/')[-1].split('.')[0]}.png")
