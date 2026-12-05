@@ -111,6 +111,12 @@ def main():
     if not (app_id and key):
         print("PUSH: not configured (ONESIGNAL_APP_ID / ONESIGNAL_API_KEY missing); skipping")
         return
+    try:  # subscriber count, for the log
+        req = urllib.request.Request(f"https://api.onesignal.com/apps/{app_id}", headers={"Authorization": "Key " + key, "Accept": "application/json"})
+        info = json.loads(urllib.request.urlopen(req, timeout=20).read())
+        print(f"PUSH subscribers: {info.get('messageable_players', info.get('players'))} reachable of {info.get('players')} total")
+    except Exception as exc:  # noqa: BLE001
+        print(f"PUSH subscribers: unknown ({str(exc)[:60]})")
     here = Path(__file__).parent
     news = json.loads((here / "site" / "news.json").read_text())
     import local  # state name -> postal code
