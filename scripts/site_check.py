@@ -99,6 +99,17 @@ def run(pw, name, vp, mobile):
                 pg.locator(".dbody").screenshot(path=f"shots/{name}-7-check-{value.replace(' ', '_')}.png")
         except Exception as e:
             log(f"[{name}] quick check {value!r} failed: {str(e)[:120]}")
+    # translated site through Google's translation proxy
+    if name == "phone":
+        try:
+            pg.goto("https://sanivius-com.translate.goog/?_x_tr_sl=en&_x_tr_tl=es&_x_tr_hl=es&_x_tr_pto=wapp#sv=%7B%22sanivius.state%22%3A%22Texas%22%7D", wait_until="networkidle", timeout=60000)
+            pg.wait_for_timeout(6000)
+            log(f"[{name}] Spanish: tabs {pg.locator('#mnav').inner_text()[:80]!r}; summary {(pg.locator('.tsum').first.inner_text() if pg.locator('.tsum').count() else '')[:120]!r}; cards {pg.locator('.tnrow,.card,.evmini').count()}")
+            pg.screenshot(path=f"shots/{name}-8-spanish.png")
+            pg.click("[data-detail='t:med']", timeout=5000); pg.wait_for_timeout(1500)
+            pg.screenshot(path=f"shots/{name}-8-spanish-med.png")
+        except Exception as e:
+            log(f"[{name}] Spanish failed: {str(e)[:150]}")
     for p in ["states/texas/", "about.html", "methodology.html"]:
         pg.goto(BASE + p, wait_until="networkidle"); pg.wait_for_timeout(600)
         pg.screenshot(path=f"shots/{name}-6-{p.strip('/').split('/')[-1].split('.')[0]}.png")
