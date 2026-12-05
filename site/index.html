@@ -1842,10 +1842,10 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
         '<form id="tdev" class="mine-add"><label class="sr" for="tdevin">Device, model or maker</label><input id="tdevin" class="nl-input" list="devopts" autocomplete="off" placeholder="e.g. insulin pump, CPAP, glucose monitor, Philips"><datalist id="devopts">' +
         ['Insulin pump', 'CPAP', 'Glucose monitor', 'Pacemaker', 'Defibrillator', 'Infusion pump', 'Ventilator', 'Nebulizer', 'Blood pressure monitor', 'Hearing aid', 'Contact lens', 'Catheter', 'Breast pump', 'Wheelchair', 'Thermometer', 'Pulse oximeter', 'Hip implant', 'Knee implant', 'Test strips', 'Syringe'].map(function (x) { return '<option value="' + x + '">'; }).join('') +
         '</datalist><button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
-        '<p class="meta">Checked live against FDA medical device recalls from the last two years. For phones, chargers, batteries and other electronics, use <button class="linkbtn" data-detail="t:product">A product</button>.</p>';
+        '<p class="meta">Checked live against FDA medical device recalls from the last two years. For phones, chargers, batteries and other electronics, use <button class="linkbtn" data-detail="t:product">Other products</button>.</p>';
     },
     product: function () {
-      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is a product recalled?</h2>' +
+      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Other products: is it recalled?</h2>' +
         '<form id="tprod" class="mine-add"><label class="sr" for="tprodin">Product or brand</label><input id="tprodin" class="nl-input" autocomplete="off" placeholder="Electronics, toy, food, appliance or brand, e.g. power bank"><button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
         '<p class="meta">Searches recent FDA, USDA, CDC and CPSC recalls on Sanivius. Older recalls: <a href="https://www.cpsc.gov/Recalls" target="_blank" rel="noopener">CPSC</a> (products), <a href="https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts" target="_blank" rel="noopener">FDA</a> (food, drugs), <a href="https://www.fsis.usda.gov/recalls" target="_blank" rel="noopener">USDA</a> (meat, poultry, eggs).</p>';
     },
@@ -2067,7 +2067,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
   }
   function quickBar() {
     return '<div class="qbar" role="group" aria-label="Quick checks"><span class="qlab">Quick checks</span>' +
-      '<button class="chip" data-detail="t:med">💊 My medicine</button><button class="chip" data-detail="t:device">🩺 Medical device</button><button class="chip" data-detail="t:product">🧴 A product</button>' +
+      '<button class="chip" data-detail="t:med">💊 My medicine</button><button class="chip" data-detail="t:device">🩺 Medical device</button><button class="chip" data-detail="t:product">🧴 Other products</button>' +
       '<button class="chip" data-detail="t:car">🚗 My car</button><button class="chip" data-detail="t:er">🏥 Nearest ER</button></div>';
   }
 
