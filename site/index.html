@@ -494,6 +494,24 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
 <script src="us-states.js"></script>
 <script>
 (function () {
+  // On Google's translation proxy, forms added after the page loads are blocked ("can't support this form").
+  // There, new forms are built as <div data-form> and submitted by our own code instead.
+  if (/\.translate\.goog$/.test(location.hostname)) (function () {
+    var d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+    Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, get: d.get, set: function (v) {
+      if (typeof v === 'string' && v.indexOf('<form') >= 0) v = v.replace(/<form\b/g, '<div data-form="1"').replace(/<\/form>/g, '</div>');
+      d.set.call(this, v);
+    } });
+    function fire(box) { box.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-form] button[type=submit], [data-form] .btn[type=submit]');
+      if (b) { e.preventDefault(); fire(b.closest('[data-form]')); }
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || !e.target.closest) return;
+      var box = e.target.closest('[data-form]'); if (box && /INPUT|SELECT/.test(e.target.tagName)) { e.preventDefault(); fire(box); }
+    }, true);
+  })();
   var CARRY = ['sanivius.state', 'sanivius.area', 'sanivius.meds', 'sanivius.places', 'sanivius.watch', 'sanivius.theme', 'sanivius.size', 'sanivius.notif', 'sanivius.visit', 'sanivius.installhint'];
   (function importPrefs() {  // settings carried over when switching language (the translated site is a different web address)
     var m = /^#sv=([^&]*)/.exec(location.hash); if (!m) return;
@@ -1643,6 +1661,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
   function isStandalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
   function isIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream; }
   function showInstallBar() {
+    if (PROXY) return;
     if (isStandalone() || load('sanivius.installhint') || !$('installbar')) return;
     $('installbar').innerHTML = '<img src="' + ROOT + 'icons/icon-192.png" alt=""><p><b>Install Sanivius</b><br>' +
       (installEvt ? 'Get it on your home screen like an app. Works offline.' : 'Tap <b>Share</b> <svg width="14" height="16" viewBox="0 0 14 18" aria-hidden="true" style="vertical-align:-2px"><path d="M7 1v10M3.5 4.5 7 1l3.5 3.5M2 8H1v9h12V8h-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>, then <b>Add to Home Screen</b>.') + '</p>' +
@@ -2126,7 +2145,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       rec = null; btn.classList.remove('on'); btn.setAttribute('aria-label', 'Speak instead of typing');
       var v = input.value.trim(); if (!v || !finalText) return;
       if (id === 'q') { input.dispatchEvent(new Event('input', { bubbles: true })); speak('Showing results for ' + v); }
-      else if (input.form) { if (input.form.requestSubmit) input.form.requestSubmit(); else input.form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
+      else { var fm = input.form || input.closest('[data-form]'); if (fm) { if (fm.requestSubmit) fm.requestSubmit(); else fm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); } }
     };
     try { rec.start(); } catch (x) { rec = null; btn.classList.remove('on'); }
   }
@@ -2579,6 +2598,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     if (SITE.alertsUrl) f.action = SITE.alertsUrl;
     f.addEventListener('submit', function (e) {
       var msg = $('al-msg'), email = $('al-email').value.trim();
+      if (PROXY) { e.preventDefault(); msg.innerHTML = 'Sign-up opens on the English page (the email can still be read with your phone\u2019s translate). <a href="' + esc(langUrl('en')).replace(/#.*$/, '') + '#alert-signup">Continue</a>'; return; }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { e.preventDefault(); msg.textContent = 'Please enter a valid email address.'; return; }
       if (!sel.value) { e.preventDefault(); msg.textContent = 'Please choose your state.'; return; }
       if (!$('al-area').value.trim()) $('al-area').value = 'none';  // the Brevo form requires AREA; 'none' means statewide

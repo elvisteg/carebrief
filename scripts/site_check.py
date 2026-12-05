@@ -107,6 +107,8 @@ def run(pw, name, vp, mobile):
             log(f"[{name}] Spanish: tabs {pg.locator('#mnav').inner_text()[:80]!r}; summary {(pg.locator('.tsum').first.inner_text() if pg.locator('.tsum').count() else '')[:120]!r}; cards {pg.locator('.tnrow,.card,.evmini').count()}")
             pg.screenshot(path=f"shots/{name}-8-spanish.png")
             pg.click("[data-detail='t:med']", timeout=5000); pg.wait_for_timeout(1500)
+            pg.fill("#tmedin", "Advil"); pg.keyboard.press("Enter"); pg.wait_for_timeout(6000)
+            log(f"[{name}] Spanish medicine check: {pg.locator('#tres').inner_text()[:300]!r}")
             pg.screenshot(path=f"shots/{name}-8-spanish-med.png")
         except Exception as e:
             log(f"[{name}] Spanish failed: {str(e)[:150]}")
