@@ -547,6 +547,8 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       });
     }
     wrapSelects();
+    // Focusing a hidden <select> also triggers the block, so focus our button instead.
+    HTMLSelectElement.prototype.focus = function () { var b = this.nextSibling; if (b && b.classList && b.classList.contains('selbtn')) b.focus({ preventScroll: true }); };
     new MutationObserver(function (ms) { ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) { if (n.tagName === 'SELECT') wrapSelects(n.parentNode); else if (n.querySelector && n.querySelector('select')) wrapSelects(n); } }); }); })
       .observe(document.body, { childList: true, subtree: true });
     function fire(box) { box.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); }
