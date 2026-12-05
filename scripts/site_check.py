@@ -112,25 +112,7 @@ def run(pw, name, vp, mobile):
                 if "Hoy" in tabs: break
             log(f"[{name}] Spanish: summary {(pg.locator('.tsum').first.inner_text() if pg.locator('.tsum').count() else '')[:120]!r}; cards {pg.locator('.tnrow,.card,.evmini').count()}")
             pg.screenshot(path=f"shots/{name}-8-spanish.png")
-            tests = {
-                "created": "var i=document.createElement('input'); i.id='zt1'; i.style.cssText='position:fixed;top:200px;left:10px;z-index:9999'; document.body.appendChild(i);",
-                "created-list": "var i=document.createElement('input'); i.id='zt2'; i.setAttribute('list','medopts2'); i.className='nl-input'; i.autocomplete='off'; i.style.cssText='position:fixed;top:250px;left:10px;z-index:9999'; document.body.appendChild(i);",
-                "created-search": "var i=document.createElement('input'); i.id='zt3'; i.type='search'; i.style.cssText='position:fixed;top:300px;left:10px;z-index:9999'; document.body.appendChild(i);",
-                "innerhtml": "var d=document.createElement('div'); d.style.cssText='position:fixed;top:350px;left:10px;z-index:9999'; d.innerHTML='<input id=zt4>'; document.body.appendChild(d);",
-                "in-dataform": "var d=document.createElement('div'); d.setAttribute('data-form','1'); d.style.cssText='position:fixed;top:400px;left:10px;z-index:9999'; d.innerHTML='<input id=zt5>'; document.body.appendChild(d);",
-                "moved-static": "var i=document.getElementById('wi')||document.getElementById('al-email'); i.id='zt6'; i.style.cssText='position:fixed;top:450px;left:10px;z-index:9999;display:block'; document.body.appendChild(i);",
-            }
-            for k, (label, js) in enumerate(tests.items()):
-                try:
-                    pg.evaluate("document.querySelectorAll('md-dialog,[role=dialog]').forEach(function(x){})"); pg.keyboard.press("Escape")
-                    pg.evaluate(js); pg.wait_for_timeout(300)
-                    pg.click(f"#zt{k+1}", timeout=4000, force=True); pg.wait_for_timeout(700)
-                    pg.keyboard.type("ab", delay=40); pg.wait_for_timeout(200)
-                    log(f"[{name}] Spanish input test {label}: value {pg.evaluate(f'document.getElementById(\"zt{k+1}\").value')!r}; active {pg.evaluate('document.activeElement && (document.activeElement.id + \"/\" + document.activeElement.tagName)')!r}")
-                    pg.goto(pg.url, wait_until="networkidle"); pg.wait_for_timeout(2500)
-                except Exception as e:
-                    log(f"[{name}] Spanish input test {label} failed: {str(e)[:100]}")
-            for sel, opener in (("#q", "#sbtn"), ("#tprodin", "[data-detail='t:product']"), ("#tdevin", "[data-detail='t:device']")):
+            for sel, opener in (("#q", "#sbtn"), ("#tprodin", "[data-detail='t:product']"), ("#tdevin", "[data-detail='t:device']"), ("#area-in", "#us-state"), ("#wi", "#us-state"), ("#al-email", "#us-state")):
                 try:
                     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
                     pg.click(opener, timeout=5000); pg.wait_for_timeout(1200)
@@ -141,6 +123,12 @@ def run(pw, name, vp, mobile):
                 except Exception as e:
                     log(f"[{name}] Spanish focus {sel} failed: {str(e)[:100]}")
             pg.goto("https://sanivius-com.translate.goog/?_x_tr_sl=en&_x_tr_tl=es&_x_tr_hl=es&_x_tr_pto=wapp", wait_until="networkidle", timeout=60000); pg.wait_for_timeout(4000)
+            try:
+                pg.select_option("#us-state", "Ohio"); pg.wait_for_timeout(1500)
+                log(f"[{name}] Spanish select state: {pg.evaluate('document.getElementById(\"us-state\") && document.getElementById(\"us-state\").value')!r}; active {pg.evaluate('document.activeElement && document.activeElement.tagName')!r}")
+                pg.select_option("#us-state", "Texas"); pg.wait_for_timeout(1000)
+            except Exception as e:
+                log(f"[{name}] Spanish select failed: {str(e)[:100]}")
             pg.click("[data-detail='t:med']", timeout=5000); pg.wait_for_timeout(1500)
             pg.click("#tmedin"); pg.keyboard.type("Advil", delay=60); pg.wait_for_timeout(500)
             log(f"[{name}] Spanish typed value: {pg.input_value('#tmedin')!r}; inputs {pg.locator('#tmedin').count()}; active {pg.evaluate('document.activeElement && (document.activeElement.id + \"/\" + document.activeElement.tagName + \"/\" + (document.activeElement.value||\"\"))')!r}; dsheet count {pg.locator('#dsheet').count()}; tres count {pg.locator('#tres').count()}")

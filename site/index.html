@@ -505,13 +505,16 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     // Google treats any submit button (a <button> without a type) as a form submission and blocks it.
     function fixHtml(v) {
       return v.replace(/<form\b/g, '<div data-form="1"').replace(/<\/form>/g, '</div>')
-        .replace(/<button\b(?![^>]*\btype=)/g, '<button type="button"').replace(/(<button\b[^>]*?)type="submit"/g, '$1type="button" data-submit="1"');
+        .replace(/<button\b(?![^>]*\btype=)/g, '<button type="button"')
+        .replace(/<input\b(?![^>]*\btype=)/g, '<input type="search"').replace(/(<input\b[^>]*?)type="(?:text|email)"/g, '$1type="search"').replace(/(<button\b[^>]*?)type="submit"/g, '$1type="button" data-submit="1"');
     }
     function fixDom() {
       Array.prototype.forEach.call(document.querySelectorAll('form'), function (f) {
         var d2 = document.createElement('div'); Array.prototype.forEach.call(f.attributes, function (a) { d2.setAttribute(a.name, a.value); });
         d2.setAttribute('data-form', '1'); while (f.firstChild) d2.appendChild(f.firstChild); f.parentNode.replaceChild(d2, f);
       });
+      // Text boxes are allowed only as search boxes there.
+      Array.prototype.forEach.call(document.querySelectorAll('input'), function (i) { var t = (i.getAttribute('type') || 'text').toLowerCase(); if (t === 'text' || t === 'email') i.setAttribute('type', 'search'); });
       Array.prototype.forEach.call(document.querySelectorAll('button'), function (b) {
         if (b.getAttribute('type') === 'submit') b.setAttribute('data-submit', '1');
         b.setAttribute('type', 'button');
