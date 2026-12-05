@@ -499,12 +499,28 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
   if (/\.translate\.goog$/.test(location.hostname)) (function () {
     var d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
     Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, get: d.get, set: function (v) {
-      if (typeof v === 'string' && v.indexOf('<form') >= 0) v = v.replace(/<form\b/g, '<div data-form="1"').replace(/<\/form>/g, '</div>');
+      if (typeof v === 'string' && v.indexOf('<') >= 0) v = fixHtml(v);
       d.set.call(this, v);
     } });
+    // Google treats any submit button (a <button> without a type) as a form submission and blocks it.
+    function fixHtml(v) {
+      return v.replace(/<form\b/g, '<div data-form="1"').replace(/<\/form>/g, '</div>')
+        .replace(/<button\b(?![^>]*\btype=)/g, '<button type="button"').replace(/(<button\b[^>]*?)type="submit"/g, '$1type="button" data-submit="1"');
+    }
+    function fixDom() {
+      Array.prototype.forEach.call(document.querySelectorAll('form'), function (f) {
+        var d2 = document.createElement('div'); Array.prototype.forEach.call(f.attributes, function (a) { d2.setAttribute(a.name, a.value); });
+        d2.setAttribute('data-form', '1'); while (f.firstChild) d2.appendChild(f.firstChild); f.parentNode.replaceChild(d2, f);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('button'), function (b) {
+        if (b.getAttribute('type') === 'submit') b.setAttribute('data-submit', '1');
+        b.setAttribute('type', 'button');
+      });
+    }
+    fixDom();
     function fire(box) { box.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); }
     document.addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('[data-form] button[type=submit], [data-form] .btn[type=submit]');
+      var b = e.target.closest && e.target.closest('[data-form] [data-submit]');
       if (b) { e.preventDefault(); fire(b.closest('[data-form]')); }
     }, true);
     document.addEventListener('keydown', function (e) {
