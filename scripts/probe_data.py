@@ -1,8 +1,9 @@
-"""Probe the Brevo sign-up form: which fields does it have?"""
+"""Confirm no OneSignal REST key is published in the live pages (prints only what kind of value is there)."""
 import re, urllib.request
-URL = "https://1455584c.sibforms.com/serve/MUIFACVxjXG45_91WR2JXLPOoMBMpkuaxxsrr41_E27s9yA_nkxA2EJNw4brin33v4hQFt7XimU8eZ9drN3M3Mvh0BB3QYdFZcFbgZcL-UglYnAA-NY-jZV9aM6psmX15AhFrMXmkZ2AXD8NLri-EGJxeHG9P737vXpuzy1mIIPoWrIegdl1n193u0ZHnFopnvQkcSEn9W5ipFSxTw=="
-req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache"})
-with urllib.request.urlopen(req, timeout=40) as r:
-    h = r.read().decode("utf-8", "replace")
-print("## fields", sorted(set(re.findall(r'name="([^"]+)"', h)) - {"viewport"}))
-print("## required", sorted(set(re.findall(r'name="([^"]+)"[^>]*required', h))))
+for path in ("", "states/texas/"):
+    req = urllib.request.Request("https://sanivius.com/" + path + "?nocache=1", headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache"})
+    h = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+    m = re.search(r"pushAppId: '([^']*)'", h)
+    v = m.group(1) if m else None
+    kind = "empty" if v == "" else "uuid app id" if v and re.fullmatch(r"[0-9a-f-]{36}", v, re.I) else f"OTHER ({len(v)} chars)" if v else "not found"
+    print(f"## /{path}: pushAppId is {kind}; contains os_v2: {'os_v2' in h}")
