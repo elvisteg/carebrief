@@ -24,8 +24,8 @@ def run(pw, name, vp, mobile):
                         user_agent=("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" if mobile else None))
     pg = ctx.new_page(); errs = []; bad = []
     pg.on("pageerror", lambda e: errs.append("JS: " + str(e)[:200]))
-    pg.on("console", lambda m: m.type == "error" and errs.append("console: " + m.text[:200]))
-    pg.on("response", lambda r: r.status >= 400 and bad.append(f"{r.status} {r.url[:120]}"))
+    pg.on("console", lambda m: m.type == "error" and "api.fda.gov" not in str((m.location or {}).get("url", "")) and errs.append("console: " + m.text[:200]))
+    pg.on("response", lambda r: r.status >= 400 and not (r.status == 404 and "api.fda.gov" in r.url) and bad.append(f"{r.status} {r.url[:120]}"))
     t = time.time(); pg.goto(BASE, wait_until="networkidle", timeout=60000)
     log(f"[{name}] loaded in {time.time()-t:.1f}s; updated line: {pg.locator('#updated').inner_text()!r}")
     pg.wait_for_timeout(1500)
@@ -86,6 +86,19 @@ def run(pw, name, vp, mobile):
         pg.keyboard.press("Escape")
     except Exception as e:
         log(f"[{name}] bell failed: {str(e)[:100]}")
+    # quick checks against live FDA data
+    for tool, box, value in (("med", "#tmedin", "Ozempic"), ("med", "#tmedin", "Advil"), ("med", "#tmedin", "amoxicillin"), ("device", "#tdevin", "insulin pump"), ("device", "#tdevin", "CPAP")):
+        try:
+            pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
+            pg.evaluate(f"document.querySelector('[data-detail=\"t:{tool}\"]').click()"); pg.wait_for_timeout(400)
+            pg.fill(box, value); pg.keyboard.press("Enter")
+            pg.wait_for_function("() => { const t = document.getElementById('tres'); return t && t.innerText.length > 40 && !/^Checking/.test(t.innerText); }", timeout=20000)
+            txt = pg.locator("#tres").inner_text()
+            log(f"[{name}] quick check {value!r}: " + " | ".join(l.strip() for l in txt.split("\n") if l.strip())[:600])
+            if name == "phone":
+                pg.locator(".dbody").screenshot(path=f"shots/{name}-7-check-{value.replace(' ', '_')}.png")
+        except Exception as e:
+            log(f"[{name}] quick check {value!r} failed: {str(e)[:120]}")
     for p in ["states/texas/", "about.html", "methodology.html"]:
         pg.goto(BASE + p, wait_until="networkidle"); pg.wait_for_timeout(600)
         pg.screenshot(path=f"shots/{name}-6-{p.strip('/').split('/')[-1].split('.')[0]}.png")

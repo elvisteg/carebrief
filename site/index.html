@@ -399,6 +399,15 @@ header.sopen #sbtn{display:none}
 .hbtns .updated{font-size:12px;margin-right:0;min-width:0;flex:0 1 auto}.hbtns .updated .tools{display:none}
 .hbtns #updated{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.hbtns .updated i{flex:0 0 8px}
 header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
+
+.nextbox{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--card)}
+.nextbox h3{font:600 17px Newsreader,Georgia,serif;margin:0 0 6px}.nextbox ol,.nextbox ul{margin:0;padding-left:20px}.nextbox li{margin:4px 0;font-size:14px;line-height:1.45}
+.nextbox.alt{border-left-color:#B7791F}.nextbox.otc{border-left-color:#2f7d4f}
+.doctorbox{background:#EEF4FB;border:1px solid #C5D7EC;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14px;line-height:1.45}[data-theme=dark] .doctorbox{background:#1d2a38;border-color:#33485f}
+.consult{margin:8px 0 0;font-size:13px;background:#FFF7E6;border:1px solid #F0D9A8;border-radius:8px;padding:8px 10px}[data-theme=dark] .consult{background:#3a301b;border-color:#6b5a2e}
+.chips2{list-style:none;padding:0!important;display:flex;flex-wrap:wrap;gap:6px}.chips2 li{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;margin:0!important}
+.fdalist{list-style:none;padding-left:0}.fdarow{border-top:1px solid var(--line);padding:8px 0}.fdaprod{font-size:14px;margin:4px 0 0;font-weight:500}.codes summary{font-size:13px}
+.medrow .subh{margin:12px 0 4px}
 </style>
 </head>
 <body>
@@ -1826,11 +1835,18 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
         '<form id="tmed" class="mine-add"><label class="sr" for="tmedin">Medicine</label><input id="tmedin" class="nl-input" list="medopts2" autocomplete="off" placeholder="Brand or generic name, e.g. Ozempic"><datalist id="medopts2">' +
         Object.keys(BRANDS).map(cap1).concat(COMMON_MEDS).concat(((state.shortages || {}).drugs || []).map(function (d) { return d.name; })).filter(function (x, k, a) { return a.indexOf(x) === k; }).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') +
         '</datalist><button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
-        '<p class="meta">Checked against the FDA drug shortage list (' + (((state.shortages || {}).current) || 'all') + ' drugs in shortage now) and the recalls and safety notices on Sanivius from recent weeks. Ask your pharmacist before changing or stopping any medicine.</p>';
+        '<p class="meta">Checked live against the FDA drug shortage list, FDA recalls from the last two years and the FDA drug directory. General information, not medical advice.</p>';
+    },
+    device: function () {
+      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is a medical device recalled?</h2>' +
+        '<form id="tdev" class="mine-add"><label class="sr" for="tdevin">Device, model or maker</label><input id="tdevin" class="nl-input" list="devopts" autocomplete="off" placeholder="e.g. insulin pump, CPAP, glucose monitor, Philips"><datalist id="devopts">' +
+        ['Insulin pump', 'CPAP', 'Glucose monitor', 'Pacemaker', 'Defibrillator', 'Infusion pump', 'Ventilator', 'Nebulizer', 'Blood pressure monitor', 'Hearing aid', 'Contact lens', 'Catheter', 'Breast pump', 'Wheelchair', 'Thermometer', 'Pulse oximeter', 'Hip implant', 'Knee implant', 'Test strips', 'Syringe'].map(function (x) { return '<option value="' + x + '">'; }).join('') +
+        '</datalist><button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
+        '<p class="meta">Checked live against FDA medical device recalls from the last two years. For phones, chargers, batteries and other electronics, use <button class="linkbtn" data-detail="t:product">A product</button>.</p>';
     },
     product: function () {
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is a product recalled?</h2>' +
-        '<form id="tprod" class="mine-add"><label class="sr" for="tprodin">Product or brand</label><input id="tprodin" class="nl-input" autocomplete="off" placeholder="Food, toy, appliance or brand, e.g. air fryer"><button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
+        '<form id="tprod" class="mine-add"><label class="sr" for="tprodin">Product or brand</label><input id="tprodin" class="nl-input" autocomplete="off" placeholder="Electronics, toy, food, appliance or brand, e.g. power bank"><button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
         '<p class="meta">Searches recent FDA, USDA, CDC and CPSC recalls on Sanivius. Older recalls: <a href="https://www.cpsc.gov/Recalls" target="_blank" rel="noopener">CPSC</a> (products), <a href="https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts" target="_blank" rel="noopener">FDA</a> (food, drugs), <a href="https://www.fsis.usda.gov/recalls" target="_blank" rel="noopener">USDA</a> (meat, poultry, eggs).</p>';
     },
     car: function () {
@@ -1859,19 +1875,12 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
   };
   function toolResult(id) {
     var out = $('tres'); if (!out) return;
-    if (id === 'med') {
-      var v = $('tmedin').value.trim(); if (!v) return;
-      var low = v.toLowerCase(), m = { name: v, generic: BRANDS[low.replace(/[^a-z]/g, '')] || '' };
-      var sh = medShortage(m), news = medNews(m), worst = sh.some(function (d) { return d.avail === 'Unavailable'; }), have = state.meds.some(function (x) { return x.name.toLowerCase() === low; });
-      out.innerHTML = '<div class="medrow"><div class="medtop"><b>' + esc(cap1(v)) + '</b>' + (m.generic ? ' <span class="meta" style="margin:0">(' + esc(m.generic) + ')</span>' : '') + '</div>' +
-        (sh.length ? '<span class="abadge ' + (worst ? 'rk-High' : 'st-Planned') + '">' + (worst ? 'In shortage: some products unavailable' : 'In shortage: limited supply') + '</span><p class="meta" style="margin:4px 0 0">' + sh.slice(0, 3).map(function (d) { return esc(d.name) + (d.since ? ' (since ' + esc(d.since) + ')' : ''); }).join('; ') + '. <a href="https://dps.fda.gov/drugshortages" target="_blank" rel="noopener">FDA details</a></p>'
-          : '<span class="abadge st-Resolved">No FDA shortage listed</span>') +
-        (news.length ? '<ul class="medlist">' + news.map(linkRow).join('') + '</ul>' : '<p class="meta" style="margin:4px 0 0">No recalls or safety notices on Sanivius in recent weeks.</p>') +
-        (have ? '<p class="meta">Already on your medicines list.</p>' : '<p><button class="chip" data-addmed="' + esc(v) + '">+ Watch this medicine</button></p>') + '</div>';
-    } else if (id === 'product') {
+    if (id === 'med') { medCheck($('tmedin').value.trim(), out); return; }
+    if (id === 'device') { deviceCheck($('tdevin').value.trim(), out); return; }
+    if (id === 'product') {
       var ws = qwords($('tprodin').value); if (!ws.length) return;
       var hits = state.items.filter(function (i) { var t = (i.title + ' ' + (i.summary || '') + ' ' + (i.topic || '')).toLowerCase(); return i.kind === 'Recall' && withinDays(i.published, 60) && ws.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 10);
-      out.innerHTML = hits.length ? '<ul class="medlist">' + hits.map(linkRow).join('') + '</ul>' : '<p class="meta">No recent recalls on Sanivius match "' + esc(ws.join(' ')) + '". Search older ones at <a href="https://www.cpsc.gov/Recalls?search_combined_fields=' + encodeURIComponent(ws.join(' ')) + '" target="_blank" rel="noopener">CPSC</a>.</p>';
+      out.innerHTML = hits.length ? '<ul class="medlist">' + hits.map(linkRow).join('') + '</ul>' + nextSteps('product') : '<p class="meta">No recent recalls on Sanivius match "' + esc(ws.join(' ')) + '". Search older ones at <a href="https://www.cpsc.gov/Recalls?search_combined_fields=' + encodeURIComponent(ws.join(' ')) + '" target="_blank" rel="noopener">CPSC</a>.</p>';
     } else if (id === 'vin') {
       var vin = $('tvinin').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) { toast('A VIN has 17 letters and numbers (no I, O or Q).'); return; }
@@ -1884,7 +1893,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     }
   }
   document.addEventListener('submit', function (ev) {
-    var id = { tmed: 'med', tprod: 'product', tvin: 'vin', tmake: 'make' }[ev.target.id];
+    var id = { tmed: 'med', tdev: 'device', tprod: 'product', tvin: 'vin', tmake: 'make' }[ev.target.id];
     if (id) { ev.preventDefault(); toolResult(id); }
   });
   document.addEventListener('change', function (ev) { if (ev.target.id === 'tmakein') toolResult('make'); });
@@ -1894,9 +1903,165 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     var v = t.dataset.addmed; state.meds.push({ name: v, generic: BRANDS[v.toLowerCase().replace(/[^a-z]/g, '')] || '' }); save('sanivius.meds', state.meds); renderBell();
     t.outerHTML = '<span class="meta">Added to My feed → Medicines and people.</span>';
   });
+
+  // ---------- Live FDA lookups for quick checks (openFDA allows calls from the browser) ----------
+  var FDA = 'https://api.fda.gov';
+  function fda(path, params) {
+    var q = Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+    var ctl = window.AbortController ? new AbortController() : null; if (ctl) setTimeout(function () { ctl.abort(); }, 12000);
+    return fetch(FDA + path + '?' + q, ctl ? { signal: ctl.signal } : {}).then(function (r) {
+      if (r.status === 404) return { results: [] };  // openFDA answers 404 when nothing matches
+      if (!r.ok) throw new Error('fda ' + r.status);
+      return r.json();
+    });
+  }
+  function fdaTerm(w) { return '"' + String(w).replace(/["\\]/g, ' ').trim() + '"'; }
+  function since(years) { var d = new Date(Date.now() - years * 365 * 864e5); return d.toISOString().slice(0, 10).replace(/-/g, ''); }
+  function fdaDate(s) { return s && s.length === 8 ? new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6)).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : ''; }
+  function titleCase(x) { return String(x || '').toLowerCase().replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }); }
+  var CLASS_HELP = { 'Class I': 'Most serious: could cause serious harm or death', 'Class II': 'Could cause temporary or treatable harm', 'Class III': 'Unlikely to cause harm' };
+  function recallCard(r) {
+    var codes = String(r.code_info || '').replace(/\s+/g, ' ').trim();
+    return '<li class="fdarow"><span class="abadge ' + (r.classification === 'Class I' ? 'rk-High' : '') + '" title="' + esc(CLASS_HELP[r.classification] || '') + '">' + esc(r.classification || 'Recall') + '</span> ' +
+      (r.status === 'Terminated' ? '<span class="abadge st-Resolved">Closed</span> ' : '') + '<span class="meta" style="margin:0">' + esc(fdaDate(r.report_date)) + ' · ' + esc(r.recalling_firm || '') + '</span>' +
+      '<div class="fdaprod">' + esc(String(r.product_description || '').replace(/\s+/g, ' ').slice(0, 220)) + '</div>' +
+      '<div class="meta" style="margin:2px 0 0"><b>Why:</b> ' + esc(String(r.reason_for_recall || '').replace(/\s+/g, ' ').slice(0, 260)) + '</div>' +
+      (codes ? '<details class="fold codes"><summary>' + (/^D-/.test(r.recall_number || '') || r.product_type === 'Drugs' ? 'Lot numbers' : 'Models, lots or serial numbers') + '</summary><p class="meta">' + esc(codes.slice(0, 900)) + '</p></details>' : '') + '</li>';
+  }
+  function enforcement(kind, words, field) {
+    var parts = words.map(function (w) { return '(' + field + ':' + fdaTerm(w) + ' OR recalling_firm:' + fdaTerm(w) + ')'; });
+    return fda('/' + kind + '/enforcement.json', { search: parts.join(' AND ') + ' AND report_date:[' + since(2) + ' TO ' + since(-1) + ']', sort: 'report_date:desc', limit: 8 })
+      .then(function (d) { return d.results || []; });
+  }
+  var NEXT = {
+    device: ['<b>Do not stop using a device you rely on</b> (insulin pump, CPAP, pacemaker, oxygen, ventilator) until you talk to your doctor. Stopping suddenly can be more dangerous than the problem.',
+      '<b>Match the numbers.</b> Find the model, lot or serial number on the device, its box or your paperwork, and compare it with the numbers in the recall.',
+      '<b>Contact the maker or your supplier</b> (the company named above, or your medical equipment supplier). They will tell you whether to repair, replace, update the software or return it.',
+      '<b>Tell your doctor</b>, especially for implants and Class I recalls. Most implants are monitored, not removed.',
+      '<b>Report a problem</b> with a device to the FDA through <a href="https://www.accessdata.fda.gov/scripts/medwatch/" target="_blank" rel="noopener">MedWatch</a>.'],
+    rx: ['<b>Do not stop taking it on your own.</b> Stopping some medicines suddenly is dangerous.',
+      '<b>Check the lot number</b> on your bottle or box against the lot numbers in the recall. Your pharmacist can check for you.',
+      '<b>Call your doctor or pharmacist</b> today. If your supply is affected, they can replace it, prescribe another maker\u2019s version or a different medicine.',
+      '<b>Report side effects</b> to your doctor and to the FDA through <a href="https://www.accessdata.fda.gov/scripts/medwatch/" target="_blank" rel="noopener">MedWatch</a>.'],
+    otc: ['<b>Check the lot number and expiration date</b> on the box against the recall.',
+      '<b>If it matches, stop using it</b> and return it to the store for a refund, or follow the company\u2019s instructions.',
+      '<b>Ask a pharmacist</b> for a safe replacement. Products with the same active ingredient from another maker are usually not affected (see below).',
+      '<b>Report side effects</b> to the FDA through <a href="https://www.accessdata.fda.gov/scripts/medwatch/" target="_blank" rel="noopener">MedWatch</a>.'],
+    product: ['<b>Stop using it now</b> and keep it away from children.',
+      '<b>Match the model number, lot or UPC</b> (on the label, box or receipt) with the numbers in the recall.',
+      '<b>Get the free remedy</b>: the recall notice says whether it is a refund, repair or replacement and how to contact the company. Recalled food should be thrown away or returned, not eaten.',
+      '<b>Report an injury or a dangerous product</b> at <a href="https://www.saferproducts.gov/" target="_blank" rel="noopener">SaferProducts.gov</a> (or the FDA, for food).']
+  };
+  function nextSteps(kind) { return '<div class="nextbox"><h3>What to do next</h3><ol>' + NEXT[kind].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div>'; }
+  function loadingNote(out, what) { out.innerHTML = '<p class="meta" aria-live="polite">Checking ' + what + '…</p>'; }
+  function offlineNote2(where) { return '<p class="meta">Could not reach the FDA right now. Try again in a minute, or search the <a href="' + where + '" target="_blank" rel="noopener">FDA database</a> directly.</p>'; }
+  function deviceCheck(v, out) {
+    var ws = qwords(v).slice(0, 4); if (!ws.length) return;
+    loadingNote(out, 'FDA device recalls');
+    var local = state.items.filter(function (i) { var t = (i.title + ' ' + (i.summary || '')).toLowerCase(); return (i.kind === 'Recall' || i.kind === 'Drug and device safety') && /device|implant|pump|monitor|catheter|medical/i.test(i.title + ' ' + (i.topic || '') + ' ' + (i.summary || '')) && ws.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 4);
+    var link = 'https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm';
+    enforcement('device', ws, 'product_description').then(function (rows) {
+      if (!rows.length && !local.length) { out.innerHTML = '<p class="meta">No FDA device recalls in the last two years match "' + esc(ws.join(' ')) + '". Try the maker\u2019s name or a shorter word (e.g. "pump"), or search the <a href="' + link + '" target="_blank" rel="noopener">FDA recall database</a>.</p>'; return; }
+      var c1 = rows.filter(function (r) { return r.classification === 'Class I'; }).length;
+      out.innerHTML = '<div class="medrow"><div class="medtop"><b>' + esc(cap1(v)) + '</b></div>' +
+        '<span class="abadge ' + (c1 ? 'rk-High' : 'st-Planned') + '">' + rows.length + (rows.length === 8 ? '+' : '') + ' FDA recall' + (rows.length === 1 ? '' : 's') + ' in 2 years' + (c1 ? ', ' + c1 + ' most serious (Class I)' : '') + '</span>' +
+        (rows.length ? '<ul class="medlist fdalist">' + rows.map(recallCard).join('') + '</ul>' : '') +
+        (local.length ? '<h3 class="subh" style="margin-top:10px">In the news</h3><ul class="medlist">' + local.map(linkRow).join('') + '</ul>' : '') +
+        '<p class="meta">A recall usually covers specific models or lots, not every device of that kind. <a href="' + link + '" target="_blank" rel="noopener">FDA recall database</a></p></div>' + nextSteps('device');
+    }).catch(function () { out.innerHTML = (local.length ? '<ul class="medlist">' + local.map(linkRow).join('') + '</ul>' : '') + offlineNote2(link); });
+  }
+  // Prescription or over the counter, from the FDA drug directory (NDC).
+  function ndcLookup(names) {
+    var q = names.map(function (n) { return 'brand_name:' + fdaTerm(n) + ' OR generic_name:' + fdaTerm(n); }).join(' OR ');
+    return fda('/drug/ndc.json', { search: q, limit: 40 }).then(function (d) {
+      var rows = (d.results || []).filter(function (r) { return /HUMAN (PRESCRIPTION|OTC) DRUG/.test(r.product_type || ''); });
+      var rx = rows.some(function (r) { return r.product_type === 'HUMAN PRESCRIPTION DRUG'; }), otc = rows.some(function (r) { return r.product_type === 'HUMAN OTC DRUG'; });
+      var ingr = {}; rows.forEach(function (r) { (r.active_ingredients || []).forEach(function (a) { if (a.name) ingr[a.name] = (ingr[a.name] || 0) + 1; }); });
+      var main = Object.keys(ingr).sort(function (a, b) { return ingr[b] - ingr[a]; })[0] || '';
+      return { type: rx && otc ? 'both' : rx ? 'rx' : otc ? 'otc' : '', ingredient: main, generic: (rows[0] && rows[0].generic_name) || '' };
+    }).catch(function () { return { type: '', ingredient: '', generic: '' }; });
+  }
+  function otcAlternatives(ingredient, exclude) {
+    if (!ingredient) return Promise.resolve([]);
+    return fda('/drug/ndc.json', { search: 'active_ingredients.name:' + fdaTerm(ingredient) + ' AND product_type:"HUMAN OTC DRUG"', count: 'brand_name.exact', limit: 40 }).then(function (d) {
+      var seen = {}, out = [];
+      (d.results || []).forEach(function (r) {
+        var t = titleCase(r.term), k = t.replace(/[^a-z]/gi, '').toLowerCase();
+        if (!k || seen[k] || (/child|infant|junior|kid/.test(k) && !exclude.some(function (x) { return /child|infant|junior|kid/.test(x); })) || exclude.some(function (x) { return x && k.indexOf(x) >= 0; })) return;
+        seen[k] = 1; out.push(t);
+      });
+      return out.slice(0, 8);
+    }).catch(function () { return []; });
+  }
+  function shortageLive(names) {
+    var q = '(' + names.map(function (n) { return 'generic_name:' + fdaTerm(n) + ' OR proprietary_name:' + fdaTerm(n); }).join(' OR ') + ') AND status:"Current"';
+    return fda('/drug/shortages.json', { search: q, limit: 100 }).then(function (d) { return d.results || []; });
+  }
+  function medCheck(v, out) {
+    if (!v) return;
+    var low = v.toLowerCase(), generic = BRANDS[low.replace(/[^a-z]/g, '')] || '', names = [v].concat(generic ? [generic] : []);
+    var have = state.meds.some(function (x) { return x.name.toLowerCase() === low; }), news = medNews({ name: v, generic: generic });
+    loadingNote(out, 'the FDA shortage list, recalls and drug directory');
+    var link = 'https://dps.fda.gov/drugshortages';
+    Promise.all([
+      ndcLookup(names),
+      shortageLive(names).catch(function () { return null; }),
+      enforcement('drug', [generic || v], 'product_description').catch(function () { return null; })
+    ]).then(function (res) {
+      var info = res[0], sh = res[1], recalls = res[2] || [];
+      if (sh === null) sh = [];  // fall back to the copy in news.json below
+      var cached = medShortage({ name: v, generic: generic });
+      var avail = sh.filter(function (r) { return r.availability === 'Available'; }), short = sh.filter(function (r) { return r.availability !== 'Available'; });
+      var inShortage = sh.length ? short.length > 0 || sh.length > 0 : cached.length > 0;
+      var unavailable = sh.some(function (r) { return r.availability === 'Unavailable'; }) || cached.some(function (d) { return d.avail === 'Unavailable'; });
+      var next = sh.map(function (r) { return r.related_info; }).filter(Boolean).filter(function (x, k, a) { return a.indexOf(x) === k; }).slice(0, 2);
+      var ongoing = recalls.filter(function (r) { return r.status !== 'Terminated'; });
+      var type = info.type, ingr = info.ingredient || (generic || v).toUpperCase();
+      var gname = generic || (info.generic && info.generic.toLowerCase() !== low ? info.generic : '');
+      var typeBadge = type === 'rx' ? '<span class="abadge">Prescription</span>' : type === 'otc' ? '<span class="abadge">Over the counter</span>' : type === 'both' ? '<span class="abadge">Prescription and over the counter</span>' : '';
+      var html = '<div class="medrow"><div class="medtop"><b>' + esc(cap1(v)) + '</b>' + (gname ? ' <span class="meta" style="margin:0">(' + esc(gname.toLowerCase()) + ')</span>' : '') + ' ' + typeBadge + '</div>';
+      // Shortage
+      if (inShortage) {
+        html += '<h3 class="subh">Shortage</h3><span class="abadge ' + (unavailable ? 'rk-High' : 'st-Planned') + '">' + (unavailable ? 'In shortage: some products unavailable' : 'In shortage: limited supply') + '</span>' +
+          (short.length ? '<p class="meta" style="margin:4px 0 0">Short: ' + short.slice(0, 4).map(function (r) { return esc(String(r.presentation || r.generic_name).replace(/\s*\(NDC[^)]*\)/, '')) + ' (' + esc(String(r.availability || '').toLowerCase()) + ')'; }).join('; ') + (short.length > 4 ? '; and ' + (short.length - 4) + ' more' : '') + '.</p>' : '') +
+          (next.length ? '<p class="meta" style="margin:4px 0 0"><b>Expected:</b> ' + next.map(esc).join(' ') + '</p>' : '') +
+          '<div class="nextbox alt"><h3>Alternatives and where to find them</h3>' +
+          (avail.length ? '<p style="margin:0 0 4px">FDA lists these versions as <b>available</b>:</p><ul>' + avail.slice(0, 6).map(function (r) { return '<li>' + esc(String(r.presentation || '').replace(/\s*\(NDC[^)]*\)/, '')) + ' <span class="meta" style="margin:0">' + esc(r.company_name || '') + (r.contact_info ? ', ' + esc(r.contact_info) : '') + '</span></li>'; }).join('') + '</ul>' : '') +
+          '<ul><li><b>Ask your pharmacist</b> to check other strengths, forms (tablet, liquid, extended release) and other makers. They can often switch these with a quick call to your doctor.</li>' +
+          '<li><b>Call other pharmacies.</b> Independent pharmacies, grocery and warehouse-store pharmacies and mail-order pharmacies often get different shipments. Your pharmacist can transfer the prescription.</li>' +
+          (type !== 'otc' ? '<li><b>Ask your doctor</b> about a different medicine that works the same way if none is in stock. Do not switch on your own.</li>' : '') +
+          '<li>Details and company phone numbers: <a href="' + link + '" target="_blank" rel="noopener">FDA drug shortages</a>.</li></ul></div>';
+      } else html += '<span class="abadge st-Resolved">No FDA shortage listed</span> ';
+      // Recalls
+      if (ongoing.length || news.length) {
+        html += '<h3 class="subh">Recalls and safety notices</h3>' + (ongoing.length ? '<ul class="medlist fdalist">' + ongoing.slice(0, 5).map(recallCard).join('') + '</ul>' : '') +
+          (news.length ? '<ul class="medlist">' + news.map(linkRow).join('') + '</ul>' : '') + (ongoing.length ? '<p class="meta">A recall covers specific lots, not every bottle of this medicine.</p>' : '');
+      } else html += '<span class="abadge st-Resolved">No open FDA recall in 2 years</span>';
+      html += '</div>';
+      if (ongoing.length) html += nextSteps(type === 'otc' ? 'otc' : 'rx');
+      // Prescription or over the counter guidance
+      var problem = inShortage || ongoing.length;
+      if (type === 'rx' || type === 'both' || type === '') {
+        html += '<div class="doctorbox"><b>' + (type === '' ? 'If this is a prescription medicine:' : type === 'both' ? 'If you take the prescription version:' : 'This is a prescription medicine.') + '</b> ' +
+          (problem ? 'Contact your doctor before you stop, switch or change the dose. Your doctor or pharmacist can find a substitute that is safe for you.' : 'If you have questions about it, contact your doctor or pharmacist. Do not stop taking it on your own.') + '</div>';
+      }
+      var done = function (alts) {
+        if (type === 'otc' || type === 'both') {
+          html += '<div class="nextbox otc"><h3>Over-the-counter options</h3>' + (problem
+            ? (alts.length ? '<p style="margin:0 0 4px">Other products with the same active ingredient (' + esc(titleCase(ingr)) + '), from the FDA drug directory:</p><ul class="chips2">' + alts.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul><p class="meta" style="margin:4px 0 0">Store brands with the same active ingredient and strength work the same way. Compare the Drug Facts label: same active ingredient, same amount.</p>' : '<p style="margin:0">Ask a pharmacist for a product with the same active ingredient (' + esc(titleCase(ingr)) + ') and strength. Store brands work the same way.</p>')
+            : '<p style="margin:0">No problems found. Always use it as the Drug Facts label says.</p>') +
+            '<p class="consult"><b>Always consult your doctor or pharmacist</b> before taking any medicine, including over the counter, especially for children, during pregnancy, or with other medicines or health conditions.</p></div>';
+        }
+        html += have ? '<p class="meta">Already on your medicines list.</p>' : '<p><button class="chip" data-addmed="' + esc(v) + '">+ Watch this medicine</button></p>';
+        if ($('tres') === out) out.innerHTML = html;
+      };
+      if ((type === 'otc' || type === 'both') && problem) otcAlternatives(ingr, [low.replace(/[^a-z]/g, '')].concat(ongoing.map(function (r) { return String(r.recalling_firm || '').split(/[\s,]/)[0].toLowerCase(); }))).then(done);
+      else done([]);
+    }).catch(function () { out.innerHTML = offlineNote2(link); });
+  }
   function quickBar() {
     return '<div class="qbar" role="group" aria-label="Quick checks"><span class="qlab">Quick checks</span>' +
-      '<button class="chip" data-detail="t:med">💊 My medicine</button><button class="chip" data-detail="t:product">🧴 A product</button>' +
+      '<button class="chip" data-detail="t:med">💊 My medicine</button><button class="chip" data-detail="t:device">🩺 Medical device</button><button class="chip" data-detail="t:product">🧴 A product</button>' +
       '<button class="chip" data-detail="t:car">🚗 My car</button><button class="chip" data-detail="t:er">🏥 Nearest ER</button></div>';
   }
 
