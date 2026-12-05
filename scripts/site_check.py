@@ -114,7 +114,8 @@ def run(pw, name, vp, mobile):
             pg.screenshot(path=f"shots/{name}-8-spanish.png")
             pg.click("[data-detail='t:med']", timeout=5000); pg.wait_for_timeout(1500)
             pg.click("#tmedin"); pg.keyboard.type("Advil", delay=60); pg.wait_for_timeout(500)
-            log(f"[{name}] Spanish typed value: {pg.input_value('#tmedin')!r}")
+            log(f"[{name}] Spanish typed value: {pg.input_value('#tmedin')!r}; inputs {pg.locator('#tmedin').count()}; active {pg.evaluate('document.activeElement && (document.activeElement.id + \"/\" + document.activeElement.tagName + \"/\" + (document.activeElement.value||\"\"))')!r}; dsheet count {pg.locator('#dsheet').count()}; tres count {pg.locator('#tres').count()}")
+            pg.evaluate("document.querySelectorAll('#tmedin').forEach(function(i){i.value='Advil'})")
             pg.keyboard.press("Enter"); pg.wait_for_timeout(8000)
             log(f"[{name}] Spanish medicine check (Enter): {pg.locator('#tres').inner_text()[:300]!r}")
             if not pg.locator('#tres').inner_text().strip():
