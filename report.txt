@@ -1,0 +1,82 @@
+LINK 200   249 KB 0.22s /
+LINK 200     7 KB 0.18s /about.html
+LINK 200    21 KB 0.25s /methodology.html
+LINK 200     5 KB 0.18s /privacy.html
+LINK 200  1265 KB 0.29s /news.json
+LINK 200     3 KB 0.12s /sitemap.xml
+LINK 200     0 KB 0.23s /manifest.webmanifest
+LINK 200     2 KB 0.19s /sw.js
+LINK 200   250 KB 0.25s /states/texas/
+LINK 200   250 KB 0.21s /states/new-york/
+LINK 200   115 KB 0.18s /local/TX.json
+LINK 200     9 KB 0.16s /icons/icon-192.png
+LINK 200    37 KB 0.15s /us-states.js
+LINK 200     0 KB 0.18s /robots.txt
+news.json: 2026-12-05T21:17:33.333166+00:00 items 811 health {'feeds': 170, 'failed': 0, 'seconds': 70}
+by kind: {'Natural hazard': 60, 'Social risk': 60, 'Major event': 60, 'Voices': 35, 'Public safety': 60, 'Early signal': 64, 'Scam and fraud': 19, 'Outbreak notice': 59, 'Hospitals': 29, 'Care access': 24, 'Insurance': 14, 'Provider safety': 150, 'Health Tech': 21, 'Drugs': 26, 'Policy': 15, 'Recall': 104, 'Drug and device safety': 11}
+[phone] loaded in 0.9s; updated line: 'Updated 9:17 PM'
+[phone] horizontal overflow: False
+[phone] selects: 3
+[phone] map layers: ['Threats', 'Changed this week', 'Wastewater', 'Flu ER', 'COVID ER', 'Care access', 'Weather and hazards', 'Community safety']; real map shapes: 52
+[phone] categories: ['Today', 'Alerts', 'News', 'My feed', 'Today', 'Alerts', 'News', 'My feed', 'All news ›']
+[phone] alert chips: ['Top alerts', 'Disease', 'Care access', 'Recalls and safety', 'Scams', 'Weather and hazards', 'Community safety', 'Care providers']
+[phone]   'Top alerts': 24 rows
+[phone]   'Disease': 24 rows; filters ['All', 'Outbreak notices', 'Early signals']
+[phone]   'Care access': 24 rows; filters ['All', 'Ongoing now', 'Drug shortages', 'Cyberattacks and outages', 'Diversions and closures', 'Strikes', 'Coverage changes']
+[phone]   'Recalls and safety': 24 rows; filters ['All', 'Cars', 'Electronics and batteries', "Children's products", 'Home and appliances', 'Outdoor and sports', 'Food', 'Drugs and devices', 'Other']
+[phone]   'Scams': 19 rows
+[phone]   'Weather and hazards': 24 rows; filters ['All', 'Confirmed', 'Possible', 'Unconfirmed', 'Personal posts']
+[phone]   'Community safety': 24 rows; filters ['All', 'Ongoing now', 'Shootings and security', 'Major events', 'Social and environmental']
+[phone]   'Care providers': 24 rows; filters ['All', 'Official actions', 'Allegations', 'Reported incidents']
+[phone] My area Houston: 1047 chars; sections: In Houston, County or city in Texas, Clear, Weather and hazard alerts, No active National Weather Service alerts., Today, Chance Showers And Thunderstorms · 81%, Sun, Showers And Thunderstorms · 89%, Mon, Mostly Sunny, Tue, Partly Sunny · 15%, Wed, Chance Rain Showers · 33%, Thu, Slight Chance Rain Showers · 18%, Fri, Sunny · 3%, National Weather Service forecast, °F. Hourly and details, Major eve
+[phone] bell panel items: 18
+[phone] quick check 'Ozempic': Ozempic | (semaglutide) | PRESCRIPTION | NO FDA SHORTAGE LISTED | Recalls and safety notices | Health regulator Cofepris warns of fake Ozempic and Saxenda circulating in Mexico Mexico News Daily, 1 d ago | After Ozempic pill relaunch, Novo snags FDA nod for higher dose in diabetes Fierce Pharma, 2 d ago | 8+ recalls of other products containing semaglutide (other makers, store brands or compounded versions) | This is a prescription medicine. If you have questions about it, contact your doctor or pharmacist. Do not stop taking it on your own. | + Watch this medicine
+[phone] quick check 'Advil': Advil | (ibuprofen) | OVER THE COUNTER | NO FDA SHORTAGE LISTED | Recalls and safety notices | CLASS II Jan 21, 2026 · GOLD STAR DISTRIBUTION INC | Advil a) Ibuprofen, Dispenser Pack, 2 tablet packets in box containing 50 individual packets, UPC: 305730154895; b) PM, Ibuprofen, Dispenser Pack, 2 Caplet packets in box containing 50 packets, UPC: 305730164559 | Why: CGMP Deviations: Insanitary conditions including rodent exposure/activity in their distribution center. | Lot numbers | Golden State Medical Supply, Inc. Issues a Voluntary Nationwide Recall of Ibuprofen 800mg Tablets. Due to Potenti
+[phone] quick check 'amoxicillin': Amoxicillin | (amoxicillin and clavulanate potassium) | PRESCRIPTION | NO FDA SHORTAGE LISTED | Recalls and safety notices | CLASS II Nov 12, 2025 · Teva Pharmaceuticals USA, Inc | Amoxicillin and Clavulanate Potassium for Oral Suspension USP, 200 mg/28.5 mg per 5mL, 100 mL (when reconstituted), Rx only, manufactured in Canada by: Teva Canada Limited, Toronto, Canada M1B 2K9; Manufactured For: Teva | Why: Subpotent drug; Clavulanate Potassium component | Lot numbers | A recall covers specific lots, not every bottle of this medicine. | What to do next | Do not stop taking it on your own. Stoppi
+[phone] quick check 'insulin pump': Insulin pump | 8+ FDA RECALLS IN 2 YEARS, 1 MOST SERIOUS (CLASS I) | CLASS II Nov 18, 2026 · Tandem Diabetes Care, Inc. | Tandem Mobi Insulin Pump with Interoperable Technology (with Android Tandem Mobi Mobile app) Model/Catalog Number: 1015472 | Why: A software defect in the Tandem Mobi mobile application for Android (versions 3.5.4, 3.5.2.2, and 3.5.2.1) in which the immediate ( Now ) portion of an Extended Bolus is incorrectly reduced to 0 units when the entered glucose value equals the user s active tar | Models, lots or serial numbers | CLASS I Nov 11, 2026 · Tandem Diabetes Care, Inc. | 
+[phone] quick check 'CPAP': CPAP | 3 FDA RECALLS IN 2 YEARS, 3 MOST SERIOUS (CLASS I) | CLASS I Sep 30, 2026 · CooperSurgical, Inc. | INCA (Infant Nasal Cannulae Assy) Neonatal Nasal CPAP, Replacement Set. Stay-Flex tubing component. 5 units per box. Model Numbers: 44-0712, 44-0707, 44-0709, 44-0715. | Why: Potential to exhibit a loose connection between the flexible tubing and the nasal cannula, during assembly or while in use, which may result in loss of CPAP pressure, possibly reducing the effectiveness of treatment and lead to decreased oxygenation until conn | Models, lots or serial numbers | CLASS I Sep 30, 2026 · 
+[phone] Spanish t+3s: tabs 'Hoy/Alertas/Noticias/Mi feed'
+[phone] Spanish: summary '1 amenaza activa en Texas · Aumento de las visitas a urgencias: COVID-19, gripe A, VRS'; cards 6
+[phone] Spanish focus #q: value 'pump'; active 'q/INPUT'
+[phone] Spanish focus #tprodin: value 'pump'; active 'tprodin/INPUT'
+[phone] Spanish focus #tdevin: value 'pump'; active 'tdevin/INPUT'
+[phone] Spanish focus #area-in failed: Page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator("#area-in")
+    - locator res
+[phone] Spanish focus #wi failed: Page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator("#wi")
+    - locator resolved
+[phone] Spanish focus #al-email: value 'pump'; active 'al-email/INPUT'
+[phone] Spanish select state: 'Ohio'; active 'MD-TEXT-BUTTON'
+[phone] Spanish failed: Page.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator("[data-detail='t:med']")
+    - locator resolved to <button class="chip" type="b
+[phone] Spanish console: []
+[phone] errors: none
+[phone] failed requests: none
+[desktop] loaded in 0.7s; updated line: 'Updated 9:17 PM'
+[desktop] horizontal overflow: False
+[desktop] selects: 3
+[desktop] map layers: ['Threats', 'Changed this week', 'Wastewater', 'Flu ER', 'COVID ER', 'Care access', 'Weather and hazards', 'Community safety']; real map shapes: 52
+[desktop] categories: ['Today', 'Alerts', 'News', 'My feed', 'Today', 'Alerts', 'News', 'My feed', 'All news ›']
+[desktop] alert chips: ['Top alerts', 'Disease', 'Care access', 'Recalls and safety', 'Scams', 'Weather and hazards', 'Community safety', 'Care providers']
+[desktop]   'Top alerts': 24 rows
+[desktop]   'Disease': 24 rows; filters ['All', 'Outbreak notices', 'Early signals']
+[desktop]   'Care access': 24 rows; filters ['All', 'Ongoing now', 'Drug shortages', 'Cyberattacks and outages', 'Diversions and closures', 'Strikes', 'Coverage changes']
+[desktop]   'Recalls and safety': 24 rows; filters ['All', 'Cars', 'Electronics and batteries', "Children's products", 'Home and appliances', 'Outdoor and sports', 'Food', 'Drugs and devices', 'Other']
+[desktop]   'Scams': 19 rows
+[desktop]   'Weather and hazards': 24 rows; filters ['All', 'Confirmed', 'Possible', 'Unconfirmed', 'Personal posts']
+[desktop]   'Community safety': 24 rows; filters ['All', 'Ongoing now', 'Shootings and security', 'Major events', 'Social and environmental']
+[desktop]   'Care providers': 24 rows; filters ['All', 'Official actions', 'Allegations', 'Reported incidents']
+[desktop] My area Houston: 1047 chars; sections: In Houston, County or city in Texas, Clear, Weather and hazard alerts, No active National Weather Service alerts., Today, Chance Showers And Thunderstorms · 81%, Sun, Showers And Thunderstorms · 89%, Mon, Mostly Sunny, Tue, Partly Sunny · 15%, Wed, Chance Rain Showers · 33%, Thu, Slight Chance Rain Showers · 18%, Fri, Sunny · 3%, National Weather Service forecast, °F. Hourly and details, Major eve
+[desktop] bell panel items: 18
+[desktop] quick check 'Ozempic': Ozempic | (semaglutide) | PRESCRIPTION | NO FDA SHORTAGE LISTED | Recalls and safety notices | Health regulator Cofepris warns of fake Ozempic and Saxenda circulating in Mexico Mexico News Daily, 1 d ago | After Ozempic pill relaunch, Novo snags FDA nod for higher dose in diabetes Fierce Pharma, 2 d ago | 8+ recalls of other products containing semaglutide (other makers, store brands or compounded versions) | This is a prescription medicine. If you have questions about it, contact your doctor or pharmacist. Do not stop taking it on your own. | + Watch this medicine
+[desktop] quick check 'Advil': Advil | (ibuprofen) | OVER THE COUNTER | NO FDA SHORTAGE LISTED | Recalls and safety notices | CLASS II Jan 21, 2026 · GOLD STAR DISTRIBUTION INC | Advil a) Ibuprofen, Dispenser Pack, 2 tablet packets in box containing 50 individual packets, UPC: 305730154895; b) PM, Ibuprofen, Dispenser Pack, 2 Caplet packets in box containing 50 packets, UPC: 305730164559 | Why: CGMP Deviations: Insanitary conditions including rodent exposure/activity in their distribution center. | Lot numbers | Golden State Medical Supply, Inc. Issues a Voluntary Nationwide Recall of Ibuprofen 800mg Tablets. Due to Potenti
+[desktop] quick check 'amoxicillin': Amoxicillin | (amoxicillin and clavulanate potassium) | PRESCRIPTION | NO FDA SHORTAGE LISTED | Recalls and safety notices | CLASS II Nov 12, 2025 · Teva Pharmaceuticals USA, Inc | Amoxicillin and Clavulanate Potassium for Oral Suspension USP, 200 mg/28.5 mg per 5mL, 100 mL (when reconstituted), Rx only, manufactured in Canada by: Teva Canada Limited, Toronto, Canada M1B 2K9; Manufactured For: Teva | Why: Subpotent drug; Clavulanate Potassium component | Lot numbers | A recall covers specific lots, not every bottle of this medicine. | What to do next | Do not stop taking it on your own. Stoppi
+[desktop] quick check 'insulin pump': Insulin pump | 8+ FDA RECALLS IN 2 YEARS, 1 MOST SERIOUS (CLASS I) | CLASS II Nov 18, 2026 · Tandem Diabetes Care, Inc. | Tandem Mobi Insulin Pump with Interoperable Technology (with Android Tandem Mobi Mobile app) Model/Catalog Number: 1015472 | Why: A software defect in the Tandem Mobi mobile application for Android (versions 3.5.4, 3.5.2.2, and 3.5.2.1) in which the immediate ( Now ) portion of an Extended Bolus is incorrectly reduced to 0 units when the entered glucose value equals the user s active tar | Models, lots or serial numbers | CLASS I Nov 11, 2026 · Tandem Diabetes Care, Inc. | 
+[desktop] quick check 'CPAP': CPAP | 3 FDA RECALLS IN 2 YEARS, 3 MOST SERIOUS (CLASS I) | CLASS I Sep 30, 2026 · CooperSurgical, Inc. | INCA (Infant Nasal Cannulae Assy) Neonatal Nasal CPAP, Replacement Set. Stay-Flex tubing component. 5 units per box. Model Numbers: 44-0712, 44-0707, 44-0709, 44-0715. | Why: Potential to exhibit a loose connection between the flexible tubing and the nasal cannula, during assembly or while in use, which may result in loss of CPAP pressure, possibly reducing the effectiveness of treatment and lead to decreased oxygenation until conn | Models, lots or serial numbers | CLASS I Sep 30, 2026 · 
+[desktop] errors: none
+[desktop] failed requests: none
