@@ -101,22 +101,31 @@ def run(pw, name, vp, mobile):
             log(f"[{name}] quick check {value!r} failed: {str(e)[:120]}")
     # translated site through Google's translation proxy
     if name == "phone":
+        cons = []
+        pg.on("console", lambda m: cons.append(m.type + ": " + m.text[:160]))
         try:
             pg.goto("https://sanivius-com.translate.goog/?_x_tr_sl=en&_x_tr_tl=es&_x_tr_hl=es&_x_tr_pto=wapp#sv=%7B%22sanivius.state%22%3A%22Texas%22%7D", wait_until="networkidle", timeout=60000)
-            pg.wait_for_timeout(6000)
-            log(f"[{name}] Spanish: tabs {pg.locator('#mnav').inner_text()[:80]!r}; summary {(pg.locator('.tsum').first.inner_text() if pg.locator('.tsum').count() else '')[:120]!r}; cards {pg.locator('.tnrow,.card,.evmini').count()}")
+            for k in range(6):
+                pg.wait_for_timeout(3000)
+                tabs = pg.locator('#mnav').inner_text()[:40].replace("\n", "/")
+                log(f"[{name}] Spanish t+{3*(k+1)}s: tabs {tabs!r}")
+                if "Hoy" in tabs: break
+            log(f"[{name}] Spanish: summary {(pg.locator('.tsum').first.inner_text() if pg.locator('.tsum').count() else '')[:120]!r}; cards {pg.locator('.tnrow,.card,.evmini').count()}")
             pg.screenshot(path=f"shots/{name}-8-spanish.png")
             pg.click("[data-detail='t:med']", timeout=5000); pg.wait_for_timeout(1500)
-            pg.fill("#tmedin", "Advil"); pg.keyboard.press("Enter"); pg.wait_for_timeout(6000)
-            log(f"[{name}] Spanish medicine check: {pg.locator('#tres').inner_text()[:300]!r}")
+            pg.click("#tmedin"); pg.keyboard.type("Advil", delay=60); pg.wait_for_timeout(500)
+            log(f"[{name}] Spanish typed value: {pg.input_value('#tmedin')!r}")
+            pg.keyboard.press("Enter"); pg.wait_for_timeout(8000)
+            log(f"[{name}] Spanish medicine check (Enter): {pg.locator('#tres').inner_text()[:300]!r}")
+            if not pg.locator('#tres').inner_text().strip():
+                pg.click("#dsheet [data-submit]"); pg.wait_for_timeout(8000)
+                log(f"[{name}] Spanish medicine check (button): {pg.locator('#tres').inner_text()[:300]!r}")
             pg.screenshot(path=f"shots/{name}-8-spanish-med.png")
         except Exception as e:
             log(f"[{name}] Spanish failed: {str(e)[:150]}")
-            try:
-                pg.screenshot(path=f"shots/{name}-8-spanish-fail.png")
-                log(f"[{name}] Spanish debug: proxy code {'data-form' in pg.content()} / forms {pg.locator('form').count()} / dsheet {pg.locator('#dsheet').count()} / tmedin {pg.locator('#tmedin').count()} / script has shim {pg.evaluate('document.documentElement.outerHTML.indexOf(\"translation proxy\") >= 0')}")
-            except Exception as e2:
-                log(f"[{name}] Spanish debug failed: {str(e2)[:100]}")
+            try: pg.screenshot(path=f"shots/{name}-8-spanish-fail.png")
+            except Exception: pass
+        log(f"[{name}] Spanish console: {[c for c in cons if not c.startswith('log')][:12]}")
     for p in ["states/texas/", "about.html", "methodology.html"]:
         pg.goto(BASE + p, wait_until="networkidle"); pg.wait_for_timeout(600)
         pg.screenshot(path=f"shots/{name}-6-{p.strip('/').split('/')[-1].split('.')[0]}.png")
