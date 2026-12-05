@@ -1975,7 +1975,9 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     var q = names.map(function (n) { return 'brand_name:' + fdaTerm(n) + ' OR generic_name:' + fdaTerm(n); }).join(' OR ');
     return fda('/drug/ndc.json', { search: q, limit: 40 }).then(function (d) {
       var rows = (d.results || []).filter(function (r) { return /HUMAN (PRESCRIPTION|OTC) DRUG/.test(r.product_type || ''); });
-      var rx = rows.some(function (r) { return r.product_type === 'HUMAN PRESCRIPTION DRUG'; }), otc = rows.some(function (r) { return r.product_type === 'HUMAN OTC DRUG'; });
+      var q0 = names[0].toLowerCase(), own = rows.filter(function (r) { return String(r.brand_name || '').toLowerCase().indexOf(q0) === 0; });
+      var typed = own.length ? own : rows;  // a brand name decides by its own products (Advil is OTC even though ibuprofen 800 mg is Rx)
+      var rx = typed.some(function (r) { return r.product_type === 'HUMAN PRESCRIPTION DRUG'; }), otc = typed.some(function (r) { return r.product_type === 'HUMAN OTC DRUG'; });
       var ingr = {}; rows.forEach(function (r) { (r.active_ingredients || []).forEach(function (a) { if (a.name) ingr[a.name] = (ingr[a.name] || 0) + 1; }); });
       var main = Object.keys(ingr).sort(function (a, b) { return ingr[b] - ingr[a]; })[0] || '';
       return { type: rx && otc ? 'both' : rx ? 'rx' : otc ? 'otc' : '', ingredient: main, generic: (rows[0] && rows[0].generic_name) || '' };
@@ -2006,9 +2008,12 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     Promise.all([
       ndcLookup(names),
       shortageLive(names).catch(function () { return null; }),
-      enforcement('drug', [generic || v], 'product_description').catch(function () { return null; })
+      enforcement('drug', [v], 'product_description').catch(function () { return null; }),
+      generic ? enforcement('drug', [generic], 'product_description').catch(function () { return []; }) : Promise.resolve([])
     ]).then(function (res) {
       var info = res[0], sh = res[1], recalls = res[2] || [];
+      var seenR = {}; recalls.forEach(function (r) { seenR[r.recall_number] = 1; });
+      var others = (res[3] || []).filter(function (r) { return !seenR[r.recall_number] && r.status !== 'Terminated'; });
       if (sh === null) sh = [];  // fall back to the copy in news.json below
       var cached = medShortage({ name: v, generic: generic });
       var avail = sh.filter(function (r) { return r.availability === 'Available'; }), short = sh.filter(function (r) { return r.availability !== 'Available'; });
@@ -2036,7 +2041,8 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       if (ongoing.length || news.length) {
         html += '<h3 class="subh">Recalls and safety notices</h3>' + (ongoing.length ? '<ul class="medlist fdalist">' + ongoing.slice(0, 5).map(recallCard).join('') + '</ul>' : '') +
           (news.length ? '<ul class="medlist">' + news.map(linkRow).join('') + '</ul>' : '') + (ongoing.length ? '<p class="meta">A recall covers specific lots, not every bottle of this medicine.</p>' : '');
-      } else html += '<span class="abadge st-Resolved">No open FDA recall in 2 years</span>';
+      } else html += '<span class="abadge st-Resolved">No open FDA recall for ' + esc(cap1(v)) + ' in 2 years</span>';
+      if (others.length) html += '<details class="fold"><summary>' + others.length + (others.length === 8 ? '+' : '') + ' recall' + (others.length === 1 ? '' : 's') + ' of other products containing ' + esc(generic) + ' (other makers, store brands or compounded versions)</summary><ul class="medlist fdalist">' + others.slice(0, 6).map(recallCard).join('') + '</ul><p class="meta">These are not ' + esc(cap1(v)) + ', but check the label if your product is a generic or store brand.</p></details>';
       html += '</div>';
       if (ongoing.length) html += nextSteps(type === 'otc' ? 'otc' : 'rx');
       // Prescription or over the counter guidance
