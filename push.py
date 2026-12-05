@@ -90,7 +90,7 @@ def filters(n):
 def send(app_id, key, n):
     body = {"app_id": app_id, "target_channel": "push", "headings": {"en": n["title"]}, "contents": {"en": n["body"]},
             "web_url": n["url"], "chrome_web_icon": SITE + "icons/icon-192.png", "web_push_topic": n["key"][:60],
-            "ttl": 6 * 3600, "idempotency_key": __import__("uuid").uuid5(__import__("uuid").NAMESPACE_URL, n["key"]).hex}
+            "ttl": 6 * 3600, "idempotency_key": str(__import__("uuid").uuid5(__import__("uuid").NAMESPACE_URL, n["key"]))}
     f = filters(n)
     if f is None:
         body["included_segments"] = ["Total Subscriptions"]
