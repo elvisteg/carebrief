@@ -41,22 +41,21 @@ jobs:
         continue-on-error: true
         env:
           A1: ${{ vars.ONESIGNAL_APP_ID }}
-          A2: ${{ secrets.ONESIGNAL_APP_ID }}
           A3: ${{ vars.ONE_SIGNAL_APP_ID }}
-          A4: ${{ secrets.ONE_SIGNAL_APP_ID }}
-          K1: ${{ secrets.ONESIGNAL_API_KEY }}
-          K2: ${{ secrets.ONESIGNAL_REST_API_KEY }}
-          K4: ${{ secrets.ONE_SIGNAL_API_KEY }}
-          K5: ${{ secrets.ONESIGNAL_KEY }}
+          S1: ${{ secrets.ONESIGNAL_API_KEY }}
+          S2: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          S3: ${{ secrets.ONE_SIGNAL_API_KEY }}
+          S4: ${{ secrets.ONESIGNAL_KEY }}
+          S5: ${{ secrets.ONESIGNAL_APP_ID }}
         run: |
-          for n in A1 A2 A3 A4 K1 K2 K4 K5; do v="${!n}"; [ -n "$v" ] && echo "found $n (${#v} characters)"; done
-          export ONESIGNAL_APP_ID="$(echo "${A1:-${A2:-${A3:-$A4}}}" | tr -d '[:space:]')"
-          export ONESIGNAL_API_KEY="$(echo "${K1:-${K2:-${K4:-$K5}}}" | tr -d '[:space:]')"
-          if [ -n "$ONESIGNAL_APP_ID" ]; then
-            grep -rl "pushAppId: ''" site | xargs -r sed -i "s/pushAppId: ''/pushAppId: '$ONESIGNAL_APP_ID'/"
-            echo "pages: notifications switched on"
-          fi
-          python push.py
+          # Only a public App ID (a 36-character UUID from a repository VARIABLE) ever goes into the pages.
+          uuid='^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+          APP=""; for v in "$A1" "$A3"; do v="$(echo "$v" | tr -d '[:space:]')"; [[ "$v" =~ $uuid ]] && APP="$v" && break; done
+          # The REST key comes only from secrets, and is never written anywhere.
+          KEY=""; for v in "$S1" "$S2" "$S3" "$S4" "$S5"; do v="$(echo "$v" | tr -d '[:space:]')"; [[ ${#v} -gt 40 ]] && KEY="$v" && break; done
+          echo "app id: $([ -n "$APP" ] && echo found || echo missing) | key: $([ -n "$KEY" ] && echo found || echo missing)"
+          if [ -n "$APP" ]; then grep -rl "pushAppId: ''" site | xargs -r sed -i "s/pushAppId: ''/pushAppId: '$APP'/"; fi
+          ONESIGNAL_APP_ID="$APP" ONESIGNAL_API_KEY="$KEY" python push.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
