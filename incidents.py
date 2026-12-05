@@ -27,6 +27,7 @@ NOT_INCIDENT_RE = re.compile(r"\b(sentenc\w+|pleads?|pleaded|convicted|acquitted
                              r"basketball|nba|wnba|ncaa|3-point|three-point|hockey|soccer|golf|shot (?:clock|put|glass)|flu shots?|vaccine shots?|"
                              r"booster shots?|lockdown (?:defense|defence|corner|drills?)|drill|exercise|study|research|report finds|statistics|"
                              r"bill|legislation|lawmakers|policy|ban on|gun laws?|hearing|lawsuit|sues|settlement|fundrais\w*|vigil|"
+                             r"justices?|judges?|negligence|claims|appeals? court|supreme court|ruling|rules|liab\w+|damages|"
                              r"plot|co-conspirator|commentary|on this day|foil\w*|thwart\w*|denies|dismiss\w*|resume\w*|bond|accused|wwii|world war|campaign|"
                              r"commemorat\w*|bystander|shooting threat|threat at|raid of|course|training|classes?|seminar|workshop|hosting|hosts|"
                              r"preparedness|strategies|teach\w*|self-defen[cs]e|chatbot|claude|chatgpt|"
