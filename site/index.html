@@ -408,13 +408,22 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
 .chips2{list-style:none;padding:0!important;display:flex;flex-wrap:wrap;gap:6px}.chips2 li{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;margin:0!important}
 .fdalist{list-style:none;padding-left:0}.fdarow{border-top:1px solid var(--line);padding:8px 0}.fdaprod{font-size:14px;margin:4px 0 0;font-weight:500}.codes summary{font-size:13px}
 .medrow .subh{margin:12px 0 4px}
+
+.micbtn{flex:0 0 auto}.micbtn.on{background:var(--accent)!important;color:#fff;animation:micp 1.2s infinite}
+@keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(180,66,26,.5)}50%{box-shadow:0 0 0 8px rgba(180,66,26,0)}}
+.nomic .micbtn,.notts .listenbtn{display:none!important}
+.mine-add .micbtn{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card)}
+.listenbtn{white-space:nowrap}.dbar .listenbtn{margin-left:auto;margin-right:6px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;padding:0 12px;height:36px;cursor:pointer}
+.listenbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tsumrow{display:flex;align-items:flex-start;gap:10px}.tsumtxt{flex:1;min-width:0}.tsumrow .listenbtn{flex:0 0 auto;margin-top:2px}
+@media (prefers-reduced-motion:reduce){.micbtn.on{animation:none}}
 </style>
 </head>
 <body>
 <a class="skip" href="#lead">Skip to stories</a>
 <header><div class="wrap top">
   <div class="brandcol"><a class="logo" href="./"><i></i><span id="site-name">Sanivius</span></a></div>
-  <div id="sbar" class="sbar"><label for="q" style="position:absolute;left:-9999px">Search headlines</label><input id="q" class="search" type="search" enterkeyhint="search" placeholder="Search threats, alerts and news"><button id="sclose" class="tool" type="button" aria-label="Close search" title="Close search">✕</button></div>
+  <div id="sbar" class="sbar"><label for="q" style="position:absolute;left:-9999px">Search headlines</label><input id="q" class="search" type="search" enterkeyhint="search" placeholder="Search threats, alerts and news"><button class="tool micbtn" type="button" data-mic="q" aria-label="Search by voice" title="Search by voice"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="sclose" class="tool" type="button" aria-label="Close search" title="Close search">✕</button></div>
   <div class="hbtns"><div class="updated"><i></i><span id="updated">Loading…</span><span class="tools"><button id="theme" class="tool" type="button" aria-label="Switch to dark mode" title="Light or dark"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="tsize" class="tool" type="button" aria-label="Change text size" title="Text size">Aa</button></span></div><button id="sbtn" class="tool" type="button" aria-label="Search" aria-expanded="false" aria-controls="sbar" title="Search"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button id="bell" class="tool" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="npanel" aria-label="Notifications" title="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 15v1.5h15V15L18 12.5V9a6 6 0 0 0-6-6zM10 18.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="nbadge" id="nbadge" hidden></span></button></div>
 </div></header>
 <div id="npanel" class="npanel" role="dialog" aria-labelledby="ntitle" hidden></div>
@@ -691,14 +700,14 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     if (!cur) { if (sh) sh.remove(); document.body.style.overflow = ''; return; }
     if (!sh) {
       sh = document.createElement('div'); sh.id = 'dsheet'; sh.className = 'dsheet';
-      sh.innerHTML = '<div class="dpanel" role="dialog" aria-modal="true" aria-label="Details"><div class="dbar"><button data-dback="1" aria-label="Back">←</button><span class="dcrumb"></span><button data-dclose="1" aria-label="Close">✕</button></div><div class="dbody"></div></div>';
+      sh.innerHTML = '<div class="dpanel" role="dialog" aria-modal="true" aria-label="Details"><div class="dbar"><button data-dback="1" aria-label="Back">←</button><span class="dcrumb"></span><button class="listenbtn" data-listen="detail" aria-label="Read this aloud">🔊 Listen</button><button data-dclose="1" aria-label="Close">✕</button></div><div class="dbody"></div></div>';
       document.body.appendChild(sh); document.body.style.overflow = 'hidden';
       sh.addEventListener('click', function (ev) { if (ev.target === sh) closeDetail(); });
     }
     sh.querySelector('[data-dback]').style.visibility = dstack.length > 1 ? 'visible' : 'hidden';
     var prev = dstack[dstack.length - 2], pt = prev ? (prev.type === 't' ? 'Quick checks' : prev.type === 'i' ? (findItem(prev.id) || {}).title : (function (e) { return e ? e.disease + ' in ' + evPlace(e) : ''; })(findEvent(prev.id))) : '';
     sh.querySelector('.dcrumb').textContent = prev ? 'Back to: ' + (pt || 'previous') : '';
-    sh.querySelector('.dbody').innerHTML = detailHtml(cur);
+    stopSpeak(); sh.querySelector('.dbody').innerHTML = detailHtml(cur);
     sh.querySelector('.dpanel').scrollTop = 0;
     sh.querySelector('[data-dclose]').focus({ preventScroll: true });
   }
@@ -725,7 +734,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     if (nxt) openDetail(nxt.ref);
     else toast('Nothing more to show right now.');
   }
-  function closeDetail() { var n = dstack.length; dstack = []; showDetail(); try { if (n && history.state && history.state.detail) history.go(-n); } catch (x) {} }
+  function closeDetail() { stopSpeak(); var n = dstack.length; dstack = []; showDetail(); try { if (n && history.state && history.state.detail) history.go(-n); } catch (x) {} }
   function backDetail() { try { if (history.state && history.state.detail) { history.back(); return; } } catch (x) {} dstack.pop(); showDetail(); }
   window.addEventListener('popstate', function () { if (dstack.length) { dstack.pop(); showDetail(); } });
   document.addEventListener('click', function (ev) {
@@ -1728,7 +1737,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     el.innerHTML = '<div class="ohead"><h2 style="margin:0;font:600 22px Newsreader,Georgia,serif">' + (state.usState ? esc(state.usState) + ' threat watch' : 'US threat watch') + '</h2>' +
       (mine.length ? '<button class="chip" data-us="1">See all ' + mine.length + (mine.length === 1 ? ' event' : ' events') + '</button>' : '') + '</div>' +
       '<div class="picker"><label for="us-state">' + (state.usState ? 'Your state' : 'Choose your state for local threats, weather and alerts') + '</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' + quickBar() +
-      (state.usState ? stateSummary(mine) : threatSummary(us)) + areaBox() +
+      '<div class="tsumrow"><div class="tsumtxt">' + (state.usState ? stateSummary(mine) : threatSummary(us)) + '</div><button class="chip listenbtn" data-listen="brief" aria-label="Read the threat summary aloud">🔊 Listen</button></div>' + areaBox() +
       '<p class="meta strip-intro" style="margin:0 0 10px">Outbreaks and safety signals reported in the United States, from agencies, news and blogs, grouped by event. Labels show how well supported a report is, not how risky it is for you. <a href="methodology.html">How we label threats</a>' +
       (newCount ? ' <b>' + newCount + (newCount === 1 ? ' event' : ' events') + ' updated since your last visit.</b>' : '') + '</p>' +
       (order.length ? '<div class="stripgrid">' + order.slice(0, 3).map(function (e) {
@@ -1834,19 +1843,19 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is my medicine in shortage or recalled?</h2>' +
         '<form id="tmed" class="mine-add"><label class="sr" for="tmedin">Medicine</label><input id="tmedin" class="nl-input" list="medopts2" autocomplete="off" placeholder="Brand or generic name, e.g. Ozempic"><datalist id="medopts2">' +
         Object.keys(BRANDS).map(cap1).concat(COMMON_MEDS).concat(((state.shortages || {}).drugs || []).map(function (d) { return d.name; })).filter(function (x, k, a) { return a.indexOf(x) === k; }).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') +
-        '</datalist><button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
+        '</datalist>' + micBtn('tmedin') + '<button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
         '<p class="meta">Checked live against the FDA drug shortage list, FDA recalls from the last two years and the FDA drug directory. General information, not medical advice.</p>';
     },
     device: function () {
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is a medical device recalled?</h2>' +
         '<form id="tdev" class="mine-add"><label class="sr" for="tdevin">Device, model or maker</label><input id="tdevin" class="nl-input" list="devopts" autocomplete="off" placeholder="e.g. insulin pump, CPAP, glucose monitor, Philips"><datalist id="devopts">' +
         ['Insulin pump', 'CPAP', 'Glucose monitor', 'Pacemaker', 'Defibrillator', 'Infusion pump', 'Ventilator', 'Nebulizer', 'Blood pressure monitor', 'Hearing aid', 'Contact lens', 'Catheter', 'Breast pump', 'Wheelchair', 'Thermometer', 'Pulse oximeter', 'Hip implant', 'Knee implant', 'Test strips', 'Syringe'].map(function (x) { return '<option value="' + x + '">'; }).join('') +
-        '</datalist><button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
+        '</datalist>' + micBtn('tdevin') + '<button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
         '<p class="meta">Checked live against FDA medical device recalls from the last two years. For phones, chargers, batteries and other electronics, use <button class="linkbtn" data-detail="t:product">Other products</button>.</p>';
     },
     product: function () {
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Other products: is it recalled?</h2>' +
-        '<form id="tprod" class="mine-add"><label class="sr" for="tprodin">Product or brand</label><input id="tprodin" class="nl-input" autocomplete="off" placeholder="Electronics, toy, food, appliance or brand, e.g. power bank"><button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
+        '<form id="tprod" class="mine-add"><label class="sr" for="tprodin">Product or brand</label><input id="tprodin" class="nl-input" autocomplete="off" placeholder="Electronics, toy, food, appliance or brand, e.g. power bank">' + micBtn('tprodin') + '<button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
         '<p class="meta">Searches recent FDA, USDA, CDC and CPSC recalls on Sanivius. Older recalls: <a href="https://www.cpsc.gov/Recalls" target="_blank" rel="noopener">CPSC</a> (products), <a href="https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts" target="_blank" rel="noopener">FDA</a> (food, drugs), <a href="https://www.fsis.usda.gov/recalls" target="_blank" rel="noopener">USDA</a> (meat, poultry, eggs).</p>';
     },
     car: function () {
@@ -2065,6 +2074,91 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       else done([]);
     }).catch(function () { out.innerHTML = offlineNote2(link); });
   }
+
+  // ---------- Voice: speak instead of typing, and listen instead of reading ----------
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var TTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  if (!SR) document.documentElement.classList.add('nomic');
+  if (!TTS) document.documentElement.classList.add('notts');
+  function micBtn(id) { return '<button class="tool micbtn" type="button" data-mic="' + id + '" aria-label="Speak instead of typing" title="Speak instead of typing"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'; }
+  var rec = null;
+  function listenFor(id, btn) {
+    if (!SR) return;
+    if (rec) { try { rec.abort(); } catch (x) {} rec = null; document.querySelectorAll('.micbtn.on').forEach(function (b) { b.classList.remove('on'); }); return; }
+    var input = $(id); if (!input) return;
+    stopSpeak();
+    rec = new SR(); rec.lang = navigator.language || 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1;
+    var finalText = '';
+    btn.classList.add('on'); btn.setAttribute('aria-label', 'Listening. Tap to stop'); toast('Listening… say what you are looking for');
+    rec.onresult = function (e) {
+      var t = ''; for (var k = 0; k < e.results.length; k++) { t += e.results[k][0].transcript; if (e.results[k].isFinal) finalText = t; }
+      input.value = t.replace(/[.?!]$/, '');
+    };
+    rec.onerror = function (e) {
+      toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Microphone access is blocked. Allow it in your browser settings.' : e.error === 'no-speech' ? 'Did not hear anything. Tap the microphone and try again.' : 'Voice input is not available right now.');
+    };
+    rec.onend = function () {
+      rec = null; btn.classList.remove('on'); btn.setAttribute('aria-label', 'Speak instead of typing');
+      var v = input.value.trim(); if (!v || !finalText) return;
+      if (id === 'q') { input.dispatchEvent(new Event('input', { bubbles: true })); speak('Showing results for ' + v); }
+      else if (input.form) { if (input.form.requestSubmit) input.form.requestSubmit(); else input.form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
+    };
+    try { rec.start(); } catch (x) { rec = null; btn.classList.remove('on'); }
+  }
+  var speaking = null;
+  function stopSpeak() {
+    if (TTS && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+    if (speaking) { speaking.classList.remove('on'); speaking.innerHTML = '🔊 Listen'; speaking = null; }
+  }
+  function speak(text, btn) {
+    if (!TTS || !text) return;
+    stopSpeak();
+    var parts = text.replace(/\s+/g, ' ').replace(/([.!?])\s+/g, '$1\u0001').split('\u0001').filter(function (x) { return x.trim(); });  // short chunks: long utterances stop early on some phones
+    var lang = navigator.language || 'en-US', voices = speechSynthesis.getVoices();
+    var voice = voices.filter(function (v) { return v.lang === lang && v.localService; })[0] || voices.filter(function (v) { return v.lang && v.lang.slice(0, 2) === lang.slice(0, 2); })[0];
+    if (btn) { speaking = btn; btn.classList.add('on'); btn.innerHTML = '■ Stop'; }
+    parts.forEach(function (p, k) {
+      var u = new SpeechSynthesisUtterance(p.trim()); u.lang = lang; if (voice) u.voice = voice; u.rate = 0.95;
+      if (k === parts.length - 1) u.onend = function () { if (speaking === btn) stopSpeak(); };
+      speechSynthesis.speak(u);
+    });
+  }
+  function readable(root) {
+    var out = [];
+    root.querySelectorAll('h2,h3,p,li,.medtop,.medrow > .abadge').forEach(function (el) {
+      if (el.closest('.drel,form,.qbar,details:not([open]),[hidden],.ameta,.acts')) return;
+      var li = el.parentElement && el.parentElement.closest('li'); if (li && root.contains(li)) return;  // read each list item once
+      var c = el.cloneNode(true); c.querySelectorAll('details:not([open]),button,summary,.acts').forEach(function (x) { x.remove(); }); c.querySelectorAll('div,p,.abadge,.meta').forEach(function (x) { x.appendChild(document.createTextNode('. ')); });
+      var t = c.textContent.replace(/[↗›★☆·]/g, ' ').replace(/\s+/g, ' ').replace(/([.:])\s*\.(\s|$)/g, '$1$2').replace(/\s+\./g, '.').trim();
+      if (t && !/^(Read the original|Report a problem|Share|Next)$/.test(t)) out.push(/[.!?:]$/.test(t) ? t : t + '.');
+    });
+    return out.join(' ');
+  }
+  function briefText() {
+    var st = state.usState, el = $('strip'), sum = el && el.querySelector('.tsum');
+    var t = [(st ? 'Health threat summary for ' + st + '.' : 'Health threat summary for the United States.')];
+    if (sum) t.push(sum.innerText + '.');
+    var evs = el ? Array.prototype.map.call(el.querySelectorAll('.evmini'), function (b) { return b.querySelector('b').innerText + ', ' + (b.querySelector('.lv') || {}).innerText.toLowerCase() + '.'; }) : [];
+    if (evs.length) t.push('Top threats: ' + evs.join(' '));
+    var al = state.items.filter(function (i) { return i.category === 'Alerts' && withinDays(i.published, 2) && (st ? (i.states || []).indexOf(st) >= 0 : i.risk === 'High'); }).slice(0, 3);
+    if (al.length) t.push('Latest alerts: ' + al.map(function (i) { return i.title.replace(/[.!?]?$/, '.'); }).join(' '));
+    var news = Array.prototype.map.call(document.querySelectorAll('.topnews .tnrow h3, .topnews .tnrow b'), function (h) { return h.innerText; }).slice(0, 3);
+    if (news.length) t.push('Top health news: ' + news.map(function (x) { return x.replace(/[.!?]?$/, '.'); }).join(' '));
+    t.push('Not medical advice. In an emergency, call 911.');
+    return t.join(' ');
+  }
+  document.addEventListener('click', function (ev) {
+    var m = ev.target.closest && ev.target.closest('[data-mic]');
+    if (m) { ev.preventDefault(); listenFor(m.dataset.mic, m); return; }
+    var l = ev.target.closest && ev.target.closest('[data-listen]');
+    if (!l) return;
+    ev.preventDefault();
+    if (speaking === l) { stopSpeak(); return; }
+    if (l.dataset.listen === 'brief') speak(briefText(), l);
+    else { var b = document.querySelector('#dsheet .dbody'); if (b) speak(readable(b), l); }
+  });
+  if (TTS && speechSynthesis.getVoices) { speechSynthesis.getVoices(); if ('onvoiceschanged' in speechSynthesis) speechSynthesis.onvoiceschanged = function () {}; }
+  window.addEventListener('pagehide', stopSpeak);
   function quickBar() {
     return '<div class="qbar" role="group" aria-label="Quick checks"><span class="qlab">Quick checks</span>' +
       '<button class="chip" data-detail="t:med">💊 My medicine</button><button class="chip" data-detail="t:device">🩺 Medical device</button><button class="chip" data-detail="t:product">🧴 Other products</button>' +
