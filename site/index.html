@@ -2224,7 +2224,10 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       (codes ? '<details class="fold codes"><summary>' + (/^D-/.test(r.recall_number || '') || r.product_type === 'Drugs' ? 'Lot numbers' : /^F-/.test(r.recall_number || '') || r.product_type === 'Food' ? 'Sizes, lots and dates' : 'Models, lots or serial numbers') + '</summary><p class="meta">' + esc(codes.slice(0, 900)) + '</p></details>' : '') + '</li>';
   }
   function enforcement(kind, words, field, years) {
-    var parts = words.map(function (w) { return '(' + field + ':' + fdaTerm(w) + ' OR recalling_firm:' + fdaTerm(w) + ')'; });
+    var parts = words.map(function (w) {
+      var forms = [w]; if (w.length > 3 && /s$/.test(w)) forms.push(w.replace(/(ies)$/, 'y').replace(/(ches|shes|xes|oes)$/, function (m) { return m.slice(0, -2); }).replace(/([^s])s$/, '$1'));  // FDA search does not match plurals
+      return '(' + forms.filter(function (x, k, a) { return a.indexOf(x) === k; }).map(function (x) { return field + ':' + fdaTerm(x); }).join(' OR ') + ' OR recalling_firm:' + fdaTerm(w) + ')';
+    });
     return fda('/' + kind + '/enforcement.json', { search: parts.join(' AND ') + ' AND report_date:[' + since(years || 2) + ' TO ' + since(-1) + ']', sort: 'report_date:desc', limit: 8 })
       .then(function (d) { return d.results || []; });
   }

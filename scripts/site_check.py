@@ -87,7 +87,7 @@ def run(pw, name, vp, mobile):
     except Exception as e:
         log(f"[{name}] bell failed: {str(e)[:100]}")
     # quick checks against live FDA data
-    for tool, box, value in (("med", "#tmedin", "Ozempic"), ("med", "#tmedin", "Advil"), ("med", "#tmedin", "amoxicillin"), ("med", "#tmedin", "metformin"), ("med", "#tmedin", "Adderall"), ("device", "#tdevin", "insulin pump"), ("food", "#tfoodin", "cucumbers"), ("food", "#tfoodin", "ground beef"), ("device", "#tdevin", "CPAP")):
+    for tool, box, value in (("med", "#tmedin", "Ozempic"), ("med", "#tmedin", "Advil"), ("med", "#tmedin", "amoxicillin"), ("med", "#tmedin", "metformin"), ("med", "#tmedin", "Adderall"), ("device", "#tdevin", "insulin pump"), ("food", "#tfoodin", "cucumbers"), ("food", "#tfoodin", "peanut butter"), ("device", "#tdevin", "CPAP")):
         try:
             pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
             pg.evaluate(f"document.querySelector('[data-detail=\"t:{tool}\"]').click()"); pg.wait_for_timeout(400)
