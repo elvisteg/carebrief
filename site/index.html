@@ -2394,7 +2394,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
   }
   function waitResults(fn, n) {
     n = n || 0; var out = $('tres');
-    if (out && (out.querySelector('.medrow,.nextbox') || (n > 6 && !/Checking/.test(out.innerText)))) { setTimeout(function () { fn(out); }, 400); return; }
+    if (out && n > 0 && !/Checking|Reading|Looking up/.test(out.innerText) && out.innerText.trim().length > 20) { var ri = $('riskbox'); if (ri && /Checking the supply/.test(ri.innerText) && n < 30) { setTimeout(function () { waitResults(fn, n + 1); }, 400); return; } fn(out); return; }
     if (n < 40) setTimeout(function () { waitResults(fn, n + 1); }, 400);
   }
   function lotNote(lot, exp) {
