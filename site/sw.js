@@ -2,7 +2,7 @@
 // Icons and other files: saved copy first. Other websites (fonts, story images) are not stored.
 // Phone notifications are delivered by OneSignal's worker code, loaded into this one service worker.
 try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) { /* offline or blocked: the site still works */ }
-var CACHE = 'sanivius-v3';
+var CACHE = 'sanivius-v4';
 var SHELL = ['./', 'index.html', 'about.html', 'methodology.html', 'privacy.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 

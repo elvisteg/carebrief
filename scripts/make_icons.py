@@ -1,10 +1,10 @@
-"""Draw the app icons: an orange tile (#C2410C) with a white serif S. Maskable icons keep the letter inside the safe zone."""
+"""Draw the app icons: a deep ink tile with a white Public Sans S and a teal status light. Maskable icons keep the mark inside the safe zone."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 OUT = Path(__file__).resolve().parent.parent / "site" / "icons"
-FONT = "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc"
-ORANGE, WHITE = (194, 65, 12, 255), (255, 255, 255, 255)
+FONT = str(Path(__file__).resolve().parent / "fonts" / "public-sans-latin-800-normal.woff")
+ORANGE, WHITE, TEAL = (16, 36, 46, 255), (255, 255, 255, 255), (77, 182, 175, 255)  # ORANGE kept as the tile name; now deep ink
 
 
 def icon(size, maskable=False, rounded=True):
@@ -17,9 +17,11 @@ def icon(size, maskable=False, rounded=True):
     else:
         d.rounded_rectangle([0, 0, S - 1, S - 1], radius=int(S * 0.22), fill=ORANGE)
     letter = 0.56 if maskable else 0.72
-    font = ImageFont.truetype(FONT, int(S * letter), index=0)
+    font = ImageFont.truetype(FONT, int(S * letter))
     l, t, r, b = d.textbbox((0, 0), "S", font=font)
     d.text(((S - (r - l)) / 2 - l, (S - (b - t)) / 2 - t), "S", font=font, fill=WHITE)
+    rr = S * (0.075 if maskable else 0.09); cx = S * (0.70 if maskable else 0.79); cy = S * (0.30 if maskable else 0.21)
+    d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=TEAL)
     return img.resize((size, size), Image.LANCZOS)
 
 
