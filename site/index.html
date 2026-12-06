@@ -165,13 +165,13 @@ body{zoom:var(--zoom,1)}
 .tile{aspect-ratio:1;border:0;border-radius:4px;background:#ECEAE4;color:#4a4a44;font:600 11px Inter,system-ui,sans-serif;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;min-width:0}
 .tile small{font-size:10px;font-weight:700}
 .usvg{display:block;width:100%;height:auto;margin:4px 0 2px}
-.usvg path{stroke:#fff;stroke-width:1.2;cursor:pointer;transition:filter .15s}.usvg path:hover,.usvg path:focus{filter:brightness(.92);outline:none}
+.usvg path{stroke:#fff;stroke-width:1;cursor:pointer;transition:filter .15s}.usvg path:hover,.usvg path:focus{filter:brightness(.92);outline:none}
 .usvg .s0{fill:#E4E1D8}.usvg .s1{fill:#F5E3BE}.usvg .s2{fill:#F0C98E}.usvg .s3{fill:#E08A4F}.usvg .s4{fill:#B4421A}
-.usvg path.sel{stroke:#1d2129;stroke-width:3}
-.usvg text{font:600 12px Inter,system-ui,sans-serif;fill:#3b3b36;text-anchor:middle;pointer-events:none}.usvg text.dk{fill:#fff}.usvg text.sm{font-size:9px}
-.usvg .co{cursor:pointer}.usvg .co line{stroke:#9a968c;stroke-width:.8}.usvg .co rect{stroke:#fff;stroke-width:1}.usvg .co text{font-size:10px}
+.usvg path.sel{stroke:#1d2129;stroke-width:2.5}
+.usvg path{vector-effect:non-scaling-stroke}.usvg text{font:600 calc(12px * var(--zf,1)) Inter,system-ui,sans-serif;fill:#3b3b36;text-anchor:middle;pointer-events:none}.usvg text.dk{fill:#fff}.usvg text.sm{font-size:calc(9px * var(--zf,1))}
+.usvg .co{cursor:pointer}.usvg .co line{stroke:#9a968c;stroke-width:.8}.usvg .co rect{stroke:#fff;stroke-width:1}.usvg .co text{font-size:calc(10px * var(--zf,1))}
 [data-theme=dark] .usvg path{stroke:#1d2129}[data-theme=dark] .usvg .s0{fill:#3a3e45}[data-theme=dark] .usvg path.sel{stroke:#fff}
-@media (max-width:640px){.usvg text{font-size:19px}.usvg text.mhide,.usvg .co{display:none}.usvg path{stroke-width:1.6}}
+@media (max-width:640px){.usvg text{font-size:calc(19px * var(--zf,1))}.usvg text.sm{font-size:calc(14px * var(--zf,1))}.usvg text.mhide,.usvg .co{display:none}.usvg path{stroke-width:.8}.usvg path.sel{stroke-width:2}}
 .tile.t1{background:#F5EBD3;color:#7a5410}.tile.t2{background:#F0C98E;color:#5c3d08}.tile.t3{background:#E08A4F;color:#fff}.tile.t4{background:#B4421A;color:#fff}
 .tile.sel{outline:3px solid var(--ink);outline-offset:1px}.tile:hover{outline:2px solid var(--accent)}
 .maplegend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--muted);align-items:center}.maplegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
@@ -426,6 +426,20 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
 
 .selbtn{text-align:left;cursor:pointer;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.selbtn:after{content:' ▾';float:right}
 .sellist{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}.sellist .chip{justify-content:flex-start;width:100%}.sellist .chip.on{background:var(--ink);color:#fff}
+
+.mapwrap{position:relative}.usvg{touch-action:pan-y;user-select:none;-webkit-user-select:none}.usvg.zoomed{touch-action:none;cursor:grab}
+.usvg path.pick{stroke:#1d2129;stroke-width:2.5px;filter:brightness(.9)}[data-theme=dark] .usvg path.pick{stroke:#fff}
+.usvg.zoomed text.mhide{display:block}
+.mapzoom{position:absolute;right:4px;top:4px;display:flex;flex-direction:column;gap:4px}
+.mapzoom button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 18px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.maptip{position:absolute;z-index:5;max-width:260px;background:var(--ink);color:#fff;font:13px/1.35 Inter,system-ui,sans-serif;padding:7px 10px;border-radius:8px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+[data-theme=dark] .maptip{background:#f3f1ea;color:#1d2129}
+.mcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 4px;background:var(--card)}
+.mchead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.mchead b{font:600 18px Newsreader,Georgia,serif}
+.mcx{border:0;background:transparent;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;width:36px;height:36px;margin:-6px -6px 0 0}
+.mclist{margin:6px 0 0;padding-left:18px}.mclist li{margin:3px 0;font-size:14px}.mclist a{color:inherit}
+.mcbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.maphint{margin:2px 0 0;font-size:13px}
+
 </style>
 </head>
 <body>
@@ -1326,12 +1340,12 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     US52.forEach(function (st) {
       var sh = window.US_SHAPES[st]; if (!sh) return;
       var v = mapValue(st, us), code = POSTAL[st], cls = 'st s' + Math.max(0, v.shade), tip = esc(st + ': ' + v.tip);
-      var p = '<path class="' + cls + (st === state.usState ? ' sel' : '') + '" d="' + sh.d + '" data-mapst="' + esc(st) + '" role="button" tabindex="0" aria-label="' + tip + '"' + (v.shade < 0 ? ' opacity=".45"' : '') + '><title>' + tip + '</title></path>';
+      var p = '<path class="' + cls + (st === state.usState ? ' sel' : '') + (st === state.mapPick ? ' pick' : '') + '" d="' + sh.d + '" data-mappick="' + esc(st) + '" role="button" tabindex="0" aria-label="' + tip + '"' + (v.shade < 0 ? ' opacity=".45"' : '') + '><title>' + tip + '</title></path>';
       if (st === state.usState) sel = p; else paths += p;
       var txt = code + (v.label ? ' ' + v.label : ''), dark = v.shade >= 3 ? ' dk' : '';
       if (CALLOUT[st]) {
         var y = CALLOUT[st];
-        labels += '<g class="co" data-mapst="' + esc(st) + '"><line x1="' + sh.c[0] + '" y1="' + sh.c[1] + '" x2="936" y2="' + (y - 4) + '"/><rect class="s' + Math.max(0, v.shade) + '" x="938" y="' + (y - 13) + '" width="36" height="17" rx="4"/><text class="cot' + dark + '" x="956" y="' + y + '">' + txt + '</text></g>';
+        labels += '<g class="co" data-mappick="' + esc(st) + '"><line x1="' + sh.c[0] + '" y1="' + sh.c[1] + '" x2="936" y2="' + (y - 4) + '"/><rect class="s' + Math.max(0, v.shade) + '" x="938" y="' + (y - 13) + '" width="36" height="17" rx="4"/><text class="cot' + dark + '" x="956" y="' + y + '">' + txt + '</text></g>';
       } else if (st === 'District of Columbia') {
         return;
       } else {
@@ -1339,15 +1353,116 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
         labels += '<text class="lb' + dark + (sh.a < 1500 ? ' sm' : '') + (sh.a < 3000 && st !== 'Hawaii' ? ' mhide' : '') + '" x="' + (sh.c[0] + n[0]) + '" y="' + (sh.c[1] + 4 + n[1]) + '">' + txt + '</text>';
       }
     });
-    return '<svg class="usvg" viewBox="0 0 975 610" aria-label="Map of US states">' + paths + sel + labels + '</svg>';
+    var vb = state.mapView || [0, 0, 975, 610];
+    return '<div class="mapwrap"><svg class="usvg' + (vb[2] < 975 ? ' zoomed' : '') + '" style="--zf:' + (vb[2] / 975).toFixed(3) + '" viewBox="' + vb.join(' ') + '" aria-label="Map of US states. Tap a state for details.">' + paths + sel + labels + '</svg>' +
+      '<div class="mapzoom" role="group" aria-label="Zoom"><button type="button" data-mapzoom="in" aria-label="Zoom in">+</button><button type="button" data-mapzoom="out" aria-label="Zoom out">−</button><button type="button" data-mapzoom="reset" aria-label="Show the whole country"' + (vb[2] < 975 ? '' : ' hidden') + '>⟲</button></div>' +
+      '<div id="maptip" class="maptip" hidden></div></div><div id="mapcard">' + (state.mapPick ? pickCard(state.mapPick, us) : '<p class="meta maphint">Tap a state for details' + (window.matchMedia && matchMedia('(hover:hover)').matches ? ', double-click or use + to zoom, drag to move' : ', pinch or use + to zoom') + '.</p>') + '</div>';
   }
+
+  // ---------- Interactive map: tap a state for details, hover for a quick look, zoom and pan ----------
+  function pickCard(st, us) {
+    var layer = state.mapLayer || 'threats', v = mapValue(st, us), rows = [];
+    var lname = (MAP_LAYERS.filter(function (l) { return l[0] === layer; })[0] || ['', ''])[1];
+    function itemRow(x) { return x.id && findItem(x.id) ? '<li><a href="#" data-detail="i:' + esc(x.id) + '">' + esc(x.title) + '</a>' + (x.risk === 'High' ? ' <span class="abadge rk-High">High risk</span>' : '') + '</li>' : '<li>' + esc(x.title || x) + '</li>'; }
+    if (layer === 'threats') rows = stateCards(st, us).map(function (e) { return '<li><a href="#" data-detail="e:' + esc(e.id) + '">' + esc(e.disease) + '</a> <span class="meta" style="margin:0">' + esc(e.level) + (e.trend ? ' · ' + esc(e.trend) : '') + '</span></li>'; });
+    else if (layer === 'weather') rows = ((state.hzByState || {})[st] || []).map(itemRow);
+    else if (layer === 'access') rows = ((state.accessByState || {})[st] || []).map(itemRow);
+    else if (layer === 'community') rows = ((state.safetyByState || {})[st] || []).map(itemRow).concat(((state.eventsByState || {})[st] || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }));
+    else if (layer === 'changed') rows = changesFor(st, us).map(function (t) { return '<li>' + esc(t) + '</li>'; });
+    var body = rows.length ? '<ul class="mclist">' + rows.slice(0, 6).join('') + '</ul>' + (rows.length > 6 ? '<p class="meta" style="margin:2px 0 0">and ' + (rows.length - 6) + ' more</p>' : '') : '<p class="meta" style="margin:4px 0 0">' + esc(v.tip) + '</p>';
+    var mine = st === state.usState;
+    return '<div class="mcard" role="region" aria-label="' + esc(st) + ' details"><div class="mchead"><div><b>' + esc(st) + '</b> <span class="meta" style="margin:0">' + esc(lname) + '</span></div><button type="button" class="mcx" data-mapclose="1" aria-label="Close">×</button></div>' + body +
+      '<div class="mcbtns">' + (mine ? '<span class="meta" style="margin:0">Your state</span>' : '<button type="button" class="chip" data-mapst="' + esc(st) + '">Make it my state</button>') +
+      '<a class="chip" href="' + esc(stateUrl(st)) + '">' + esc(st) + ' page ›</a></div></div>';
+  }
+  function mapSvg() { return document.querySelector('.usvg'); }
+  function setView(vb) {
+    var W = 975, H = 610, w = Math.max(160, Math.min(W, vb[2])), h = w * H / W;
+    var x = Math.max(0, Math.min(W - w, vb[0])), y = Math.max(0, Math.min(H - h, vb[1]));
+    state.mapView = w >= W ? null : [Math.round(x), Math.round(y), Math.round(w), Math.round(h)];
+    var sv = mapSvg(); if (!sv) return;
+    var v2 = state.mapView || [0, 0, W, H]; sv.setAttribute('viewBox', v2.join(' ')); sv.classList.toggle('zoomed', !!state.mapView); sv.style.setProperty('--zf', (v2[2] / W).toFixed(3));
+    var r = document.querySelector('[data-mapzoom=reset]'); if (r) r.hidden = !state.mapView;
+  }
+  function zoomAt(f, cx, cy) {  // f < 1 zooms in; cx, cy in map units
+    var vb = state.mapView || [0, 0, 975, 610];
+    if (cx == null) { cx = vb[0] + vb[2] / 2; cy = vb[1] + vb[3] / 2; }
+    var w = vb[2] * f, h = vb[3] * f;
+    setView([cx - (cx - vb[0]) * f, cy - (cy - vb[1]) * f, w, h]);
+  }
+  function toMap(sv, px, py) { var r = sv.getBoundingClientRect(), vb = state.mapView || [0, 0, 975, 610]; return [vb[0] + (px - r.left) / r.width * vb[2], vb[1] + (py - r.top) / r.height * vb[3]]; }
+  function pickState(st) {
+    state.mapPick = st;
+    var us = state.events.filter(function (e) { return e.country === 'United States'; });
+    var c = $('mapcard'); if (c) c.innerHTML = st ? pickCard(st, us) : '';
+    document.querySelectorAll('.usvg path.pick').forEach(function (p) { p.classList.remove('pick'); });
+    if (st) { var p = document.querySelector('.usvg path[data-mappick="' + st + '"]'); if (p) { p.classList.add('pick'); p.parentNode.appendChild(p); var sel = document.querySelector('.usvg path.sel'); if (sel && sel !== p) p.parentNode.insertBefore(sel, p); } }
+  }
+  (function mapGestures() {
+    var pts = {}, start = null, moved = false, lastTap = 0;
+    document.addEventListener('pointerdown', function (e) {
+      var sv = e.target.closest && e.target.closest('.usvg'); if (!sv) return;
+      pts[e.pointerId] = [e.clientX, e.clientY]; moved = false;
+      var ids = Object.keys(pts);
+      if (ids.length === 1) start = { x: e.clientX, y: e.clientY, vb: (state.mapView || [0, 0, 975, 610]).slice() };
+      if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; start = { pinch: Math.hypot(a[0] - b[0], a[1] - b[1]), vb: (state.mapView || [0, 0, 975, 610]).slice(), mid: toMap(sv, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2) }; }
+    });
+    document.addEventListener('pointermove', function (e) {
+      var sv = mapSvg();
+      if (pts[e.pointerId] && sv && start) {
+        pts[e.pointerId] = [e.clientX, e.clientY];
+        var ids = Object.keys(pts), r = sv.getBoundingClientRect();
+        if (ids.length === 2 && start.pinch) {
+          var a = pts[ids[0]], b = pts[ids[1]], f = start.pinch / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1]));
+          var w = start.vb[2] * f, m = start.mid;
+          setView([m[0] - (m[0] - start.vb[0]) * f, m[1] - (m[1] - start.vb[1]) * f, w, w * 610 / 975]); moved = true; e.preventDefault();
+        } else if (ids.length === 1 && state.mapView && !start.pinch) {
+          var dx = e.clientX - start.x, dy = e.clientY - start.y;
+          if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+          if (moved) setView([start.vb[0] - dx / r.width * start.vb[2], start.vb[1] - dy / r.height * start.vb[3], start.vb[2], start.vb[3]]);
+        }
+      }
+      // hover tooltip (mouse only)
+      var tip = $('maptip'); if (!tip) return;
+      var p = e.pointerType === 'mouse' && e.target.closest && e.target.closest('.usvg [data-mappick]');
+      if (!p || Object.keys(pts).length) { tip.hidden = true; return; }
+      var st = p.getAttribute('data-mappick'), us = state.events.filter(function (x) { return x.country === 'United States'; }), v = mapValue(st, us);
+      tip.innerHTML = '<b>' + esc(st) + '</b><br>' + esc(v.tip.length > 140 ? v.tip.slice(0, 138) + '…' : v.tip);
+      var box = tip.parentNode.getBoundingClientRect();
+      tip.hidden = false;
+      var x = e.clientX - box.left + 14, y = e.clientY - box.top + 14;
+      if (x + tip.offsetWidth > box.width) x = e.clientX - box.left - tip.offsetWidth - 10;
+      tip.style.left = Math.max(0, x) + 'px'; tip.style.top = y + 'px';
+    });
+    function end(e) { delete pts[e.pointerId]; if (!Object.keys(pts).length) start = null; else start = null; }
+    document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+    document.addEventListener('pointerleave', function () { var t = $('maptip'); if (t) t.hidden = true; });
+    document.addEventListener('click', function (e) {
+      var z = e.target.closest && e.target.closest('[data-mapzoom]');
+      if (z) { var k = z.dataset.mapzoom; if (k === 'reset') setView([0, 0, 975, 610]); else zoomAt(k === 'in' ? 0.6 : 1 / 0.6); return; }
+      if (e.target.closest && e.target.closest('[data-mapclose]')) { pickState(''); return; }
+      var p = e.target.closest && e.target.closest('[data-mappick]'); if (!p) return;
+      if (moved) { moved = false; return; }  // that was a drag, not a tap
+      var now = Date.now(), sv = mapSvg();
+      if (now - lastTap < 300 && sv && p.closest('.usvg')) { var c = toMap(sv, e.clientX, e.clientY); zoomAt(0.5, c[0], c[1]); }
+      lastTap = now;
+      var st = p.getAttribute('data-mappick'); pickState(st === state.mapPick ? '' : st);
+    });
+    document.addEventListener('wheel', function (e) {
+      var sv = e.target.closest && e.target.closest('.usvg'); if (!sv || !(e.ctrlKey || state.mapView)) return;  // never take over normal page scrolling
+      e.preventDefault(); var c = toMap(sv, e.clientX, e.clientY); zoomAt(e.deltaY < 0 ? 0.85 : 1 / 0.85, c[0], c[1]);
+    }, { passive: false });
+    document.addEventListener('keydown', function (e) {
+      var t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t && t.getAttribute && t.getAttribute('data-mappick')) { e.preventDefault(); pickState(t.getAttribute('data-mappick')); }
+    });
+  })();
   function mapHtml(us) {
     var layer = state.mapLayer || 'threats';
     var tiles = US52.map(function (st) {
       var code = POSTAL[st], pos = TILE[code]; if (!pos) return '';
       var v = mapValue(st, us);
       return '<button class="tile' + (v.shade > 0 ? ' t' + v.shade : '') + (st === state.usState ? ' sel' : '') + '" style="grid-row:' + (pos[0] + 1) + ';grid-column:' + (pos[1] + 1) +
-        (v.shade < 0 ? ';opacity:.45' : '') + '" data-mapst="' + esc(st) + '" title="' + esc(st + ': ' + v.tip) + '" aria-label="' + esc(st + ': ' + v.tip) + '">' + code + (v.label ? '<small>' + esc(v.label) + '</small>' : '') + '</button>';
+        (v.shade < 0 ? ';opacity:.45' : '') + '" data-mappick="' + esc(st) + '" title="' + esc(st + ': ' + v.tip) + '" aria-label="' + esc(st + ': ' + v.tip) + '">' + code + (v.label ? '<small>' + esc(v.label) + '</small>' : '') + '</button>';
     }).join('');
     var legend = layer === 'threats' ? '<span><i style="background:#ECEAE4"></i>None</span><span><i style="background:#F5EBD3"></i>1</span><span><i style="background:#F0C98E"></i>1 confirmed</span><span><i style="background:#E08A4F"></i>2</span><span><i style="background:#B4421A"></i>3 or more</span>'
       : layer === 'changed' ? '<span>Changes in the last 7 days: new or updated threats, new wastewater detections, ER visits high and rising</span>'
@@ -1363,7 +1478,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       return '<button class="chip" data-maplayer="' + l[0] + '" aria-pressed="' + (l[0] === layer) + '">' + l[1] + '</button>';
     }).join('') + ((layer === 'threats' || layer === 'changed') ? '<label class="sr" for="map-disease">Disease</label><select id="map-disease" class="mapsel"><option value="">All diseases</option>' +
       mapDiseases(us).map(function (k) { return '<option value="' + esc(k) + '"' + (k === state.mapDisease ? ' selected' : '') + '>' + esc(dname(k)) + '</option>'; }).join('') + '</select>' : '') +
-      '</div>' + (window.US_SHAPES ? svgMap(us) : '<div class="tiles">' + tiles + '</div>') + '<div class="maplegend">' + legend + (layer === 'threats' && state.mapDisease && WW_DET.indexOf(state.mapDisease) >= 0 ? '<span>W = found in wastewater only</span>' : '') + '<span>Tap a state for details.</span></div>' + mapCard(us) + '</div>';
+      '</div>' + (window.US_SHAPES ? svgMap(us) : '<div class="tiles">' + tiles + '</div>') + '<div class="maplegend">' + legend + (layer === 'threats' && state.mapDisease && WW_DET.indexOf(state.mapDisease) >= 0 ? '<span>W = found in wastewater only</span>' : '') + '</div></div>';
   }
   state.localData = {}; state.fc = {};
   function loadArea() { var a = load('sanivius.area'); return a && typeof a === 'object' ? a : null; }
@@ -2558,7 +2673,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       var pick = t.dataset.mapst === state.usState && !PAGE_STATE ? '' : t.dataset.mapst;
       state.usState = pick; save('sanivius.state', pick);
       if (PAGE_STATE) { location.href = stateUrl(pick); return; }
-      setTitle(); renderMain(); var mt = document.querySelector('[data-mapst="' + pick + '"]'); if (mt) mt.focus(); return;
+      setTitle(); renderMain(); var mt = document.querySelector('[data-mappick="' + pick + '"]') || document.querySelector('[data-mapst="' + pick + '"]'); if (mt) mt.focus(); return;
     }
     else if (t.dataset.sharestate) { shareLink(stateUrl(state.usState), state.usState + ' health threats – ' + SITE.name); return; }
     else if (t.dataset.us) { state.cat = 'Alerts'; state.kind = ''; state.evf = 'United States'; state.evState = state.usState; state.when = ''; state.evDisease = ''; state.evCountry = ''; state.evAll = false; renderTabs(); renderMain(); window.scrollTo(0, 0); return; }
@@ -2673,8 +2788,8 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       save('sanivius.visit', vis); state.since = vis.since || 0;
       state.events = d.events || []; state.ww = d.wastewater || null; state.clinical = d.clinical || null; state.socialByState = {}; state.hzByState = {}; state.eventsByState = {}; state.safetyByState = {}; state.accessByState = {}; state.shortages = d.shortages || {};
       (d.items || []).forEach(function (i) { if (i.kind === 'Natural hazard' && i.official && i.status !== 'Unconfirmed') (i.states || []).forEach(function (st) { (state.hzByState[st] = state.hzByState[st] || []).push(i); }); });
-      (d.items || []).forEach(function (i) { if (i.kind === 'Public safety' && withinDays(i.published, 7)) (i.states || []).forEach(function (st) { (state.safetyByState[st] = state.safetyByState[st] || []).push({ title: i.title, risk: i.risk }); }); });
-      (d.items || []).forEach(function (i) { if (i.kind === 'Care access' && withinDays(i.published, 7)) (i.states || []).forEach(function (st) { (state.accessByState[st] = state.accessByState[st] || []).push({ title: i.title, risk: i.risk }); }); });
+      (d.items || []).forEach(function (i) { if (i.kind === 'Public safety' && withinDays(i.published, 7)) (i.states || []).forEach(function (st) { (state.safetyByState[st] = state.safetyByState[st] || []).push({ title: i.title, risk: i.risk, id: i.id }); }); });
+      (d.items || []).forEach(function (i) { if (i.kind === 'Care access' && withinDays(i.published, 7)) (i.states || []).forEach(function (st) { (state.accessByState[st] = state.accessByState[st] || []).push({ title: i.title, risk: i.risk, id: i.id }); }); });
       (d.items || []).forEach(function (i) { if (i.kind === 'Major event' && withinDays(i.published, 7)) (i.states || []).forEach(function (st) { (state.eventsByState[st] = state.eventsByState[st] || []).push(i.title); }); });
       (d.items || []).forEach(function (i) { if (i.kind === 'Social risk' && withinDays(i.published, 7)) (i.states || []).forEach(function (st) { state.socialByState[st] = (state.socialByState[st] || 0) + 1; }); }); state.guidance = d.guidance || {}; state.stateHealth = d.state_health || {}; state.guidanceUpdated = d.guidance_updated || ''; state.items = d.items || []; state.sources = d.sources || [];
       var live = state.sources.filter(function (s) { return s.ok; }).length;
