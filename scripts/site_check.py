@@ -150,6 +150,12 @@ def run(pw, name, vp, mobile):
             try: pg.screenshot(path=f"shots/{name}-8-spanish-fail.png")
             except Exception: pass
         log(f"[{name}] Spanish console: {[c for c in cons if not c.startswith('log')][:12]}")
+    if name == "phone":
+        try:
+            n = pg.evaluate("fetch('warnings.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>d.letters.length)")
+            log(f"[{name}] FDA warning letters loaded: {n}")
+        except Exception as e:
+            log(f"[{name}] FDA warning letters failed: {str(e)[:100]}")
     for p in ["states/texas/", "about.html", "methodology.html"]:
         pg.goto(BASE + p, wait_until="networkidle"); pg.wait_for_timeout(600)
         pg.screenshot(path=f"shots/{name}-6-{p.strip('/').split('/')[-1].split('.')[0]}.png")

@@ -810,6 +810,13 @@ def main():
          "clinical": {k: v for k, v in (ww.get("clinical") or {}).items() if k not in ("counties", "county_week")}},
         ensure_ascii=False, indent=1))
     print(f"Wrote {len(items)} items to {out}")
+    try:  # FDA warning letters, loaded by the site only when a quick check or a recall pop-up needs them
+        import fda_warnings
+        letters = fda_warnings.fetch(now)
+        (out.parent / "warnings.json").write_text(json.dumps({"updated": now.isoformat(), "letters": [
+            {"c": w["company"], "k": w["key"], "n": w["num"], "d": w["date"], "u": w["url"]} for w in letters]}, ensure_ascii=False))
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] FDA warning letters: {exc}")
     print(f"Translations this run: {_via['deepl']} by DeepL, {_via['google']} by Google, {len(_cache)} cached")
     print(f"HEALTH feeds={len(sources)} failed={sum(1 for x in sources if not x['ok'])} seconds={round(time.time() - run_start)}")
     try:

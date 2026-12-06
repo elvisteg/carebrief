@@ -453,6 +453,11 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
 .lockover{text-align:center;padding:6px 4px 2px}.lockover p{font-size:14px;margin:6px 0 8px}
 
 .medtop b{white-space:nowrap}
+
+.wline{font-size:13px;margin:4px 0 0;color:#9a3412}.wline a{color:inherit}
+.wbox{border:1px solid #f3c9a8;background:#fff7ed;border-radius:10px;padding:8px 12px;margin:10px 0}.wbox h3{font:600 15px Inter,system-ui,sans-serif;margin:0 0 4px;color:#9a3412}
+.wbox ul{margin:0;padding-left:18px}.wbox li{font-size:14px;margin:2px 0}
+[data-theme=dark] .wbox{background:#3a2516;border-color:#7c4a26}[data-theme=dark] .wbox h3,[data-theme=dark] .wline{color:#fdba74}
 </style>
 </head>
 <body>
@@ -785,6 +790,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
         (i.impact ? '<p><b>Health impact:</b> ' + esc(i.impact) + '</p>' : '') +
         (i.action ? '<p><b>What to do:</b> ' + esc(i.action) + '</p>' : '') +
         (isSignal(i) ? '<p class="meta"><b>Unverified.</b> Not confirmed by an official agency.</p>' : '') +
+        (/Recall|Drug and device safety|Care access|Provider safety/.test(i.kind || '') || /recall|warning letter/i.test(i.title) ? '<div class="dwarn" data-wtext="' + esc(i.title + ' ' + (i.summary || '')) + '"></div>' : '') +
         '<p><a class="dorig" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">Read the original ↗</a></p>' + saveBtn(i) +
         '<p style="margin-top:4px"><a class="rlink" style="margin-left:0" href="' + esc(reportLink('an alert', i.title, i.url)) + '">Report a problem</a></p>';
     } else {
@@ -815,7 +821,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     sh.querySelector('[data-dback]').style.visibility = dstack.length > 1 ? 'visible' : 'hidden';
     var prev = dstack[dstack.length - 2], pt = prev ? (prev.type === 't' ? 'Quick checks' : prev.type === 'i' ? (findItem(prev.id) || {}).title : (function (e) { return e ? e.disease + ' in ' + evPlace(e) : ''; })(findEvent(prev.id))) : '';
     sh.querySelector('.dcrumb').textContent = prev ? 'Back to: ' + (pt || 'previous') : '';
-    stopSpeak(); sh.querySelector('.dbody').innerHTML = detailHtml(cur);
+    stopSpeak(); sh.querySelector('.dbody').innerHTML = detailHtml(cur); annotateWarnings(sh.querySelector('.dbody'));
     sh.querySelector('.dpanel').scrollTop = 0;
     sh.querySelector('[data-dclose]').focus({ preventScroll: true });
   }
@@ -2175,6 +2181,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     if (id === 'product') {
       var ws = qwords($('tprodin').value); if (!ws.length) return;
       var hits = state.items.filter(function (i) { var t = (i.title + ' ' + (i.summary || '') + ' ' + (i.topic || '')).toLowerCase(); return i.kind === 'Recall' && withinDays(i.published, 60) && ws.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 10);
+      setTimeout(function () { annotateWarnings(out, ws, hits.map(function (i) { return i.title + ' ' + (i.summary || ''); })); }, 0);
       out.innerHTML = hits.length ? '<ul class="medlist">' + hits.map(linkRow).join('') + '</ul>' + nextSteps('product') : '<p class="meta">No recent recalls on Sanivius match "' + esc(ws.join(' ')) + '". Search older ones at <a href="https://www.cpsc.gov/Recalls?search_combined_fields=' + encodeURIComponent(ws.join(' ')) + '" target="_blank" rel="noopener">CPSC</a>.</p>';
     } else if (id === 'vin') {
       var vin = $('tvinin').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -2217,7 +2224,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
   var CLASS_HELP = { 'Class I': 'Most serious: could cause serious harm or death', 'Class II': 'Could cause temporary or treatable harm', 'Class III': 'Unlikely to cause harm' };
   function recallCard(r) {
     var codes = String(r.code_info || '').replace(/\s+/g, ' ').trim();
-    return '<li class="fdarow"><span class="abadge ' + (r.classification === 'Class I' ? 'rk-High' : '') + '" title="' + esc(CLASS_HELP[r.classification] || '') + '">' + esc(r.classification || 'Recall') + '</span> ' +
+    return '<li class="fdarow" data-firm="' + esc(r.recalling_firm || '') + '"><span class="abadge ' + (r.classification === 'Class I' ? 'rk-High' : '') + '" title="' + esc(CLASS_HELP[r.classification] || '') + '">' + esc(r.classification || 'Recall') + '</span> ' +
       (r.status === 'Terminated' ? '<span class="abadge st-Resolved">Closed</span> ' : '') + '<span class="meta" style="margin:0">' + esc(fdaDate(r.report_date)) + ' · ' + esc(r.recalling_firm || '') + '</span>' +
       '<div class="fdaprod">' + esc(String(r.product_description || '').replace(/\s+/g, ' ').slice(0, 220)) + '</div>' +
       '<div class="meta" style="margin:2px 0 0"><b>Why:</b> ' + esc(String(r.reason_for_recall || '').replace(/\s+/g, ' ').slice(0, 260)) + '</div>' +
@@ -2260,6 +2267,54 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
   function loadingNote(out, what) { out.innerHTML = '<p class="meta" aria-live="polite">Checking ' + what + '…</p>'; }
   function offlineNote2(where) { return '<p class="meta">Could not reach the FDA right now. Try again in a minute, or search the <a href="' + where + '" target="_blank" rel="noopener">FDA database</a> directly.</p>'; }
 
+
+  // ---------- FDA warning letters linked to products, recalls and medicine makers ----------
+  var warnP = null;
+  function loadWarnings() {
+    if (!warnP) warnP = fetch(ROOT + 'warnings.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { letters: [] }; })
+      .then(function (d) { return (d.letters || []).map(function (w) { w.t = w.k.split(' ').filter(sigTok); return w; }); }).catch(function () { return []; });
+    return warnP;
+  }
+  var GENERIC_TOK = /^(pharma|pharmaceuticals?|pharmacy|foods?|food|medical|labs?|laboratories|health|healthcare|products?|industries|enterprises?|trading|global|america|american|north|south|new|york|california|texas|india|china|usa|distributing|distributors?|supply|market|manufacturing|brands?|nutrition|natural|organics?|farms?|fresh|bio|tech|technologies|sciences?|solutions|care|services|a|of|and|de|la)$/;
+  function sigTok(t) { return t.length >= 3 && !GENERIC_TOK.test(t); }
+  function wkey(n) { return String(n || '').toLowerCase().replace(/\b(inc|incorporated|llc|l\.l\.c|ltd|limited|co|corp|corporation|company|pvt|private|plc|gmbh|sa|s\.a|ag|lp|llp|pllc|pc|dba|d\/b\/a|the|usa|us|international|intl|group|holdings?)\b\.?/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function sameCompany(name, w) {
+    var full = wkey(name); if (full && full === w.k) return true;
+    var t = full.split(' ').filter(sigTok); if (!t.length || !w.t.length) return false;
+    if (t[0] !== w.t[0]) return false;
+    return t.length === 1 || w.t.length === 1 || t[1] === w.t[1];
+  }
+  function lettersFor(names, letters, days) {
+    var cut = days ? new Date(Date.now() - days * 864e5).toISOString().slice(0, 10) : '';
+    return letters.filter(function (w) { return (!cut || w.d >= cut) && names.some(function (n) { return sameCompany(n, w); }); });
+  }
+  function lettersInText(text, letters) {  // companies named in an alert's title or summary
+    var t = ' ' + wkey(text) + ' ';
+    return letters.filter(function (w) { return w.t.length && w.t[0].length >= 4 && t.indexOf(' ' + w.t.slice(0, Math.min(2, w.t.length)).join(' ') + ' ') >= 0; });
+  }
+  function letterLi(w) { return '<li><a href="' + esc(safeUrl(w.u)) + '" target="_blank" rel="noopener">FDA warning letter to ' + esc(w.c) + '</a> <span class="meta" style="margin:0">' + esc(new Date(w.d + 'T12:00:00').toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })) + '</span></li>'; }
+  function annotateWarnings(root, words, texts) {
+    if (!root) return;
+    loadWarnings().then(function (letters) {
+      if (!letters.length) return;
+      root.querySelectorAll('.fdarow[data-firm]:not([data-w])').forEach(function (li) {
+        li.setAttribute('data-w', '1');
+        var m = lettersFor([li.getAttribute('data-firm')], letters, 730);
+        if (m.length) li.insertAdjacentHTML('beforeend', '<div class="wline">⚠ ' + m.slice(0, 2).map(function (w) { return '<a href="' + esc(safeUrl(w.u)) + '" target="_blank" rel="noopener">FDA warning letter to this company</a> (' + esc(w.d.slice(0, 7)) + ')'; }).join(', ') + '</div>');
+      });
+      root.querySelectorAll('.dwarn:not([data-w])').forEach(function (d) {
+        d.setAttribute('data-w', '1');
+        var m = lettersInText(d.getAttribute('data-wtext'), letters);
+        if (m.length) d.innerHTML = '<div class="wbox"><h3>FDA warning letters to this company</h3><ul>' + m.slice(0, 3).map(letterLi).join('') + '</ul><p class="meta" style="margin:4px 0 0">A warning letter means FDA inspectors found serious problems (for example with quality, cleanliness or labeling) and the company must fix them.</p></div>';
+      });
+      if ((words && words.length) || (texts && texts.length)) {
+        var box = root.querySelector('.medrow') || root, sig = (words || []).filter(function (w) { return w.length >= 4 && !GENERIC_TOK.test(w); });
+        var m = sig.length ? letters.filter(function (w) { var k = ' ' + w.k + ' '; return sig.every(function (x) { return k.indexOf(' ' + x + ' ') >= 0; }); }) : [];
+        (texts || []).forEach(function (t) { lettersInText(t, letters).forEach(function (w) { if (m.indexOf(w) < 0) m.push(w); }); });
+        if (box && m.length && !box.querySelector('.wbox')) box.insertAdjacentHTML('beforeend', '<div class="wbox"><h3>FDA warning letters</h3><ul>' + m.slice(0, 4).map(letterLi).join('') + '</ul></div>');
+      }
+    });
+  }
   function foodCheck(v, out) {
     var ws = qwords(v).slice(0, 4); if (!ws.length) return;
     loadingNote(out, 'FDA food recalls and food alerts');
@@ -2282,6 +2337,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
         (rows.length ? '<ul class="medlist fdalist">' + rows.map(recallCard).join('') + '</ul>' : '') +
         (local.length ? '<h3 class="subh" style="margin-top:10px">Food alerts on Sanivius</h3><ul class="medlist">' + local.map(linkRow).join('') + '</ul>' : '') +
         '<p class="meta">A recall covers specific brands, sizes and dates, not all of this food. <a href="' + link + '" target="_blank" rel="noopener">FDA recalls</a> · <a href="https://www.fsis.usda.gov/recalls" target="_blank" rel="noopener">USDA recalls</a></p></div>' + nextSteps('food');
+      annotateWarnings(out, ws);
     }).catch(function () { out.innerHTML = (local.length ? '<ul class="medlist">' + local.map(linkRow).join('') + '</ul>' + nextSteps('food') : '') + offlineNote2('https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts'); });
   }
   function deviceCheck(v, out) {
@@ -2297,6 +2353,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
         (rows.length ? '<ul class="medlist fdalist">' + rows.map(recallCard).join('') + '</ul>' : '') +
         (local.length ? '<h3 class="subh" style="margin-top:10px">In the news</h3><ul class="medlist">' + local.map(linkRow).join('') + '</ul>' : '') +
         '<p class="meta">A recall usually covers specific models or lots, not every device of that kind. <a href="' + link + '" target="_blank" rel="noopener">FDA recall database</a></p></div>' + nextSteps('device');
+      annotateWarnings(out, ws);
     }).catch(function () { out.innerHTML = (local.length ? '<ul class="medlist">' + local.map(linkRow).join('') + '</ul>' : '') + offlineNote2(link); });
   }
   // Prescription or over the counter, from the FDA drug directory (NDC).
@@ -2345,7 +2402,9 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       fda('/drug/ndc.json', { search: 'generic_name:' + q, count: 'application_number', limit: 1000 }).catch(function () { return null; }),
       fda('/drug/ndc.json', { search: 'generic_name:' + q, limit: 5 }).catch(function () { return null; }),
       fda('/drug/shortages.json', { search: 'generic_name:' + q, limit: 1000 }).catch(function () { return null; }),
-      fda('/drug/enforcement.json', { search: 'product_description:' + q + ' AND report_date:[' + since(1) + ' TO ' + since(-1) + ']', limit: 100 }).catch(function () { return null; })
+      fda('/drug/enforcement.json', { search: 'product_description:' + q + ' AND report_date:[' + since(1) + ' TO ' + since(-1) + ']', limit: 100 }).catch(function () { return null; }),
+      loadWarnings(),
+      fda('/drug/ndc.json', { search: 'generic_name:' + q, count: 'labeler_name.exact', limit: 1000 }).catch(function () { return null; })
     ]).then(function (r) {
       if (!r[0] && !r[2]) return null;
       var apps = ((r[0] || {}).results || []).filter(function (x) { return /^(ANDA|NDA|BLA)/.test(x.term); }).length;
@@ -2368,6 +2427,9 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       if (disc.length) f.push([20, 'A maker is stopping production', companies(disc).slice(0, 3).join(', ') + ' told the FDA ' + (disc.length === 1 ? 'a product' : disc.length + ' products') + ' will be discontinued' + (disc[0].related_info ? ' (' + String(disc[0].related_info).slice(0, 120) + ')' : '') + '.', 'Ask your pharmacist whether your version is affected and which maker they will switch to.']);
       if (past.length) f.push([10, 'Was in shortage recently', 'FDA listed a shortage of ' + g + ' that was resolved ' + new Date(Math.max.apply(null, past.map(function (x) { return fdaDay(x.update_date); }))).toLocaleDateString([], { month: 'short', year: 'numeric' }) + '. Drugs that were short before are more likely to be short again.', '']);
       if (recOpen.length) f.push([recOpen.length >= 10 ? 20 : recOpen.length >= 3 ? 15 : 8, recOpen.length + ' open recall' + (recOpen.length === 1 ? '' : 's') + ' in the last year', recOpen.length + ' open FDA recall' + (recOpen.length === 1 ? '' : 's') + ' of products with ' + g + ' (' + companies(recOpen.map(function (x) { return { company_name: x.recalling_firm }; })).slice(0, 3).join(', ') + '). Recalls remove stock from shelves.', 'Check your lot number against the recalls.']);
+      var makers = ((r[5] || {}).results || []).map(function (x) { return x.term; }).concat(sh.map(function (x) { return x.company_name; })).concat(rec.map(function (x) { return x.recalling_firm; })).filter(Boolean);
+      var wl = lettersFor(makers.filter(function (x, k, a) { return a.indexOf(x) === k; }), r[4] || [], 365);
+      if (wl.length) f.push([15, 'A maker got an FDA warning letter', 'In the last year the FDA sent ' + (wl.length === 1 ? 'a warning letter' : wl.length + ' warning letters') + ' to companies that make or sell ' + g + ': ' + wl.slice(0, 3).map(function (w) { return w.c + ' (' + w.d.slice(0, 7) + ')'; }).join(', ') + '. Serious factory problems can stop production.', 'Ask your pharmacist which maker supplies your medicine.', wl.slice(0, 3)]);
       if (recC1.length) f.push([10, 'Serious (Class I) recall', 'At least one recall in the last year was Class I, the most serious kind.', '']);
       if (/^C?II$/.test(sched)) f.push([10, 'Controlled substance (Schedule II)', 'The DEA caps how much of Schedule II drugs can be made each year, so supply cannot rise quickly when demand does.', 'Pharmacies may only fill a limited supply; call ahead before your refill date.']);
       if (inject) f.push([10, 'Injectable', 'Sterile injectables are the type of medicine most often in shortage: few plants can make them.', '']);
@@ -2391,7 +2453,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       (!r.current && top ? ' <span class="meta" style="margin:0">' + esc(top[1]) + (r.factors.length > 1 ? ' + ' + (r.factors.length - 1) + ' more sign' + (r.factors.length > 2 ? 's' : '') : '') + '</span>' : !r.current ? ' <span class="meta" style="margin:0">' + (r.apps ? r.apps + ' approved sources; no warning signs' : 'No warning signs found') + '</span>' : '') + '</div>';
     if (compact) return r.current ? '' : head;  // the shortage badge is already shown
     var proBody = '<div class="riskpro"><div class="probadge">PRO</div><h4>Why, and what to do</h4>' +
-      (r.factors.length ? '<ul>' + r.factors.map(function (x) { return '<li><b>' + esc(x[1]) + '</b> <span class="meta" style="margin:0">+' + x[0] + '</span><br><span class="rdet">' + esc(x[2]) + '</span>' + (x[3] ? '<br><span class="ract">→ ' + esc(x[3]) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="meta">No warning signs in FDA data today: ' + (r.apps || 'several') + ' approved sources, no discontinuations, no recent recalls.</p>') +
+      (r.factors.length ? '<ul>' + r.factors.map(function (x) { return '<li><b>' + esc(x[1]) + '</b> <span class="meta" style="margin:0">+' + x[0] + '</span><br><span class="rdet">' + esc(x[2]) + '</span>' + (x[4] ? '<br><span class="rdet">' + x[4].map(function (w) { return '<a href="' + esc(safeUrl(w.u)) + '" target="_blank" rel="noopener">Letter to ' + esc(w.c) + '</a>'; }).join(' · ') + '</span>' : '') + (x[3] ? '<br><span class="ract">→ ' + esc(x[3]) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="meta">No warning signs in FDA data today: ' + (r.apps || 'several') + ' approved sources, no discontinuations, no recent recalls.</p>') +
       '<p class="meta" style="margin:6px 0 0">Risk score ' + r.score + ' of 100, from FDA data checked today. Sanivius records these signals every day to improve the forecast.</p></div>';
     var lockBody = '<div class="riskpro locked"><div class="probadge">PRO</div><h4>Why, and what to do</h4><ul aria-hidden="true">' + r.factors.slice(0, 3).map(function () { return '<li><b>████████ ███ ████</b><br><span class="rdet">██████ ████ ███████ ██ ████ ███████ ████ ███ ██████.</span></li>'; }).join('') + (r.factors.length ? '' : '<li>████████ ████ ███</li>') + '</ul>' +
       '<div class="lockover"><p><b>See every warning sign, the makers behind your medicine, and a refill plan.</b> Sanivius Pro is coming soon.</p><button type="button" class="btn" data-prowait="1">Get early access</button></div></div>';
@@ -2476,7 +2538,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
         }
         html += have ? '<p class="meta">Already on your medicines list.</p>' : '<p><button class="chip" data-addmed="' + esc(v) + '">+ Watch this medicine</button></p>';
         if ($('tres') === out) {
-          out.innerHTML = html;
+          out.innerHTML = html; annotateWarnings(out);
           supplyRisk(v, gname || generic || info.ingredient).then(function (r) { var b = $('riskbox'); if (b) b.innerHTML = riskHtml(r); }).catch(function () { var b = $('riskbox'); if (b) b.innerHTML = riskHtml(null); });
         }
       };

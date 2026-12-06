@@ -1,11 +1,9 @@
-"""Probe warning letters through Google News."""
-import urllib.request, xml.etree.ElementTree as ET
-H = {"User-Agent": "Mozilla/5.0 (compatible; Sanivius/1.0)"}
-for q in ["site:fda.gov+%22warning+letter%22+when:60d", "site:fda.gov+inurl:warning-letters+when:60d", "%22FDA+warning+letter%22+when:14d"]:
-    u = "https://news.google.com/rss/search?q=" + q + "&hl=en-US&gl=US&ceid=US:en"
-    with urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=40) as r:
-        root = ET.fromstring(r.read())
-    its = root.findall(".//item")
-    print("Q", q, len(its))
-    for it in its[:12]:
-        print("  ", it.findtext("pubDate")[:16], "|", it.findtext("title")[:140])
+"""Confirm no OneSignal REST key is published in the live pages (prints only what kind of value is there)."""
+import re, urllib.request
+for path in ("", "states/texas/"):
+    req = urllib.request.Request("https://sanivius.com/" + path + "?nocache=1", headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache"})
+    h = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+    m = re.search(r"pushAppId: '([^']*)'", h)
+    v = m.group(1) if m else None
+    kind = "empty" if v == "" else "uuid app id" if v and re.fullmatch(r"[0-9a-f-]{36}", v, re.I) else f"OTHER ({len(v)} chars)" if v else "not found"
+    print(f"## /{path}: pushAppId is {kind}; contains os_v2: {'os_v2' in h}")
