@@ -458,6 +458,14 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
 .wbox{border:1px solid #f3c9a8;background:#fff7ed;border-radius:10px;padding:8px 12px;margin:10px 0}.wbox h3{font:600 15px Inter,system-ui,sans-serif;margin:0 0 4px;color:#9a3412}
 .wbox ul{margin:0;padding-left:18px}.wbox li{font-size:14px;margin:2px 0}
 [data-theme=dark] .wbox{background:#3a2516;border-color:#7c4a26}[data-theme=dark] .wbox h3,[data-theme=dark] .wline{color:#fdba74}
+
+.scanbtn{width:100%;margin:2px 0 10px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--card);color:var(--ink);border:2px dashed var(--line);font-weight:600}
+.scanbtn span{font-size:20px}.scanmsg{padding:10px 0;font-size:15px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lotbox{border:1px solid #9ccfae;background:#eefaf2;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}.lotbox.bad{border-color:#f0a3a3;background:#fdeeee}
+[data-theme=dark] .lotbox{background:#183022;border-color:#2f6b45}[data-theme=dark] .lotbox.bad{background:#3a1c1c;border-color:#7a3434}
+.lothit{font-weight:700;color:#b42318;font-size:13px;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -528,6 +536,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
 <footer><div class="wrap"><p class="meta" style="margin:0 0 8px"><a href="#" data-foottheme="1" style="text-decoration:underline">Dark mode</a> · <a href="#" data-footsize="1" style="text-decoration:underline">Text size</a> · <button id="shareapp" class="linkbtn" type="button">Share Sanivius</button><span id="installbtn" hidden> · <button class="linkbtn" type="button">Install the app</button></span></p>Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius" style="text-decoration:underline">Report a problem</a> · Contact <a href="mailto:hello@sanivius.com" style="text-decoration:underline">hello@sanivius.com</a></div></footer>
 
 <script src="us-states.js"></script>
+<input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">
 <script>
 (function () {
   // On Google's translation proxy, forms added after the page loads are blocked ("can't support this form").
@@ -2127,31 +2136,31 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is my medicine in shortage or recalled?</h2>' +
         '<form id="tmed" class="mine-add"><label class="sr" for="tmedin">Medicine</label><input id="tmedin" class="nl-input" list="medopts2" autocomplete="off" placeholder="Brand or generic name, e.g. Ozempic"><datalist id="medopts2">' +
         Object.keys(BRANDS).map(cap1).concat(COMMON_MEDS).concat(((state.shortages || {}).drugs || []).map(function (d) { return d.name; })).filter(function (x, k, a) { return a.indexOf(x) === k; }).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') +
-        '</datalist>' + micBtn('tmedin') + '<button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
+        '</datalist>' + micBtn('tmedin') + '<button class="btn" type="submit">Check</button></form>' + scanBtn('med', 'Scan the box or bottle') + '<div id="tres"></div>' +
         '<p class="meta">Checked live against the FDA drug shortage list, FDA recalls from the last two years and the FDA drug directory. General information, not medical advice.</p>';
     },
     device: function () {
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is a medical device recalled?</h2>' +
         '<form id="tdev" class="mine-add"><label class="sr" for="tdevin">Device, model or maker</label><input id="tdevin" class="nl-input" list="devopts" autocomplete="off" placeholder="e.g. insulin pump, CPAP, glucose monitor, Philips"><datalist id="devopts">' +
         ['Insulin pump', 'CPAP', 'Glucose monitor', 'Pacemaker', 'Defibrillator', 'Infusion pump', 'Ventilator', 'Nebulizer', 'Blood pressure monitor', 'Hearing aid', 'Contact lens', 'Catheter', 'Breast pump', 'Wheelchair', 'Thermometer', 'Pulse oximeter', 'Hip implant', 'Knee implant', 'Test strips', 'Syringe'].map(function (x) { return '<option value="' + x + '">'; }).join('') +
-        '</datalist>' + micBtn('tdevin') + '<button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
+        '</datalist>' + micBtn('tdevin') + '<button class="btn" type="submit">Check</button></form>' + scanBtn('device', 'Scan the device label or box') + '<div id="tres"></div>' +
         '<p class="meta">Checked live against FDA medical device recalls from the last two years. For phones, chargers, batteries and other electronics, use <button class="linkbtn" data-detail="t:product">Other products</button>.</p>';
     },
     food: function () {
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is my food recalled?</h2>' +
         '<form id="tfood" class="mine-add"><label class="sr" for="tfoodin">Food, brand or ingredient</label><input id="tfoodin" class="nl-input" list="foodopts" autocomplete="off" placeholder="e.g. ground beef, cucumbers, peanut butter, a brand">' +
         '<datalist id="foodopts">' + ['Ground beef', 'Chicken', 'Eggs', 'Cucumbers', 'Lettuce', 'Spinach', 'Onions', 'Cantaloupe', 'Peanut butter', 'Cheese', 'Milk', 'Ice cream', 'Deli meat', 'Hot dogs', 'Sausage', 'Flour', 'Cereal', 'Baby formula', 'Baby food', 'Frozen vegetables', 'Frozen berries', 'Sprouts', 'Oysters', 'Tuna', 'Salmon', 'Candy', 'Cookies', 'Chocolate', 'Spices', 'Nuts', 'Tea', 'Supplements'].map(function (x) { return '<option value="' + x + '">'; }).join('') +
-        '</datalist>' + micBtn('tfoodin') + '<button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
+        '</datalist>' + micBtn('tfoodin') + '<button class="btn" type="submit">Check</button></form>' + scanBtn('food', 'Scan the barcode or package') + '<div id="tres"></div>' +
         '<p class="meta">Checked live against FDA food recalls from the last year, plus USDA, FDA and CDC food alerts and outbreaks on Sanivius. Meat, poultry and eggs are regulated by the USDA.</p>';
     },
     product: function () {
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Other products: is it recalled?</h2>' +
-        '<form id="tprod" class="mine-add"><label class="sr" for="tprodin">Product or brand</label><input id="tprodin" class="nl-input" autocomplete="off" placeholder="Electronics, toy, appliance or brand, e.g. power bank">' + micBtn('tprodin') + '<button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
+        '<form id="tprod" class="mine-add"><label class="sr" for="tprodin">Product or brand</label><input id="tprodin" class="nl-input" autocomplete="off" placeholder="Electronics, toy, appliance or brand, e.g. power bank">' + micBtn('tprodin') + '<button class="btn" type="submit">Check</button></form>' + scanBtn('product', 'Scan the barcode or label') + '<div id="tres"></div>' +
         '<p class="meta">Searches recent FDA, USDA, CDC and CPSC recalls on Sanivius. Older recalls: <a href="https://www.cpsc.gov/Recalls" target="_blank" rel="noopener">CPSC</a> (products), <a href="https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts" target="_blank" rel="noopener">FDA</a> (food, drugs), <a href="https://www.fsis.usda.gov/recalls" target="_blank" rel="noopener">USDA</a> (meat, poultry, eggs).</p>';
     },
     car: function () {
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is my car recalled?</h2>' +
-        '<form id="tvin" class="mine-add"><label class="sr" for="tvinin">VIN</label><input id="tvinin" class="nl-input" maxlength="17" autocomplete="off" autocapitalize="characters" placeholder="17-character VIN (on your registration or windshield)"><button class="btn" type="submit">Check VIN</button></form>' +
+        '<form id="tvin" class="mine-add"><label class="sr" for="tvinin">VIN</label><input id="tvinin" class="nl-input" maxlength="17" autocomplete="off" autocapitalize="characters" placeholder="17-character VIN (on your registration or windshield)"><button class="btn" type="submit">Check VIN</button></form>' + scanBtn('car', 'Scan the VIN barcode (driver door frame)') +
         '<p class="meta" style="margin-top:0">Opens the official NHTSA lookup, which lists every open recall for your exact vehicle. Repairs for safety recalls are free.</p>' +
         '<form id="tmake" class="mine-add"><label class="sr" for="tmakein">Make</label><select id="tmakein" class="nl-input"><option value="">Or pick a make to see recent recalls</option>' + MAKES.map(function (m) { return '<option>' + m + '</option>'; }).join('') + '</select></form><div id="tres"></div>';
     },
@@ -2315,6 +2324,178 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       }
     });
   }
+
+  // ---------- Scan instead of typing: read a barcode or the words on a label from a photo ----------
+  // Everything is read on the phone itself; only the barcode number is looked up (FDA, Open Food Facts).
+  function scanBtn(tool, label) { return '<button type="button" class="btn scanbtn" data-scan="' + tool + '"><span aria-hidden="true">📷</span> ' + esc(label) + '</button>'; }
+  var scanTool = '', libs = {};
+  function loadLib(name, url) {
+    if (!libs[name]) libs[name] = new Promise(function (ok, bad) { var sc = document.createElement('script'); sc.src = url; sc.async = true; sc.onload = function () { ok(window[name]); }; sc.onerror = bad; document.head.appendChild(sc); });
+    return libs[name];
+  }
+  function readBarcodes(file, url) {
+    var viaZxing = function () {
+      return loadLib('ZXing', 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js').then(function (Z) {
+        var hints = new Map(); hints.set(Z.DecodeHintType.TRY_HARDER, true);
+        hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.DATA_MATRIX, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E, Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.CODE_128, Z.BarcodeFormat.CODE_39, Z.BarcodeFormat.QR_CODE]);
+        return new Z.BrowserMultiFormatReader(hints).decodeFromImageUrl(url).then(function (r) { return [r.getText()]; });
+      }).catch(function () { return []; });
+    };
+    if ('BarcodeDetector' in window && window.createImageBitmap) {
+      return createImageBitmap(file).then(function (bmp) {
+        return new BarcodeDetector().detect(bmp).then(function (rs) { return rs.map(function (r) { return r.rawValue; }); });
+      }).then(function (codes) { return codes.length ? codes : viaZxing(); }).catch(viaZxing);
+    }
+    return viaZxing();
+  }
+  function parseCode(raw) {
+    var s = String(raw || '').replace(/^\][A-Za-z]\d/, '').trim(), o = { raw: s };
+    if (/^[A-HJ-NPR-Z0-9]{17}$/i.test(s) && /[A-Z]/i.test(s) && /\d/.test(s)) { o.vin = s.toUpperCase(); return o; }
+    var gs = s.replace(/\((\d{2,4})\)/g, '\u001d$1').replace(/^\u001d/, '');
+    if (/^01\d{14}/.test(gs) || /\u001d/.test(gs)) {  // GS1 data: (01) product, (17) expiry, (10) lot, (21) serial
+      var rest = gs, fixed = { '01': 14, '17': 6, '11': 6, '13': 6, '15': 6 };
+      while (rest.length > 2) {
+        var ai = rest.slice(0, 2); rest = rest.slice(2);
+        if (fixed[ai]) { o['ai' + ai] = rest.slice(0, fixed[ai]); rest = rest.slice(fixed[ai]).replace(/^\u001d/, ''); }
+        else { var j = rest.indexOf('\u001d'); var v = j < 0 ? rest : rest.slice(0, j); o['ai' + ai] = v; rest = j < 0 ? '' : rest.slice(j + 1); }
+      }
+      o.gtin = o.ai01; o.lot = o.ai10; o.exp = o.ai17; return o;
+    }
+    var d = s.replace(/\D/g, '');
+    if (d.length === s.length && /^(8|12|13|14)$/.test(String(d.length))) o.gtin = ('00000000000000' + d).slice(-14);
+    return o;
+  }
+  function ndcFromGtin(g) { return g && /^003\d{11}$/.test(g) ? g.slice(3, 13) : ''; }
+  function ndcForms(n10) { return [n10.slice(0, 4) + '-' + n10.slice(4, 8) + '-' + n10.slice(8), n10.slice(0, 5) + '-' + n10.slice(5, 8) + '-' + n10.slice(8), n10.slice(0, 5) + '-' + n10.slice(5, 9) + '-' + n10.slice(9)]; }
+  function lookupNdc(n10, dashed) {
+    var forms = dashed ? [dashed] : ndcForms(n10);
+    return fda('/drug/ndc.json', { search: forms.map(function (f) { return 'packaging.package_ndc:"' + f + '"'; }).join(' OR '), limit: 1 })
+      .then(function (d) { var r = (d.results || [])[0]; return r ? { brand: r.brand_name, generic: r.generic_name, maker: r.labeler_name } : null; }).catch(function () { return null; });
+  }
+  function lookupUdi(g) {
+    return fda('/device/udi.json', { search: 'identifiers.id:"' + g + '" OR identifiers.id:"' + g.replace(/^0/, '') + '"', limit: 1 })
+      .then(function (d) { var r = (d.results || [])[0]; return r ? { brand: r.brand_name, maker: r.company_name, model: r.version_or_model_number } : null; }).catch(function () { return null; });
+  }
+  function lookupGoods(code) {
+    var c = code.replace(/^0+(?=\d{12,13}$)/, '');
+    var one = function (host) { return fetch('https://' + host + '/api/v2/product/' + c + '.json?fields=product_name,brands,generic_name').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { var p = d && d.product; return p && (p.product_name || p.brands) ? { name: p.product_name || p.generic_name || '', brand: String(p.brands || '').split(',')[0].trim() } : null; }).catch(function () { return null; }); };
+    return one('world.openfoodfacts.org').then(function (r) { return r || one('world.openproductsfacts.org'); });
+  }
+  function foodRecallByUpc(code) {
+    var c = code.replace(/^0+(?=\d{12}$)/, ''), spaced = c.length === 12 ? c[0] + ' ' + c.slice(1, 6) + ' ' + c.slice(6, 11) + ' ' + c[11] : c;
+    return fda('/food/enforcement.json', { search: '(code_info:"' + c + '" OR product_description:"' + c + '" OR code_info:"' + spaced + '" OR product_description:"' + spaced + '") AND report_date:[' + since(3) + ' TO ' + since(-1) + ']', limit: 5 })
+      .then(function (d) { return d.results || []; }).catch(function () { return []; });
+  }
+  function runTool(tool, value, extra) {
+    var ids = { med: 'tmedin', device: 'tdevin', food: 'tfoodin', product: 'tprodin', car: 'tvinin' }, inp = $(ids[tool]); if (!inp) return;
+    inp.value = value;
+    var fm = inp.form || inp.closest('[data-form]'); if (fm) fm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    if (extra) waitResults(extra);
+  }
+  function waitResults(fn, n) {
+    n = n || 0; var out = $('tres');
+    if (out && (out.querySelector('.medrow,.nextbox') || (n > 6 && !/Checking/.test(out.innerText)))) { setTimeout(function () { fn(out); }, 400); return; }
+    if (n < 40) setTimeout(function () { waitResults(fn, n + 1); }, 400);
+  }
+  function lotNote(lot, exp) {
+    return function (out) {
+      var hit = [], norm = function (x) { return String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }, L = norm(lot);
+      out.querySelectorAll('.fdarow').forEach(function (li) { if (L.length >= 3 && norm(li.textContent).indexOf(L) >= 0) { hit.push(li); li.insertAdjacentHTML('afterbegin', '<div class="lothit">⚠ Your lot ' + esc(lot) + ' is in this recall</div>'); } });
+      var expTxt = exp && /^\d{6}$/.test(exp) ? ' · expires ' + exp.slice(2, 4) + '/20' + exp.slice(0, 2) : '';
+      out.insertAdjacentHTML('afterbegin', '<div class="' + (hit.length ? 'lotbox bad' : 'lotbox') + '">' + (hit.length ? '⚠ <b>Your lot ' + esc(lot) + ' is in ' + hit.length + ' recall' + (hit.length === 1 ? '' : 's') + ' below.</b> Follow "What to do next".' : '✓ Your lot <b>' + esc(lot) + '</b> is not in the recalls listed here.') + expTxt + '</div>');
+      if (hit.length) speak('Warning. Your lot ' + lot.split('').join(' ') + ' is in a recall.');
+    };
+  }
+  function scanned(out, what, code) { out.insertAdjacentHTML('afterbegin', '<p class="meta scanned">📷 Scanned: <b>' + esc(what) + '</b>' + (code ? ' <span style="opacity:.7">(' + esc(code) + ')</span>' : '') + '</p>'); }
+  function both(a, b) { return function (out) { if (a) a(out); if (b) b(out); }; }
+  function scanSay(out, html) { out.innerHTML = '<div class="scanmsg" aria-live="polite">' + html + '</div>'; }
+  function processScan(file, tool) {
+    var out = $('tres'); if (!out || !file) return;
+    var url = URL.createObjectURL(file);
+    scanSay(out, '<span class="spin"></span> Reading the photo…');
+    readBarcodes(file, url).then(function (codes) {
+      var o = codes.map(parseCode).filter(function (c) { return c.vin || c.gtin; })[0];
+      if (!o) return ocrScan(url, tool, out);
+      if (o.vin) { if (tool === 'car') runTool('car', o.vin); else scanSay(out, 'That looks like a car VIN: ' + esc(o.vin) + '. <button class="chip" data-detail="t:car">Check my car</button>'); return; }
+      var n10 = ndcFromGtin(o.gtin);
+      if (n10 && tool !== 'food' && tool !== 'product') {
+        scanSay(out, '<span class="spin"></span> Barcode read. Looking up the medicine…');
+        return lookupNdc(n10).then(function (m) {
+          if (!m) { scanSay(out, 'Barcode ' + esc(o.raw) + ' read, but the FDA drug directory does not list it. Try a photo of the name on the label.' + retryBtn(tool)); return; }
+          if (tool !== 'med') openDetail('t:med');
+          setTimeout(function () { toast('Found: ' + (m.brand || m.generic)); runTool('med', m.brand || m.generic, both(o.lot ? lotNote(o.lot, o.exp) : null, function (res) { scanned(res, (m.brand || m.generic) + (m.maker ? ', ' + m.maker : ''), 'NDC ' + n10); })); }, tool !== 'med' ? 80 : 0);
+        });
+      }
+      if (tool === 'device' || (tool === 'med' && /^0[1-9]/.test(o.gtin))) {
+        scanSay(out, '<span class="spin"></span> Barcode read. Looking up the device…');
+        return lookupUdi(o.gtin).then(function (dv) {
+          if (!dv) { scanSay(out, 'Barcode read, but the FDA device database does not list it. Try a photo of the name on the label.' + retryBtn(tool)); return; }
+          toast('Found: ' + dv.brand + ' (' + dv.maker + ')');
+          runTool('device', dv.brand || dv.maker, both(o.lot ? lotNote(o.lot) : null, function (res) { scanned(res, [dv.brand, dv.model, dv.maker].filter(Boolean).join(', '), ''); }));
+        });
+      }
+      scanSay(out, '<span class="spin"></span> Barcode read. Looking up the product…');
+      return Promise.all([lookupGoods(o.gtin), tool === 'food' ? foodRecallByUpc(o.gtin) : Promise.resolve([])]).then(function (r) {
+        var g = r[0], direct = r[1];
+        var name = g ? [g.brand, g.name].filter(Boolean).join(' ') : '';
+        var after = function (res) {
+          if (direct.length) res.insertAdjacentHTML('afterbegin', '<div class="lotbox bad">⚠ <b>This exact barcode is in ' + direct.length + ' FDA recall' + (direct.length === 1 ? '' : 's') + '.</b><ul class="medlist fdalist">' + direct.map(recallCard).join('') + '</ul></div>');
+          if (direct.length) speak('Warning. This exact product is in a recall.');
+        };
+        if (!name) {
+          if (direct.length) { scanSay(out, ''); after(out); out.insertAdjacentHTML('beforeend', nextSteps(tool === 'food' ? 'food' : 'product')); return; }
+          scanSay(out, 'Barcode ' + esc(o.raw) + ' read, but this product is not in the open product databases. Try a photo of the name on the package.' + retryBtn(tool)); return;
+        }
+        toast('Found: ' + name);
+        var words = g.brand || qwords(g.name || '').filter(function (w) { return w.length > 3; }).slice(0, 2).join(' ');
+        runTool(tool, words, function (res) { after(res); scanned(res, name, o.raw); });
+      });
+    }).catch(function () { scanSay(out, 'Could not read that photo. Try again in good light, holding the phone steady.' + retryBtn(tool)); })
+      .then(function () { setTimeout(function () { URL.revokeObjectURL(url); }, 60000); });
+  }
+  function retryBtn(tool) { return ' <button type="button" class="chip" data-scan="' + tool + '">📷 Try again</button>'; }
+  var STOPW = /^(the|and|with|for|from|this|that|each|tablet|tablets|capsule|capsules|oral|use|only|keep|reach|children|directions|warning|warnings|drug|facts|active|ingredient|ingredients|purpose|inactive|other|information|store|net|wt|oz|lb|count|ct|made|usa|product|distributed|manufactured|by|per|serving|nutrition|calories|total|fat|sodium|sugar|protein|contains|may|new|value|size|best|before|exp|lot|www|com|rx|only)$/;
+  function ocrScan(url, tool, out) {
+    scanSay(out, '<span class="spin"></span> No barcode found. Reading the words on the label… (the first time this takes a few seconds)');
+    return loadLib('Tesseract', 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js').then(function (T) {
+      return T.recognize(url, 'eng');
+    }).then(function (r) {
+      var text = (r && r.data && r.data.text) || '', up = text.toUpperCase();
+      var lot = (/\bLOT[\s:#.]*([A-Z0-9][A-Z0-9\-]{2,19})/.exec(up) || [])[1];
+      var ndc = (/\bNDC[\s:#]*(\d{4,5}-\d{3,4}-\d{1,2})/.exec(up) || [])[1];
+      var vin = (/\b([A-HJ-NPR-Z0-9]{17})\b/.exec(up.replace(/\s+/g, ' ')) || [])[1];
+      if (tool === 'car' && vin) { runTool('car', vin); return; }
+      if (ndc && (tool === 'med' || tool === 'device')) {
+        return lookupNdc('', ndc).then(function (m) { if (m) { toast('Found: ' + (m.brand || m.generic)); if (tool !== 'med') openDetail('t:med'); setTimeout(function () { runTool('med', m.brand || m.generic, lot ? lotNote(lot) : null); }, 80); } else chooseWords(text, tool, out, lot); });
+      }
+      if (tool === 'med') {
+        var names = Object.keys(BRANDS).concat(COMMON_MEDS.map(function (x) { return x.toLowerCase(); })).concat(((state.shortages || {}).drugs || []).map(function (d) { return d.name.toLowerCase(); }));
+        var low = ' ' + text.toLowerCase().replace(/[^a-z]+/g, ' ') + ' ';
+        var found = names.filter(function (n) { return n.length > 3 && low.indexOf(' ' + n + ' ') >= 0; });
+        if (found.length === 1) { toast('Found: ' + cap1(found[0])); runTool('med', cap1(found[0]), lot ? lotNote(lot) : null); return; }
+        if (found.length > 1) { scanSay(out, 'I read these medicine names. Tap the right one:' + chipList(found.slice(0, 6).map(cap1), tool, lot)); return; }
+      }
+      chooseWords(text, tool, out, lot);
+    }).catch(function () { scanSay(out, 'Could not read the label. Try again in good light, close to the name, or use the microphone and say the name.' + retryBtn(tool)); });
+  }
+  function chipList(list, tool, lot) { return '<div class="chips" style="margin-top:8px">' + list.map(function (w) { return '<button type="button" class="chip" data-scanpick="' + esc(tool + '|' + w + '|' + (lot || '')) + '">' + esc(w) + '</button>'; }).join('') + '</div>' + retryBtn(tool); }
+  function chooseWords(text, tool, out, lot) {
+    var lines = text.split(/\n+/).map(function (l) { return l.replace(/[^A-Za-z0-9&' -]/g, ' ').replace(/\s+/g, ' ').trim(); }).filter(function (l) { return /[A-Za-z]{3,}/.test(l); });
+    var cands = [];
+    lines.forEach(function (l) {
+      var ws = l.split(' ').filter(function (w) { return w.length >= 3 && /[A-Za-z]/.test(w) && !STOPW.test(w.toLowerCase()); });
+      if (ws.length) { var c = ws.slice(0, 3).join(' '); if (c.length >= 4 && cands.indexOf(c) < 0) cands.push(c); }
+    });
+    if (!cands.length) { scanSay(out, 'I could not find a name on the label. Try a closer photo of the name, or use the microphone.' + retryBtn(tool)); return; }
+    scanSay(out, 'I read these words on the label. Tap the name of the ' + (tool === 'food' ? 'food or brand' : tool === 'device' ? 'device or maker' : tool === 'med' ? 'medicine' : 'product or brand') + ':' + chipList(cands.slice(0, 8), tool, lot));
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-scan]');
+    if (b) { scanTool = b.dataset.scan; var f = $('scanfile'); if (f) { f.value = ''; f.click(); } return; }
+    var pk = e.target.closest && e.target.closest('[data-scanpick]');
+    if (pk) { var v = pk.dataset.scanpick.split('|'); runTool(v[0], v[1], v[2] ? lotNote(v[2]) : null); }
+  });
+  var sf = $('scanfile'); if (sf) sf.addEventListener('change', function () { if (sf.files && sf.files[0]) processScan(sf.files[0], scanTool); });
   function foodCheck(v, out) {
     var ws = qwords(v).slice(0, 4); if (!ws.length) return;
     loadingNote(out, 'FDA food recalls and food alerts');
