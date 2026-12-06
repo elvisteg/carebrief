@@ -2131,9 +2131,16 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
         '</datalist>' + micBtn('tdevin') + '<button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
         '<p class="meta">Checked live against FDA medical device recalls from the last two years. For phones, chargers, batteries and other electronics, use <button class="linkbtn" data-detail="t:product">Other products</button>.</p>';
     },
+    food: function () {
+      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is my food recalled?</h2>' +
+        '<form id="tfood" class="mine-add"><label class="sr" for="tfoodin">Food, brand or ingredient</label><input id="tfoodin" class="nl-input" list="foodopts" autocomplete="off" placeholder="e.g. ground beef, cucumbers, peanut butter, a brand">' +
+        '<datalist id="foodopts">' + ['Ground beef', 'Chicken', 'Eggs', 'Cucumbers', 'Lettuce', 'Spinach', 'Onions', 'Cantaloupe', 'Peanut butter', 'Cheese', 'Milk', 'Ice cream', 'Deli meat', 'Hot dogs', 'Sausage', 'Flour', 'Cereal', 'Baby formula', 'Baby food', 'Frozen vegetables', 'Frozen berries', 'Sprouts', 'Oysters', 'Tuna', 'Salmon', 'Candy', 'Cookies', 'Chocolate', 'Spices', 'Nuts', 'Tea', 'Supplements'].map(function (x) { return '<option value="' + x + '">'; }).join('') +
+        '</datalist>' + micBtn('tfoodin') + '<button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
+        '<p class="meta">Checked live against FDA food recalls from the last year, plus USDA, FDA and CDC food alerts and outbreaks on Sanivius. Meat, poultry and eggs are regulated by the USDA.</p>';
+    },
     product: function () {
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Other products: is it recalled?</h2>' +
-        '<form id="tprod" class="mine-add"><label class="sr" for="tprodin">Product or brand</label><input id="tprodin" class="nl-input" autocomplete="off" placeholder="Electronics, toy, food, appliance or brand, e.g. power bank">' + micBtn('tprodin') + '<button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
+        '<form id="tprod" class="mine-add"><label class="sr" for="tprodin">Product or brand</label><input id="tprodin" class="nl-input" autocomplete="off" placeholder="Electronics, toy, appliance or brand, e.g. power bank">' + micBtn('tprodin') + '<button class="btn" type="submit">Check</button></form><div id="tres"></div>' +
         '<p class="meta">Searches recent FDA, USDA, CDC and CPSC recalls on Sanivius. Older recalls: <a href="https://www.cpsc.gov/Recalls" target="_blank" rel="noopener">CPSC</a> (products), <a href="https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts" target="_blank" rel="noopener">FDA</a> (food, drugs), <a href="https://www.fsis.usda.gov/recalls" target="_blank" rel="noopener">USDA</a> (meat, poultry, eggs).</p>';
     },
     car: function () {
@@ -2164,6 +2171,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     var out = $('tres'); if (!out) return;
     if (id === 'med') { medCheck($('tmedin').value.trim(), out); return; }
     if (id === 'device') { deviceCheck($('tdevin').value.trim(), out); return; }
+    if (id === 'food') { foodCheck($('tfoodin').value.trim(), out); return; }
     if (id === 'product') {
       var ws = qwords($('tprodin').value); if (!ws.length) return;
       var hits = state.items.filter(function (i) { var t = (i.title + ' ' + (i.summary || '') + ' ' + (i.topic || '')).toLowerCase(); return i.kind === 'Recall' && withinDays(i.published, 60) && ws.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 10);
@@ -2180,7 +2188,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     }
   }
   document.addEventListener('submit', function (ev) {
-    var id = { tmed: 'med', tdev: 'device', tprod: 'product', tvin: 'vin', tmake: 'make' }[ev.target.id];
+    var id = { tmed: 'med', tdev: 'device', tfood: 'food', tprod: 'product', tvin: 'vin', tmake: 'make' }[ev.target.id];
     if (id) { ev.preventDefault(); toolResult(id); }
   });
   document.addEventListener('change', function (ev) { if (ev.target.id === 'tmakein') toolResult('make'); });
@@ -2213,11 +2221,11 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       (r.status === 'Terminated' ? '<span class="abadge st-Resolved">Closed</span> ' : '') + '<span class="meta" style="margin:0">' + esc(fdaDate(r.report_date)) + ' · ' + esc(r.recalling_firm || '') + '</span>' +
       '<div class="fdaprod">' + esc(String(r.product_description || '').replace(/\s+/g, ' ').slice(0, 220)) + '</div>' +
       '<div class="meta" style="margin:2px 0 0"><b>Why:</b> ' + esc(String(r.reason_for_recall || '').replace(/\s+/g, ' ').slice(0, 260)) + '</div>' +
-      (codes ? '<details class="fold codes"><summary>' + (/^D-/.test(r.recall_number || '') || r.product_type === 'Drugs' ? 'Lot numbers' : 'Models, lots or serial numbers') + '</summary><p class="meta">' + esc(codes.slice(0, 900)) + '</p></details>' : '') + '</li>';
+      (codes ? '<details class="fold codes"><summary>' + (/^D-/.test(r.recall_number || '') || r.product_type === 'Drugs' ? 'Lot numbers' : /^F-/.test(r.recall_number || '') || r.product_type === 'Food' ? 'Sizes, lots and dates' : 'Models, lots or serial numbers') + '</summary><p class="meta">' + esc(codes.slice(0, 900)) + '</p></details>' : '') + '</li>';
   }
-  function enforcement(kind, words, field) {
+  function enforcement(kind, words, field, years) {
     var parts = words.map(function (w) { return '(' + field + ':' + fdaTerm(w) + ' OR recalling_firm:' + fdaTerm(w) + ')'; });
-    return fda('/' + kind + '/enforcement.json', { search: parts.join(' AND ') + ' AND report_date:[' + since(2) + ' TO ' + since(-1) + ']', sort: 'report_date:desc', limit: 8 })
+    return fda('/' + kind + '/enforcement.json', { search: parts.join(' AND ') + ' AND report_date:[' + since(years || 2) + ' TO ' + since(-1) + ']', sort: 'report_date:desc', limit: 8 })
       .then(function (d) { return d.results || []; });
   }
   var NEXT = {
@@ -2234,6 +2242,12 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       '<b>If it matches, stop using it</b> and return it to the store for a refund, or follow the company\u2019s instructions.',
       '<b>Ask a pharmacist</b> for a safe replacement. Products with the same active ingredient from another maker are usually not affected (see below).',
       '<b>Report side effects</b> to the FDA through <a href="https://www.accessdata.fda.gov/scripts/medwatch/" target="_blank" rel="noopener">MedWatch</a>.'],
+    food: ['<b>Do not eat it</b>, even if it looks and smells fine. Germs like Listeria and Salmonella do not change how food looks.',
+      '<b>Match the details</b>: brand, product name, size, UPC code and the lot or best-by date on the package with the recall.',
+      '<b>Throw it away in a sealed bag or return it</b> to the store for a refund. Then wash the fridge shelf, containers and cutting boards it touched with hot soapy water.',
+      '<b>If you ate it and feel sick</b> (fever, diarrhea, vomiting, stomach cramps), call your doctor and mention the recall. Call right away if you are pregnant, over 65, have a weak immune system, or for a young child. Listeria symptoms can start weeks later.',
+      '<b>Allergy recall?</b> If the problem is an undeclared allergen (milk, peanuts, eggs and others), it is only dangerous for people with that allergy.',
+      '<b>Questions or to report an illness</b>: your local health department, the USDA Meat and Poultry Hotline (1-888-674-6854) or <a href="https://www.foodsafety.gov/" target="_blank" rel="noopener">FoodSafety.gov</a>.'],
     product: ['<b>Stop using it now</b> and keep it away from children.',
       '<b>Match the model number, lot or UPC</b> (on the label, box or receipt) with the numbers in the recall.',
       '<b>Get the free remedy</b>: the recall notice says whether it is a refund, repair or replacement and how to contact the company. Recalled food should be thrown away or returned, not eaten.',
@@ -2242,6 +2256,31 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
   function nextSteps(kind) { return '<div class="nextbox"><h3>What to do next</h3><ol>' + NEXT[kind].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div>'; }
   function loadingNote(out, what) { out.innerHTML = '<p class="meta" aria-live="polite">Checking ' + what + '…</p>'; }
   function offlineNote2(where) { return '<p class="meta">Could not reach the FDA right now. Try again in a minute, or search the <a href="' + where + '" target="_blank" rel="noopener">FDA database</a> directly.</p>'; }
+
+  function foodCheck(v, out) {
+    var ws = qwords(v).slice(0, 4); if (!ws.length) return;
+    loadingNote(out, 'FDA food recalls and food alerts');
+    var hit = function (t) { t = String(t || '').toLowerCase(); return ws.every(function (w) { return t.indexOf(w) >= 0 || (w.length > 4 && t.indexOf(w.replace(/s$/, '')) >= 0); }); };
+    var local = state.items.filter(function (i) { return (i.kind === 'Recall' && (i.topic === 'Food' || /FSIS|USDA|food/i.test(i.source || '')) || /CDC Food Safety/i.test(i.source || '')) && hit(i.title + ' ' + (i.summary || '')); }).slice(0, 5);
+    var evs = state.events.filter(function (e) { return e.country === 'United States' && /salmonella|e\. ?coli|listeria|botulism|norovirus|hepatitis a|cyclospora|vibrio|shigella|campylobacter/i.test(e.disease) && hit(e.disease + ' ' + (e.why || '') + ' ' + (e.items || []).map(function (x) { var it = typeof x === 'string' ? findItem(x) : x; return it ? (it.title || '') + ' ' + (it.summary || '') : ''; }).join(' ')); }).slice(0, 3);
+    var link = 'https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts';
+    enforcement('food', ws, 'product_description', 1).then(function (rows) {
+      rows = rows.filter(function (r) { return r.status !== 'Terminated'; });
+      if (!rows.length && !local.length && !evs.length) {
+        out.innerHTML = '<p class="meta">No open FDA food recalls in the last year and no food alerts on Sanivius match "' + esc(ws.join(' ')) + '". Try the brand or a single word (e.g. "cucumbers"). Meat, poultry and eggs: also check <a href="https://www.fsis.usda.gov/recalls" target="_blank" rel="noopener">USDA recalls</a>.</p>';
+        return;
+      }
+      var allergen = rows.filter(function (r) { return /undeclared|allergen/i.test(r.reason_for_recall || ''); }).length;
+      var germ = rows.filter(function (r) { return /listeria|salmonella|e\. ?coli|botul|clostrid|cyclospora|hepatitis|norovirus|bacteri/i.test(r.reason_for_recall || ''); }).length;
+      out.innerHTML = '<div class="medrow"><div class="medtop"><b>' + esc(cap1(v)) + '</b></div>' +
+        (rows.length ? '<span class="abadge ' + (germ || rows.some(function (r) { return r.classification === 'Class I'; }) ? 'rk-High' : 'st-Planned') + '">' + rows.length + (rows.length === 8 ? '+' : '') + ' open FDA recall' + (rows.length === 1 ? '' : 's') + ' in the last year</span> ' : '') +
+        (germ ? '<span class="abadge rk-High">' + germ + ' for germs (illness risk)</span> ' : '') + (allergen ? '<span class="abadge">' + allergen + ' for undeclared allergens</span>' : '') +
+        (evs.length ? '<h3 class="subh" style="margin-top:10px">Outbreaks linked to this food</h3><ul class="medlist">' + evs.map(function (e) { return '<li><a href="#" data-detail="e:' + esc(e.id) + '">' + esc(e.disease) + '</a> <span class="meta" style="margin:0">' + esc(e.level) + ' · ' + esc(e.trend) + '</span></li>'; }).join('') + '</ul>' : '') +
+        (rows.length ? '<ul class="medlist fdalist">' + rows.map(recallCard).join('') + '</ul>' : '') +
+        (local.length ? '<h3 class="subh" style="margin-top:10px">Food alerts on Sanivius</h3><ul class="medlist">' + local.map(linkRow).join('') + '</ul>' : '') +
+        '<p class="meta">A recall covers specific brands, sizes and dates, not all of this food. <a href="' + link + '" target="_blank" rel="noopener">FDA recalls</a> · <a href="https://www.fsis.usda.gov/recalls" target="_blank" rel="noopener">USDA recalls</a></p></div>' + nextSteps('food');
+    }).catch(function () { out.innerHTML = (local.length ? '<ul class="medlist">' + local.map(linkRow).join('') + '</ul>' + nextSteps('food') : '') + offlineNote2('https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts'); });
+  }
   function deviceCheck(v, out) {
     var ws = qwords(v).slice(0, 4); if (!ws.length) return;
     loadingNote(out, 'FDA device recalls');
@@ -2568,7 +2607,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
   })();
   function quickBar() {
     return '<div class="qbar" role="group" aria-label="Quick checks"><span class="qlab">Quick checks</span>' +
-      '<button class="chip" data-detail="t:med">💊 My medicine</button><button class="chip" data-detail="t:device">🩺 Medical device</button><button class="chip" data-detail="t:product">🧴 Other products</button>' +
+      '<button class="chip" data-detail="t:med">💊 My medicine</button><button class="chip" data-detail="t:device">🩺 Medical device</button><button class="chip" data-detail="t:food">🥫 Food</button><button class="chip" data-detail="t:product">🧴 Other products</button>' +
       '<button class="chip" data-detail="t:car">🚗 My car</button><button class="chip" data-detail="t:er">🏥 Nearest ER</button></div>';
   }
 
