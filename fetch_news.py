@@ -569,6 +569,12 @@ def main():
                       "original_title": "", **h})
     # FDA drug shortages (official): new and resolved shortages, plus a count of current ones.
     (short_items, shortages), _ = within(60, lambda: (care_access.fetch_shortages(now), []), (([], {}), []))
+    try:
+        if care_access.append_history(".cache/supply_history.jsonl", getattr(care_access.fetch_shortages, "last_rows", []), now):
+            open(".cache/history_changed", "w").close()
+            print("Supply history: added today's snapshot")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] supply history: {exc}")
     for h in short_items:
         items.append({"id": hashlib.sha1((h["title"] + h["published"]).encode()).hexdigest()[:12], "feed": h["source"], "social": False,
                       "origin": "", "category": "Alerts", "kind": "Care access", "lang": "", "language": "", "original_title": "", "image": "", **h})

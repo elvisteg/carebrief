@@ -173,4 +173,46 @@ def fetch_shortages(now, get=None):
             if len(batch) < 1000:
                 break
             skip += 1000
+    try:  # discontinuations are an early sign of future shortages; kept only for the history file
+        q = urllib.parse.urlencode({"search": 'status:"To Be Discontinued"', "limit": 1000})
+        disc = get(f"{SHORTAGE_API}?{q}").get("results", [])
+    except Exception:  # noqa: BLE001
+        disc = []
+    fetch_shortages.last_rows = rows + disc
     return summarize_shortages(rows, now)
+
+
+def history_line(rows, now):
+    """One compact daily snapshot of the FDA shortage list. Kept every day, these snapshots become
+    Sanivius's own record of which warning signs came before real shortages."""
+    day = now.strftime("%Y-%m-%d")
+    cur, disc, res = {}, set(), set()
+    for r in rows:
+        name, st = _drug(r.get("generic_name") or "").lower(), r.get("status") or ""
+        if not name:
+            continue
+        if st == "Current":
+            a = (r.get("availability") or "unknown").lower()
+            key = "unavailable" if a == "unavailable" else "limited" if "limited" in a else "available" if a == "available" else "unknown"
+            cur.setdefault(name, {"unavailable": 0, "limited": 0, "available": 0, "unknown": 0})[key] += 1
+        elif st == "To Be Discontinued":
+            disc.add(name)
+        elif st == "Resolved":
+            res.add(name)
+    return {"date": day, "current": cur, "discontinued": sorted(disc), "resolved": sorted(res)}
+
+
+def append_history(path, rows, now):
+    """Add today's snapshot to the history file once per day. Returns True when a line was added."""
+    import os
+    day = now.strftime("%Y-%m-%d")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            if any(line.startswith('{"date": "' + day + '"') for line in f):
+                return False
+    if not rows:
+        return False
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(history_line(rows, now), ensure_ascii=False) + "\n")
+    return True

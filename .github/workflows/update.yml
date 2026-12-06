@@ -8,7 +8,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
   issues: write
@@ -34,7 +34,21 @@ jobs:
           path: .cache
           key: translations-${{ github.run_id }}
           restore-keys: translations-
+      - name: Restore supply history
+        run: |
+          mkdir -p .cache
+          if git fetch -q origin history 2>/dev/null; then git show origin/history:supply_history.jsonl > /tmp/h.jsonl && [ $(wc -l < /tmp/h.jsonl) -ge $(wc -l < .cache/supply_history.jsonl 2>/dev/null || echo 0) ] && cp /tmp/h.jsonl .cache/supply_history.jsonl; fi
+          rm -f .cache/history_changed
+          echo "history lines: $(wc -l < .cache/supply_history.jsonl 2>/dev/null || echo 0)"
       - run: python fetch_news.py
+      - name: Save supply history
+        if: hashFiles('.cache/history_changed') != ''
+        run: |
+          rm -rf /tmp/hist && mkdir /tmp/hist && cp .cache/supply_history.jsonl /tmp/hist/ && cd /tmp/hist
+          git init -q -b history
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com add -A
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Supply history $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" history
         env:
           DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
       - name: Phone notifications (OneSignal)

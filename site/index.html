@@ -442,6 +442,17 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
 
 
 .nl-input[hidden],label[hidden]{display:none!important}
+
+.riskhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 0}.riskslot:empty{display:none}
+.riskpro{position:relative;border:1px solid #d9cdb3;background:linear-gradient(180deg,#fffaf0,#fff);border-radius:12px;padding:12px 14px;margin:10px 0 4px}
+[data-theme=dark] .riskpro{background:#262218;border-color:#5a4d2e}
+.riskpro h4{margin:0 0 6px;font:600 16px Newsreader,Georgia,serif}.riskpro ul{margin:0;padding-left:18px}.riskpro li{margin:6px 0;font-size:14px;line-height:1.4}
+.rdet{color:var(--muted);font-size:13px}.ract{font-size:13px;font-weight:600}
+.probadge{position:absolute;top:10px;right:12px;font:800 10px Inter,system-ui,sans-serif;letter-spacing:.08em;color:#fff;background:linear-gradient(90deg,#b4421a,#d97706);border-radius:6px;padding:2px 6px}
+.riskpro.locked ul{filter:blur(3px);opacity:.6;user-select:none}
+.lockover{text-align:center;padding:6px 4px 2px}.lockover p{font-size:14px;margin:6px 0 8px}
+
+.medtop b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -490,6 +501,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
           <label class="chk"><input type="checkbox" data-topic="social"> Social and environmental risks</label>
           <label class="chk"><input type="checkbox" data-topic="providers"> Provider and facility safety</label>
         </fieldset></details>
+        <label class="chk" style="margin:0 0 8px"><input type="checkbox" data-topic="pro"> Tell me when <b>Sanivius Pro</b> opens (shortage early warning in depth)</label>
         <input type="hidden" name="TOPICS" id="al-topics" value="">
         <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
         <input type="hidden" name="locale" value="en">
@@ -2274,6 +2286,92 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     var q = '(' + names.map(function (n) { return 'generic_name:' + fdaTerm(n) + ' OR proprietary_name:' + fdaTerm(n); }).join(' OR ') + ') AND status:"Current"';
     return fda('/drug/shortages.json', { search: q, limit: 100 }).then(function (d) { return d.results || []; });
   }
+
+  // ---------- Shortage early warning: a supply risk score for each medicine (free summary, Pro details) ----------
+  var riskCache = {};
+  function isPro() { return load('sanivius.pro') === 'preview'; }
+  if (/[?&]pro=preview\b/.test(location.search)) save('sanivius.pro', 'preview');
+  function riskBase(name) { return String(name || '').toLowerCase().replace(/\b(hydrochloride|hcl|sodium|potassium|sulfate|tartrate|succinate|besylate|maleate|mesylate|dimesylate|citrate|acetate|calcium)\b/g, '').replace(/[^a-z\- ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function fdaDay(s) { var m = /^(\d\d)\/(\d\d)\/(\d{4})$/.exec(s || ''); return m ? Date.UTC(+m[3], +m[1] - 1, +m[2]) : Date.parse(s || '') || 0; }
+  function supplyRisk(name, generic) {
+    var g = riskBase(generic || name); if (!g) return Promise.resolve(null);
+    var key = g + '|' + new Date().toISOString().slice(0, 10);
+    if (riskCache[key]) return riskCache[key];
+    try { var c = JSON.parse(sessionStorage.getItem('sanivius.risk.' + key) || 'null'); if (c) return (riskCache[key] = Promise.resolve(c)); } catch (x) {}
+    var q = fdaTerm(g);
+    var p = Promise.all([
+      fda('/drug/ndc.json', { search: 'generic_name:' + q, count: 'application_number', limit: 1000 }).catch(function () { return null; }),
+      fda('/drug/ndc.json', { search: 'generic_name:' + q, limit: 5 }).catch(function () { return null; }),
+      fda('/drug/shortages.json', { search: 'generic_name:' + q, limit: 1000 }).catch(function () { return null; }),
+      fda('/drug/enforcement.json', { search: 'product_description:' + q + ' AND report_date:[' + since(1) + ' TO ' + since(-1) + ']', limit: 100 }).catch(function () { return null; })
+    ]).then(function (r) {
+      if (!r[0] && !r[2]) return null;
+      var apps = ((r[0] || {}).results || []).filter(function (x) { return /^(ANDA|NDA|BLA)/.test(x.term); }).length;
+      var prods = (r[1] || {}).results || [];
+      var sched = prods.map(function (x) { return x.dea_schedule; }).filter(Boolean)[0] || '';
+      var inject = prods.some(function (x) { return /INJECT/i.test(x.dosage_form || ''); }) && prods.every(function (x) { return /INJECT|SOLUTION|POWDER/i.test(x.dosage_form || ''); });
+      var sh = (r[2] || {}).results || [], now = Date.now();
+      var cur = sh.filter(function (x) { return x.status === 'Current'; });
+      var unav = cur.filter(function (x) { return x.availability === 'Unavailable'; }).length;
+      var disc = sh.filter(function (x) { return x.status === 'To Be Discontinued' && now - fdaDay(x.update_date || x.initial_posting_date) < 400 * 864e5; });
+      var past = sh.filter(function (x) { return x.status === 'Resolved' && now - fdaDay(x.update_date) < 3 * 365 * 864e5; });
+      var rec = ((r[3] || {}).results || []);
+      var recOpen = rec.filter(function (x) { return x.status !== 'Terminated'; }), recC1 = rec.filter(function (x) { return x.classification === 'Class I'; });
+      var f = [];  // factors: [points, short reason, detail for Pro, action]
+      if (apps) {
+        var pts = apps === 1 ? 35 : apps === 2 ? 25 : apps === 3 ? 15 : apps <= 5 ? 8 : 0;
+        if (pts) f.push([pts, apps === 1 ? 'Only one approved source' : 'Only ' + apps + ' approved sources', 'The FDA drug directory lists ' + apps + ' approved application' + (apps === 1 ? '' : 's') + ' (makers) for ' + g + '. With few makers, one factory problem can empty pharmacy shelves.', 'Keep a 30-day buffer: ask for refills as soon as your plan allows.']);
+      }
+      var companies = function (rows) { return rows.map(function (x) { return x.company_name; }).filter(function (x, k, a) { return x && a.indexOf(x) === k; }); };
+      if (disc.length) f.push([20, 'A maker is stopping production', companies(disc).slice(0, 3).join(', ') + ' told the FDA ' + (disc.length === 1 ? 'a product' : disc.length + ' products') + ' will be discontinued' + (disc[0].related_info ? ' (' + String(disc[0].related_info).slice(0, 120) + ')' : '') + '.', 'Ask your pharmacist whether your version is affected and which maker they will switch to.']);
+      if (past.length) f.push([10, 'Was in shortage recently', 'FDA listed a shortage of ' + g + ' that was resolved ' + new Date(Math.max.apply(null, past.map(function (x) { return fdaDay(x.update_date); }))).toLocaleDateString([], { month: 'short', year: 'numeric' }) + '. Drugs that were short before are more likely to be short again.', '']);
+      if (recOpen.length) f.push([recOpen.length >= 10 ? 20 : recOpen.length >= 3 ? 15 : 8, recOpen.length + ' open recall' + (recOpen.length === 1 ? '' : 's') + ' in the last year', recOpen.length + ' open FDA recall' + (recOpen.length === 1 ? '' : 's') + ' of products with ' + g + ' (' + companies(recOpen.map(function (x) { return { company_name: x.recalling_firm }; })).slice(0, 3).join(', ') + '). Recalls remove stock from shelves.', 'Check your lot number against the recalls.']);
+      if (recC1.length) f.push([10, 'Serious (Class I) recall', 'At least one recall in the last year was Class I, the most serious kind.', '']);
+      if (/^C?II$/.test(sched)) f.push([10, 'Controlled substance (Schedule II)', 'The DEA caps how much of Schedule II drugs can be made each year, so supply cannot rise quickly when demand does.', 'Pharmacies may only fill a limited supply; call ahead before your refill date.']);
+      if (inject) f.push([10, 'Injectable', 'Sterile injectables are the type of medicine most often in shortage: few plants can make them.', '']);
+      var hz = state.usState && ((state.hzByState || {})[state.usState] || []).filter(function (x) { return x.risk === 'High'; });
+      if (hz && hz.length) f.push([10, 'Severe weather in ' + state.usState, 'A high-risk weather alert is active in ' + state.usState + ' (' + hz[0].title + '). Storms close pharmacies and delay deliveries.', 'Refill before the storm and keep at least a week on hand.']);
+      var score = Math.min(100, f.reduce(function (a, x) { return a + x[0]; }, 0));
+      f.sort(function (a, b) { return b[0] - a[0]; });
+      var level = cur.length ? (unav ? 'Short now' : 'Short now (limited)') : score >= 50 ? 'High' : score >= 25 ? 'Moderate' : 'Low';
+      var out = { g: g, score: cur.length ? 100 : score, level: level, apps: apps, factors: f, current: cur.length, unavailable: unav };
+      try { sessionStorage.setItem('sanivius.risk.' + key, JSON.stringify(out)); } catch (x) {}
+      return out;
+    });
+    riskCache[key] = p;
+    return p;
+  }
+  var RISK_CLS = { 'Short now': 'rk-High', 'Short now (limited)': 'rk-High', High: 'rk-High', Moderate: 'st-Planned', Low: 'st-Resolved' };
+  function riskHtml(r, compact) {
+    if (!r) return '<p class="meta">Supply risk could not be checked right now.</p>';
+    var top = r.factors[0];
+    var head = '<div class="riskhead"><span class="abadge ' + RISK_CLS[r.level] + '">' + (r.current ? '⚠ ' + esc(r.level) : 'Shortage risk: ' + esc(r.level)) + '</span>' +
+      (!r.current && top ? ' <span class="meta" style="margin:0">' + esc(top[1]) + (r.factors.length > 1 ? ' + ' + (r.factors.length - 1) + ' more sign' + (r.factors.length > 2 ? 's' : '') : '') + '</span>' : !r.current ? ' <span class="meta" style="margin:0">' + (r.apps ? r.apps + ' approved sources; no warning signs' : 'No warning signs found') + '</span>' : '') + '</div>';
+    if (compact) return r.current ? '' : head;  // the shortage badge is already shown
+    var proBody = '<div class="riskpro"><div class="probadge">PRO</div><h4>Why, and what to do</h4>' +
+      (r.factors.length ? '<ul>' + r.factors.map(function (x) { return '<li><b>' + esc(x[1]) + '</b> <span class="meta" style="margin:0">+' + x[0] + '</span><br><span class="rdet">' + esc(x[2]) + '</span>' + (x[3] ? '<br><span class="ract">→ ' + esc(x[3]) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="meta">No warning signs in FDA data today: ' + (r.apps || 'several') + ' approved sources, no discontinuations, no recent recalls.</p>') +
+      '<p class="meta" style="margin:6px 0 0">Risk score ' + r.score + ' of 100, from FDA data checked today. Sanivius records these signals every day to improve the forecast.</p></div>';
+    var lockBody = '<div class="riskpro locked"><div class="probadge">PRO</div><h4>Why, and what to do</h4><ul aria-hidden="true">' + r.factors.slice(0, 3).map(function () { return '<li><b>████████ ███ ████</b><br><span class="rdet">██████ ████ ███████ ██ ████ ███████ ████ ███ ██████.</span></li>'; }).join('') + (r.factors.length ? '' : '<li>████████ ████ ███</li>') + '</ul>' +
+      '<div class="lockover"><p><b>See every warning sign, the makers behind your medicine, and a refill plan.</b> Sanivius Pro is coming soon.</p><button type="button" class="btn" data-prowait="1">Get early access</button></div></div>';
+    var basic = r.current ? '' : '<p class="meta" style="margin:6px 0 0">' + (r.level === 'Low' ? 'Supply looks steady. Refill on your usual schedule.' : 'Ask for your refill a few days early, and ask your pharmacist if they expect problems.') + '</p>';
+    return head + basic + (isPro() ? proBody : lockBody);
+  }
+  function fillRiskSlots() {
+    document.querySelectorAll('[data-riskslot]:not([data-done])').forEach(function (el) {
+      el.setAttribute('data-done', '1'); var v = el.getAttribute('data-riskslot').split('|');
+      supplyRisk(v[0], v[1]).then(function (r) { el.innerHTML = riskHtml(r, true); }).catch(function () { el.innerHTML = ''; });
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var mo = e.target.closest && e.target.closest('[data-medopen]');
+    if (mo) { openDetail('t:med'); setTimeout(function () { var i = $('tmedin'); if (i) { i.value = mo.dataset.medopen; var fm = i.form || i.closest('[data-form]'); if (fm) fm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); } }, 50); return; }
+    if (!(e.target.closest && e.target.closest('[data-prowait]'))) return;
+    state.proWait = true; closeDetail();
+    var f = $('al'); if (f) { var cb = f.querySelector('[data-topic=pro]'); if (cb) cb.checked = true; }
+    setTimeout(function () { var box = $('alert-signup'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 350);
+    setTimeout(function () { var em = $('al-email'); if (em) em.focus({ preventScroll: true }); }, 900);
+    toast('Leave your email: we will tell you when Pro opens.');
+  });
   function medCheck(v, out) {
     if (!v) return;
     var low = v.toLowerCase(), generic = BRANDS[low.replace(/[^a-z]/g, '')] || '', names = [v].concat(generic ? [generic] : []);
@@ -2300,6 +2398,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       var gname = generic || (info.generic && info.generic.toLowerCase() !== low ? info.generic : '');
       var typeBadge = type === 'rx' ? '<span class="abadge">Prescription</span>' : type === 'otc' ? '<span class="abadge">Over the counter</span>' : type === 'both' ? '<span class="abadge">Prescription and over the counter</span>' : '';
       var html = '<div class="medrow"><div class="medtop"><b>' + esc(cap1(v)) + '</b>' + (gname ? ' <span class="meta" style="margin:0">(' + esc(gname.toLowerCase()) + ')</span>' : '') + ' ' + typeBadge + '</div>';
+      html += '<h3 class="subh">Shortage early warning</h3><div id="riskbox"><p class="meta">Checking the supply risk…</p></div>';
       // Shortage
       if (inShortage) {
         html += '<h3 class="subh">Shortage</h3><span class="abadge ' + (unavailable ? 'rk-High' : 'st-Planned') + '">' + (unavailable ? 'In shortage: some products unavailable' : 'In shortage: limited supply') + '</span>' +
@@ -2334,7 +2433,10 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
             '<p class="consult"><b>Always consult your doctor or pharmacist</b> before taking any medicine, including over the counter, especially for children, during pregnancy, or with other medicines or health conditions.</p></div>';
         }
         html += have ? '<p class="meta">Already on your medicines list.</p>' : '<p><button class="chip" data-addmed="' + esc(v) + '">+ Watch this medicine</button></p>';
-        if ($('tres') === out) out.innerHTML = html;
+        if ($('tres') === out) {
+          out.innerHTML = html;
+          supplyRisk(v, gname || generic || info.ingredient).then(function (r) { var b = $('riskbox'); if (b) b.innerHTML = riskHtml(r); }).catch(function () { var b = $('riskbox'); if (b) b.innerHTML = riskHtml(null); });
+        }
       };
       if ((type === 'otc' || type === 'both') && problem) otcAlternatives(ingr, [low.replace(/[^a-z]/g, '')].concat(ongoing.map(function (r) { return String(r.recalling_firm || '').split(/[\s,]/)[0].toLowerCase(); }))).then(done);
       else done([]);
@@ -2535,11 +2637,12 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       var status = sh.length ? '<span class="abadge ' + (worst ? 'rk-High' : 'st-Planned') + '">' + (worst ? 'In shortage: some products unavailable' : 'In shortage: limited supply') + '</span>' : '<span class="abadge st-Resolved">No FDA shortage listed</span>';
       return '<div class="medrow"><div class="medtop"><b>' + esc(cap1(m.name)) + '</b>' + (m.generic && m.generic !== m.name.toLowerCase() ? ' <span class="meta" style="margin:0">(' + esc(m.generic) + ')</span>' : '') +
         '<button class="x" data-medrm="' + k + '" aria-label="Remove ' + esc(m.name) + '">✕</button></div>' + status +
+        '<div class="riskslot" data-riskslot="' + esc(m.name + '|' + (m.generic || '')) + '"></div><button type="button" class="linkbtn" style="font-size:13px" data-medopen="' + esc(m.name) + '">Full check and early warning ›</button>' +
         (sh.length ? '<p class="meta" style="margin:4px 0 0">' + sh.slice(0, 3).map(function (d) { return esc(d.name) + (d.since ? ' (since ' + esc(d.since) + ')' : ''); }).join('; ') + '. <a href="https://dps.fda.gov/drugshortages" target="_blank" rel="noopener">FDA details</a></p>' : '') +
         (news.length ? '<ul class="medlist">' + news.map(function (i) { return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a> <span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>'; }).join('') + '</ul>' : '<p class="meta" style="margin:4px 0 0">No recalls or safety notices in the last weeks.</p>') +
         '</div>';
     }).join('');
-    if (state.meds.length) h += '<p class="meta">Ask your pharmacist or doctor before changing or stopping any medicine.</p>';
+    if (state.meds.length) { h += '<p class="meta">Ask your pharmacist or doctor before changing or stopping any medicine.</p>'; setTimeout(fillRiskSlots, 0); }
     h += '</section><section class="carebox"><h3>People and places I watch</h3>' +
       '<form id="placeform" class="placeform"><input id="plname" class="nl-input" placeholder="Who, e.g. Mom" maxlength="30"><select id="plstate" class="nl-input"><option value="">State</option>' +
       US52.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select><input id="plarea" class="nl-input" placeholder="County or city (optional)"><button class="btn" type="submit">Watch</button></form>';

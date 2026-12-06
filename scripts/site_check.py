@@ -87,12 +87,18 @@ def run(pw, name, vp, mobile):
     except Exception as e:
         log(f"[{name}] bell failed: {str(e)[:100]}")
     # quick checks against live FDA data
-    for tool, box, value in (("med", "#tmedin", "Ozempic"), ("med", "#tmedin", "Advil"), ("med", "#tmedin", "amoxicillin"), ("device", "#tdevin", "insulin pump"), ("device", "#tdevin", "CPAP")):
+    for tool, box, value in (("med", "#tmedin", "Ozempic"), ("med", "#tmedin", "Advil"), ("med", "#tmedin", "amoxicillin"), ("med", "#tmedin", "metformin"), ("med", "#tmedin", "Adderall"), ("device", "#tdevin", "insulin pump"), ("device", "#tdevin", "CPAP")):
         try:
             pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
             pg.evaluate(f"document.querySelector('[data-detail=\"t:{tool}\"]').click()"); pg.wait_for_timeout(400)
             pg.fill(box, value); pg.keyboard.press("Enter")
             pg.wait_for_function("() => { const t = document.getElementById('tres'); return t && t.innerText.length > 40 && !/^Checking/.test(t.innerText); }", timeout=20000)
+            if tool == "med":
+                try:
+                    pg.wait_for_function("() => { const b = document.getElementById('riskbox'); return b && !/Checking the supply/.test(b.innerText); }", timeout=20000)
+                    log(f"[{name}] supply risk {value!r}: " + pg.locator('#riskbox').inner_text().split("\n")[0:2].__str__())
+                except Exception as e:
+                    log(f"[{name}] supply risk {value!r} failed: {str(e)[:80]}")
             txt = pg.locator("#tres").inner_text()
             log(f"[{name}] quick check {value!r}: " + " | ".join(l.strip() for l in txt.split("\n") if l.strip())[:600])
             if name == "phone":
