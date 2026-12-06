@@ -2315,7 +2315,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       var unav = cur.filter(function (x) { return x.availability === 'Unavailable'; }).length;
       var disc = sh.filter(function (x) { return x.status === 'To Be Discontinued' && now - fdaDay(x.update_date || x.initial_posting_date) < 400 * 864e5; });
       var past = sh.filter(function (x) { return x.status === 'Resolved' && now - fdaDay(x.update_date) < 3 * 365 * 864e5; });
-      var rec = ((r[3] || {}).results || []);
+      var rec = ((r[3] || {}).results || []).filter(function (x) { return !/compound|outsourcing|503b/i.test((x.product_description || '') + ' ' + (x.recalling_firm || '') + ' ' + (x.reason_for_recall || '')); });  // compounded copies are not the supply chain of the real medicine
       var recOpen = rec.filter(function (x) { return x.status !== 'Terminated'; }), recC1 = rec.filter(function (x) { return x.classification === 'Class I'; });
       var f = [];  // factors: [points, short reason, detail for Pro, action]
       if (apps) {
