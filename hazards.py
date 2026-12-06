@@ -164,6 +164,15 @@ def _iso(s):
         return ""
 
 
+def _ctry(name):
+    """GDACS country names to the names used across the site (Türkiye -> Turkey)."""
+    try:
+        from signals import ALIASES
+    except Exception:  # noqa: BLE001
+        return name
+    return ALIASES.get(name, name)
+
+
 def summarize_gdacs(features, now, days=7):
     items = []
     cutoff = now - timedelta(days=days)
@@ -186,7 +195,7 @@ def summarize_gdacs(features, now, days=7):
             "url": url, "source": "GDACS (UN and European Commission)", "official": True,
             "published": when or now.isoformat(), "topic": topic, "status": "Confirmed",
             "risk": "High" if level in ("Orange", "Red") else "Low", "alert_level": level,
-            "states": [], "counties": [], "country": country, "countries": [c.strip() for c in country.split(",") if c.strip()],
+            "states": [], "counties": [], "country": _ctry(country.split(",")[0].strip()) if country else "", "countries": [_ctry(c.strip()) for c in country.split(",") if c.strip()],
         })
     return items
 

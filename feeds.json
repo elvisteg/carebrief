@@ -1291,17 +1291,6 @@
     "max_items": 15
   },
   {
-    "name": "WHO news",
-    "category": "Alerts",
-    "kind": "Outbreak notice",
-    "fixed": true,
-    "official": true,
-    "max_age_days": 21,
-    "url": "https://www.who.int/rss-feeds/news-english.xml",
-    "country": "Global",
-    "group": "International agencies"
-  },
-  {
     "name": "WHO Disease Outbreak News",
     "category": "Alerts",
     "kind": "Outbreak notice",
@@ -1311,17 +1300,6 @@
     "publisher": true,
     "group": "International agencies",
     "url": "https://news.google.com/rss/search?q=%22Disease+Outbreak+News%22+site%3Awho.int+when%3A30d&hl=en-US&gl=US&ceid=US:en"
-  },
-  {
-    "name": "GDACS global disaster alerts",
-    "category": "Alerts",
-    "kind": "Natural hazard",
-    "fixed": true,
-    "official": true,
-    "max_age_days": 5,
-    "url": "https://www.gdacs.org/xml/rss.xml",
-    "group": "International agencies",
-    "max_items": 25
   },
   {
     "name": "International news: United Kingdom",
