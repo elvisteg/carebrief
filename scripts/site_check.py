@@ -160,8 +160,9 @@ def run(pw, name, vp, mobile):
             try:
                 pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
                 pg.evaluate("t => document.querySelector('[data-detail=\"t:' + t + '\"]').click()", tool); pg.wait_for_timeout(400)
+                pg.click(f"[data-scan={tool}]"); pg.wait_for_timeout(1500)  # live camera; the test browser has none, so use the photo option
                 with pg.expect_file_chooser() as fc:
-                    pg.click(f"[data-scan={tool}]")
+                    pg.locator("[data-camphoto]").first.click()
                 fc.value.set_files(str(img))
                 pg.wait_for_function("() => { const t = document.getElementById('tres'); return t && !/Reading|Looking up|Checking/.test(t.innerText) && t.innerText.length > 20; }", timeout=60000)
                 pg.wait_for_timeout(1500)

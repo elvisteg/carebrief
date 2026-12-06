@@ -466,6 +466,13 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
 .lotbox{border:1px solid #9ccfae;background:#eefaf2;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}.lotbox.bad{border-color:#f0a3a3;background:#fdeeee}
 [data-theme=dark] .lotbox{background:#183022;border-color:#2f6b45}[data-theme=dark] .lotbox.bad{background:#3a1c1c;border-color:#7a3434}
 .lothit{font-weight:700;color:#b42318;font-size:13px;margin-bottom:4px}
+
+#camov{position:fixed;inset:0;z-index:200;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#camov video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camframe{position:relative;width:min(80vw,420px);height:min(40vw,210px);border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)}
+.camtip{position:relative;color:#fff;text-align:center;font-size:16px;line-height:1.4;max-width:420px;padding:0 20px;margin:18px 0}
+.cambtns{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;padding:0 16px;max-width:460px;margin:0 auto}
+.cambtns .btn{width:100%}.cambtns .camx{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.5)}
 </style>
 </head>
 <body>
@@ -2333,12 +2340,32 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     if (!libs[name]) libs[name] = new Promise(function (ok, bad) { var sc = document.createElement('script'); sc.src = url; sc.async = true; sc.onload = function () { ok(window[name]); }; sc.onerror = bad; document.head.appendChild(sc); });
     return libs[name];
   }
+  function zxHints(Z) {
+    var hints = new Map(); hints.set(Z.DecodeHintType.TRY_HARDER, true);
+    hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.DATA_MATRIX, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E, Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.CODE_128, Z.BarcodeFormat.CODE_39, Z.BarcodeFormat.QR_CODE]);
+    return hints;
+  }
+  function loadZxing() { return loadLib('ZXing', 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'); }
+  function scaledUrls(url) {  // phone photos are huge; barcode readers do better on a few smaller copies
+    return new Promise(function (ok) {
+      var img = new Image(); img.onload = function () {
+        var out = [];
+        [1400, 900, 2000].forEach(function (max) {
+          var k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          var g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height); out.push(c.toDataURL('image/jpeg', 0.92));
+        });
+        ok(out.concat([url]));
+      };
+      img.onerror = function () { ok([url]); }; img.src = url;
+    });
+  }
   function readBarcodes(file, url) {
     var viaZxing = function () {
-      return loadLib('ZXing', 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js').then(function (Z) {
-        var hints = new Map(); hints.set(Z.DecodeHintType.TRY_HARDER, true);
-        hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.DATA_MATRIX, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E, Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.CODE_128, Z.BarcodeFormat.CODE_39, Z.BarcodeFormat.QR_CODE]);
-        return new Z.BrowserMultiFormatReader(hints).decodeFromImageUrl(url).then(function (r) { return [r.getText()]; });
+      return Promise.all([loadZxing(), scaledUrls(url)]).then(function (r) {
+        var Z = r[0], urls = r[1], reader = new Z.BrowserMultiFormatReader(zxHints(Z)), k = 0;
+        var next = function () { if (k >= urls.length) return []; return reader.decodeFromImageUrl(urls[k++]).then(function (res) { return [res.getText()]; }, next); };
+        return next();
       }).catch(function () { return []; });
     };
     if ('BarcodeDetector' in window && window.createImageBitmap) {
@@ -2413,9 +2440,15 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     var out = $('tres'); if (!out || !file) return;
     var url = URL.createObjectURL(file);
     scanSay(out, '<span class="spin"></span> Reading the photo…');
-    readBarcodes(file, url).then(function (codes) {
+    readBarcodes(file, url).then(function (codes) { return handleCodes(codes, tool, out, url); })
+      .catch(function () { scanSay(out, 'Could not read that photo. Try again in good light, holding the phone steady.' + retryBtn(tool)); })
+      .then(function () { setTimeout(function () { URL.revokeObjectURL(url); }, 60000); });
+  }
+  function handleCodes(codes, tool, out, url) {
+    return Promise.resolve().then(function () {
       var o = codes.map(parseCode).filter(function (c) { return c.vin || c.gtin; })[0];
-      if (!o) return ocrScan(url, tool, out);
+      if (!o && url) return ocrScan(url, tool, out);
+      if (!o) { scanSay(out, 'That code is not a product barcode. Try the barcode with numbers under it, or take a photo of the label.' + retryBtn(tool)); return; }
       if (o.vin) { if (tool === 'car') runTool('car', o.vin); else scanSay(out, 'That looks like a car VIN: ' + esc(o.vin) + '. <button class="chip" data-detail="t:car">Check my car</button>'); return; }
       var n10 = ndcFromGtin(o.gtin);
       if (n10 && tool !== 'food' && tool !== 'product') {
@@ -2437,7 +2470,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       scanSay(out, '<span class="spin"></span> Barcode read. Looking up the product…');
       return Promise.all([lookupGoods(o.gtin), tool === 'food' ? foodRecallByUpc(o.gtin) : Promise.resolve([])]).then(function (r) {
         var g = r[0], direct = r[1];
-        var name = g ? [g.brand, g.name].filter(Boolean).join(' ') : '';
+        var name = g ? (g.brand && g.name && g.name.toLowerCase().indexOf(g.brand.toLowerCase()) === 0 ? g.name : [g.brand, g.name].filter(Boolean).join(' ')) : '';
         var after = function (res) {
           if (direct.length) res.insertAdjacentHTML('afterbegin', '<div class="lotbox bad">⚠ <b>This exact barcode is in ' + direct.length + ' FDA recall' + (direct.length === 1 ? '' : 's') + '.</b><ul class="medlist fdalist">' + direct.map(recallCard).join('') + '</ul></div>');
           if (direct.length) speak('Warning. This exact product is in a recall.');
@@ -2450,8 +2483,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
         var words = g.brand || qwords(g.name || '').filter(function (w) { return w.length > 3; }).slice(0, 2).join(' ');
         runTool(tool, words, function (res) { after(res); scanned(res, name, o.raw); });
       });
-    }).catch(function () { scanSay(out, 'Could not read that photo. Try again in good light, holding the phone steady.' + retryBtn(tool)); })
-      .then(function () { setTimeout(function () { URL.revokeObjectURL(url); }, 60000); });
+    });
   }
   function retryBtn(tool) { return ' <button type="button" class="chip" data-scan="' + tool + '">📷 Try again</button>'; }
   var STOPW = /^(the|and|with|for|from|this|that|each|tablet|tablets|capsule|capsules|oral|use|only|keep|reach|children|directions|warning|warnings|drug|facts|active|ingredient|ingredients|purpose|inactive|other|information|store|net|wt|oz|lb|count|ct|made|usa|product|distributed|manufactured|by|per|serving|nutrition|calories|total|fat|sodium|sugar|protein|contains|may|new|value|size|best|before|exp|lot|www|com|rx|only)$/;
@@ -2479,6 +2511,69 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       chooseWords(text, tool, out, lot);
     }).catch(function () { scanSay(out, 'Could not read the label. Try again in good light, close to the name, or use the microphone and say the name.' + retryBtn(tool)); });
   }
+
+  // Live camera scanning: keeps reading frames until a barcode is found (far more reliable than one photo).
+  var cam = null;
+  function stopCam() {
+    if (!cam) return;
+    if (cam.stream) cam.stream.getTracks().forEach(function (t) { t.stop(); });
+    clearInterval(cam.timer); clearTimeout(cam.hint);
+    var ov = $('camov'); if (ov) ov.remove();
+    document.body.style.overflow = '';
+    cam = null;
+  }
+  function openCam(tool) {
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { var f = $('scanfile'); if (f) { f.value = ''; f.click(); } return; }
+    stopCam(); stopSpeak();
+    var ov = document.createElement('div'); ov.id = 'camov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Barcode scanner');
+    ov.innerHTML = '<video id="camvid" playsinline muted></video><div class="camframe" aria-hidden="true"></div>' +
+      '<p class="camtip" aria-live="polite">Point the camera at the barcode. Hold it 10–20 cm (4–8 in) away, in good light.</p>' +
+      '<div class="cambtns"><button type="button" class="btn" data-camphoto="1">📷 Take a photo of the label instead</button><button type="button" class="btn camx" data-camclose="1">Cancel</button></div>';
+    document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    cam = { tool: tool }; var my = cam, video = $('camvid');
+    var found = function (raw) {
+      if (cam !== my || my.done) return; my.done = true;
+      if (navigator.vibrate) navigator.vibrate(80);
+      stopCam();
+      var out = $('tres'); if (!out) return;
+      scanSay(out, '<span class="spin"></span> Barcode read. Looking it up…');
+      handleCodes([raw], tool, out, null);
+    };
+    my.hint = setTimeout(function () { var t = ov.querySelector('.camtip'); if (t) t.innerHTML = '<b>Not finding it?</b> Move a little closer or further, avoid glare, or tap <b>Take a photo of the label</b> to read the words instead.'; }, 12000);
+    var useNative = 'BarcodeDetector' in window;
+    var start = Promise.all([navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }), useNative ? null : loadZxing()]).then(function (r) {
+      var st = r[0], Z = r[1];
+      if (cam !== my) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+      my.stream = st; video.srcObject = st;
+      var p = video.play(); return (p && p.catch ? p.catch(function () {}) : Promise.resolve()).then(function () {
+        var busy = false, det = useNative ? new BarcodeDetector() : null, canvas = document.createElement('canvas'), mf = null;
+        if (Z) { mf = new Z.MultiFormatReader(); mf.setHints(zxHints(Z)); }
+        my.timer = setInterval(function () {
+          if (busy || cam !== my || !video.videoWidth) return; busy = true;
+          if (det) { det.detect(video).then(function (rs) { busy = false; var x = rs.filter(function (q) { return q.rawValue; })[0]; if (x) found(x.rawValue); }).catch(function () { busy = false; }); return; }
+          try {  // ZXing on one frame, scaled to at most 1280 px
+            var k = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+            canvas.width = Math.round(video.videoWidth * k); canvas.height = Math.round(video.videoHeight * k);
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            var res = mf.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvas))));
+            if (res) found(res.getText());
+          } catch (x) { /* no barcode in this frame */ }
+          busy = false;
+        }, 250);
+      });
+    });
+    start.catch(function (e) {
+      stopCam();
+      var out = $('tres');
+      if (out) scanSay(out, (e && /NotAllowed|Permission/i.test(e.name + e.message) ? 'Camera access is blocked. Allow the camera for this site in your browser settings, or ' : 'The camera could not start. ') + '<button type="button" class="chip" data-camphoto="1" data-tool="' + tool + '">📷 Take a photo instead</button>');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-camclose]')) { stopCam(); return; }
+    var ph = e.target.closest && e.target.closest('[data-camphoto]');
+    if (ph) { if (ph.dataset.tool) scanTool = ph.dataset.tool; else if (cam) scanTool = cam.tool; stopCam(); var f = $('scanfile'); if (f) { f.value = ''; f.click(); } }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cam) { e.stopPropagation(); stopCam(); } }, true);
   function chipList(list, tool, lot) { return '<div class="chips" style="margin-top:8px">' + list.map(function (w) { return '<button type="button" class="chip" data-scanpick="' + esc(tool + '|' + w + '|' + (lot || '')) + '">' + esc(w) + '</button>'; }).join('') + '</div>' + retryBtn(tool); }
   function chooseWords(text, tool, out, lot) {
     var lines = text.split(/\n+/).map(function (l) { return l.replace(/[^A-Za-z0-9&' -]/g, ' ').replace(/\s+/g, ' ').trim(); }).filter(function (l) { return /[A-Za-z]{3,}/.test(l); });
@@ -2492,7 +2587,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-scan]');
-    if (b) { scanTool = b.dataset.scan; var f = $('scanfile'); if (f) { f.value = ''; f.click(); } return; }
+    if (b) { scanTool = b.dataset.scan; openCam(scanTool); return; }
     var pk = e.target.closest && e.target.closest('[data-scanpick]');
     if (pk) { var v = pk.dataset.scanpick.split('|'); runTool(v[0], v[1], v[2] ? lotNote(v[2]) : null); }
   });
