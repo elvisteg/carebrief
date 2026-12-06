@@ -2265,7 +2265,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
     loadingNote(out, 'FDA food recalls and food alerts');
     var hit = function (t) { t = String(t || '').toLowerCase(); return ws.every(function (w) { return t.indexOf(w) >= 0 || (w.length > 4 && t.indexOf(w.replace(/s$/, '')) >= 0); }); };
     var local = state.items.filter(function (i) { return (i.kind === 'Recall' && (i.topic === 'Food' || /FSIS|USDA|food/i.test(i.source || '')) || /CDC Food Safety/i.test(i.source || '')) && hit(i.title + ' ' + (i.summary || '')); }).slice(0, 5);
-    var evs = state.events.filter(function (e) { return e.country === 'United States' && /salmonella|e\. ?coli|listeria|botulism|norovirus|hepatitis a|cyclospora|vibrio|shigella|campylobacter/i.test(e.disease) && (hit(e.disease + ' ' + (e.why || '')) || (e.items || []).some(function (x) { var it = typeof x === 'string' ? findItem(x) : x; return it && hit((it.title || '') + ' ' + (it.summary || '')); }));  // all words in one report, so unrelated stories are not linked }).slice(0, 3);
+    var evs = state.events.filter(function (e) { return e.country === 'United States' && /salmonella|e\. ?coli|listeria|botulism|norovirus|hepatitis a|cyclospora|vibrio|shigella|campylobacter/i.test(e.disease) && (hit(e.disease + ' ' + (e.why || '')) || (e.items || []).some(function (x) { var it = typeof x === 'string' ? findItem(x) : x; return it && hit((it.title || '') + ' ' + (it.summary || '')); })) }).slice(0, 3);
     var link = 'https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts';
     enforcement('food', ws, 'product_description', 1).then(function (rows) {
       rows = rows.filter(function (r) { return r.status !== 'Terminated'; });
