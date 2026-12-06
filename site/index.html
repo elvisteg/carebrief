@@ -2472,6 +2472,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
         var names = Object.keys(BRANDS).concat(COMMON_MEDS.map(function (x) { return x.toLowerCase(); })).concat(((state.shortages || {}).drugs || []).map(function (d) { return d.name.toLowerCase(); }));
         var low = ' ' + text.toLowerCase().replace(/[^a-z]+/g, ' ') + ' ';
         var found = names.filter(function (n) { return n.length > 3 && low.indexOf(' ' + n + ' ') >= 0; });
+        if (found.length === 2 && (BRANDS[found[0]] === found[1] || BRANDS[found[1]] === found[0])) found = [BRANDS[found[0]] ? found[0] : found[1]];  // brand and its generic on the same box
         if (found.length === 1) { toast('Found: ' + cap1(found[0])); runTool('med', cap1(found[0]), lot ? lotNote(lot) : null); return; }
         if (found.length > 1) { scanSay(out, 'I read these medicine names. Tap the right one:' + chipList(found.slice(0, 6).map(cap1), tool, lot)); return; }
       }
