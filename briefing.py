@@ -21,6 +21,11 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 SITE = "https://sanivius.com/"
+try:
+    from signals import COUNTRIES
+except Exception:  # noqa: BLE001
+    COUNTRIES = []
+COUNTRY_SET = set(COUNTRIES) - {"United States"}
 API = "https://api.brevo.com/v3"
 LIST_ID = int(os.environ.get("BREVO_LIST_ID", "3"))
 SENDER = {"name": "Sanivius", "email": os.environ.get("BRIEFING_SENDER", "alerts@sanivius.com")}
@@ -193,6 +198,33 @@ def build(news, state, area_label, county_keys, city_keys, topics, local, now, h
     return sections
 
 
+def build_country(news, country, topics, now, hours=26):
+    """Sections for a subscriber outside the US: threats and alerts in their country, then global outbreaks."""
+    items = [i for i in news.get("items", []) if i.get("category") == "Alerts" and not i.get("dup_of")]
+    here = lambda i: country in (i.get("countries") or []) or i.get("country") == country
+    ago = lambda i: _ago(i.get("published"), now)
+    sections = []
+    if "threats" in topics:
+        evs = [e for e in news.get("events", []) if e.get("country") == country
+               and ((e.get("new_24h") or 0) > 0 or _recent_iso(e.get("last_seen"), now, 72))]
+        evs.sort(key=lambda e: ({"Confirmed": 0, "Corroborated": 1}.get(e.get("level"), 2), -(e.get("new_24h") or 0)))
+        rows = [(f"{e['disease']} ({country})", SITE + "#threats", f"{e.get('level')} · {e.get('trend', '').lower() or 'steady'} · {e.get('new_24h') or 0} new report{'' if e.get('new_24h') == 1 else 's'} in 24 h", "") for e in evs[:6]]
+        sections.append((f"Disease threats in {country}", rows or [(f"No new disease threat reports for {country} since yesterday.", "", "", "")],
+                         "Coverage outside the US is thinner; check your national health ministry too."))
+    found = [i for i in items if here(i) and recent(i, now, 48)]
+    found.sort(key=lambda i: (i.get("risk") != "High", -_ts(i.get("published"))))
+    rows = [(i["title"], i["url"], " · ".join(x for x in (_kind(i), _badge(i), i.get("source", ""), ago(i)) if x), i.get("action") or i.get("impact") or "") for i in found[:8]]
+    if rows:
+        sections.append((f"Alerts in {country}", rows, f"{len(found) - 8} more on the site." if len(found) > 8 else ""))
+    if "threats" in topics:
+        glob = [i for i in items if i.get("official") and i.get("kind") == "Outbreak notice" and recent(i, now, 48) and not here(i)]
+        glob.sort(key=lambda i: -_ts(i.get("published")))
+        rows = [(i["title"], i["url"], " · ".join(x for x in (i.get("country") or "", i.get("source", ""), ago(i)) if x), "") for i in glob[:5]]
+        if rows:
+            sections.append(("Outbreaks elsewhere (official notices)", rows, ""))
+    return sections
+
+
 def _ts(s):
     try:
         return datetime.fromisoformat(s).timestamp()
@@ -264,11 +296,12 @@ def render_html(state, area_label, sections, topics, now):
             out.append(f'<div style="font-size:13px;color:#6b7280;margin-top:6px">{e(foot)}</div>')
         out.append("</div>")
     page = SITE + ("states/" + re.sub(r"[^a-z0-9]+", "-", state.lower()).strip("-") + "/" if state in CODE else "")
+    emergency = "call your local emergency number" if state in COUNTRY_SET else "call 911"
     out.append(f"""<div style="text-align:center;margin:18px 0"><a href="{page}" style="display:inline-block;background:#C2410C;color:#fff;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:22px">See {e(state)} on Sanivius</a></div>
 <div style="font-size:12px;color:#6b7280;line-height:1.5;border-top:1px solid #E6E3DA;padding-top:12px">
 You get this because you signed up at sanivius.com for: {e(", ".join(TOPICS[t] for t in topics))}.
-Sanivius collects public reports and official data; it is not medical advice. In an emergency call 911.<br>
-<a href="{SITE}#alert-signup" style="color:#6b7280">Change your state, area or topics</a> · <a href="{{{{ params.UNSUB }}}}" style="color:#6b7280">Unsubscribe</a> · This address does not receive replies.
+Sanivius collects public reports and official data; it is not medical advice. In an emergency {emergency}.<br>
+<a href="{SITE}#alert-signup" style="color:#6b7280">Change your state or country, area or topics</a> · <a href="{{{{ params.UNSUB }}}}" style="color:#6b7280">Unsubscribe</a> · This address does not receive replies.
 </div></div></body></html>""")
     return "".join(out)
 
@@ -286,7 +319,7 @@ def render_text(state, area_label, sections, now):
         if foot:
             lines.append(foot)
         lines.append("")
-    lines += ["Not medical advice. In an emergency call 911.", "Unsubscribe: {{ params.UNSUB }}"]
+    lines += ["Not medical advice. In an emergency " + ("call your local emergency number." if state in COUNTRY_SET else "call 911."), "Unsubscribe: {{ params.UNSUB }}"]
     return "\n".join(lines)
 
 
@@ -368,6 +401,9 @@ def main():
         return local_cache[code]
 
     def compose(state, area, topics):
+        if state in COUNTRY_SET:
+            secs = build_country(news, state, topics, now)
+            return subject(state, "", secs, now), render_html(state, "", secs, topics, now), render_text(state, "", secs, now)
         local = local_for(state) if area and state in CODE else {}
         label, ck, ci = resolve_area(state, area, local)
         secs = build(news, state, label, ck, ci, topics, local, now)
@@ -390,10 +426,10 @@ def main():
     for c in people:
         a = c.get("attributes") or {}
         state = (a.get("STATE") or "").strip()
-        if state not in CODE:
+        if state not in CODE and state not in COUNTRY_SET:
             state = "United States"  # no state chosen (or the form did not pass it): national briefing
         area = (a.get("AREA") or "").strip()
-        if area.lower() in ("none", "-", "n/a", "na", "statewide", "no"):
+        if area.lower() in ("none", "-", "n/a", "na", "statewide", "no") or state in COUNTRY_SET:
             area = ""
         key = (state, area, ",".join(parse_topics(a.get("TOPICS"))))
         groups.setdefault(key, []).append(c["email"])

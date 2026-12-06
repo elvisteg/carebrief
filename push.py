@@ -62,7 +62,18 @@ def plan(news, now, postal):
             out.append({"key": "n:" + i["id"], "scope": "national", "target": {}, "title": "Food or drug recall", "body": short(i["title"]), "url": url, "high": True})
         elif kind == "Care access" and i.get("official") and high:
             out.append({"key": "n:" + i["id"], "scope": "national", "target": {}, "title": "Drug shortage", "body": short(i["title"]), "url": url, "high": True})
+        # Outside the US: high-risk alerts and official outbreak notices go to phones set to that country.
+        abroad = [c for c in (i.get("countries") or [i.get("country")]) if c and c not in ("United States", "Global")]
+        if abroad and not i.get("social") and (high or (i.get("official") and kind == "Outbreak notice")):
+            for c in abroad[:2]:
+                out.append({"key": f"c:{c}:{i['id']}", "scope": "country", "target": {"country": c}, "title": f"{head} · {c}",
+                            "body": short(i["title"]), "url": url, "high": high})
     for e in news.get("events", []):
+        c = e.get("country")
+        if c and c not in ("United States", "Global") and e.get("level") in ("Confirmed", "Corroborated") and fresh(e.get("first_seen"), now):
+            out.append({"key": f"ce:{c}:{e['id']}", "scope": "country", "target": {"country": c}, "title": f"New threat · {c}",
+                        "body": short(f"{e['disease']}: {e['level'].lower()}. {e.get('why', '')}"), "url": SITE + "?from=push#event=" + e["id"], "high": True})
+            continue
         if e.get("country") != "United States" or e.get("level") not in ("Confirmed", "Corroborated") or not fresh(e.get("first_seen"), now):
             continue
         for st in (e.get("states") or [])[:3]:
@@ -76,7 +87,9 @@ def plan(news, now, postal):
 def filters(n):
     t = n["target"]
     if n["scope"] == "national":
-        return None  # everyone subscribed
+        return [{"field": "tag", "key": "country", "relation": "not_exists"}]  # everyone in the US (phones set to another country have a country tag)
+    if n["scope"] == "country":
+        return [{"field": "tag", "key": "country", "relation": "=", "value": t["country"]}]
     if n["scope"] == "state":
         return [{"field": "tag", "key": "state", "relation": "=", "value": t["state"]}]
     f = []
@@ -128,7 +141,7 @@ def main():
     counts = log["days"].setdefault(day, {})
     log["days"] = {d: v for d, v in log["days"].items() if d >= (now - timedelta(days=3)).strftime("%Y-%m-%d")}
     log["sent"] = {k: v for k, v in log["sent"].items() if v >= (now - timedelta(days=4)).isoformat()}
-    todo = sorted(plan(news, now, postal), key=lambda n: (not n["high"], {"area": 0, "state": 1, "national": 2}[n["scope"]]))
+    todo = sorted(plan(news, now, postal), key=lambda n: (not n["high"], {"area": 0, "state": 1, "country": 1, "national": 2}[n["scope"]]))
     sent, said = 0, []
 
     def words(t):
@@ -140,8 +153,8 @@ def main():
         base = n["key"].split(":")[-1]
         if n["key"] in log["sent"] or base in log["sent"]:
             continue
-        bucket = "national" if n["scope"] == "national" else (n["target"].get("state") or "area:" + ",".join(n["target"].get("counties", [])[:1]))
-        cap = NATIONAL_CAP if n["scope"] == "national" else STATE_CAP if n["scope"] == "state" else AREA_CAP
+        bucket = "national" if n["scope"] == "national" else ("country:" + n["target"]["country"]) if n["scope"] == "country" else (n["target"].get("state") or "area:" + ",".join(n["target"].get("counties", [])[:1]))
+        cap = NATIONAL_CAP if n["scope"] == "national" else STATE_CAP if n["scope"] in ("state", "country") else AREA_CAP
         if counts.get(bucket, 0) >= cap:
             continue
         st, d = send(app_id, key, n)
