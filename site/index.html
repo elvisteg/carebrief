@@ -2405,7 +2405,8 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
   }
   function lookupGoods(code) {
     var c = code.replace(/^0+(?=\d{12,13}$)/, '');
-    var one = function (host) { return fetch('https://' + host + '/api/v2/product/' + c + '.json?fields=product_name,brands,generic_name').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { var p = d && d.product; return p && (p.product_name || p.brands) ? { name: p.product_name || p.generic_name || '', brand: String(p.brands || '').split(',')[0].trim() } : null; }).catch(function () { return null; }); };
+    var get = function (u, again) { return fetch(u).then(function (r) { if (r.status >= 500 && again) return new Promise(function (ok) { setTimeout(ok, 900); }).then(function () { return get(u, false); }); return r.ok ? r.json() : null; }); };  // the free database is sometimes busy
+    var one = function (host) { return get('https://' + host + '/api/v2/product/' + c + '.json?fields=product_name,brands,generic_name', true).then(function (d) { var p = d && d.product; return p && (p.product_name || p.brands) ? { name: p.product_name || p.generic_name || '', brand: String(p.brands || '').split(',')[0].trim() } : null; }).catch(function () { return null; }); };
     return one('world.openfoodfacts.org').then(function (r) { return r || one('world.openproductsfacts.org'); });
   }
   function foodRecallByUpc(code) {
@@ -2485,7 +2486,7 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
       });
     });
   }
-  function retryBtn(tool) { return ' <button type="button" class="chip" data-scan="' + tool + '">📷 Try again</button>'; }
+  function retryBtn(tool) { return '<div class="chips" style="margin-top:8px"><button type="button" class="chip" data-scan="' + tool + '">📷 Scan again</button><button type="button" class="chip" data-camphoto="1" data-tool="' + tool + '">🖼 Photo of the name on the label</button></div>'; }
   var STOPW = /^(the|and|with|for|from|this|that|each|tablet|tablets|capsule|capsules|oral|use|only|keep|reach|children|directions|warning|warnings|drug|facts|active|ingredient|ingredients|purpose|inactive|other|information|store|net|wt|oz|lb|count|ct|made|usa|product|distributed|manufactured|by|per|serving|nutrition|calories|total|fat|sodium|sugar|protein|contains|may|new|value|size|best|before|exp|lot|www|com|rx|only)$/;
   function ocrScan(url, tool, out) {
     scanSay(out, '<span class="spin"></span> No barcode found. Reading the words on the label… (the first time this takes a few seconds)');

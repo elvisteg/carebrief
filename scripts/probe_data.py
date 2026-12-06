@@ -1,13 +1,9 @@
-"""Probe Open Food Facts coverage for baby formula."""
-import json, urllib.request, urllib.parse
-H = {"User-Agent": "Sanivius/1.0 (hello@sanivius.com)"}
-def get(u):
-    with urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=40) as r:
-        return json.loads(r.read())
-for q in ["similac", "enfamil", "byheart", "gerber good start", "parents choice infant formula", "kendamil"]:
-    try:
-        d = get("https://world.openfoodfacts.org/cgi/search.pl?" + urllib.parse.urlencode({"search_terms": q, "json": 1, "page_size": 5, "fields": "code,product_name,brands,countries_tags"}))
-        us = [p for p in d.get("products", []) if "en:united-states" in (p.get("countries_tags") or [])]
-        print("OFF", q, "total", d.get("count"), "| US sample:", [(p.get("code"), (p.get("product_name") or "")[:40], p.get("brands")) for p in us[:3]])
-    except Exception as e:
-        print("OFF", q, "ERR", e)
+"""Confirm no OneSignal REST key is published in the live pages (prints only what kind of value is there)."""
+import re, urllib.request
+for path in ("", "states/texas/"):
+    req = urllib.request.Request("https://sanivius.com/" + path + "?nocache=1", headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache"})
+    h = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+    m = re.search(r"pushAppId: '([^']*)'", h)
+    v = m.group(1) if m else None
+    kind = "empty" if v == "" else "uuid app id" if v and re.fullmatch(r"[0-9a-f-]{36}", v, re.I) else f"OTHER ({len(v)} chars)" if v else "not found"
+    print(f"## /{path}: pushAppId is {kind}; contains os_v2: {'os_v2' in h}")
