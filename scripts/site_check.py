@@ -9,7 +9,7 @@ def log(*a):
     line = " ".join(str(x) for x in a); print(line); report.append(line)
 
 def check_links():
-    for path in ["", "about.html", "methodology.html", "privacy.html", "news.json", "sitemap.xml", "manifest.webmanifest", "sw.js",
+    for path in ["", "about.html", "methodology.html", "privacy.html", "terms.html", "news.json", "sitemap.xml", "manifest.webmanifest", "sw.js",
                  "states/texas/", "states/new-york/", "local/TX.json", "icons/icon-192.png", "us-states.js", "robots.txt"]:
         t = time.time()
         try:

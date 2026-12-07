@@ -575,7 +575,7 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
       </form>
       <iframe name="al-frame" title="Sign-up" style="display:none"></iframe>
       <div id="al-msg" class="meta" role="status"></div>
-      <div class="meta">Your email is kept by our email service, Brevo, only to send this briefing. <a href="privacy.html">Privacy</a> · <a href="alerts.xml">RSS feed</a></div></section>
+      <div class="meta">By signing up you agree to the <a href="terms.html">Terms</a>. Your email is kept by our email service, Brevo, only to send this briefing. <a href="privacy.html">Privacy</a> · <a href="alerts.xml">RSS feed</a></div></section>
     <section class="panel hide-m" id="watch"><h2 class="label" style="margin-bottom:8px">My watchlist</h2>
       <p style="margin:0 0 10px;font-size:15px;line-height:1.5;color:#3b424d">Follow a disease, state, country or any keyword. Matches collect under My feed and matching events are starred. Saved only in this browser.</p>
       <form id="wf"><label for="wi" style="position:absolute;left:-9999px">Disease or country to follow</label>
@@ -586,7 +586,7 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
     <div id="trending" hidden></div>
   </aside>
 </main>
-<footer><div class="wrap"><p class="meta" style="margin:0 0 8px"><a href="#" data-foottheme="1" style="text-decoration:underline">Dark mode</a> · <a href="#" data-footsize="1" style="text-decoration:underline">Text size</a> · <button id="shareapp" class="linkbtn" type="button">Share Sanivius</button><span id="installbtn" hidden> · <button class="linkbtn" type="button">Install the app</button></span></p>Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius" style="text-decoration:underline">Report a problem</a> · Contact <a href="mailto:hello@sanivius.com" style="text-decoration:underline">hello@sanivius.com</a></div></footer>
+<footer><div class="wrap"><p class="meta" style="margin:0 0 8px"><a href="#" data-foottheme="1" style="text-decoration:underline">Dark mode</a> · <a href="#" data-footsize="1" style="text-decoration:underline">Text size</a> · <button id="shareapp" class="linkbtn" type="button">Share Sanivius</button><span id="installbtn" hidden> · <button class="linkbtn" type="button">Install the app</button></span></p>Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="terms.html" style="text-decoration:underline">Terms and medical disclaimer</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius" style="text-decoration:underline">Report a problem</a> · Contact <a href="mailto:hello@sanivius.com" style="text-decoration:underline">hello@sanivius.com</a></div></footer>
 
 <script src="us-states.js"></script>
 <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">
@@ -2190,7 +2190,7 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
         '<form id="tmed" class="mine-add"><label class="sr" for="tmedin">Medicine</label><input id="tmedin" class="nl-input" list="medopts2" autocomplete="off" placeholder="Brand or generic name, e.g. Ozempic"><datalist id="medopts2">' +
         Object.keys(BRANDS).map(cap1).concat(COMMON_MEDS).concat(((state.shortages || {}).drugs || []).map(function (d) { return d.name; })).filter(function (x, k, a) { return a.indexOf(x) === k; }).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') +
         '</datalist>' + micBtn('tmedin') + '<button class="btn" type="submit">Check</button></form>' + scanBtn('med', 'Scan the box or bottle') + '<div id="tres"></div>' +
-        '<p class="meta">Checked live against the FDA drug shortage list, FDA recalls from the last two years and the FDA drug directory. General information, not medical advice.</p>';
+        '<p class="meta">Checked live against the FDA drug shortage list, FDA recalls from the last two years and the FDA drug directory. General information, <a href="terms.html#medical">not medical advice</a>.</p>';
     },
     device: function () {
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is a medical device recalled?</h2>' +
