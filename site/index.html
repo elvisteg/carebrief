@@ -538,6 +538,8 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .pkfree{color:var(--lo)}
 @media (max-width:640px){.cgrid{grid-template-columns:repeat(4,1fr)}.ctile b{font-size:12.5px}.ctile .cic{font-size:22px}}
 @media (min-width:1101px){.cgrid{grid-template-columns:repeat(7,1fr)}}
+
+.pkfees{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;line-height:1.45}.pkfees span{color:var(--muted)}.pkfees a{color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
@@ -2697,6 +2699,14 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     var apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
     return apple ? 'https://maps.apple.com/?daddr=' + ll[0] + ',' + ll[1] + '&q=' + encodeURIComponent(name || 'Parking') : 'https://www.google.com/maps/dir/?api=1&destination=' + ll[0] + ',' + ll[1];
   }
+
+  function chargeTxt(c) {  // OpenStreetMap charge tags, e.g. "2.50 USD/hour; 15 USD/day" -> "$2.50 per hour; $15 per day"
+    return String(c).split(/\s*;\s*/).map(function (x) {
+      return x.replace(/(\d+(?:[.,]\d+)?)\s*(USD|\$)\s*\/?\s*(\w+)?/i, function (m, n, cur, per) { return '$' + n + (per ? ' per ' + per.toLowerCase().replace(/^hr$|^h$/, 'hour').replace(/^d$/, 'day').replace(/^min$/, 'minute') : ''); })
+        .replace(/^\$(\d+(?:\.\d+)?)\s*\/\s*(\w+)$/, function (m, n, per) { return '$' + n + ' per ' + per.toLowerCase().replace(/^hr$|^h$/, 'hour').replace(/^d$/, 'day'); })
+        .replace(/(\d+(?:[.,]\d+)?)\s*(EUR|GBP|CAD)\s*\/?\s*(\w+)?/i, function (m, n, cur, per) { return n + ' ' + cur.toUpperCase() + (per ? ' per ' + per : ''); });
+    }).join('; ');
+  }
   var pkHosp = [];
   function nominatimNear(what, ll, deg, n) {
     var vb = [ll[1] - deg, ll[0] + deg, ll[1] + deg, ll[0] - deg].map(function (x) { return x.toFixed(5); }).join(',');
@@ -2706,12 +2716,12 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function hospitalsNear(ll, out, label) {
     out.innerHTML = '<p class="meta"><span class="spin"></span> Finding hospitals near ' + esc(label) + '…</p>';
     nominatimNear('hospital', ll, 0.14, 25).then(function (rs) {
-      var els = rs.filter(function (r) { return r.type === 'hospital' || r.category === 'healthcare' || /hospital/i.test(r.type || ''); }).map(function (r) { return { lat: +r.lat, lon: +r.lon, tags: { name: r.name || String(r.display_name).split(',')[0], emergency: (r.extratags || {}).emergency } }; });
+      var els = rs.filter(function (r) { return r.type === 'hospital' || r.category === 'healthcare' || /hospital/i.test(r.type || ''); }).map(function (r) { return { lat: +r.lat, lon: +r.lon, tags: { name: r.name || String(r.display_name).split(',')[0], emergency: (r.extratags || {}).emergency, website: (r.extratags || {}).website || (r.extratags || {})['contact:website'] } }; });
       return els.length ? { elements: els } : overpass('(nwr[amenity=hospital](around:12000,' + ll[0] + ',' + ll[1] + '););out center tags;');
     }).then(function (d) {
       var seen = {};
       pkHosp = (d.elements || []).filter(function (e) { var n = (e.tags || {}).name; if (!n || seen[n]) return false; seen[n] = 1; return true; })
-        .map(function (e) { var p = ptOf(e); return { name: e.tags.name, ll: p, er: e.tags.emergency === 'yes', m: meters(ll, p) }; })
+        .map(function (e) { var p = ptOf(e); return { name: e.tags.name, ll: p, er: e.tags.emergency === 'yes', m: meters(ll, p), web: e.tags.website || e.tags['contact:website'] || '' }; })
         .sort(function (a, b) { return (b.er - a.er) * 0 + a.m - b.m; }).slice(0, 10);
       if (!pkHosp.length) { out.innerHTML = '<p class="meta">No hospitals are mapped within 15 km (9 miles) of ' + esc(label) + '. Try a nearby city or ZIP code.</p>'; return; }
       out.innerHTML = '<h3 class="subh">Choose a hospital near ' + esc(label) + '</h3><div class="pklist">' + pkHosp.map(function (h, k) {
@@ -2735,7 +2745,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         var kind = t.parking === 'multi-storey' ? 'Parking garage' : t.parking === 'underground' ? 'Underground garage' : t.parking === 'street_side' || t.parking === 'lane' ? 'Street parking' : 'Parking lot';
         var near = dis.filter(function (x) { return meters(ptOf(x), p) < 120; }).length;
         var acc = +t['capacity:disabled'] || (t['capacity:disabled'] === 'yes' ? -1 : 0) || near;
-        return { name: t.name || (t.operator ? t.operator + ' ' + kind.toLowerCase() : kind), kind: kind, ll: p, m: m, fee: t.fee, cap: t.capacity, acc: acc, hours: t.opening_hours, maxstay: t.maxstay, hosp: /hospital|medical|health|clinic/i.test((t.name || '') + ' ' + (t.operator || '')) };
+        return { charge: t.charge || '', chargeCond: t['charge:conditional'] || t['fee:conditional'] || '', web: t.website || t['contact:website'] || '', name: t.name || (t.operator ? t.operator + ' ' + kind.toLowerCase() : kind), kind: kind, ll: p, m: m, fee: t.fee, cap: t.capacity, acc: acc, hours: t.opening_hours, maxstay: t.maxstay, hosp: /hospital|medical|health|clinic/i.test((t.name || '') + ' ' + (t.operator || '')) };
       }).sort(function (a, b) { return (b.hosp - a.hosp) * 150 + a.m - b.m; });
       // Many hospital lots are small and unnamed: show garages and named lots, plus the 3 closest unnamed lots
       var plain = rows.filter(function (r) { return /^Parking lot$|^Street parking$/.test(r.name) && !r.cap && !r.acc && r.fee !== 'no'; });
@@ -2745,14 +2755,22 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       var accTotal = dis.length;
       var html = '<h3 class="subh" style="margin-top:0">' + esc(h.name) + '</h3><p class="pklinks"><a class="chip" href="' + esc(dirLink(h.ll, h.name)) + '" target="_blank" rel="noopener">🧭 Directions to the hospital</a>' +
         (ent ? ' <a class="chip" href="' + esc(dirLink(ptOf(ent), 'Emergency entrance')) + '" target="_blank" rel="noopener">🚑 Emergency entrance</a>' : '') + '</p>';
+      var host = '';
+      try { host = h.web ? new URL(/^https?:/.test(h.web) ? h.web : 'https://' + h.web).hostname.replace(/^www\./, '') : ''; } catch (x) { host = ''; }
+      var feeQ = host ? 'site:' + host + ' parking rates' : h.name + ' parking rates';
+      html += '<div class="pkfees"><b>💲 Official parking fees</b><span>Hospitals set their own rates and often offer discounts for patients and visitors. ' +
+        (host ? '<a href="https://www.google.com/search?q=' + encodeURIComponent(feeQ) + '" target="_blank" rel="noopener">Parking rates on ' + esc(host) + '</a> · <a href="' + esc(safeUrl(/^https?:/.test(h.web) ? h.web : 'https://' + h.web)) + '" target="_blank" rel="noopener">Hospital website</a>'
+          : '<a href="https://www.google.com/search?q=' + encodeURIComponent(feeQ) + '" target="_blank" rel="noopener">Find ' + esc(h.name) + ' parking rates</a>') +
+        '. Prices below come from OpenStreetMap when someone has added them; the hospital\u2019s page is the official source.</span></div>';
       if (accTotal) html += '<p class="meta" style="margin:0 0 6px">♿ ' + accTotal + ' accessible parking space' + (accTotal === 1 ? '' : 's') + ' mapped near the hospital.</p>';
       html += rows.length ? '<div class="pklist">' + rows.map(function (r) {
         var bits = [distTxt(r.m)];
-        if (r.fee === 'no') bits.push('<b class="pkfree">Free</b>'); else if (r.fee === 'yes') bits.push('Paid'); 
+        if (r.fee === 'no') bits.push('<b class="pkfree">Free</b>'); else if (r.charge) bits.push('<b>' + esc(chargeTxt(r.charge)) + '</b>'); else if (r.fee === 'yes') bits.push('Paid');
+        if (r.chargeCond) bits.push(esc(chargeTxt(r.chargeCond)));
         if (r.cap) bits.push(esc(r.cap) + ' spaces');
         if (r.acc) bits.push('♿ ' + (r.acc > 0 ? r.acc + ' accessible' : 'accessible spaces'));
         if (r.maxstay) bits.push('max ' + esc(r.maxstay));
-        return '<div class="pkrow static"><div><b>' + esc(r.name) + '</b>' + (r.hosp ? ' <span class="abadge">Hospital parking</span>' : '') + '<div class="meta" style="margin:2px 0 0">' + esc(r.kind) + ' · ' + bits.join(' · ') + (r.hours ? '<br>Hours: ' + esc(r.hours) : '') + '</div></div>' +
+        return '<div class="pkrow static"><div><b>' + esc(r.name) + '</b>' + (r.hosp ? ' <span class="abadge">Hospital parking</span>' : '') + '<div class="meta" style="margin:2px 0 0">' + esc(r.kind) + ' · ' + bits.join(' · ') + (r.hours ? '<br>Hours: ' + esc(r.hours) : '') + (r.web ? '<br><a href="' + esc(safeUrl(/^https?:/.test(r.web) ? r.web : 'https://' + r.web)) + '" target="_blank" rel="noopener">Rates and details from the operator</a>' : '') + '</div></div>' +
           '<a class="chip" href="' + esc(dirLink(r.ll, r.name)) + '" target="_blank" rel="noopener" aria-label="Directions to ' + esc(r.name) + '">🧭 Go</a></div>';
       }).join('') + '</div>' + (more > 0 ? '<p class="meta" style="margin:-4px 0 10px">and ' + more + ' more small parking lot' + (more === 1 ? '' : 's') + ' around the hospital.</p>' : '') : '<p class="meta">No public parking is mapped within 700 m of this hospital. Many hospitals have their own garage: follow the signs, or call the hospital.</p>';
       html += '<div class="nextbox"><h3>Tips</h3><ul><li><b>Emergency?</b> Go to the emergency entrance first; most ERs have short-term spaces or drop-off right outside.</li><li>Ask at the front desk about <b>parking validation or discounts</b> for patients and visitors.</li><li>Accessible parking needs a valid disabled placard or plate.</li><li>Parking details come from volunteers on OpenStreetMap and may be out of date: check signs on arrival.</li></ul></div>' +
