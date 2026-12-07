@@ -2683,8 +2683,12 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function overpass(q) {
     var ctl = window.AbortController ? new AbortController() : null; if (ctl) setTimeout(function () { ctl.abort(); }, 25000);
     var body = 'data=' + encodeURIComponent('[out:json][timeout:20];' + q);
-    var go = function (host) { return fetch(host, { method: 'POST', body: body, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl ? ctl.signal : undefined }).then(function (r) { if (!r.ok) throw new Error('overpass ' + r.status); return r.json(); }); };
-    return go('https://overpass-api.de/api/interpreter').catch(function () { return go('https://overpass.kumi.systems/api/interpreter'); });
+    var go = function (host) {
+      var c2 = window.AbortController ? new AbortController() : null; if (c2) setTimeout(function () { c2.abort(); }, 12000);
+      return fetch(host, { method: 'POST', body: body, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: c2 ? c2.signal : undefined }).then(function (r) { if (!r.ok) throw new Error('overpass ' + r.status); return r.json(); });
+    };
+    // public servers are sometimes busy: try the next one
+    return go('https://overpass-api.de/api/interpreter').catch(function () { return go('https://overpass.private.coffee/api/interpreter'); }).catch(function () { return go('https://maps.mail.ru/osm/tools/overpass/api/interpreter'); });
   }
   function meters(a, b) { var R = 6371000, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r; var h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) * Math.sin(dn / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
   function ptOf(el) { return el.center ? [el.center.lat, el.center.lon] : [el.lat, el.lon]; }
@@ -2694,9 +2698,17 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     return apple ? 'https://maps.apple.com/?daddr=' + ll[0] + ',' + ll[1] + '&q=' + encodeURIComponent(name || 'Parking') : 'https://www.google.com/maps/dir/?api=1&destination=' + ll[0] + ',' + ll[1];
   }
   var pkHosp = [];
+  function nominatimNear(what, ll, deg, n) {
+    var vb = [ll[1] - deg, ll[0] + deg, ll[1] + deg, ll[0] - deg].map(function (x) { return x.toFixed(5); }).join(',');
+    return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&bounded=1&limit=' + n + '&viewbox=' + vb + '&q=' + encodeURIComponent(what), { headers: { 'Accept-Language': 'en' } })
+      .then(function (r) { if (!r.ok) throw new Error('nominatim ' + r.status); return r.json(); });
+  }
   function hospitalsNear(ll, out, label) {
     out.innerHTML = '<p class="meta"><span class="spin"></span> Finding hospitals near ' + esc(label) + '…</p>';
-    overpass('(nwr(around:15000,' + ll[0] + ',' + ll[1] + ')[amenity=hospital];nwr(around:15000,' + ll[0] + ',' + ll[1] + ')[healthcare=hospital];);out center tags;').then(function (d) {
+    nominatimNear('hospital', ll, 0.14, 25).then(function (rs) {
+      var els = rs.filter(function (r) { return r.type === 'hospital' || r.category === 'healthcare' || /hospital/i.test(r.type || ''); }).map(function (r) { return { lat: +r.lat, lon: +r.lon, tags: { name: r.name || String(r.display_name).split(',')[0], emergency: (r.extratags || {}).emergency } }; });
+      return els.length ? { elements: els } : overpass('(nwr[amenity=hospital](around:12000,' + ll[0] + ',' + ll[1] + '););out center tags;');
+    }).then(function (d) {
       var seen = {};
       pkHosp = (d.elements || []).filter(function (e) { var n = (e.tags || {}).name; if (!n || seen[n]) return false; seen[n] = 1; return true; })
         .map(function (e) { var p = ptOf(e); return { name: e.tags.name, ll: p, er: e.tags.emergency === 'yes', m: meters(ll, p) }; })
@@ -2710,7 +2722,10 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function parkingNear(h, out) {
     out.innerHTML = '<p class="meta"><span class="spin"></span> Finding parking near ' + esc(h.name) + '…</p>';
     var c = h.ll[0] + ',' + h.ll[1];
-    overpass('(nwr(around:700,' + c + ')[amenity=parking];nwr(around:400,' + c + ')[amenity=parking_space][parking_space=disabled];node(around:400,' + c + ')[capacity:disabled];nwr(around:500,' + c + ')[emergency=emergency_ward_entrance];nwr(around:500,' + c + ')[entrance=emergency];);out center tags;').then(function (d) {
+    overpass('(nwr[amenity=parking](around:700,' + c + ');nwr[amenity=parking_space][parking_space=disabled](around:400,' + c + ');nwr[emergency=emergency_ward_entrance](around:500,' + c + ');nwr[entrance=emergency](around:500,' + c + '););out center tags;')
+      .catch(function () {  // map servers busy: Nominatim knows lots and garages too, without accessible spaces or entrances
+        return nominatimNear('parking', h.ll, 0.008, 40).then(function (rs) { return { elements: rs.filter(function (r) { return r.type === 'parking' || r.type === 'multi-storey' || /parking/.test(r.type || ''); }).map(function (r) { var t = r.extratags || {}; t.amenity = 'parking'; if (r.name) t.name = r.name; return { lat: +r.lat, lon: +r.lon, tags: t }; }) }; });
+      }).then(function (d) {
       var els = d.elements || [];
       var lots = els.filter(function (e) { var t = e.tags || {}; return t.amenity === 'parking' && !/^(private|no)$/.test(t.access || '') || (t.amenity === 'parking' && /customers|permissive|destination|yes/.test(t.access || '')); });
       var dis = els.filter(function (e) { return (e.tags || {}).parking_space === 'disabled'; });
