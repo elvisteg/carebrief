@@ -2692,7 +2692,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   }
   function meters(a, b) { var R = 6371000, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r; var h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) * Math.sin(dn / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
   function ptOf(el) { return el.center ? [el.center.lat, el.center.lon] : [el.lat, el.lon]; }
-  function distTxt(m) { return m < 1000 ? Math.round(m / 10) * 10 + ' m · ' + Math.max(1, Math.round(m / 80)) + ' min walk' : (m / 1609).toFixed(1) + ' mi'; }
+  function distTxt(m) { return m < 40 ? 'next to the hospital' : m < 1000 ? Math.round(m / 10) * 10 + ' m · ' + Math.max(1, Math.round(m / 80)) + ' min walk' : (m / 1609).toFixed(1) + ' mi'; }
   function dirLink(ll, name) {
     var apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
     return apple ? 'https://maps.apple.com/?daddr=' + ll[0] + ',' + ll[1] + '&q=' + encodeURIComponent(name || 'Parking') : 'https://www.google.com/maps/dir/?api=1&destination=' + ll[0] + ',' + ll[1];
@@ -2739,7 +2739,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       }).sort(function (a, b) { return (b.hosp - a.hosp) * 150 + a.m - b.m; });
       // Many hospital lots are small and unnamed: show garages and named lots, plus the 3 closest unnamed lots
       var plain = rows.filter(function (r) { return /^Parking lot$|^Street parking$/.test(r.name) && !r.cap && !r.acc && r.fee !== 'no'; });
-      var keep = rows.filter(function (r) { return plain.indexOf(r) < 0; }).concat(plain.slice(0, 3)).sort(function (a, b) { return (b.hosp - a.hosp) * 150 + (b.kind !== 'Parking lot') * 60 + a.m - b.m; });
+      var keep = rows.filter(function (r) { return plain.indexOf(r) < 0; }).concat(plain.slice(0, 3)).sort(function (a, b) { return (b.hosp - a.hosp) * 300 + ((b.kind !== 'Parking lot' || b.name !== 'Parking lot') - (a.kind !== 'Parking lot' || a.name !== 'Parking lot')) * 300 + a.m - b.m; });
       var more = plain.length - Math.min(3, plain.length);
       rows = keep.slice(0, 10);
       var accTotal = dis.length;
