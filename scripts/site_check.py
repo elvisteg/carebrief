@@ -150,6 +150,19 @@ def run(pw, name, vp, mobile):
             try: pg.screenshot(path=f"shots/{name}-8-spanish-fail.png")
             except Exception: pass
         log(f"[{name}] Spanish console: {[c for c in cons if not c.startswith('log')][:12]}")
+    if name == "phone":  # hospital parking from OpenStreetMap
+        try:
+            pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
+            pg.evaluate("document.querySelector('[data-detail=\"t:parking\"]').click()"); pg.wait_for_timeout(400)
+            pg.fill("#tparkin", "Houston, TX"); pg.keyboard.press("Enter")
+            pg.wait_for_selector("[data-pkh]", timeout=40000)
+            log(f"[{name}] parking hospitals: " + " | ".join(x.inner_text().replace(chr(10), " ") for x in pg.locator("[data-pkh]").all()[:4]))
+            pg.locator("[data-pkh]").first.click()
+            pg.wait_for_function("() => !/Finding parking/.test(document.getElementById('tres').innerText)", timeout=40000)
+            log(f"[{name}] parking near first: " + " | ".join(l.strip() for l in pg.locator('#tres').inner_text().split(chr(10)) if l.strip())[:400])
+            pg.locator(".dbody").screenshot(path=f"shots/{name}-10-parking.png")
+        except Exception as e:
+            log(f"[{name}] parking failed: {str(e)[:150]}")
     if name == "phone":  # scanning: barcodes (ZXing) and label text (Tesseract) from photos
         import pathlib
         fx = pathlib.Path(__file__).resolve().parent.parent / "tests" / "fixtures"

@@ -530,6 +530,14 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
 @media (max-width:640px){.checks{border:0;border-radius:0;background:transparent;padding:4px 0 14px;margin:0 0 6px;border-bottom:1px solid var(--line)}
 .checkshead h2{font-size:20px}.checkshead .meta{font-size:13.5px}
 .cgrid{grid-template-columns:repeat(3,1fr);gap:6px}.ctile{align-items:center;text-align:center;padding:10px 4px;gap:4px;background:var(--card)}.ctile .ctx{align-items:center}.ctile b{font-size:13.5px;line-height:1.2}.ctile .chint{display:none}}
+
+.pklist{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
+.pkrow{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.pkrow > div{flex:1;min-width:0}
+.pklinks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pklinks .chip,.pkrow .chip{display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none}
+button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:hover{border-color:var(--accent)}.pkrow.static{cursor:default}.pkrow .chip{flex:0 0 auto;text-decoration:none}
+.pkfree{color:var(--lo)}
+@media (max-width:640px){.cgrid{grid-template-columns:repeat(4,1fr)}.ctile b{font-size:12.5px}.ctile .cic{font-size:22px}}
+@media (min-width:1101px){.cgrid{grid-template-columns:repeat(7,1fr)}}
 </style>
 </head>
 <body>
@@ -2231,6 +2239,15 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
         '<p class="meta" style="margin-top:0">Opens the official NHTSA lookup, which lists every open recall for your exact vehicle. Repairs for safety recalls are free.</p>' +
         '<form id="tmake" class="mine-add"><label class="sr" for="tmakein">Make</label><select id="tmakein" class="nl-input"><option value="">Or pick a make to see recent recalls</option>' + MAKES.map(function (m) { return '<option>' + m + '</option>'; }).join('') + '</select></form><div id="tres"></div>';
     },
+    parking: function () {
+      var a = myArea();
+      return '<div class="ameta"><span class="abadge">Is it safe?</span></div><h2>Parking near hospitals and ERs</h2>' +
+        '<p class="ernote"><b>In an emergency, call 911</b> or drive straight to the emergency entrance: staff will tell you where to park.</p>' +
+        '<p style="margin:0 0 8px">Find a hospital, then see parking lots and garages nearby, accessible parking and walking distance.</p>' +
+        '<button type="button" class="btn" data-pkme="1">📍 Use my location</button>' +
+        '<form id="tpark" class="mine-add" style="margin-top:8px"><label class="sr" for="tparkin">City, ZIP code or hospital name</label><input id="tparkin" class="nl-input" autocomplete="off" placeholder="City, ZIP code or hospital name"' + (a ? ' value="' + esc(a.label) + '"' : '') + '>' + micBtn('tparkin') + '<button class="btn" type="submit">Find</button></form>' +
+        '<div id="tres"></div><p class="meta">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Free/paid and accessible spaces are shown when mapped; live availability is not available. Check signs on arrival.</p>';
+    },
     er: function () {
       var st = state.usState, a = state.area && state.area.state === st ? state.area : null, d = st ? state.localData[POSTAL[st]] : null;
       var keys = a && d ? areaCounties(a, d).map(function (c) { return POSTAL[st] + '|' + c; }) : [];
@@ -2243,6 +2260,7 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Nearest open emergency room</h2>' +
         '<p class="ernote"><b>In an emergency, call 911.</b> Do not drive yourself if you have chest pain, trouble breathing, stroke signs or heavy bleeding.</p>' +
         '<p><a class="dorig" href="' + (apple ? 'https://maps.apple.com/?q=' + q : 'https://www.google.com/maps/search/' + q) + '" target="_blank" rel="noopener">Find ERs near ' + (a ? esc(a.name) : 'me') + ' ↗</a></p>' +
+        '<p><button type="button" class="chip" data-detail="t:parking">🅿️ Parking near hospitals</button></p>' +
         (st ? '<h3 style="font:600 18px Public Sans,system-ui,sans-serif;margin:14px 0 4px">Before you go, in ' + esc(st) + '</h3>' +
           (closures.length ? '<ul class="medlist">' + closures.map(linkRow).join('') + '</ul>' : '<p class="meta">No reported ER closures, ambulance diversions, hospital outages or strikes in ' + esc(st) + ' in the last two weeks.</p>') +
           (Object.keys(er).length ? '<p class="meta">ER visits this week: ' + Object.keys(er).map(function (x) { return esc(dname(x)) + ' ' + esc((er[x].level || '').toLowerCase()); }).join(', ') + '. Busy ERs can mean longer waits; urgent care can treat minor problems.</p>' : '')
@@ -2254,6 +2272,7 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
     if (id === 'med') { medCheck($('tmedin').value.trim(), out); return; }
     if (id === 'device') { deviceCheck($('tdevin').value.trim(), out); return; }
     if (id === 'food') { foodCheck($('tfoodin').value.trim(), out); return; }
+    if (id === 'parking') { parkingFind($('tparkin').value.trim(), out); return; }
     if (id === 'product') {
       var ws = qwords($('tprodin').value); if (!ws.length) return;
       var hits = state.items.filter(function (i) { var t = (i.title + ' ' + (i.summary || '') + ' ' + (i.topic || '')).toLowerCase(); return i.kind === 'Recall' && withinDays(i.published, 60) && ws.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 10);
@@ -2271,7 +2290,7 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
     }
   }
   document.addEventListener('submit', function (ev) {
-    var id = { tmed: 'med', tdev: 'device', tfood: 'food', tprod: 'product', tvin: 'vin', tmake: 'make' }[ev.target.id];
+    var id = { tpark: 'parking', tmed: 'med', tdev: 'device', tfood: 'food', tprod: 'product', tvin: 'vin', tmake: 'make' }[ev.target.id];
     if (id) { ev.preventDefault(); toolResult(id); }
   });
   document.addEventListener('change', function (ev) { if (ev.target.id === 'tmakein') toolResult('make'); });
@@ -2653,6 +2672,98 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
     if (pk) { var v = pk.dataset.scanpick.split('|'); runTool(v[0], v[1], v[2] ? lotNote(v[2]) : null); }
   });
   var sf = $('scanfile'); if (sf) sf.addEventListener('change', function () { if (sf.files && sf.files[0]) processScan(sf.files[0], scanTool); });
+
+  // ---------- Parking near hospitals (OpenStreetMap, via the Overpass API) ----------
+  function myArea() {
+    var st = state.usState, a = state.area && state.area.state === st ? state.area : null, d = st ? state.localData[POSTAL[st]] : null;
+    if (!a || !d) return null;
+    var cs = areaCounties(a, d), ll = (a.type === 'city' && d.city_ll && d.city_ll[a.name]) || ((d.counties[cs[0]] || {}).ll);
+    return ll ? { ll: ll, label: a.name + ', ' + POSTAL[st] } : null;
+  }
+  function overpass(q) {
+    var ctl = window.AbortController ? new AbortController() : null; if (ctl) setTimeout(function () { ctl.abort(); }, 25000);
+    var body = 'data=' + encodeURIComponent('[out:json][timeout:20];' + q);
+    var go = function (host) { return fetch(host, { method: 'POST', body: body, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl ? ctl.signal : undefined }).then(function (r) { if (!r.ok) throw new Error('overpass ' + r.status); return r.json(); }); };
+    return go('https://overpass-api.de/api/interpreter').catch(function () { return go('https://overpass.kumi.systems/api/interpreter'); });
+  }
+  function meters(a, b) { var R = 6371000, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r; var h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) * Math.sin(dn / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
+  function ptOf(el) { return el.center ? [el.center.lat, el.center.lon] : [el.lat, el.lon]; }
+  function distTxt(m) { return m < 1000 ? Math.round(m / 10) * 10 + ' m · ' + Math.max(1, Math.round(m / 80)) + ' min walk' : (m / 1609).toFixed(1) + ' mi'; }
+  function dirLink(ll, name) {
+    var apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+    return apple ? 'https://maps.apple.com/?daddr=' + ll[0] + ',' + ll[1] + '&q=' + encodeURIComponent(name || 'Parking') : 'https://www.google.com/maps/dir/?api=1&destination=' + ll[0] + ',' + ll[1];
+  }
+  var pkHosp = [];
+  function hospitalsNear(ll, out, label) {
+    out.innerHTML = '<p class="meta"><span class="spin"></span> Finding hospitals near ' + esc(label) + '…</p>';
+    overpass('(nwr(around:15000,' + ll[0] + ',' + ll[1] + ')[amenity=hospital];nwr(around:15000,' + ll[0] + ',' + ll[1] + ')[healthcare=hospital];);out center tags;').then(function (d) {
+      var seen = {};
+      pkHosp = (d.elements || []).filter(function (e) { var n = (e.tags || {}).name; if (!n || seen[n]) return false; seen[n] = 1; return true; })
+        .map(function (e) { var p = ptOf(e); return { name: e.tags.name, ll: p, er: e.tags.emergency === 'yes', m: meters(ll, p) }; })
+        .sort(function (a, b) { return (b.er - a.er) * 0 + a.m - b.m; }).slice(0, 10);
+      if (!pkHosp.length) { out.innerHTML = '<p class="meta">No hospitals are mapped within 15 km (9 miles) of ' + esc(label) + '. Try a nearby city or ZIP code.</p>'; return; }
+      out.innerHTML = '<h3 class="subh">Choose a hospital near ' + esc(label) + '</h3><div class="pklist">' + pkHosp.map(function (h, k) {
+        return '<button type="button" class="pkrow" data-pkh="' + k + '"><b>' + esc(h.name) + '</b><span class="meta" style="margin:0">' + (h.m / 1609).toFixed(1) + ' mi away' + (h.er ? ' · <span class="abadge rk-High">Emergency room</span>' : '') + '</span></button>';
+      }).join('') + '</div>';
+    }).catch(function () { out.innerHTML = '<p class="meta">The map service is busy. Try again in a minute.</p>'; });
+  }
+  function parkingNear(h, out) {
+    out.innerHTML = '<p class="meta"><span class="spin"></span> Finding parking near ' + esc(h.name) + '…</p>';
+    var c = h.ll[0] + ',' + h.ll[1];
+    overpass('(nwr(around:700,' + c + ')[amenity=parking];nwr(around:400,' + c + ')[amenity=parking_space][parking_space=disabled];node(around:400,' + c + ')[capacity:disabled];nwr(around:500,' + c + ')[emergency=emergency_ward_entrance];nwr(around:500,' + c + ')[entrance=emergency];);out center tags;').then(function (d) {
+      var els = d.elements || [];
+      var lots = els.filter(function (e) { var t = e.tags || {}; return t.amenity === 'parking' && !/^(private|no)$/.test(t.access || '') || (t.amenity === 'parking' && /customers|permissive|destination|yes/.test(t.access || '')); });
+      var dis = els.filter(function (e) { return (e.tags || {}).parking_space === 'disabled'; });
+      var ent = els.filter(function (e) { var t = e.tags || {}; return t.emergency === 'emergency_ward_entrance' || t.entrance === 'emergency'; })[0];
+      var rows = lots.map(function (e) {
+        var t = e.tags || {}, p = ptOf(e), m = meters(h.ll, p);
+        var kind = t.parking === 'multi-storey' ? 'Parking garage' : t.parking === 'underground' ? 'Underground garage' : t.parking === 'street_side' || t.parking === 'lane' ? 'Street parking' : 'Parking lot';
+        var near = dis.filter(function (x) { return meters(ptOf(x), p) < 120; }).length;
+        var acc = +t['capacity:disabled'] || (t['capacity:disabled'] === 'yes' ? -1 : 0) || near;
+        return { name: t.name || (t.operator ? t.operator + ' ' + kind.toLowerCase() : kind), kind: kind, ll: p, m: m, fee: t.fee, cap: t.capacity, acc: acc, hours: t.opening_hours, maxstay: t.maxstay, hosp: /hospital|medical|health|clinic/i.test((t.name || '') + ' ' + (t.operator || '')) };
+      }).sort(function (a, b) { return (b.hosp - a.hosp) * 150 + a.m - b.m; }).slice(0, 12);
+      var accTotal = dis.length;
+      var html = '<h3 class="subh" style="margin-top:0">' + esc(h.name) + '</h3><p class="pklinks"><a class="chip" href="' + esc(dirLink(h.ll, h.name)) + '" target="_blank" rel="noopener">🧭 Directions to the hospital</a>' +
+        (ent ? ' <a class="chip" href="' + esc(dirLink(ptOf(ent), 'Emergency entrance')) + '" target="_blank" rel="noopener">🚑 Emergency entrance</a>' : '') + '</p>';
+      if (accTotal) html += '<p class="meta" style="margin:0 0 6px">♿ ' + accTotal + ' accessible parking space' + (accTotal === 1 ? '' : 's') + ' mapped near the hospital.</p>';
+      html += rows.length ? '<div class="pklist">' + rows.map(function (r) {
+        var bits = [distTxt(r.m)];
+        if (r.fee === 'no') bits.push('<b class="pkfree">Free</b>'); else if (r.fee === 'yes') bits.push('Paid'); 
+        if (r.cap) bits.push(esc(r.cap) + ' spaces');
+        if (r.acc) bits.push('♿ ' + (r.acc > 0 ? r.acc + ' accessible' : 'accessible spaces'));
+        if (r.maxstay) bits.push('max ' + esc(r.maxstay));
+        return '<div class="pkrow static"><div><b>' + esc(r.name) + '</b>' + (r.hosp ? ' <span class="abadge">Hospital parking</span>' : '') + '<div class="meta" style="margin:2px 0 0">' + esc(r.kind) + ' · ' + bits.join(' · ') + (r.hours ? '<br>Hours: ' + esc(r.hours) : '') + '</div></div>' +
+          '<a class="chip" href="' + esc(dirLink(r.ll, r.name)) + '" target="_blank" rel="noopener" aria-label="Directions to ' + esc(r.name) + '">🧭 Go</a></div>';
+      }).join('') + '</div>' : '<p class="meta">No public parking is mapped within 700 m of this hospital. Many hospitals have their own garage: follow the signs, or call the hospital.</p>';
+      html += '<div class="nextbox"><h3>Tips</h3><ul><li><b>Emergency?</b> Go to the emergency entrance first; most ERs have short-term spaces or drop-off right outside.</li><li>Ask at the front desk about <b>parking validation or discounts</b> for patients and visitors.</li><li>Accessible parking needs a valid disabled placard or plate.</li><li>Parking details come from volunteers on OpenStreetMap and may be out of date: check signs on arrival.</li></ul></div>' +
+        '<p><button type="button" class="chip" data-pkback="1">‹ Other hospitals</button></p>';
+      out.innerHTML = html;
+    }).catch(function () { out.innerHTML = '<p class="meta">The map service is busy. Try again in a minute.</p><p><button type="button" class="chip" data-pkh="' + pkHosp.indexOf(h) + '">Try again</button></p>'; });
+  }
+  function parkingFind(v, out) {
+    var a = myArea();
+    if (!v && a) { hospitalsNear(a.ll, out, a.label); return; }
+    if (!v) { out.innerHTML = '<p class="meta">Type a city, ZIP code or hospital name, or use your location.</p>'; return; }
+    if (a && v === a.label) { hospitalsNear(a.ll, out, a.label); return; }
+    out.innerHTML = '<p class="meta"><span class="spin"></span> Looking up ' + esc(v) + '…</p>';
+    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=' + (state.country ? '' : 'us') + '&q=' + encodeURIComponent(v), { headers: { 'Accept-Language': 'en' } })
+      .then(function (r) { return r.json(); }).then(function (rs) {
+        var r = rs && rs[0]; if (!r) { out.innerHTML = '<p class="meta">Could not find "' + esc(v) + '". Try a city and state, or a ZIP code.</p>'; return; }
+        var ll = [+r.lat, +r.lon];
+        if (/hospital|medical center|clinic/i.test(r.type + ' ' + (r.class || '') + ' ' + (r.display_name || '')) && /hospital|clinic|healthcare/.test((r.type || '') + (r.class || ''))) { var h = { name: String(r.display_name).split(',')[0], ll: ll }; pkHosp = [h]; parkingNear(h, out); return; }
+        hospitalsNear(ll, out, String(r.display_name).split(',').slice(0, 2).join(','));
+      }).catch(function () { out.innerHTML = '<p class="meta">The map service is busy. Try again in a minute.</p>'; });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-pkme],[data-pkh],[data-pkback]'); if (!t) return;
+    var out = $('tres'); if (!out) return;
+    if (t.dataset.pkback) { var hh = pkHosp; out.innerHTML = '<h3 class="subh">Choose a hospital</h3><div class="pklist">' + hh.map(function (h, k) { return '<button type="button" class="pkrow" data-pkh="' + k + '"><b>' + esc(h.name) + '</b><span class="meta" style="margin:0">' + (h.m ? (h.m / 1609).toFixed(1) + ' mi away' : '') + (h.er ? ' · <span class="abadge rk-High">Emergency room</span>' : '') + '</span></button>'; }).join('') + '</div>'; return; }
+    if (t.dataset.pkh != null) { var h = pkHosp[+t.dataset.pkh]; if (h) parkingNear(h, out); return; }
+    if (!navigator.geolocation) { out.innerHTML = '<p class="meta">Location is not available on this device. Type a city or ZIP code instead.</p>'; return; }
+    out.innerHTML = '<p class="meta"><span class="spin"></span> Getting your location…</p>';
+    navigator.geolocation.getCurrentPosition(function (pos) { hospitalsNear([pos.coords.latitude, pos.coords.longitude], out, 'you'); },
+      function () { out.innerHTML = '<p class="meta">Location was not shared. Type a city, ZIP code or hospital name instead.</p>'; }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+  });
   function foodCheck(v, out) {
     var ws = qwords(v).slice(0, 4); if (!ws.length) return;
     loadingNote(out, 'FDA food recalls and food alerts');
@@ -3009,9 +3120,9 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
     }, 1200);
   })();
   var CHECKS = [['med', '💊', 'My medicine', 'Recalls, shortages and early warning'], ['device', '🩺', 'Medical device', 'Recalls and FDA warnings'], ['food', '🥫', 'Food', 'Recalls and outbreaks'],
-    ['product', '🧴', 'Other products', 'Electronics, toys, appliances'], ['car', '🚗', 'My car', 'Recalls by VIN'], ['er', '🏥', 'Nearest ER', 'Closest emergency rooms']];
+    ['product', '🧴', 'Other products', 'Electronics, toys, appliances'], ['car', '🚗', 'My car', 'Recalls by VIN'], ['er', '🏥', 'Nearest ER', 'Closest emergency rooms'], ['parking', '🅿️', 'Hospital parking', 'Lots, garages and accessible spaces']];
   function checksHtml() {
-    return '<div class="checkshead"><h2 id="checks-h">Is it safe?</h2><p class="meta">Check medicines, devices, food, products and your car for recalls and shortages, or find the nearest ER. Type it, say it 🎤 or scan it 📷.</p></div>' +
+    return '<div class="checkshead"><h2 id="checks-h">Is it safe?</h2><p class="meta">Check medicines, devices, food, products and your car for recalls and shortages, or find the nearest ER and parking. Type it, say it 🎤 or scan it 📷.</p></div>' +
       '<div class="cgrid">' + CHECKS.map(function (c) { return '<button type="button" class="ctile" data-detail="t:' + c[0] + '"><span class="cic" aria-hidden="true">' + c[1] + '</span><span class="ctx"><b>' + c[2] + '</b><span class="chint">' + c[3] + '</span></span></button>'; }).join('') + '</div>';
   }
   function quickBar() {
