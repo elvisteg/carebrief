@@ -2736,7 +2736,12 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         var near = dis.filter(function (x) { return meters(ptOf(x), p) < 120; }).length;
         var acc = +t['capacity:disabled'] || (t['capacity:disabled'] === 'yes' ? -1 : 0) || near;
         return { name: t.name || (t.operator ? t.operator + ' ' + kind.toLowerCase() : kind), kind: kind, ll: p, m: m, fee: t.fee, cap: t.capacity, acc: acc, hours: t.opening_hours, maxstay: t.maxstay, hosp: /hospital|medical|health|clinic/i.test((t.name || '') + ' ' + (t.operator || '')) };
-      }).sort(function (a, b) { return (b.hosp - a.hosp) * 150 + a.m - b.m; }).slice(0, 12);
+      }).sort(function (a, b) { return (b.hosp - a.hosp) * 150 + a.m - b.m; });
+      // Many hospital lots are small and unnamed: show garages and named lots, plus the 3 closest unnamed lots
+      var plain = rows.filter(function (r) { return /^Parking lot$|^Street parking$/.test(r.name) && !r.cap && !r.acc && r.fee !== 'no'; });
+      var keep = rows.filter(function (r) { return plain.indexOf(r) < 0; }).concat(plain.slice(0, 3)).sort(function (a, b) { return (b.hosp - a.hosp) * 150 + (b.kind !== 'Parking lot') * 60 + a.m - b.m; });
+      var more = plain.length - Math.min(3, plain.length);
+      rows = keep.slice(0, 10);
       var accTotal = dis.length;
       var html = '<h3 class="subh" style="margin-top:0">' + esc(h.name) + '</h3><p class="pklinks"><a class="chip" href="' + esc(dirLink(h.ll, h.name)) + '" target="_blank" rel="noopener">🧭 Directions to the hospital</a>' +
         (ent ? ' <a class="chip" href="' + esc(dirLink(ptOf(ent), 'Emergency entrance')) + '" target="_blank" rel="noopener">🚑 Emergency entrance</a>' : '') + '</p>';
@@ -2749,7 +2754,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         if (r.maxstay) bits.push('max ' + esc(r.maxstay));
         return '<div class="pkrow static"><div><b>' + esc(r.name) + '</b>' + (r.hosp ? ' <span class="abadge">Hospital parking</span>' : '') + '<div class="meta" style="margin:2px 0 0">' + esc(r.kind) + ' · ' + bits.join(' · ') + (r.hours ? '<br>Hours: ' + esc(r.hours) : '') + '</div></div>' +
           '<a class="chip" href="' + esc(dirLink(r.ll, r.name)) + '" target="_blank" rel="noopener" aria-label="Directions to ' + esc(r.name) + '">🧭 Go</a></div>';
-      }).join('') + '</div>' : '<p class="meta">No public parking is mapped within 700 m of this hospital. Many hospitals have their own garage: follow the signs, or call the hospital.</p>';
+      }).join('') + '</div>' + (more > 0 ? '<p class="meta" style="margin:-4px 0 10px">and ' + more + ' more small parking lot' + (more === 1 ? '' : 's') + ' around the hospital.</p>' : '') : '<p class="meta">No public parking is mapped within 700 m of this hospital. Many hospitals have their own garage: follow the signs, or call the hospital.</p>';
       html += '<div class="nextbox"><h3>Tips</h3><ul><li><b>Emergency?</b> Go to the emergency entrance first; most ERs have short-term spaces or drop-off right outside.</li><li>Ask at the front desk about <b>parking validation or discounts</b> for patients and visitors.</li><li>Accessible parking needs a valid disabled placard or plate.</li><li>Parking details come from volunteers on OpenStreetMap and may be out of date: check signs on arrival.</li></ul></div>' +
         '<p><button type="button" class="chip" data-pkback="1">‹ Other hospitals</button></p>';
       out.innerHTML = html;
