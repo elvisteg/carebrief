@@ -2243,7 +2243,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     },
     parking: function () {
       var a = myArea();
-      return '<div class="ameta"><span class="abadge">Is it safe?</span></div><h2>Parking near hospitals and ERs</h2>' +
+      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Parking near hospitals and ERs</h2>' +
         '<p class="ernote"><b>In an emergency, call 911</b> or drive straight to the emergency entrance: staff will tell you where to park.</p>' +
         '<p style="margin:0 0 8px">Find a hospital, then see parking lots and garages nearby, accessible parking and walking distance.</p>' +
         '<button type="button" class="btn" data-pkme="1">📍 Use my location</button>' +
@@ -3160,7 +3160,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   var CHECKS = [['med', '💊', 'My medicine', 'Recalls, shortages and early warning'], ['device', '🩺', 'Medical device', 'Recalls and FDA warnings'], ['food', '🥫', 'Food', 'Recalls and outbreaks'],
     ['product', '🧴', 'Other products', 'Electronics, toys, appliances'], ['car', '🚗', 'My car', 'Recalls by VIN'], ['er', '🏥', 'Nearest ER', 'Closest emergency rooms'], ['parking', '🅿️', 'Hospital parking', 'Lots, garages and accessible spaces']];
   function checksHtml() {
-    return '<div class="checkshead"><h2 id="checks-h">Is it safe?</h2><p class="meta">Check medicines, devices, food, products and your car for recalls and shortages, or find the nearest ER and parking. Type it, say it 🎤 or scan it 📷.</p></div>' +
+    return '<div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Check medicines, devices, food, products and your car for recalls and shortages, or find the nearest ER and parking. Type it, say it 🎤 or scan it 📷.</p></div>' +
       '<div class="cgrid">' + CHECKS.map(function (c) { return '<button type="button" class="ctile" data-detail="t:' + c[0] + '"><span class="cic" aria-hidden="true">' + c[1] + '</span><span class="ctx"><b>' + c[2] + '</b><span class="chint">' + c[3] + '</span></span></button>'; }).join('') + '</div>';
   }
   function quickBar() {
