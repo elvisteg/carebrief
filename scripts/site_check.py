@@ -162,7 +162,7 @@ def run(pw, name, vp, mobile):
             log(f"[{name}] parking near first: " + " | ".join(l.strip() for l in pg.locator('#tres').inner_text().split(chr(10)) if l.strip())[:400])
             pg.locator(".dbody").screenshot(path=f"shots/{name}-10-parking.png")
         except Exception as e:
-            log(f"[{name}] parking failed: {str(e)[:150]}")
+            log(f"[{name}] parking failed: {str(e)[:150]} | screen: {pg.locator('#tres').inner_text()[:200] if pg.locator('#tres').count() else 'no tres'}")
     if name == "phone":  # scanning: barcodes (ZXing) and label text (Tesseract) from photos
         import pathlib
         fx = pathlib.Path(__file__).resolve().parent.parent / "tests" / "fixtures"

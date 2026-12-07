@@ -1,9 +1,16 @@
-"""Confirm no OneSignal REST key is published in the live pages (prints only what kind of value is there)."""
-import re, urllib.request
-for path in ("", "states/texas/"):
-    req = urllib.request.Request("https://sanivius.com/" + path + "?nocache=1", headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache"})
-    h = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
-    m = re.search(r"pushAppId: '([^']*)'", h)
-    v = m.group(1) if m else None
-    kind = "empty" if v == "" else "uuid app id" if v and re.fullmatch(r"[0-9a-f-]{36}", v, re.I) else f"OTHER ({len(v)} chars)" if v else "not found"
-    print(f"## /{path}: pushAppId is {kind}; contains os_v2: {'os_v2' in h}")
+"""Probe Nominatim and Overpass from GitHub Actions."""
+import json, urllib.request, urllib.parse
+H = {"User-Agent": "Sanivius/1.0 (hello@sanivius.com)", "Referer": "https://sanivius.com/"}
+try:
+    with urllib.request.urlopen(urllib.request.Request("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=Houston%2C%20TX", headers=H), timeout=30) as r:
+        print("NOM", r.status, r.headers.get("access-control-allow-origin"), r.read()[:200])
+except Exception as e:
+    print("NOM ERR", e)
+q = '[out:json][timeout:20];(nwr(around:15000,29.76,-95.37)[amenity=hospital];);out center tags;'
+for host in ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]:
+    try:
+        req = urllib.request.Request(host, data=("data=" + urllib.parse.quote(q)).encode(), headers=dict(H, **{"Content-Type": "application/x-www-form-urlencoded", "Origin": "https://sanivius.com"}))
+        with urllib.request.urlopen(req, timeout=40) as r:
+            d = json.loads(r.read()); print("OVP", host, r.status, r.headers.get("access-control-allow-origin"), len(d.get("elements", [])), [e.get("tags", {}).get("name") for e in d["elements"][:4]])
+    except Exception as e:
+        print("OVP ERR", host, e)
