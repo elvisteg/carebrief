@@ -519,6 +519,17 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
 @media (max-width:640px){html[data-theme] .evmini{border:0;border-left:5px solid var(--line);border-radius:0;padding:12px 0 12px 12px;margin:6px 0}html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[data-theme] .evmini:has(.lv-corroborated){border-left-color:var(--mid)}}
 @media (max-width:640px){.evmini{border:0;border-left:5px solid var(--line);border-radius:0;padding:12px 0 12px 12px;margin:6px 0}
 #strip{border-top-width:5px}}
+
+.checks{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 18px;margin:0 0 16px}
+.checkshead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 12px}.checkshead h2{margin:0;font:800 22px Public Sans,system-ui,sans-serif;letter-spacing:-.02em}.checkshead .meta{margin:0}
+.cgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ctile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.ctile:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--card))}
+.ctile .cic{font-size:24px;line-height:1}.ctile .ctx{display:flex;flex-direction:column;gap:2px}.ctile b{font-size:15px;font-weight:700}.ctile .chint{font-size:12.5px;color:var(--muted);line-height:1.3}
+@media (max-width:1100px){.cgrid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:640px){.checks{border:0;border-radius:0;background:transparent;padding:4px 0 14px;margin:0 0 6px;border-bottom:1px solid var(--line)}
+.checkshead h2{font-size:20px}.checkshead .meta{font-size:13.5px}
+.cgrid{grid-template-columns:repeat(3,1fr);gap:6px}.ctile{align-items:center;text-align:center;padding:10px 4px;gap:4px;background:var(--card)}.ctile .ctx{align-items:center}.ctile b{font-size:13.5px;line-height:1.2}.ctile .chint{display:none}}
 </style>
 </head>
 <body>
@@ -537,6 +548,7 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
       <div class="chips" id="whenbar" hidden></div>
       <p id="alert-note" class="meta" hidden>Open each notice for product details, lot numbers and what to do. For a medical emergency, call 911.</p>
     </div>
+    <section id="checks" class="checks" hidden aria-labelledby="checks-h"></section>
     <section id="strip" class="evboard" hidden aria-label="Threat watch summary"></section>
     <section class="lead" id="lead" aria-label="Top stories"><div class="skel" aria-hidden="true"><div class="sk sk-hero"></div><div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line s"></div></div></div></section>
     <section aria-label="Latest">
@@ -2070,7 +2082,9 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
   }
   function renderStrip() {
     var el = $('strip');
-    if (state.cat !== 'All' || state.q || !state.loaded) { el.hidden = true; el.innerHTML = ''; return; }
+    var ck = $('checks');
+    if (state.cat !== 'All' || state.q || !state.loaded) { el.hidden = true; el.innerHTML = ''; if (ck) ck.hidden = true; return; }
+    if (ck) { ck.hidden = !!state.country; if (!state.country && !ck.innerHTML) ck.innerHTML = checksHtml(); }
     var us = state.events.filter(function (e) { return e.country === 'United States'; });
     var mine = hasStateCards()
       ? us.filter(function (e) { return state.usState ? (e.scope === 'state' && e.state === state.usState) : e.scope !== 'state'; })
@@ -2083,7 +2097,7 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
     el.hidden = false;
     el.innerHTML = '<div class="ohead"><h2 style="margin:0;font:600 22px Public Sans,system-ui,sans-serif">' + (state.usState ? esc(state.usState) + ' threat watch' : 'US threat watch') + '</h2>' +
       (mine.length ? '<button class="chip" data-us="1">See all ' + mine.length + (mine.length === 1 ? ' event' : ' events') + '</button>' : '') + '</div>' +
-      '<div class="picker"><label for="us-state">' + (state.usState ? 'Your state' : 'Choose your state or country for local threats, weather and alerts') + '</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' + quickBar() +
+      '<div class="picker"><label for="us-state">' + (state.usState ? 'Your state' : 'Choose your state or country for local threats, weather and alerts') + '</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' +
       '<div class="tsumrow"><div class="tsumtxt">' + (state.usState ? stateSummary(mine) : threatSummary(us)) + '</div><button class="chip listenbtn" data-listen="brief" aria-label="Read the threat summary aloud">🔊 Listen</button></div>' + areaBox() +
       '<p class="meta strip-intro" style="margin:0 0 10px">Outbreaks and safety signals reported in the United States, from agencies, news and blogs, grouped by event. Labels show how well supported a report is, not how risky it is for you. <a href="methodology.html">How we label threats</a>' +
       (newCount ? ' <b>' + newCount + (newCount === 1 ? ' event' : ' events') + ' updated since your last visit.</b>' : '') + '</p>' +
@@ -2922,7 +2936,7 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
   function readable(root) {
     var out = [];
     root.querySelectorAll('h2,h3,p,li,.medtop,.medrow > .abadge').forEach(function (el) {
-      if (el.closest('.drel,form,.qbar,details:not([open]),[hidden],.ameta,.acts')) return;
+      if (el.closest('.drel,form,.qbar,.checks,details:not([open]),[hidden],.ameta,.acts')) return;
       var li = el.parentElement && el.parentElement.closest('li'); if (li && root.contains(li)) return;  // read each list item once
       var c = el.cloneNode(true); c.querySelectorAll('details:not([open]),button,summary,.acts').forEach(function (x) { x.remove(); }); c.querySelectorAll('div,p,.abadge,.meta').forEach(function (x) { x.appendChild(document.createTextNode('. ')); });
       var t = c.textContent.replace(/[↗›★☆·]/g, ' ').replace(/\s+/g, ' ').replace(/([.:])\s*\.(\s|$)/g, '$1$2').replace(/\s+\./g, '.').trim();
@@ -2994,6 +3008,12 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
       b.querySelector('[data-lang]').addEventListener('click', function () { save('sanivius.langask', pick[0]); });
     }, 1200);
   })();
+  var CHECKS = [['med', '💊', 'My medicine', 'Recalls, shortages and early warning'], ['device', '🩺', 'Medical device', 'Recalls and FDA warnings'], ['food', '🥫', 'Food', 'Recalls and outbreaks'],
+    ['product', '🧴', 'Other products', 'Electronics, toys, appliances'], ['car', '🚗', 'My car', 'Recalls by VIN'], ['er', '🏥', 'Nearest ER', 'Closest emergency rooms']];
+  function checksHtml() {
+    return '<div class="checkshead"><h2 id="checks-h">Check something</h2><p class="meta">Is it recalled, in shortage or unsafe? Type it, say it 🎤 or scan it 📷.</p></div>' +
+      '<div class="cgrid">' + CHECKS.map(function (c) { return '<button type="button" class="ctile" data-detail="t:' + c[0] + '"><span class="cic" aria-hidden="true">' + c[1] + '</span><span class="ctx"><b>' + c[2] + '</b><span class="chint">' + c[3] + '</span></span></button>'; }).join('') + '</div>';
+  }
   function quickBar() {
     return '<div class="qbar" role="group" aria-label="Quick checks"><span class="qlab">Quick checks</span>' +
       '<button class="chip" data-detail="t:med">💊 My medicine</button><button class="chip" data-detail="t:device">🩺 Medical device</button><button class="chip" data-detail="t:food">🥫 Food</button><button class="chip" data-detail="t:product">🧴 Other products</button>' +
