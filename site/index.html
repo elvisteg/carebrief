@@ -1266,12 +1266,12 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       return '<label class="sr" for="' + id + '">' + label + '</label><select id="' + id + '" class="sel evsel"><option value="">' + label + '</option>' +
         vals.map(function (v) { return '<option' + (v === cur ? ' selected' : '') + ' value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('') + '</select>';
     };
-    var chips = ['', 'Confirmed', 'Rising'].concat(state.watch.length ? ['Watching'] : []).map(function (f) {
+    var chips = ['', 'Confirmed'].concat(state.watch.length ? ['Watching'] : []).map(function (f) {
       return '<button class="chip" data-evf="' + esc(f) + '" aria-pressed="' + (f === state.evf) + '">' + (f === 'Rising' ? 'New or rising' : f === 'Watching' ? '★ My watchlist' : f || 'All events') + '</button>';
     }).join('');
     var shown = state.evAll ? evs : evs.slice(0, 3);
     return '<section class="evboard" aria-label="Threat watch"><div class="ohead"><h3>Threat watch</h3><span class="meta" style="margin:0">' + evs.length + (evs.length === 1 ? ' event' : ' events') + '</span></div>' +
-      '<div class="chips" style="margin:0 0 10px">' + chips + '</div>' +
+      '<div class="chips" style="margin:0 0 10px">' + chips + '<button class="chip" data-cat="Aware" data-awjump="aw-new">New or rising ›</button></div>' +
       '<details class="evmore"' + (filtering && state.evf !== 'Confirmed' && state.evf !== 'Rising' && state.evf !== '' ? ' open' : (state.evDisease || state.evCountry || state.evState ? ' open' : '')) + '><summary>More filters' + (filtering ? ' (on)' : '') + ' · what the labels mean</summary><div class="chips" style="margin:8px 0 0">' +
         ['United States', 'International'].map(function (f) { return '<button class="chip" data-evf="' + f + '" aria-pressed="' + (f === state.evf) + '">' + f + '</button>'; }).join('') + '</div><div class="evfilters" style="margin-top:8px">' + sel('ev-d', 'All diseases', diseases, state.evDisease) + sel('ev-c', 'All countries', countries, state.evCountry) + sel('ev-s', 'All US states', US52, state.evState) +
         (filtering ? '<button class="chip" data-clear="1">Clear filters</button>' : '') + '</div>' +
@@ -3429,6 +3429,32 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       loadOutlook().then(function (o) { if (o && o.generated_at !== awSeen && state.cat === 'Aware') { renderAware(true); toast('Be aware updated with new data'); } else { var u = $('awupd'); if (u && o) u.textContent = 'Updated ' + agoTxt(o.generated_at); } });
     }, 300000);
   }
+  var nrAll = false, awJump = '';
+  document.addEventListener('click', function (e) { var j = e.target.closest && e.target.closest('[data-awjump]'); if (j) awJump = j.dataset.awjump; }, true);
+  function newRisingHtml(st, s) {
+    var inSpread = (s && s.spread || []).map(function (x) { return x.event; });
+    var near = function (e) { return !!st && (e.state === st || (e.states || []).indexOf(st) >= 0); };
+    var evs = (state.events || []).filter(function (e) { return (e.trend === 'New' || e.trend === 'Rising') && inScope(e) && inSpread.indexOf(e.id) < 0; })
+      .map(function (e, n) { return { e: e, n: n }; })
+      .sort(function (a, b) { return (near(b.e) - near(a.e)) || ((b.e.level === 'Confirmed') - (a.e.level === 'Confirmed')) || (a.n - b.n); })
+      .map(function (o) { return o.e; });
+    if (!evs.length) return '';
+    var mine = evs.filter(near).length, shown = nrAll ? evs : evs.slice(0, 5);
+    return '<section class="awsec" id="aw-new"><div class="ohead"><h3>New or rising now</h3><span class="meta" style="margin:0">' + evs.length + (evs.length === 1 ? ' threat' : ' threats') + (mine ? ' · ' + mine + ' in ' + esc(st) : '') + '</span></div>' +
+      '<p class="meta" style="margin:2px 0 6px">Outbreaks first seen in the last 48 hours, or with more reports in the last 3 days than before.</p>' +
+      shown.map(function (e) {
+        var w = e.scope === 'state' ? e.state : e.country === 'United States' || e.country === 'Global' ? e.country : (e.country || '') + ' · International';
+        return '<div class="awrow"><div class="awtx"><div class="awtop"><a href="#" data-detail="e:' + esc(e.id) + '"><b>' + esc(e.disease) + '</b></a> ' +
+          (near(e) ? '<span class="abadge rk-High">In your state</span> ' : '') +
+          '<span class="tg' + (e.trend === 'New' ? ' tg-new' : '') + '">' + esc(e.trend) + '</span> <span class="lv lv-' + esc(e.level.toLowerCase()) + '">' + esc(e.level) + '</span></div>' +
+          '<div class="meta" style="margin:2px 0 0">' + esc(w) + ' · ' + esc(evShort(e)) + '</div></div></div>';
+      }).join('') +
+      (evs.length > 5 ? '<button class="chip" data-nrall="1" style="margin-top:8px">' + (nrAll ? 'Show fewer' : 'Show all ' + evs.length) + '</button>' : '') + '</section>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-nrall]'); if (!b) return;
+    nrAll = !nrAll; renderAware(true);
+  });
   function renderAware(fresh) {
     $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
     var lead = $('lead');
@@ -3461,6 +3487,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         var others = resp.filter(function (r) { return r !== cur; });
         if (others.length) h += '<div class="awmini">' + others.map(function (r) { var L2 = OUT_LABEL[r.outlook] || OUT_LABEL.steady; return '<button type="button" class="awminib" data-awv="' + esc(r.key) + '"><span class="awic aw-' + L2[2] + '" aria-hidden="true">' + L2[1] + '</span><span><b>' + esc(r.virus) + '</b><br><span class="awout aw-' + L2[2] + '">' + L2[0] + '</span>' + (r.model ? ' · ' + Math.round(r.model.p.rise * 100) + '% rise' : '') + '</span></button>'; }).join('') + '</div>';
       }
+      h += newRisingHtml(st, s);
       if (s) {
         h += '<section class="awsec"><h3>Outbreaks that may reach you</h3>' + (s.spread.length ? s.spread.map(function (x) {
           return '<div class="awrow"><div class="awtx"><div class="awtop">' + (x.event ? '<a href="#" data-detail="e:' + esc(x.event) + '"><b>' + esc(x.disease) + '</b></a>' : '<b>' + esc(x.disease) + '</b>') + ' <span class="abadge ' + (CHANCE_CLS[x.chance] || '') + '">' + esc(x.chance === 'Signal' ? 'Early signal' : x.chance === 'Here now' ? 'In your state now' : x.chance + ' chance') + '</span></div>' +
@@ -3480,6 +3507,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         '<p class="meta" style="margin:8px 0 0">The model projects the recent trend in CDC emergency room data, adjusted by CDC wastewater (which usually moves 1 to 2 weeks earlier), with a range based on how much the data usually moves. Outbreak, weather, disruption and FDA supply signals are added. It is an estimate, not a certainty, and <a href="terms.html#medical">not medical advice</a>. <a href="methodology.html#outlook">How the outlook works</a></p></section></div>';
       lead.innerHTML = h;
       bindChartHover(lead);
+      if (awJump) { var jt = document.getElementById(awJump); awJump = ''; if (jt) setTimeout(function () { jt.scrollIntoView({ block: 'start' }); }, 50); }
       setTimeout(fillRiskSlots, 0);
     });
   }
