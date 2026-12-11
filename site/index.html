@@ -3445,8 +3445,8 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   })();
   // Everyday checks first: the site is for everyone, not only people who take medicines.
   var CHECKS = [['community', '🛡️', 'Community safety', 'Incidents, closures and crowds near you'], ['food', '🥫', 'Food', 'Recalls and outbreaks'], ['car', '🚗', 'My car', 'Recalls by VIN'],
-    ['product', '🧴', 'Products', 'Electronics, toys, appliances'], ['er', '🏥', 'Nearest ER', 'Closest emergency rooms'], ['pharmacy', '⚕️', 'Pharmacy', 'Open now, 24-hour and nearby'],
-    ['med', '💊', 'Medicines', 'Recalls and shortages'], ['device', '🩺', 'Medical devices', 'Recalls and FDA warnings'], ['parking', '🅿️', 'Hospital parking', 'Lots, garages and accessible spaces']];
+    ['product', '🧴', 'Products', 'Electronics, toys, appliances'], ['er', '🏥', 'Nearest ER', 'Closest ERs and parking'], ['pharmacy', '⚕️', 'Pharmacy', 'Open now, 24-hour and nearby'],
+    ['med', '💊', 'Medicines', 'Recalls and shortages'], ['device', '🩺', 'Medical devices', 'Recalls and FDA warnings']];  // Hospital parking opens from Nearest ER
   function checksHtml() {
     return '<div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Is it recalled? What\u2019s happening nearby? Where\u2019s the closest ER or pharmacy? Type it, say it 🎤 or scan it 📷.</p></div>' +
       '<div class="cgrid">' + CHECKS.map(function (c) { return '<button type="button" class="ctile" data-detail="t:' + c[0] + '"><span class="cic" aria-hidden="true">' + c[1] + '</span><span class="ctx"><b>' + c[2] + '</b><span class="chint">' + c[3] + '</span></span></button>'; }).join('') + '</div>';
