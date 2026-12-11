@@ -578,6 +578,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .evline{margin:6px 0 0}.evdet{margin-top:8px}.evdet>summary{font-weight:700;font-size:14px;color:var(--accent);cursor:pointer;padding:4px 0}
 .evt{padding:14px 16px}.evt .evbadges{margin-top:6px}.lvhelp{margin:10px 0 0;font-size:13.5px}.lvhelp dt{font-weight:700;margin-top:6px}.lvhelp dd{margin:0;color:var(--muted)}
 .obox .orow{padding:8px 0}.anote{margin:14px 0 0}
+.awlink{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--hi);border-radius:12px;padding:12px 14px;margin:0 0 14px;cursor:pointer}.awlink:hover{border-color:var(--accent)}.awlink>span[aria-hidden]{font-size:22px;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -764,6 +765,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (!m || !state.events.length) return;
     if (/[?&]from=push/.test(location.search) && openDetail('e:' + m[1])) return;
     if (!state.events.some(function (e) { return e.id === m[1]; })) { toast('That event is no longer in the last 21 days'); return; }
+    if (openDetail('e:' + m[1])) { try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     state.cat = 'Alerts'; state.kind = ''; state.evf = ''; state.when = ''; state.evDisease = ''; state.evCountry = ''; state.evState = ''; state.q = ''; $('q').value = '';
     state.evAll = false; state.focus = m[1];
     renderTabs(); renderMain(); state.focus = '';
@@ -1329,7 +1331,8 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         (rows.length > 3 ? '<button class="chip" data-kind="' + kind + '" style="margin-top:8px">See all ' + rows.length + ' notices</button>' : '') +
         '</section>';
     }
-    var panel = sectioned ? renderEvents() : '';
+    var nNew = (state.events || []).filter(function (e) { return (e.trend === 'New' || e.trend === 'Rising') && inScope(e); }).length;
+    var panel = sectioned && nNew ? '<button type="button" class="awlink" data-cat="Aware" data-awjump="aw-new"><span><b>' + nNew + ' outbreaks new or rising</b><span class="meta" style="display:block;margin:2px 0 0">Tracked with the 2-week outlook in Be aware</span></span><span aria-hidden="true">›</span></button>' : '';
     if (outs.length) panel += box('Medical outbreaks', outs.length, 'From health agencies worldwide. Symptoms or exposure? Contact your doctor or local health department.', outs, 'disease|outbreak');
     if (sigs.length) panel += box('Early signals', sigs.length, '<b>Unverified</b> leads from local media and blogs, often before an official notice. Check official sources.', sigs, 'disease|signal');
     $('lead').innerHTML = panel;
@@ -3429,19 +3432,21 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       loadOutlook().then(function (o) { if (o && o.generated_at !== awSeen && state.cat === 'Aware') { renderAware(true); toast('Be aware updated with new data'); } else { var u = $('awupd'); if (u && o) u.textContent = 'Updated ' + agoTxt(o.generated_at); } });
     }, 300000);
   }
-  var nrAll = false, awJump = '';
+  var nrAll = false, awJump = '', nrActive = false;
   document.addEventListener('click', function (e) { var j = e.target.closest && e.target.closest('[data-awjump]'); if (j) awJump = j.dataset.awjump; }, true);
   function newRisingHtml(st, s) {
     var inSpread = (s && s.spread || []).map(function (x) { return x.event; });
     var near = function (e) { return !!st && (e.state === st || (e.states || []).indexOf(st) >= 0); };
-    var evs = (state.events || []).filter(function (e) { return (e.trend === 'New' || e.trend === 'Rising') && inScope(e) && inSpread.indexOf(e.id) < 0; })
+    var nNR = (state.events || []).filter(function (e) { return (e.trend === 'New' || e.trend === 'Rising') && inScope(e) && inSpread.indexOf(e.id) < 0; }).length;
+    var evs = (state.events || []).filter(function (e) { return (nrActive || e.trend === 'New' || e.trend === 'Rising') && inScope(e) && inSpread.indexOf(e.id) < 0; })
       .map(function (e, n) { return { e: e, n: n }; })
       .sort(function (a, b) { return (near(b.e) - near(a.e)) || ((b.e.level === 'Confirmed') - (a.e.level === 'Confirmed')) || (a.n - b.n); })
       .map(function (o) { return o.e; });
-    if (!evs.length) return '';
+    if (!evs.length && !nrActive) return '';
     var mine = evs.filter(near).length, shown = nrAll ? evs : evs.slice(0, 5);
-    return '<section class="awsec" id="aw-new"><div class="ohead"><h3>New or rising now</h3><span class="meta" style="margin:0">' + evs.length + (evs.length === 1 ? ' threat' : ' threats') + (mine ? ' · ' + mine + ' in ' + esc(st) : '') + '</span></div>' +
-      '<p class="meta" style="margin:2px 0 6px">Outbreaks first seen in the last 48 hours, or with more reports in the last 3 days than before.</p>' +
+    return '<section class="awsec" id="aw-new"><div class="ohead"><h3>Outbreaks to watch</h3><span class="meta" style="margin:0">' + evs.length + (evs.length === 1 ? ' outbreak' : ' outbreaks') + (mine ? ' · ' + mine + ' in ' + esc(st) : '') + '</span></div>' +
+      '<div class="seg awseg" role="group" aria-label="Which outbreaks" style="margin:6px 0 4px"><button type="button" data-nract="0" aria-pressed="' + !nrActive + '">New or rising (' + nNR + ')</button><button type="button" data-nract="1" aria-pressed="' + nrActive + '">All active</button></div>' +
+      '<p class="meta" style="margin:2px 0 6px">' + (nrActive ? 'Every outbreak reported in the last 21 days. Labels show how well supported a report is, not how risky it is for you.' : 'First seen in the last 48 hours, or with more reports in the last 3 days than before.') + '</p>' +
       shown.map(function (e) {
         var w = e.scope === 'state' ? e.state : e.country === 'United States' || e.country === 'Global' ? e.country : (e.country || '') + ' · International';
         return '<div class="awrow"><div class="awtx"><div class="awtop"><a href="#" data-detail="e:' + esc(e.id) + '"><b>' + esc(e.disease) + '</b></a> ' +
@@ -3452,6 +3457,8 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       (evs.length > 5 ? '<button class="chip" data-nrall="1" style="margin-top:8px">' + (nrAll ? 'Show fewer' : 'Show all ' + evs.length) + '</button>' : '') + '</section>';
   }
   document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-nract]');
+    if (a) { nrActive = a.dataset.nract === '1'; nrAll = false; renderAware(true); return; }
     var b = e.target.closest && e.target.closest('[data-nrall]'); if (!b) return;
     nrAll = !nrAll; renderAware(true);
   });
@@ -3682,7 +3689,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     else if (t.dataset.clear) { state.evf = ''; state.when = ''; state.evDisease = ''; state.evCountry = ''; state.evState = ''; }
     else if (t.dataset.watch) { toggleWatch(t.dataset.watch); return; }
     else if (t.dataset.unwatch) { toggleWatch(t.dataset.unwatch); return; }
-    else if (t.dataset.evid) { state.cat = 'Alerts'; state.kind = ''; state.evf = ''; state.evAll = false; state.focus = t.dataset.evid; renderTabs(); renderMain(); state.focus = ''; window.scrollTo(0, 0); return; }
+    else if (t.dataset.evid) { openDetail('e:' + t.dataset.evid); return; }
     else if ('evf' in t.dataset) { state.evf = t.dataset.evf; state.evAll = false; }
     else if (t.dataset.ev) { state.evAll = !state.evAll; }
     else { state.shown += 24; }
