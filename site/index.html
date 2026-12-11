@@ -793,7 +793,9 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function watched(e) { return state.watch.some(function (w) { w = w.toLowerCase(); return e.disease.toLowerCase() === w || (e.country || '').toLowerCase() === w || (e.states || []).some(function (s) { return s.toLowerCase() === w; }); }); }
   function watchedText(i) { var t = (i.title || '').toLowerCase(); return state.watch.some(function (w) { return t.indexOf(w.toLowerCase()) !== -1; }); }
   function fresh(e) { return state.since && Date.parse(e.last_seen) > state.since; }
-  var WHEN_MS = { day: 86400000, week: 7 * 86400000 };
+  var WHEN_MS = { day: 86400000, week: 7 * 86400000, month: 30 * 86400000 };
+  var WHEN_LABEL = { day: 'Last 24 hours', week: 'Last 7 days', month: 'Last 30 days' };
+  function alertWin() { return WHEN_MS[state.when] ? state.when : 'day'; }
   function inWindow(iso) { return !state.when || Date.parse(iso) >= Date.now() - WHEN_MS[state.when]; }
   // Share the whole site (not a post): the phone's share sheet when there is one, otherwise copy the link.
   function shareSite() {
@@ -878,7 +880,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       if (state.cat === 'News') { if (i.category === 'Alerts') return false; }
       else if (state.cat !== 'All' && i.category !== state.cat) return false;
       if (state.cat === 'Alerts') {
-        if (!(Date.parse(i.published) >= Date.now() - 86400000)) return false;  // Alerts: the last 24 hours only
+        if (!(Date.parse(i.published) >= Date.now() - WHEN_MS[alertWin()])) return false;  // Alerts: 24 hours by default, or 7 or 30 days
         if (!state.kind) {  // Top alerts: the most important items of every kind
           if (i.kind === 'Social risk' && !i.health_link) return false;
           if ((i.kind === 'Social risk' || i.kind === 'Public safety' || i.kind === 'Major event') && !(i.states && i.states.length)) return false;  // US places only here
@@ -1101,9 +1103,9 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function renderKinds() {
     var on = state.cat === 'Alerts';
     $('alert-note').hidden = !on;
-    var wb = $('whenbar'); wb.hidden = true;
-    if (false) wb.innerHTML = [['', 'Any time'], ['day', 'Last 24 hours'], ['week', 'Last 7 days']].map(function (w) {
-      return '<button class="chip" data-when="' + w[0] + '" aria-pressed="' + (w[0] === state.when) + '">' + w[1] + '</button>';
+    var wb = $('whenbar'); wb.hidden = !on;
+    if (on) wb.innerHTML = [['day', 'Last 24 hours'], ['week', 'Last 7 days'], ['month', 'Last 30 days']].map(function (w) {
+      return '<button class="chip" data-when="' + w[0] + '" aria-pressed="' + (w[0] === alertWin()) + '">' + w[1] + '</button>';
     }).join('');
     var bar = $('kindbar');
     $('ahead').hidden = !(on || inNews());
@@ -1396,10 +1398,10 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (false) panel += box('Medical outbreaks', outs.length, 'From US health agencies. Symptoms or exposure? Contact your doctor or local health department.', outs, 'disease|outbreak');
     if (false) panel += box('Early signals', sigs.length, '<b>Unverified</b> leads from local media and blogs, often before an official notice. Check official sources.', sigs, 'disease|signal');
     $('lead').innerHTML = panel;
-    $('latest-tools').textContent = 'Last 24 hours';
+    $('latest-tools').textContent = WHEN_LABEL[alertWin()];
     $('latest-title').textContent = state.kind ? GROUP_NAME[state.kind] : 'Top alerts';
     if (!rest.length) {
-      $('grid').innerHTML = false ? '' : '<div class="empty">No alerts in the last 24 hours' + (state.q || state.kind ? ' match. Try another search or kind.' : '. Good news: nothing new to report.') + '</div>';
+      $('grid').innerHTML = false ? '' : '<div class="empty">No alerts in the ' + WHEN_LABEL[alertWin()].toLowerCase() + (alertWin() === 'month' ? '' : ' <button class="chip" data-when="' + (alertWin() === 'day' ? 'week' : 'month') + '">See ' + (alertWin() === 'day' ? 'last 7 days' : 'last 30 days') + '</button>') + (state.q || state.kind ? ' match. Try another search or kind.' : '. Good news: nothing new to report.') + '</div>';
       $('more').hidden = true; return;
     }
     var html = '', last = '';
