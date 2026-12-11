@@ -615,6 +615,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .tabn{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;margin-left:4px;border-radius:9px;background:var(--hi);color:#fff;font-size:10.5px;font-weight:700;line-height:1;vertical-align:2px}
 .seg5 button{position:relative;white-space:nowrap}.seg5 .tabn{position:absolute;top:-5px;right:-2px;margin:0;min-width:16px;height:16px;font-size:9.5px;box-shadow:0 0 0 2px var(--bg,#F2F5F5)}
 @media (max-width:380px){.mf-tiles{gap:6px}.mf-tile{padding:10px 7px 8px}.mf-n{font-size:22px}.mf-tl{font-size:12.5px}}
+.phact{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none}
 </style>
 </head>
 <body>
@@ -2336,6 +2337,24 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         '<form id="tpark" class="mine-add" style="margin-top:8px"><label class="sr" for="tparkin">City, ZIP code or hospital name</label><input id="tparkin" class="nl-input" autocomplete="off" placeholder="City, ZIP code or hospital name"' + (a ? ' value="' + esc(a.label) + '"' : '') + '>' + micBtn('tparkin') + '<button class="btn" type="submit">Find</button></form>' +
         '<div id="tres"></div><p class="meta">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Free/paid and accessible spaces are shown when mapped; live availability is not available. Check signs on arrival.</p>';
     },
+    pharmacy: function () {
+      var a = myArea(), st = state.usState;
+      var short = state.meds.filter(function (m) { return medShortage(m).length; });
+      var closures = st ? state.items.filter(function (i) { return withinDays(i.published, 30) && (i.states || []).indexOf(st) >= 0 && /pharmac|drugstore|rite aid|walgreens|\bcvs\b/i.test(i.title) && /clos|shut|layoff|bankrupt|strike|walkout|outage|cyber/i.test(i.title); }).slice(0, 4) : [];
+      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Find a pharmacy</h2>' +
+        '<p style="margin:0 0 8px">Pharmacies near you, with today\u2019s hours, which are open now or 24 hours, drive-throughs and a phone number to call ahead.</p>' +
+        '<button type="button" class="btn" data-phme="1">📍 Use my location</button>' +
+        '<form id="tpharm" class="mine-add" style="margin-top:8px"><label class="sr" for="tpharmin">City or ZIP code</label><input id="tpharmin" class="nl-input" autocomplete="off" placeholder="City or ZIP code"' + (a ? ' value="' + esc(a.label) + '"' : '') + '>' + micBtn('tpharmin') + '<button class="btn" type="submit">Find</button></form>' +
+        '<div class="chips" id="phfilt" style="margin:8px 0 0">' + [['', 'All'], ['open', 'Open now'], ['247', '24 hours'], ['drive', 'Drive-through']].map(function (f) { return '<button type="button" class="chip" data-phf="' + f[0] + '" aria-pressed="' + (phFilter === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>' +
+        '<div id="tres"></div>' +
+        (short.length ? '<div class="pkfees"><b>💊 Your medicines in shortage</b><span>' + short.map(function (m) { return esc(cap1(m.name)); }).join(', ') + '. Call before you go: the pharmacist can check stock, order it, or ask your doctor about an alternative.</span></div>' : '') +
+        (closures.length ? '<h3 class="subh">Pharmacy news in ' + esc(st) + '</h3><ul class="medlist">' + closures.map(linkRow).join('') + '</ul>' : '') +
+        '<div class="nextbox"><h3>Good to know</h3><ul>' +
+        '<li><b>Call ahead</b> for a medicine in short supply; stock differs from store to store.</li>' +
+        '<li><b>Buying online?</b> Use only licensed pharmacies that ask for a prescription. Check with the FDA\u2019s <a href="https://www.fda.gov/drugs/quick-tips-buying-medicines-over-internet/besaferx-your-source-online-pharmacy-information" target="_blank" rel="noopener">BeSafeRx</a> or <a href="https://safe.pharmacy/" target="_blank" rel="noopener">safe.pharmacy</a>.</li>' +
+        '<li><b>Swallowed something or took too much?</b> Call Poison Control at <a href="tel:18002221222">1-800-222-1222</a>, free and open 24 hours. In an emergency, call 911.</li></ul></div>' +
+        '<p class="meta">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Hours are shown when mapped and can be out of date, especially on holidays: call to confirm.</p>';
+    },
     er: function () {
       var st = state.usState, a = state.area && state.area.state === st ? state.area : null, d = st ? state.localData[POSTAL[st]] : null;
       var keys = a && d ? areaCounties(a, d).map(function (c) { return POSTAL[st] + '|' + c; }) : [];
@@ -2361,6 +2380,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (id === 'device') { deviceCheck($('tdevin').value.trim(), out); return; }
     if (id === 'food') { foodCheck($('tfoodin').value.trim(), out); return; }
     if (id === 'parking') { parkingFind($('tparkin').value.trim(), out); return; }
+    if (id === 'pharmacy') { pharmFind($('tpharmin').value.trim(), out); return; }
     if (id === 'product') {
       var ws = qwords($('tprodin').value); if (!ws.length) return;
       var hits = state.items.filter(function (i) { var t = (i.title + ' ' + (i.summary || '') + ' ' + (i.topic || '')).toLowerCase(); return i.kind === 'Recall' && withinDays(i.published, 60) && ws.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 10);
@@ -2378,7 +2398,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     }
   }
   document.addEventListener('submit', function (ev) {
-    var id = { tpark: 'parking', tmed: 'med', tdev: 'device', tfood: 'food', tprod: 'product', tvin: 'vin', tmake: 'make' }[ev.target.id];
+    var id = { tpharm: 'pharmacy', tpark: 'parking', tmed: 'med', tdev: 'device', tfood: 'food', tprod: 'product', tvin: 'vin', tmake: 'make' }[ev.target.id];
     if (id) { ev.preventDefault(); toolResult(id); }
   });
   document.addEventListener('change', function (ev) { if (ev.target.id === 'tmakein') toolResult('make'); });
@@ -2864,6 +2884,91 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       out.innerHTML = html;
     }).catch(function () { out.innerHTML = '<p class="meta">The map service is busy. Try again in a minute.</p><p><button type="button" class="chip" data-pkh="' + pkHosp.indexOf(h) + '">Try again</button></p>'; });
   }
+  // ---------- Pharmacies near you (OpenStreetMap) ----------
+  var phFilter = '', phRows = [], phLabel = '';
+  var DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  function ohToday(oh, now) {  // OpenStreetMap opening_hours, common forms: "24/7", "Mo-Fr 08:00-21:00; Sa,Su 09:00-18:00"
+    if (!oh) return null;
+    oh = String(oh).trim();
+    if (/^24\/7$/.test(oh)) return { open: true, all: true, text: 'Open 24 hours' };
+    var d = now.getDay(), mins = now.getHours() * 60 + now.getMinutes(), today = null, yesterday = null;
+    var dayIn = function (spec, dd) {
+      return spec.split(',').some(function (part) {
+        var m = part.trim().match(/^(Mo|Tu|We|Th|Fr|Sa|Su)(?:-(Mo|Tu|We|Th|Fr|Sa|Su))?$/); if (!m) return false;
+        var a = DAYS.indexOf(m[1]), b = m[2] ? DAYS.indexOf(m[2]) : a;
+        return a <= b ? dd >= a && dd <= b : dd >= a || dd <= b;
+      });
+    };
+    oh.split(';').forEach(function (rule) {
+      rule = rule.trim(); if (!rule || /^PH\b/.test(rule)) return;
+      var m = rule.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?,?)+)\s+(.+)$/), days = m ? m[1] : 'Mo-Su', times = m ? m[2] : rule;
+      if (!/^[\d:\-, offclosed+]+$/i.test(times)) return;
+      var spans = /off|closed/i.test(times) ? [] : times.split(',').map(function (t) { var x = t.trim().match(/^(\d\d?):(\d\d)-(\d\d?):(\d\d)$/); return x ? [+x[1] * 60 + +x[2], +x[3] * 60 + +x[4]] : null; }).filter(Boolean);
+      if (dayIn(days, d)) today = spans;
+      if (dayIn(days, (d + 6) % 7)) yesterday = spans;
+    });
+    if (today === null) return null;
+    var fmt = function (t) { t = t % 1440; var h = Math.floor(t / 60), mm = t % 60; return (h % 12 || 12) + (mm ? ':' + (mm < 10 ? '0' : '') + mm : '') + (h < 12 ? ' am' : ' pm'); };
+    if (!today.length) return { open: false, text: 'Closed today' };
+    var all = today.some(function (s) { return s[0] === 0 && (s[1] === 1440 || s[1] === 0); });
+    if (all) return { open: true, all: true, text: 'Open 24 hours today' };
+    var lateY = (yesterday || []).filter(function (s) { return s[1] < s[0] && mins < s[1]; })[0];
+    if (lateY) return { open: true, text: 'Open until ' + fmt(lateY[1]) };
+    var cur = today.filter(function (s) { var end = s[1] <= s[0] ? s[1] + 1440 : s[1]; return mins >= s[0] && mins < end; })[0];
+    if (cur) return { open: true, text: 'Open until ' + fmt(cur[1]) };
+    var next = today.filter(function (s) { return s[0] > mins; })[0];
+    return { open: false, text: next ? 'Closed · opens ' + fmt(next[0]) : 'Closed for today' };
+  }
+  function pharmRender(out) {
+    var rows = phRows.filter(function (r) { return !phFilter || (phFilter === 'open' && r.oh && r.oh.open) || (phFilter === '247' && r.oh && r.oh.all) || (phFilter === 'drive' && r.drive); });
+    var counts = { open: phRows.filter(function (r) { return r.oh && r.oh.open; }).length, all: phRows.filter(function (r) { return r.oh && r.oh.all; }).length };
+    out.innerHTML = '<h3 class="subh" style="margin-top:12px">' + phRows.length + ' pharmacies near ' + esc(phLabel) + '</h3>' +
+      '<p class="meta" style="margin:0 0 8px">' + counts.open + ' open now' + (counts.all ? ' · ' + counts.all + ' open 24 hours' : '') + ' (from mapped hours)</p>' +
+      (rows.length ? '<div class="pklist">' + rows.slice(0, 15).map(function (r) {
+        var pill = r.oh ? '<span class="mf-pill ' + (r.oh.open ? 't-lo' : 't-hi') + '" style="margin:0">' + esc(r.oh.text) + '</span>' : '<span class="mf-pill t-mid" style="margin:0">Hours not listed</span>';
+        return '<div class="pkrow static"><div><b>' + esc(r.name) + '</b><div class="meta" style="margin:2px 0 4px">' + (r.m / 1609).toFixed(1) + ' mi' + (r.addr ? ' · ' + esc(r.addr) : '') + '</div>' +
+          '<div class="mf-chips" style="margin:0">' + pill + (r.drive ? '<span class="mf-chip">🚗 Drive-through</span>' : '') + (r.oh && r.oh.all ? '' : '') + '</div></div>' +
+          '<div class="phact">' + (r.phone ? '<a class="chip" href="tel:' + esc(r.phone.replace(/[^\d+]/g, '')) + '" aria-label="Call ' + esc(r.name) + '">📞 Call</a>' : '') + '<a class="chip" href="' + esc(dirLink(r.ll, r.name)) + '" target="_blank" rel="noopener" aria-label="Directions to ' + esc(r.name) + '">🧭 Go</a></div></div>';
+      }).join('') + '</div>' : '<p class="meta">None match this filter. Many pharmacies have no hours mapped; try All.</p>');
+  }
+  function pharmNear(ll, out, label) {
+    phLabel = label;
+    out.innerHTML = '<p class="meta"><span class="spin"></span> Finding pharmacies near ' + esc(label) + '…</p>';
+    var c = ll[0] + ',' + ll[1];
+    overpass('(nwr[amenity=pharmacy](around:8000,' + c + ');nwr[healthcare=pharmacy](around:8000,' + c + '););out center tags;')
+      .catch(function () { return nominatimNear('pharmacy', ll, 0.08, 40).then(function (rs) { return { elements: rs.filter(function (r) { return /pharmacy|chemist/.test(r.type || ''); }).map(function (r) { var t = r.extratags || {}; t.name = r.name || String(r.display_name).split(',')[0]; t.addr = String(r.display_name).split(',').slice(0, 3).join(','); return { lat: +r.lat, lon: +r.lon, tags: t }; }) }; }); })
+      .then(function (d) {
+        var now = new Date(), seen = {};
+        phRows = (d.elements || []).map(function (e) {
+          var t = e.tags || {}, p = ptOf(e);
+          var name = t.name || t.brand || 'Pharmacy', addr = t.addr || [t['addr:housenumber'], t['addr:street']].filter(Boolean).join(' ') + (t['addr:city'] ? ', ' + t['addr:city'] : '');
+          return { name: name, addr: addr.replace(/^, /, ''), ll: p, m: meters(ll, p), phone: t.phone || t['contact:phone'] || '', drive: t.drive_through === 'yes', oh: ohToday(t['opening_hours:pharmacy'] || t.opening_hours, now) };
+        }).filter(function (r) { var k = r.name + '|' + Math.round(r.ll[0] * 2000) + Math.round(r.ll[1] * 2000); if (seen[k]) return false; seen[k] = 1; return true; })
+          .sort(function (a, b) { return a.m - b.m; }).slice(0, 40);
+        if (!phRows.length) { out.innerHTML = '<p class="meta">No pharmacies are mapped within 5 miles of ' + esc(label) + '. Try a nearby city or ZIP code.</p>'; return; }
+        pharmRender(out);
+      }).catch(function () { out.innerHTML = '<p class="meta">The map service is busy. Try again in a minute.</p>'; });
+  }
+  function pharmFind(v, out) {
+    var a = myArea();
+    if ((!v || (a && v === a.label)) && a) { pharmNear(a.ll, out, a.label); return; }
+    if (!v) { out.innerHTML = '<p class="meta">Type a city or ZIP code, or use your location.</p>'; return; }
+    out.innerHTML = '<p class="meta"><span class="spin"></span> Looking up ' + esc(v) + '…</p>';
+    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=' + encodeURIComponent(v), { headers: { 'Accept-Language': 'en' } })
+      .then(function (r) { return r.json(); }).then(function (rs) {
+        var r = rs && rs[0]; if (!r) { out.innerHTML = '<p class="meta">Could not find "' + esc(v) + '". Try a city and state, or a ZIP code.</p>'; return; }
+        pharmNear([+r.lat, +r.lon], out, String(r.display_name).split(',').slice(0, 2).join(','));
+      }).catch(function () { out.innerHTML = '<p class="meta">The map service is busy. Try again in a minute.</p>'; });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-phme],[data-phf]'); if (!t) return;
+    var out = $('tres'); if (!out) return;
+    if ('phf' in t.dataset) { phFilter = t.dataset.phf; document.querySelectorAll('[data-phf]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.phf === phFilter); }); if (phRows.length) pharmRender(out); return; }
+    if (!navigator.geolocation) { out.innerHTML = '<p class="meta">Location is not available on this device. Type a city or ZIP code instead.</p>'; return; }
+    out.innerHTML = '<p class="meta"><span class="spin"></span> Getting your location…</p>';
+    navigator.geolocation.getCurrentPosition(function (pos) { pharmNear([pos.coords.latitude, pos.coords.longitude], out, 'you'); },
+      function () { out.innerHTML = '<p class="meta">Location was not shared. Type a city or ZIP code instead.</p>'; }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+  });
   function parkingFind(v, out) {
     var a = myArea();
     if (!v && a) { hospitalsNear(a.ll, out, a.label); return; }
@@ -3245,9 +3350,9 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     }, 1200);
   })();
   var CHECKS = [['med', '💊', 'My medicine', 'Recalls, shortages and early warning'], ['device', '🩺', 'Medical device', 'Recalls and FDA warnings'], ['food', '🥫', 'Food', 'Recalls and outbreaks'],
-    ['product', '🧴', 'Other products', 'Electronics, toys, appliances'], ['car', '🚗', 'My car', 'Recalls by VIN'], ['er', '🏥', 'Nearest ER', 'Closest emergency rooms'], ['parking', '🅿️', 'Hospital parking', 'Lots, garages and accessible spaces']];
+    ['product', '🧴', 'Other products', 'Electronics, toys, appliances'], ['car', '🚗', 'My car', 'Recalls by VIN'], ['er', '🏥', 'Nearest ER', 'Closest emergency rooms'], ['parking', '🅿️', 'Hospital parking', 'Lots, garages and accessible spaces'], ['pharmacy', '⚕️', 'Pharmacy', 'Open now, 24-hour and nearby']];
   function checksHtml() {
-    return '<div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Check medicines, devices, food, products and your car for recalls and shortages, or find the nearest ER and parking. Type it, say it 🎤 or scan it 📷.</p></div>' +
+    return '<div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Check medicines, devices, food, products and your car for recalls and shortages, or find the nearest ER, pharmacy and parking. Type it, say it 🎤 or scan it 📷.</p></div>' +
       '<div class="cgrid">' + CHECKS.map(function (c) { return '<button type="button" class="ctile" data-detail="t:' + c[0] + '"><span class="cic" aria-hidden="true">' + c[1] + '</span><span class="ctx"><b>' + c[2] + '</b><span class="chint">' + c[3] + '</span></span></button>'; }).join('') + '</div>';
   }
   function quickBar() {
