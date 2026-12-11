@@ -2203,7 +2203,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (load('sanivius.setupdone')) return '';
     var steps = [
       ['state', '📍', 'Choose your state', 'Local threats, weather and ER levels', !!state.usState],
-      ['med', '💊', 'Add a medicine', 'Shortage and recall alerts for it', state.meds.length > 0],
+      ['area', '🏘️', 'Add your city or county', 'Put the closest news first', !!(state.area && state.area.state === state.usState)],
       ['push', '🔔', 'Turn on phone alerts', 'Only the important ones, a few a week', load('sanivius.push') === 'on'],
       ['email', '📬', 'Get the morning briefing', 'One short email a day', !!load('sanivius.emailed')]];
     var done = steps.filter(function (x) { return x[4]; }).length;
@@ -2221,7 +2221,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (t.getAttribute('aria-disabled')) return;
     var k = t.dataset.su;
     if (k === 'state') { var sp = $('us-state'); if (sp) { sp.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { sp.focus(); }, 400); } }
-    else if (k === 'med') { state.cat = 'Mine'; state.mine = 'care'; renderTabs(); renderMain(); window.scrollTo(0, 0); setTimeout(function () { var mi = $('medin'); if (mi) mi.focus(); }, 200); }
+    else if (k === 'area') { var ai = $('area-in') || $('us-state'); if (ai) { ai.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { ai.focus(); }, 400); } }
     else if (k === 'push') { var bl = $('bell'); if (bl) bl.click(); }
     else if (k === 'email') { var pn2 = $('alert-signup'); pn2.classList.remove('nlc'); pn2.scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(function () { var em2 = $('al-email'); if (em2) em2.focus(); }, 500); }
   });
@@ -3443,10 +3443,12 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       b.querySelector('[data-lang]').addEventListener('click', function () { save('sanivius.langask', pick[0]); });
     }, 1200);
   })();
-  var CHECKS = [['med', '💊', 'My medicine', 'Recalls, shortages and early warning'], ['device', '🩺', 'Medical device', 'Recalls and FDA warnings'], ['food', '🥫', 'Food', 'Recalls and outbreaks'],
-    ['product', '🧴', 'Other products', 'Electronics, toys, appliances'], ['car', '🚗', 'My car', 'Recalls by VIN'], ['er', '🏥', 'Nearest ER', 'Closest emergency rooms'], ['parking', '🅿️', 'Hospital parking', 'Lots, garages and accessible spaces'], ['pharmacy', '⚕️', 'Pharmacy', 'Open now, 24-hour and nearby'], ['community', '🛡️', 'Community safety', 'Incidents, closures and crowds near you']];
+  // Everyday checks first: the site is for everyone, not only people who take medicines.
+  var CHECKS = [['community', '🛡️', 'Community safety', 'Incidents, closures and crowds near you'], ['food', '🥫', 'Food', 'Recalls and outbreaks'], ['car', '🚗', 'My car', 'Recalls by VIN'],
+    ['product', '🧴', 'Products', 'Electronics, toys, appliances'], ['er', '🏥', 'Nearest ER', 'Closest emergency rooms'], ['pharmacy', '⚕️', 'Pharmacy', 'Open now, 24-hour and nearby'],
+    ['med', '💊', 'Medicines', 'Recalls and shortages'], ['device', '🩺', 'Medical devices', 'Recalls and FDA warnings'], ['parking', '🅿️', 'Hospital parking', 'Lots, garages and accessible spaces']];
   function checksHtml() {
-    return '<div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Check medicines, devices, food, products and your car for recalls and shortages, see what\u2019s happening in your community, or find the nearest ER, pharmacy and parking. Type it, say it 🎤 or scan it 📷.</p></div>' +
+    return '<div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Is it recalled? What\u2019s happening nearby? Where\u2019s the closest ER or pharmacy? Type it, say it 🎤 or scan it 📷.</p></div>' +
       '<div class="cgrid">' + CHECKS.map(function (c) { return '<button type="button" class="ctile" data-detail="t:' + c[0] + '"><span class="cic" aria-hidden="true">' + c[1] + '</span><span class="ctx"><b>' + c[2] + '</b><span class="chint">' + c[3] + '</span></span></button>'; }).join('') + '</div>';
   }
   function quickBar() {
