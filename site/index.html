@@ -1332,7 +1332,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         '</section>';
     }
     var nNew = (state.events || []).filter(function (e) { return (e.trend === 'New' || e.trend === 'Rising') && inScope(e); }).length;
-    var panel = sectioned && nNew ? '<button type="button" class="awlink" data-cat="Aware" data-awjump="aw-new"><span><b>' + nNew + ' outbreaks new or rising</b><span class="meta" style="display:block;margin:2px 0 0">Tracked with the 2-week outlook in Be aware</span></span><span aria-hidden="true">›</span></button>' : '';
+    var panel = sectioned && nNew ? '<button type="button" class="awlink" data-cat="Aware" data-awjump="aw-new"><span><b>Outbreaks that are new or rising</b><span class="meta" style="display:block;margin:2px 0 0">Tracked with the 2-week outlook in Be aware</span></span><span aria-hidden="true">›</span></button>' : '';
     if (outs.length) panel += box('Medical outbreaks', outs.length, 'From health agencies worldwide. Symptoms or exposure? Contact your doctor or local health department.', outs, 'disease|outbreak');
     if (sigs.length) panel += box('Early signals', sigs.length, '<b>Unverified</b> leads from local media and blogs, often before an official notice. Check official sources.', sigs, 'disease|signal');
     $('lead').innerHTML = panel;
