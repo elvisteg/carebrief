@@ -553,6 +553,28 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .awbox{background:var(--soft);border-radius:12px;padding:10px 12px;margin:0 0 10px}
 .awtrack{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:16px}
 @media (max-width:640px){.seg5 button{font-size:13px;padding-left:2px;padding-right:2px}.awhead h2{font-size:26px}}
+
+.awlive{margin:0 0 8px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.livedot{width:9px;height:9px;border-radius:50%;background:var(--lo);box-shadow:0 0 0 0 color-mix(in srgb,var(--lo) 60%,transparent);animation:livep 2s infinite}
+@keyframes livep{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--lo) 55%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.awhero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 16px;margin:12px 0 10px}
+.awseg{display:inline-flex;margin:0 0 12px}.awseg button{padding:7px 14px;white-space:nowrap}
+.awbig{display:flex;gap:12px;align-items:center;margin:0 0 12px}.awbig .awic{flex-basis:52px;height:52px;font-size:28px;border-radius:14px}.awstate b{font-size:24px;letter-spacing:-.02em}.awstate .awout{font-size:20px}.awprob{color:var(--ink)}
+.chartbox{border-top:1px solid var(--line);padding:12px 0 4px}.chead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin:0 0 6px}.chead b{font-size:14.5px}
+.cwrap{position:relative}.ctip{position:absolute;top:-6px;background:var(--ink);color:var(--card);font-size:12.5px;padding:5px 8px;border-radius:8px;width:180px;pointer-events:none;line-height:1.35}
+.fcsvg,.dsvg,.ssvg{display:block;max-width:100%;height:auto;overflow:visible}
+.gl{stroke:var(--line);stroke-width:1}.ax{font:12px Public Sans,system-ui,sans-serif;fill:var(--muted)}
+.fczone{fill:color-mix(in srgb,var(--accent) 5%,transparent)}.fcband{fill:color-mix(in srgb,var(--accent) 20%,transparent);stroke:none}
+.fchist{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.fcline{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-dasharray:5 4;stroke-linecap:round}
+.fcnow{fill:var(--ink);stroke:var(--card);stroke-width:2}.fcpulse{fill:none;stroke:var(--ink);stroke-width:2;opacity:.5;transform-origin:center;transform-box:fill-box;animation:fcp 2s infinite}
+@keyframes fcp{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.6);opacity:0}}
+.fcend{fill:var(--accent);stroke:var(--card);stroke-width:2}.fclab{font:700 13px Public Sans,system-ui,sans-serif;fill:var(--ink)}.xh{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.d-ease{fill:color-mix(in srgb,var(--lo) 55%,transparent)}.d-steady{fill:color-mix(in srgb,var(--muted) 35%,transparent)}.d-rise{fill:color-mix(in srgb,var(--hi) 55%,transparent)}.dmed{stroke:var(--ink);stroke-width:2}
+.plegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;margin:2px 0 6px;align-items:center}.plegend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.k-e{background:color-mix(in srgb,var(--lo) 70%,transparent)}.k-s{background:color-mix(in srgb,var(--muted) 50%,transparent)}.k-r{background:color-mix(in srgb,var(--hi) 70%,transparent)}
+.stripsum{font-size:13.5px;margin:0 0 4px}.sd{stroke:var(--card);stroke-width:1.5}.sd-r{fill:var(--hi)}.sd-e{fill:var(--lo)}.sd-s{fill:var(--muted)}.sd-me{stroke:var(--ink);stroke-width:2.5}.sdtick{stroke:var(--ink);stroke-width:1.5}.sdlab{font:800 12px Public Sans,system-ui,sans-serif;fill:var(--ink)}
+.awmini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}.awminib{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;font:inherit;color:var(--ink);cursor:pointer}.awminib:hover{border-color:var(--accent)}.awminib .awic{flex:0 0 34px;height:34px;font-size:18px}
+@media (prefers-reduced-motion:reduce){.livedot,.fcpulse{animation:none}}
 </style>
 </head>
 <body>
@@ -732,6 +754,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     } else { location.hash = 'event=' + id; toast('Link is in the address bar'); }
   }
   function applyHash() {
+    if (/^#aware\b/.test(location.hash || '')) { state.cat = 'Aware'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     var it = /item=([A-Za-z0-9]+)/.exec(location.hash || '');
     if (it && state.items.length) { if (!openDetail('i:' + it[1])) toast('That alert is no longer on the site.'); history.replaceState(null, '', location.pathname + location.search); return; }
     var m = /event=([a-f0-9]+)/.exec(location.hash || '');
@@ -3308,27 +3331,125 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   var OUT_LABEL = { rise: ['Likely to rise', '↗', 'hi'], may_rise: ['May rise', '↗', 'mid'], peak: ['Near its peak', '↝', 'mid'], steady: ['Steady', '→', 'muted'], ease: ['Likely to ease', '↘', 'lo'] };
   var NOW_LABEL = ['Very low', 'Low', 'Moderate', 'High', 'Very high'];
   var CHANCE_CLS = { 'Here now': 'rk-High', Elevated: 'st-Planned', Possible: '', Signal: '' };
-  function renderAware() {
+  // ---- charts (plain SVG, no library) ----
+  function fmtPct(v) { if (v === 0) return '0%'; return (v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2)) + '%'; }
+  function wkLabel(w) { return new Date(w + 'T12:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' }); }
+  function fcChart(m, W) {
+    var H = 220, L = 38, R = 64, T = 16, B = 28, w = W - L - R, h = H - T - B;
+    var hist = m.hist, fc = m.fc, all = hist.map(function (p) { return p[1]; }).concat(fc.map(function (p) { return p[3]; }));
+    var ymax = Math.max.apply(null, all) * 1.08, ymin = 0;
+    var n = hist.length + fc.length - 1, x = function (i) { return L + (i / n) * w; }, y = function (v) { return T + h - (v - ymin) / (ymax - ymin) * h; };
+    var ticks = [0, ymax / 2, ymax].map(function (v) { return '<line x1="' + L + '" x2="' + (L + w) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" class="gl"/><text x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" class="ax" text-anchor="end">' + fmtPct(v) + '</text>'; }).join('');
+    var hp = hist.map(function (p, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1); }).join(' ');
+    var i0 = hist.length - 1, last = hist[i0];
+    var band = 'M' + x(i0).toFixed(1) + ' ' + y(last[1]).toFixed(1) + ' ' + fc.map(function (p, k) { return 'L' + x(i0 + k + 1).toFixed(1) + ' ' + y(p[3]).toFixed(1); }).join(' ') +
+      ' ' + fc.slice().reverse().map(function (p, k) { return 'L' + x(i0 + fc.length - k).toFixed(1) + ' ' + y(p[2]).toFixed(1); }).join(' ') + ' Z';
+    var fp = 'M' + x(i0).toFixed(1) + ' ' + y(last[1]).toFixed(1) + ' ' + fc.map(function (p, k) { return 'L' + x(i0 + k + 1).toFixed(1) + ' ' + y(p[1]).toFixed(1); }).join(' ');
+    var xl = [0, Math.floor(i0 / 2)].map(function (i) { return '<text x="' + x(i).toFixed(1) + '" y="' + (H - 8) + '" class="ax" text-anchor="' + (i ? 'middle' : 'start') + '">' + wkLabel(hist[i][0]) + '</text>'; }).join('') +
+      '<text x="' + x(n).toFixed(1) + '" y="' + (H - 8) + '" class="ax" text-anchor="end">' + wkLabel(fc[fc.length - 1][0]) + '</text>';
+    var end = fc[fc.length - 1];
+    var pts = hist.map(function (p, i) { return { x: x(i), y: y(p[1]), t: 'Week ending ' + wkLabel(p[0]) + ': ' + fmtPct(p[1]) + ' of ER visits' }; })
+      .concat(fc.map(function (p, k) { return { x: x(i0 + k + 1), y: y(p[1]), t: 'Forecast, week ending ' + wkLabel(p[0]) + ': ' + fmtPct(p[1]) + ' (likely ' + fmtPct(p[2]) + ' to ' + fmtPct(p[3]) + ')' }; }));
+    return '<svg class="fcsvg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="ER visits over the last ' + hist.length + ' weeks and the 2-week forecast" data-pts=\'' + esc(JSON.stringify(pts)) + '\'>' + ticks +
+      '<rect x="' + x(i0).toFixed(1) + '" y="' + T + '" width="' + (x(n) - x(i0)).toFixed(1) + '" height="' + h + '" class="fczone"/>' +
+      '<text x="' + (x(i0) + 4).toFixed(1) + '" y="' + (T + 11) + '" class="ax">Forecast</text>' +
+      '<path d="' + band + '" class="fcband"/><path d="' + hp + '" class="fchist"/><path d="' + fp + '" class="fcline"/>' +
+      '<circle cx="' + x(i0).toFixed(1) + '" cy="' + y(last[1]).toFixed(1) + '" r="5" class="fcnow"/><circle cx="' + x(i0).toFixed(1) + '" cy="' + y(last[1]).toFixed(1) + '" r="5" class="fcpulse"/>' +
+      '<circle cx="' + x(n).toFixed(1) + '" cy="' + y(end[1]).toFixed(1) + '" r="4.5" class="fcend"/>' +
+      '<text x="' + (x(n) + 7).toFixed(1) + '" y="' + (y(end[1]) + 4).toFixed(1) + '" class="fclab">' + (m.change >= 0 ? '+' : '') + Math.round(m.change) + '%</text>' +
+      xl + '<line class="xh" x1="0" x2="0" y1="' + T + '" y2="' + (T + h) + '" hidden/></svg>';
+  }
+  function distChart(m, W) {
+    var H = 150, L = 12, R = 12, T = 12, B = 34, w = W - L - R, h = H - T - B, lo = -60, hi = 100;
+    var x = function (c) { return L + (c - lo) / (hi - lo) * w; };
+    var dens = function (c) { var z = (Math.log(1 + c / 100) - m.mu2) / m.sd2; return Math.exp(-0.5 * z * z) / (1 + c / 100); };
+    var xs = []; for (var c = lo; c <= hi; c += 1) xs.push(c);
+    var mx = Math.max.apply(null, xs.map(dens)), y = function (d) { return T + h - d / mx * h; };
+    var area = function (a, b2) { var seg = xs.filter(function (c) { return c >= a && c <= b2; }); if (!seg.length) return ''; return 'M' + x(seg[0]).toFixed(1) + ' ' + (T + h) + ' ' + seg.map(function (c) { return 'L' + x(c).toFixed(1) + ' ' + y(dens(c)).toFixed(1); }).join(' ') + ' L' + x(seg[seg.length - 1]).toFixed(1) + ' ' + (T + h) + ' Z'; };
+    var p = m.p, med = m.change;
+    var axis = [-50, 0, 50, 100].map(function (c) { return '<text x="' + x(c).toFixed(1) + '" y="' + (H - 18) + '" class="ax" text-anchor="middle">' + (c > 0 ? '+' : '') + c + '%</text>'; }).join('');
+    return '<svg class="dsvg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Chances: ease ' + Math.round(p.ease * 100) + '%, steady ' + Math.round(p.steady * 100) + '%, rise ' + Math.round(p.rise * 100) + '%">' +
+      '<path d="' + area(lo, -10) + '" class="d-ease"/><path d="' + area(-10, 10) + '" class="d-steady"/><path d="' + area(10, hi) + '" class="d-rise"/>' +
+      '<line x1="' + x(med).toFixed(1) + '" x2="' + x(med).toFixed(1) + '" y1="' + T + '" y2="' + (T + h) + '" class="dmed"/>' +
+      '<line x1="' + L + '" x2="' + (L + w) + '" y1="' + (T + h) + '" y2="' + (T + h) + '" class="gl"/>' + axis +
+      '<text x="' + (L + w / 2) + '" y="' + (H - 3) + '" class="ax" text-anchor="middle">Change in ER visits over 2 weeks</text></svg>';
+  }
+  function stripChart(o, key, mine, W) {
+    var rows = Object.keys(o.states).map(function (st) { var r = (o.states[st].resp || []).filter(function (x) { return x.key === key && x.model; })[0]; return r ? { st: st, c: r.model.change } : null; }).filter(Boolean);
+    if (rows.length < 5) return '';
+    var H = 112, L = 12, R = 12, lo = -60, hi = 100, w = W - L - R, x = function (c) { return L + (Math.max(lo, Math.min(hi, c)) - lo) / (hi - lo) * w; };
+    rows.sort(function (a, b) { return a.c - b.c; });
+    var rise = rows.filter(function (r) { return r.c > 10; }).length, ease = rows.filter(function (r) { return r.c < -10; }).length;
+    var rowsX = [], order = [0, -1, 1, -2, 2, -3, 3];  // beeswarm: each dot takes the nearest free row
+    var dots = rows.map(function (r) {
+      var px = x(r.c), lane = 0;
+      for (var k = 0; k < order.length; k++) { var ln = order[k]; lane = ln; if (rowsX[ln + 3] == null || px - rowsX[ln + 3] >= 10) break; }
+      rowsX[lane + 3] = px; var cy = 50 + lane * 9.5;
+      var me = r.st === mine;
+      return '<circle cx="' + x(r.c).toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (me ? 6.5 : 4.5) + '" class="sd ' + (r.c > 10 ? 'sd-r' : r.c < -10 ? 'sd-e' : 'sd-s') + (me ? ' sd-me' : '') + '"><title>' + esc(r.st) + ': ' + (r.c >= 0 ? '+' : '') + Math.round(r.c) + '%</title></circle>' +
+        (me ? '<line x1="' + x(r.c).toFixed(1) + '" x2="' + x(r.c).toFixed(1) + '" y1="13" y2="' + (cy - 7).toFixed(1) + '" class="sdtick"/><text x="' + x(r.c).toFixed(1) + '" y="9" class="sdlab" text-anchor="middle">' + esc(POSTAL[r.st] || r.st) + '</text>' : '');
+    });
+    var meDot = dots.filter(function (d0) { return d0.indexOf('sd-me') >= 0; }); dots = dots.filter(function (d0) { return d0.indexOf('sd-me') < 0; }).concat(meDot).join('');
+    return '<div class="stripsum"><b>' + rise + '</b> states likely rising · <b>' + (rows.length - rise - ease) + '</b> steady · <b>' + ease + '</b> easing</div>' +
+      '<svg class="ssvg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Expected 2-week change in every state">' +
+      '<line x1="' + x(-10) + '" x2="' + x(-10) + '" y1="16" y2="84" class="gl"/><line x1="' + x(10) + '" x2="' + x(10) + '" y1="16" y2="84" class="gl"/>' + dots +
+      [-50, 0, 50, 100].map(function (c) { return '<text x="' + x(c).toFixed(1) + '" y="104" class="ax" text-anchor="middle">' + (c > 0 ? '+' : '') + c + '%</text>'; }).join('') + '</svg>';
+  }
+  function bindChartHover(root) {
+    root.querySelectorAll('.fcsvg').forEach(function (sv) {
+      var pts = JSON.parse(sv.getAttribute('data-pts') || '[]'), xh = sv.querySelector('.xh'), tip = sv.parentNode.querySelector('.ctip');
+      var move = function (ev) {
+        var r = sv.getBoundingClientRect(), sx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left, k = sv.viewBox.baseVal.width / r.width, px = sx * k;
+        var best = pts.reduce(function (a, p) { return Math.abs(p.x - px) < Math.abs(a.x - px) ? p : a; }, pts[0]);
+        xh.removeAttribute('hidden'); xh.setAttribute('x1', best.x); xh.setAttribute('x2', best.x);
+        tip.hidden = false; tip.textContent = best.t; tip.style.left = Math.min(r.width - 180, Math.max(0, best.x / k - 90)) + 'px';
+      };
+      var out = function () { xh.setAttribute('hidden', ''); tip.hidden = true; };
+      sv.addEventListener('mousemove', move); sv.addEventListener('touchstart', move, { passive: true }); sv.addEventListener('touchmove', move, { passive: true }); sv.addEventListener('mouseleave', out);
+    });
+  }
+  var awVirus = 'Influenza', awTimer = null, awSeen = '';
+  function agoTxt(t) { var m = Math.round((Date.now() - Date.parse(t)) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
+  function awLive() {  // live updates: re-check every 5 minutes while the tab is open
+    clearInterval(awTimer);
+    awTimer = setInterval(function () {
+      if (state.cat !== 'Aware' || document.hidden) return;
+      outlookP = null;
+      loadOutlook().then(function (o) { if (o && o.generated_at !== awSeen && state.cat === 'Aware') { renderAware(true); toast('Be aware updated with new data'); } else { var u = $('awupd'); if (u && o) u.textContent = 'Updated ' + agoTxt(o.generated_at); } });
+    }, 300000);
+  }
+  function renderAware(fresh) {
     $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
     var lead = $('lead');
-    lead.innerHTML = '<div class="aware"><p class="meta"><span class="spin"></span> Loading the outlook…</p></div>';
+    if (!fresh) lead.innerHTML = '<div class="aware"><p class="meta"><span class="spin"></span> Loading the outlook…</p></div>';
+    awLive();
     loadOutlook().then(function (o) {
       if (state.cat !== 'Aware') return;
       if (!o) { lead.innerHTML = '<div class="aware"><p class="meta">The outlook could not be loaded. Check your connection and try again.</p></div>'; return; }
+      awSeen = o.generated_at;
       var st = state.usState, place = st || 'the United States', s = st ? o.states[st] : null, resp = s ? s.resp : o.national.resp;
-      var h = '<div class="aware"><div class="awhead"><div><h2>Be aware</h2><p class="lede">What is likely in the next 2 weeks for ' + esc(place) + ', and what to do now.</p></div>' +
+      var W = Math.max(300, Math.min(820, (lead.clientWidth || 360) - 34));
+      var cur = resp.filter(function (r) { return r.key === awVirus; })[0] || resp[0];
+      var h = '<div class="aware"><div class="awhead"><div><h2>Be aware</h2><p class="lede">The next 2 weeks for ' + esc(place) + ', predicted from live CDC data.</p>' +
+        '<p class="awlive"><span class="livedot" aria-hidden="true"></span> Live · <span id="awupd">Updated ' + agoTxt(o.generated_at) + '</span></p></div>' +
         '<button class="chip listenbtn" data-listen="aware" aria-label="Read the outlook aloud">🔊 Listen</button></div>';
       if (state.country) h += '<div class="awbox"><p style="margin:0">The outlook covers US states for now. For ' + esc(state.country) + ', see the threat watch on <button class="linkbtn" data-cat="All">Today</button>.</p></div>';
       h += '<div class="picker"><label for="us-state">' + (st ? 'Outlook for' : 'Choose your state for a local outlook') + '</label><select id="us-state" class="sel evsel">' + placeOptions() + '</select></div>';
-      // 1. Respiratory illness
-      h += '<section class="awsec"><h3>Respiratory illness</h3>' + (resp.length ? resp.map(function (r) {
-        var L = OUT_LABEL[r.outlook] || OUT_LABEL.steady;
-        return '<div class="awrow"><div class="awic aw-' + L[2] + '" aria-hidden="true">' + L[1] + '</div><div class="awtx"><div class="awtop"><b>' + esc(r.virus) + '</b> <span class="awout aw-' + L[2] + '">' + L[0] + '</span>' +
-          ' <span class="abadge" title="How sure the outlook is">' + esc(r.confidence) + ' confidence</span></div>' +
-          '<div class="meta" style="margin:2px 0 0">Now: ' + esc(NOW_LABEL[r.now] || 'Unknown') + (r.week_end ? ' · data for the week ending ' + esc(new Date(r.week_end + 'T12:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' })) : '') + '</div>' +
-          '<p class="awact">' + esc(r.action) + '</p><details class="fold"><summary>Why</summary><ul>' + r.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></details></div></div>';
-      }).join('') : '<p class="meta">No recent wastewater or emergency room data for ' + esc(place) + '.</p>') + '</section>';
-      // 2. Outbreaks that may reach you
+      if (cur) {
+        var L = OUT_LABEL[cur.outlook] || OUT_LABEL.steady, m = cur.model;
+        h += '<section class="awhero"><div class="seg awseg" role="group" aria-label="Virus">' + resp.map(function (r) { return '<button type="button" data-awv="' + esc(r.key) + '" aria-pressed="' + (r.key === cur.key) + '">' + esc(r.virus) + '</button>'; }).join('') + '</div>' +
+          '<div class="awbig"><div class="awic aw-' + L[2] + '" aria-hidden="true">' + L[1] + '</div><div><div class="awstate"><b>' + esc(cur.virus) + '</b> <span class="awout aw-' + L[2] + '">' + L[0] + '</span></div>' +
+          '<div class="meta" style="margin:2px 0 0">' + (m ? '<b class="awprob">' + Math.round(m.p.rise * 100) + '% chance</b> of rising over the next 2 weeks · ' : '') + esc(cur.confidence) + ' confidence · now ' + esc((NOW_LABEL[cur.now] || '').toLowerCase()) + '</div></div></div>';
+        if (m) {
+          h += '<div class="chartbox"><div class="chead"><b>Share of ER visits for ' + esc(cur.virus) + '</b><span class="meta" style="margin:0">Weekly · shaded = 80% range of the forecast</span></div><div class="cwrap">' + fcChart(m, W) + '<div class="ctip" hidden></div></div></div>' +
+            '<div class="chartbox"><div class="chead"><b>How likely each outcome is</b></div>' + distChart(m, W) +
+            '<div class="plegend"><span><i class="k-e"></i>Ease ' + Math.round(m.p.ease * 100) + '%</span><span><i class="k-s"></i>Steady ' + Math.round(m.p.steady * 100) + '%</span><span><i class="k-r"></i>Rise ' + Math.round(m.p.rise * 100) + '%</span><span class="meta" style="margin:0">Steady = within ±10% · line = most likely: ' + (m.change >= 0 ? '+' : '') + Math.round(m.change) + '%</span></div></div>' +
+            '<div class="chartbox"><div class="chead"><b>Across the US</b><span class="meta" style="margin:0">Expected 2-week change in each state' + (st ? '; yours is labeled' : '') + '</span></div>' + stripChart(o, cur.key, st, W) + '</div>';
+        }
+        h += '<p class="awact"><b>What to do:</b> ' + esc(cur.action) + '</p><details class="fold"><summary>Why</summary><ul>' + cur.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></details></section>';
+        var others = resp.filter(function (r) { return r !== cur; });
+        if (others.length) h += '<div class="awmini">' + others.map(function (r) { var L2 = OUT_LABEL[r.outlook] || OUT_LABEL.steady; return '<button type="button" class="awminib" data-awv="' + esc(r.key) + '"><span class="awic aw-' + L2[2] + '" aria-hidden="true">' + L2[1] + '</span><span><b>' + esc(r.virus) + '</b><br><span class="awout aw-' + L2[2] + '">' + L2[0] + '</span>' + (r.model ? ' · ' + Math.round(r.model.p.rise * 100) + '% rise' : '') + '</span></button>'; }).join('') + '</div>';
+      }
       if (s) {
         h += '<section class="awsec"><h3>Outbreaks that may reach you</h3>' + (s.spread.length ? s.spread.map(function (x) {
           return '<div class="awrow"><div class="awtx"><div class="awtop">' + (x.event ? '<a href="#" data-detail="e:' + esc(x.event) + '"><b>' + esc(x.disease) + '</b></a>' : '<b>' + esc(x.disease) + '</b>') + ' <span class="abadge ' + (CHANCE_CLS[x.chance] || '') + '">' + esc(x.chance === 'Signal' ? 'Early signal' : x.chance === 'Here now' ? 'In your state now' : x.chance + ' chance') + '</span></div>' +
@@ -3338,21 +3459,26 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
           return '<div class="awrow"><div class="awtx"><div class="awtop"><span class="abadge ' + (x.risk === 'High' ? 'rk-High' : '') + '">' + esc(x.type) + '</span> <a href="#" data-detail="i:' + esc(x.id) + '">' + esc(x.title) + '</a></div><p class="awact">' + esc(x.action) + '</p></div></div>';
         }).join('') : '<p class="meta">No severe weather, care disruptions or big events reported for ' + esc(st) + ' in the next days.</p>') + '</section>';
       }
-      // 4. Your medicines
-      h += '<section class="awsec"><h3>Your medicines</h3>' + (state.meds.length ? '<div id="awmeds">' + state.meds.map(function (m) {
-        return '<div class="awrow"><div class="awtx"><div class="awtop"><b>' + esc(m.name) + '</b></div><div class="riskslot" data-riskslot="' + esc(m.name + '|' + (m.generic || '')) + '"></div><button type="button" class="linkbtn" style="font-size:13px" data-medopen="' + esc(m.name) + '">Full check and early warning ›</button></div></div>';
+      h += '<section class="awsec"><h3>Your medicines</h3>' + (state.meds.length ? '<div id="awmeds">' + state.meds.map(function (m2) {
+        return '<div class="awrow"><div class="awtx"><div class="awtop"><b>' + esc(m2.name) + '</b></div><div class="riskslot" data-riskslot="' + esc(m2.name + '|' + (m2.generic || '')) + '"></div><button type="button" class="linkbtn" style="font-size:13px" data-medopen="' + esc(m2.name) + '">Full check and early warning ›</button></div></div>';
       }).join('') + '</div>' : '<p class="meta" style="margin:0 0 6px">Add the medicines you or your family take to see their shortage risk here.</p><button class="chip" data-cat="Mine">+ Add medicines in My feed</button>') + '</section>';
-      // 5. Seasonal
       h += '<section class="awsec"><h3>This time of year</h3><ul class="awseason">' + o.seasonal.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>';
-      // 6. Track record
       var tr = o.track || {};
-      h += '<section class="awsec awtrack"><h3>How good is this outlook?</h3>' + (tr.checked ? '<p style="margin:0"><b>Right ' + Math.round(100 * tr.right / tr.checked) + '% of the time.</b> We compared ' + tr.checked + ' respiratory outlooks made two weeks earlier with what emergency rooms then saw.</p>'
+      h += '<section class="awsec awtrack"><h3>How good is this outlook?</h3>' + (tr.checked ? '<p style="margin:0"><b>Right ' + Math.round(100 * tr.right / tr.checked) + '% of the time.</b> We compared ' + tr.checked + ' outlooks made two weeks earlier with what emergency rooms then saw.</p>'
         : '<p style="margin:0">We record every outlook and check it two weeks later against what emergency rooms actually saw. Recording started in December 2026; the first results will appear here after two weeks.</p>') +
-        '<p class="meta" style="margin:8px 0 0">The outlook combines CDC wastewater and emergency room data, hospital admissions, the season, outbreaks in neighboring states, severe weather, care disruptions and FDA supply data. It is an estimate, not a certainty, and <a href="terms.html#medical">not medical advice</a>. <a href="methodology.html#outlook">How the outlook works</a></p></section></div>';
+        '<p class="meta" style="margin:8px 0 0">The model projects the recent trend in CDC emergency room data, adjusted by CDC wastewater (which usually moves 1 to 2 weeks earlier), with a range based on how much the data usually moves. Outbreak, weather, disruption and FDA supply signals are added. It is an estimate, not a certainty, and <a href="terms.html#medical">not medical advice</a>. <a href="methodology.html#outlook">How the outlook works</a></p></section></div>';
       lead.innerHTML = h;
+      bindChartHover(lead);
       setTimeout(fillRiskSlots, 0);
     });
   }
+  document.addEventListener('click', function (e) {
+    var v = e.target.closest && e.target.closest('[data-awv]'); if (!v) return;
+    awVirus = v.dataset.awv; renderAware(true);
+    var hero = document.querySelector('.awhero'); if (hero && v.classList.contains('awminib')) hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  var awResize = null;
+  window.addEventListener('resize', function () { clearTimeout(awResize); awResize = setTimeout(function () { if (state.cat === 'Aware') renderAware(true); }, 300); });
   function renderMine() {
     $('latest-tools').textContent = 'Newest first';
     var lead = function (html) { $('lead').innerHTML = '<div style="flex:1 1 100%;min-width:0">' + html + '</div>'; };

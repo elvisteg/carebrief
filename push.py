@@ -119,6 +119,30 @@ def send(app_id, key, n):
         return exc.code, exc.read()[:300]
 
 
+def plan_outlook(path, now, postal, log):
+    """Be aware: one notification a week per state and virus when a rise is predicted with high confidence."""
+    try:
+        o = json.loads(Path(path).read_text())
+    except Exception:  # noqa: BLE001
+        return []
+    week = now.strftime("%G-W%V")
+    weekly = log.setdefault("weekly", {})
+    out = []
+    for st, s in (o.get("states") or {}).items():
+        if st not in postal:
+            continue
+        for r in s.get("resp") or []:
+            if r.get("outlook") == "rise" and r.get("confidence") == "High":
+                key = f"aw:{st}:{r['key']}:{week}"
+                if key in weekly:
+                    continue
+                p = ((r.get("model") or {}).get("p") or {}).get("rise")
+                out.append({"key": key, "scope": "state", "target": {"state": postal[st]}, "title": f"Be aware · {st}",
+                            "body": short(f"{r['virus']} is likely to rise over the next 2 weeks" + (f" ({round(100 * p)}% chance)" if p else "") + ". " + r.get("action", "").split(". ")[0].rstrip(".") + "."),
+                            "url": SITE + "?from=push#aware", "high": False, "weekly": True})
+    return out
+
+
 def main():
     app_id, key = os.environ.get("ONESIGNAL_APP_ID", "").strip(), os.environ.get("ONESIGNAL_API_KEY", "").strip()
     if not (app_id and key):
@@ -141,7 +165,9 @@ def main():
     counts = log["days"].setdefault(day, {})
     log["days"] = {d: v for d, v in log["days"].items() if d >= (now - timedelta(days=3)).strftime("%Y-%m-%d")}
     log["sent"] = {k: v for k, v in log["sent"].items() if v >= (now - timedelta(days=4)).isoformat()}
-    todo = sorted(plan(news, now, postal), key=lambda n: (not n["high"], {"area": 0, "state": 1, "country": 1, "national": 2}[n["scope"]]))
+    log["weekly"] = {k: v for k, v in log.get("weekly", {}).items() if v >= (now - timedelta(days=10)).isoformat()}
+    todo = sorted(plan(news, now, postal) + plan_outlook(here / "site" / "outlook.json", now, postal, log),
+                  key=lambda n: (not n["high"], {"area": 0, "state": 1, "country": 1, "national": 2}[n["scope"]]))
     sent, said = 0, []
 
     def words(t):
@@ -161,6 +187,8 @@ def main():
         print(f"PUSH {n['scope']:8} {bucket:22} HTTP {st}: {n['title']} | {n['body'][:80]}" + ("" if st < 300 else f" | {d}"))
         if st < 300:
             log["sent"][n["key"]] = now.isoformat()
+            if n.get("weekly"):
+                log.setdefault("weekly", {})[n["key"]] = now.isoformat()
             counts[bucket] = counts.get(bucket, 0) + 1
             sent += 1
             said.append((json.dumps(n["target"]), w))

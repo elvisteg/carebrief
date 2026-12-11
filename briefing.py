@@ -115,6 +115,29 @@ def in_state(i, state):
     return state in (i.get("states") or [])
 
 
+AW_WORDS = {"rise": "likely to rise", "may_rise": "may rise", "peak": "near its peak", "ease": "likely to ease", "steady": "steady"}
+
+
+def aware_section(outlook, state):
+    """Be aware: the 2-week outlook for the subscriber's state (or the nation), as the first section of the email."""
+    s = (outlook.get("states") or {}).get(state) if state in CODE else None
+    resp = (s or {}).get("resp") or (outlook.get("national") or {}).get("resp") or []
+    rows = []
+    for r in resp:
+        if r.get("outlook") in ("rise", "may_rise", "peak") or r.get("confidence") == "High":
+            m = r.get("model") or {}
+            p = m.get("p") or {}
+            chance = f" · {round(100 * p['rise'])}% chance of rising" if p.get("rise") is not None and r["outlook"] in ("rise", "may_rise") else ""
+            rows.append((f"{r['virus']}: {AW_WORDS.get(r['outlook'], r['outlook'])} over the next 2 weeks", SITE + "#aware",
+                         f"{r['confidence']} confidence{chance}", r.get("action", "").split(". ")[0].rstrip(".") + "."))
+    for x in ((s or {}).get("spread") or [])[:2]:
+        if x.get("chance") in ("Here now", "Elevated"):
+            rows.append((f"{x['disease']}: {'in your state now' if x['chance'] == 'Here now' else 'elevated chance of reaching you'}", SITE + "#aware", x.get("why", ""), x.get("action", "").split(". ")[0].rstrip(".") + "."))
+    if not rows:
+        return None
+    return ("Be aware: the next 2 weeks", rows[:4], "Forecasts from CDC wastewater and ER data; estimates, not certainties.")
+
+
 def build(news, state, area_label, county_keys, city_keys, topics, local, now, hours=26):
     """Sections for one email: list of (heading, [(title, url, meta, note)], footnote)."""
     items = [i for i in news.get("items", []) if i.get("category") == "Alerts"]
@@ -378,6 +401,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--news", default=SITE + "news.json")
     ap.add_argument("--local", default=SITE + "local/{code}.json", help="path or URL with {code}")
+    ap.add_argument("--outlook", default=SITE + "outlook.json")
     ap.add_argument("--state")
     ap.add_argument("--area", default="")
     ap.add_argument("--topics", default="")
@@ -389,6 +413,11 @@ def main():
     news = get_json(args.news)
     print(f"news.json from {news.get('generated_at')}: {len(news.get('items', []))} items")
     local_cache = {}
+    try:
+        outlook = get_json(args.outlook)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] outlook: {exc}")
+        outlook = {}
 
     def local_for(state):
         code = CODE.get(state)
@@ -407,6 +436,9 @@ def main():
         local = local_for(state) if area and state in CODE else {}
         label, ck, ci = resolve_area(state, area, local)
         secs = build(news, state, label, ck, ci, topics, local, now)
+        aw = aware_section(outlook, state) if "threats" in topics else None
+        if aw:
+            secs.insert(0, aw)
         return subject(state, label, secs, now), render_html(state, label, secs, topics, now), render_text(state, label, secs, now)
 
     if args.dry_run or args.test_email:

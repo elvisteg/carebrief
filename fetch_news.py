@@ -676,11 +676,12 @@ def main():
     except (OSError, ValueError):
         ww = {}
     age = now - datetime.fromisoformat(ww["fetched_at"]) if ww.get("fetched_at") else timedelta(days=99)
-    if age > timedelta(hours=6) or ww.get("errors") or "clinical" not in ww or "counties" not in ww:
+    if age > timedelta(hours=6) or ww.get("errors") or "clinical" not in ww or "counties" not in ww or not (ww.get("clinical") or {}).get("series"):
         fresh = within(150, lambda: wastewater.fetch(lambda u: fetch_feed(u)), {"states": {}, "national": {}, "errors": ["timed out"]})
         clinical = within(120, lambda: surveillance.fetch(lambda u: fetch_feed(u)), {"states": {}, "national": {}, "errors": ["timed out"]})
         fresh["errors"] = fresh.get("errors", []) + clinical.pop("errors", [])
         if clinical.get("states"):
+            clinical["series"] = within(60, lambda: surveillance.fetch_series(lambda u: fetch_feed(u)), {})
             fresh["clinical"] = clinical
         elif ww.get("clinical"):
             fresh["clinical"] = ww["clinical"]  # keep last week's if CDC is unreachable
@@ -807,14 +808,14 @@ def main():
                                                      "seconds": round(time.time() - run_start)}, "sources": sources, "items": items, "events": events,
          "guidance": guidance, "state_health": state_health if guidance else {}, "guidance_updated": guidance_doc.get("updated", ""),
          "wastewater": {k: ww.get(k) for k in ("week_end", "fetched_at", "states", "national") if ww.get(k)},
-         "clinical": {k: v for k, v in (ww.get("clinical") or {}).items() if k not in ("counties", "county_week")}},
+         "clinical": {k: v for k, v in (ww.get("clinical") or {}).items() if k not in ("counties", "county_week", "series")}},
         ensure_ascii=False, indent=1))
     print(f"Wrote {len(items)} items to {out}")
     try:  # Be aware: the two-week outlook, and today's snapshot for the track record
         import outlook
         hist_path = ".cache/outlook_history.jsonl"
         news_now = json.loads(out.read_text())
-        ol = outlook.build(news_now, now, outlook.load_history(hist_path))
+        ol = outlook.build(news_now, now, outlook.load_history(hist_path), series=(ww.get("clinical") or {}).get("series") or {})
         if outlook.save_snapshot(hist_path, outlook.snapshot(ol, now)):
             open(".cache/history_changed", "w").close()
             print("Outlook history: added today's snapshot")

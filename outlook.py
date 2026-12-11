@@ -7,6 +7,7 @@ the outlook was right. That history is what a learned model can later be trained
 """
 import datetime as dt
 import json
+import math
 import os
 
 LV = {"Very Low": 0, "Low": 1, "Moderate": 2, "High": 3, "Very High": 4}
@@ -81,7 +82,42 @@ def _iso(s):
         return None
 
 
-def respiratory(st, ww, er, hosp, month):
+def _phi(x):
+    return 0.5 * (1 + math.erf(x / math.sqrt(2)))
+
+
+def forecast(pts, ww_trend):
+    """Two-week forecast of the share of ER visits from the weekly series: a damped trend on the log scale, nudged by the
+    wastewater trend (which leads ER visits by 1 to 2 weeks), with an uncertainty band from recent week-to-week swings.
+    Returns history, forecast points with an 80% band, and the probabilities of rise / steady / ease over 2 weeks."""
+    pts = [(w, v) for w, v in pts if v and v > 0]
+    if len(pts) < 6:
+        return None
+    y = [math.log(v) for _, v in pts]
+    last4 = y[-4:]
+    n = len(last4)
+    xm, ym = (n - 1) / 2, sum(last4) / n
+    b = sum((i - xm) * (v - ym) for i, v in enumerate(last4)) / sum((i - xm) ** 2 for i in range(n))
+    d = [y[i] - y[i - 1] for i in range(max(1, len(y) - 8), len(y))]
+    md = sum(d) / len(d)
+    sd = max(0.06, math.sqrt(sum((x - md) ** 2 for x in d) / max(1, len(d) - 1)))
+    phi, a = 0.85, {"rising": 0.04, "falling": -0.04}.get(ww_trend, 0.0)
+    mu1 = b * phi + a
+    mu2 = mu1 + b * phi ** 2 + a
+    sd1, sd2 = sd, sd * math.sqrt(2) * 1.1
+    last_w = dt.date.fromisoformat(pts[-1][0])
+    fc = []
+    for h, mu, s_ in ((1, mu1, sd1), (2, mu2, sd2)):
+        fc.append([(last_w + dt.timedelta(weeks=h)).isoformat(), round(math.exp(y[-1] + mu), 3),
+                   round(math.exp(y[-1] + mu - 1.2816 * s_), 3), round(math.exp(y[-1] + mu + 1.2816 * s_), 3)])
+    p_rise = 1 - _phi((math.log(1.1) - mu2) / sd2)
+    p_ease = _phi((math.log(0.9) - mu2) / sd2)
+    return {"hist": [[w, round(v, 3)] for w, v in pts[-16:]], "fc": fc, "mu2": round(mu2, 4), "sd2": round(sd2, 4),
+            "change": round((math.exp(mu2) - 1) * 100, 1), "weekly": round((math.exp(b) - 1) * 100, 1),
+            "p": {"rise": round(p_rise, 3), "steady": round(max(0.0, 1 - p_rise - p_ease), 3), "ease": round(p_ease, 3)}}
+
+
+def respiratory(st, ww, er, hosp, month, series=None):
     """One outlook per virus for a state (or the nation)."""
     out = []
     for key, label in VIRUSES:
@@ -108,7 +144,23 @@ def respiratory(st, ww, er, hosp, month):
         if season > 0:
             why.append("Season: these viruses usually climb from December and peak between December and February.")
         lead_up, lead_down = wt == "rising", wt == "falling"
-        if lead_down and e.get("trend") == "rising":
+        f = forecast((series or {}).get(key) or [], wt)
+        if f:
+            p = f["p"]
+            why.insert(0, f"Model: ER visits changed {f['weekly']:+.0f}% a week over the last 4 weeks; expected change in 2 weeks {f['change']:+.0f}% (80% range shown on the chart).")
+            if p["rise"] >= 0.5:
+                outlook = "rise"
+            elif p["ease"] >= 0.5:
+                outlook = "ease"
+            elif f["weekly"] > 0 and lead_down:
+                outlook = "peak"
+            elif p["steady"] >= 0.5:
+                outlook = "steady"
+            else:
+                outlook = "may_rise" if p["rise"] > p["ease"] else "steady"
+            top = max(p.values())
+            conf = "High" if top >= 0.7 else "Medium" if top >= 0.5 else "Low"
+        elif lead_down and e.get("trend") == "rising":
             outlook = "peak"
         elif score >= 3:
             outlook = "rise"
@@ -119,15 +171,16 @@ def respiratory(st, ww, er, hosp, month):
         else:
             outlook = "steady"
         agree = (lead_up and e.get("trend") == "rising") or (lead_down and e.get("trend") == "falling")
-        conf = "High" if signals >= 2 and agree else "Medium" if signals >= 2 or (signals == 1 and abs(score) >= 3) else "Low"
+        if not f:
+            conf = "High" if signals >= 2 and agree else "Medium" if signals >= 2 or (signals == 1 and abs(score) >= 3) else "Low"
         now = max(LV.get(wl, 0) if wl else 0, LV.get(e.get("level"), 0))
         act = ACTIONS[key]["rise" if outlook in ("rise", "may_rise", "peak") else "ease" if outlook == "ease" else "steady"]
-        out.append({"virus": label, "key": key, "outlook": outlook, "confidence": conf, "now": now, "score": score,
+        out.append({"virus": label, "key": key, "outlook": outlook, "confidence": conf, "now": now, "score": score, "model": f,
                     "why": why, "action": act, "er_pct": e.get("pct"), "week_end": w.get("week_end") or e.get("week_end")})
     return out
 
 
-def build(news, now, history=None):
+def build(news, now, history=None, series=None):
     month = now.month
     wwS = (news.get("wastewater") or {}).get("states") or {}
     clin = news.get("clinical") or {}
@@ -135,12 +188,13 @@ def build(news, now, history=None):
     states = sorted(set(NEIGHBORS) | set(wwS) | set(cS))
     out = {"generated_at": now.isoformat(), "horizon_days": 14, "national": {}, "states": {},
            "seasonal": SEASONAL.get(month, [])}
-    out["national"]["resp"] = respiratory("United States", (news.get("wastewater") or {}).get("national"), cN.get("er"), cN.get("hosp"), month)
+    series = series or {}
+    out["national"]["resp"] = respiratory("United States", (news.get("wastewater") or {}).get("national"), cN.get("er"), cN.get("hosp"), month, series.get("US"))
     us_events = [e for e in news.get("events", []) if e.get("country") == "United States" and e.get("level") in ("Confirmed", "Corroborated")]
     items = news.get("items", [])
     for st in states:
         c = cS.get(st) or {}
-        s = {"resp": respiratory(st, wwS.get(st), c.get("er"), c.get("hosp"), month), "spread": [], "disrupt": []}
+        s = {"resp": respiratory(st, wwS.get(st), c.get("er"), c.get("hosp"), month, series.get(st)), "spread": [], "disrupt": []}
         # Outbreaks that may reach the state: active nearby and growing, or found in the state's wastewater
         nb = set(NEIGHBORS.get(st, []))
         seen = set()

@@ -146,6 +146,33 @@ def fetch(get):
     return res
 
 
+def fetch_series(get, weeks=20):
+    """Weekly share of ER visits for flu, COVID-19 and RSV over the last `weeks` weeks, for every state and the US:
+    {state or "US": {disease: [[week_end, pct], ...]}}. Feeds the Be aware forecast charts."""
+    import datetime as dt
+    last = _latest(get, ED_DS, "week_end")[0]
+    start = (dt.date.fromisoformat(last) - dt.timedelta(weeks=weeks)).isoformat()
+    cols = ", ".join(["week_end", "geography"] + [t[0] for t in ED_COLS.values()])
+    rows = _query(get, ED_DS, f"SELECT {cols} WHERE county = 'All' AND week_end > '{start}T00:00:00.000' ORDER BY week_end LIMIT 5000")
+    out = {}
+    for r in rows:
+        st = _state(r.get("geography"))
+        if not st:
+            continue
+        wk = (r.get("week_end") or "")[:10]
+        for name, (pct, _, _) in ED_COLS.items():
+            v = _num(r.get(pct))
+            if v is not None:
+                out.setdefault(st, {}).setdefault(name, []).append([wk, round(v, 3)])
+    for st in out.values():
+        for name, pts in st.items():
+            seen = {}
+            for wk, v in pts:
+                seen[wk] = v
+            st[name] = sorted(seen.items())
+    return out
+
+
 def attach(events, data):
     """COVID-19, flu and RSV cards in the US get that place's ER and hospital figures."""
     for e in events:

@@ -45,3 +45,31 @@ class OutlookTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ForecastTest(unittest.TestCase):
+    def series(self, vals):
+        import datetime as dt
+        d0 = dt.date(2026, 9, 5)
+        return [[(d0 + dt.timedelta(weeks=i)).isoformat(), v] for i, v in enumerate(vals)]
+
+    def test_rising_series_predicts_rise(self):
+        f = outlook.forecast(self.series([1.0, 1.1, 1.2, 1.4, 1.6, 1.9, 2.2, 2.6]), "rising")
+        self.assertGreater(f["p"]["rise"], 0.7)
+        self.assertEqual(len(f["fc"]), 2)
+        self.assertLess(f["fc"][1][2], f["fc"][1][1])  # band below the median
+        self.assertAlmostEqual(sum(f["p"].values()), 1.0, places=2)
+
+    def test_falling_series_predicts_ease(self):
+        f = outlook.forecast(self.series([4.0, 3.8, 3.5, 3.1, 2.7, 2.3, 2.0, 1.7]), "falling")
+        self.assertGreater(f["p"]["ease"], 0.7)
+
+    def test_model_drives_outlook(self):
+        n = news("steady", "rising")
+        o = outlook.build(n, NOW, series={"Michigan": {"Influenza": self.series([4.0, 3.8, 3.5, 3.1, 2.7, 2.3, 2.0, 1.7])}})
+        flu = o["states"]["Michigan"]["resp"][0]
+        self.assertEqual(flu["outlook"], "ease")
+        self.assertTrue(flu["why"][0].startswith("Model:"))
+
+    def test_short_series_falls_back_to_rules(self):
+        self.assertIsNone(outlook.forecast(self.series([1, 2, 3]), "rising"))
