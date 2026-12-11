@@ -728,9 +728,9 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function load(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : (mem[k] || null); } catch (e) { return mem[k] || null; } }
   function save(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var DISEASE_NAMES = ['Avian influenza', 'Cholera', 'Chikungunya', 'COVID-19', 'Dengue', 'Diphtheria', 'Ebola', 'Hepatitis A', 'Influenza', 'Lassa fever', 'Listeria', 'Malaria', 'Marburg', 'Measles', 'Meningitis', 'Mpox', 'Nipah', 'Polio', 'Rabies', 'RSV', 'Salmonella', 'Typhoid', 'Whooping cough', 'Yellow fever', 'Zika'];
-  var COUNTRIES = ["Canada"];  // the site covers the US and Canada only
+  var COUNTRIES = [];  // the site covers the US only for now
   var US52 = ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'District of Columbia', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania', 'Puerto Rico', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming'];
-  var LV_HELP = { Confirmed: 'An official agency (such as CDC, FDA, Health Canada or a state or provincial health department) has published about this.', Corroborated: 'Two or more independent news outlets or named sources report it. No official agency yet.', Unconfirmed: 'One source, or only posts by individuals. It may be wrong.' };
+  var LV_HELP = { Confirmed: 'An official agency (such as CDC, FDA or a state health department) has published about this.', Corroborated: 'Two or more independent news outlets or named sources report it. No official agency yet.', Unconfirmed: 'One source, or only posts by individuals. It may be wrong.' };
   function watched(e) { return state.watch.some(function (w) { w = w.toLowerCase(); return e.disease.toLowerCase() === w || (e.country || '').toLowerCase() === w || (e.states || []).some(function (s) { return s.toLowerCase() === w; }); }); }
   function watchedText(i) { var t = (i.title || '').toLowerCase(); return state.watch.some(function (w) { return t.indexOf(w.toLowerCase()) !== -1; }); }
   function fresh(e) { return state.since && Date.parse(e.last_seen) > state.since; }
@@ -1275,7 +1275,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     return '<section class="evboard" aria-label="Threat watch"><div class="ohead"><h3>Threat watch</h3><span class="meta" style="margin:0">' + evs.length + (evs.length === 1 ? ' event' : ' events') + '</span></div>' +
       '<div class="chips" style="margin:0 0 10px">' + chips + '<button class="chip" data-cat="Aware" data-awjump="aw-new">New or rising ›</button></div>' +
       '<details class="evmore"' + (filtering && state.evf !== 'Confirmed' && state.evf !== 'Rising' && state.evf !== '' ? ' open' : (state.evDisease || state.evCountry || state.evState ? ' open' : '')) + '><summary>More filters' + (filtering ? ' (on)' : '') + ' · what the labels mean</summary><div class="chips" style="margin:8px 0 0">' +
-        ['United States', 'Canada'].map(function (f) { return '<button class="chip" data-evf="' + f + '" aria-pressed="' + (f === state.evf) + '">' + f + '</button>'; }).join('') + '</div><div class="evfilters" style="margin-top:8px">' + sel('ev-d', 'All diseases', diseases, state.evDisease) + sel('ev-c', 'All countries', countries, state.evCountry) + sel('ev-s', 'All US states', US52, state.evState) +
+        [].map(function (f) { return '<button class="chip" data-evf="' + f + '" aria-pressed="' + (f === state.evf) + '">' + f + '</button>'; }).join('') + '</div><div class="evfilters" style="margin-top:8px">' + sel('ev-d', 'All diseases', diseases, state.evDisease) + sel('ev-c', 'All countries', countries, state.evCountry) + sel('ev-s', 'All US states', US52, state.evState) +
         (filtering ? '<button class="chip" data-clear="1">Clear filters</button>' : '') + '</div>' +
         '<dl class="lvhelp"><dt>Confirmed</dt><dd>' + LV_HELP.Confirmed + '</dd><dt>Corroborated</dt><dd>' + LV_HELP.Corroborated + '</dd><dt>Unconfirmed</dt><dd>' + LV_HELP.Unconfirmed + '</dd>' +
         '<dt>New, Rising, Ongoing, Quiet</dt><dd>New: first seen in the last 48 hours. Rising: more reports in the last 3 days than before. Ongoing: still being reported. Quiet: nothing new in 3 days.</dd></dl>' +
@@ -1333,7 +1333,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     }
     var nNew = (state.events || []).filter(function (e) { return (e.trend === 'New' || e.trend === 'Rising') && inScope(e); }).length;
     var panel = sectioned && nNew ? '<button type="button" class="awlink" data-cat="Aware" data-awjump="aw-new"><span><b>Outbreaks that are new or rising</b><span class="meta" style="display:block;margin:2px 0 0">Tracked with the 2-week outlook in Be aware</span></span><span aria-hidden="true">›</span></button>' : '';
-    if (outs.length) panel += box('Medical outbreaks', outs.length, 'From US and Canadian health agencies. Symptoms or exposure? Contact your doctor or local health department.', outs, 'disease|outbreak');
+    if (outs.length) panel += box('Medical outbreaks', outs.length, 'From US health agencies. Symptoms or exposure? Contact your doctor or local health department.', outs, 'disease|outbreak');
     if (sigs.length) panel += box('Early signals', sigs.length, '<b>Unverified</b> leads from local media and blogs, often before an official notice. Check official sources.', sigs, 'disease|signal');
     $('lead').innerHTML = panel;
     $('latest-tools').textContent = 'Last 24 hours';
@@ -2105,7 +2105,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function placeOptions() {
     return '<optgroup label="United States"><option value=""' + (!state.usState && !state.country ? ' selected' : '') + '>All 52 states and territories</option>' +
       US52.map(function (s) { return '<option' + (s === state.usState ? ' selected' : '') + ' value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') + '</optgroup>' +
-      '<optgroup label="Canada">' + COUNTRIES.map(function (c) { return '<option value="c:' + esc(c) + '"' + (c === state.country ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</optgroup>';
+      (COUNTRIES.length ? '<optgroup label="Other countries">' + COUNTRIES.map(function (c) { return '<option value="c:' + esc(c) + '"' + (c === state.country ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</optgroup>' : '');
   }
   function inCountry(i, c) { return (i.countries || []).indexOf(c) >= 0 || i.country === c; }
   function countryItems(c, days) {
@@ -2170,7 +2170,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       : '<div class="empty" style="padding:16px 0">' + (state.usState
           ? 'No reports for ' + esc(state.usState) + ' in the last 21 days from the sources we follow. That does not mean nothing is happening, because coverage varies by state. Check your state health department.'
           : 'No US events right now.') + '</div>') +
-      '<h3 class="subh">Map</h3>' + mapHtml(us) + '<details class="fold"><summary>Wastewater and ER data' + (state.usState ? ' for ' + esc(state.usState) : '') + '</summary>' + wwBox() + clinBox() + '</details>' + '<p class="meta smalllinks" style="margin:12px 0 0">' + (state.usState ? '<button class="linkbtn" data-sharestate="1">Share the ' + esc(state.usState) + ' page</button> · ' : '') + '<button class="linkbtn" data-global="1">All outbreaks in the US and Canada</button></p>';
+      '<h3 class="subh">Map</h3>' + mapHtml(us) + '<details class="fold"><summary>Wastewater and ER data' + (state.usState ? ' for ' + esc(state.usState) : '') + '</summary>' + wwBox() + clinBox() + '</details>' + '<p class="meta smalllinks" style="margin:12px 0 0">' + (state.usState ? '<button class="linkbtn" data-sharestate="1">Share the ' + esc(state.usState) + ' page</button> · ' : '') + '<button class="linkbtn" data-global="1">All US outbreaks</button></p>';
   }
   function renderWatch() {
     var opts = DISEASE_NAMES.concat(US52).concat(COUNTRIES);
@@ -3756,7 +3756,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     var f = $('al'), sel = $('al-state');
     if (!f) return;
     sel.innerHTML = '<option value="">Choose your state or country</option><optgroup label="United States">' + US52.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') +
-      '</optgroup><optgroup label="Canada">' + COUNTRIES.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</optgroup>';
+      '</optgroup>' + (COUNTRIES.length ? '<optgroup label="Other countries">' + COUNTRIES.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</optgroup>' : '');
     function areaVis() { var intl = COUNTRIES.indexOf(sel.value) >= 0; $('al-area').hidden = intl; var lb = document.querySelector('label[for="al-area"]'); if (lb) lb.hidden = intl; if (intl) $('al-area').value = ''; }
     sel.addEventListener('change', areaVis);
     function prefill() {

@@ -25,7 +25,7 @@ try:
     from signals import COUNTRIES
 except Exception:  # noqa: BLE001
     COUNTRIES = []
-COUNTRY_SET = {"Canada"}  # the site covers the US and Canada only
+COUNTRY_SET = set()  # the site covers the US only
 API = "https://api.brevo.com/v3"
 LIST_ID = int(os.environ.get("BREVO_LIST_ID", "3"))
 SENDER = {"name": "Sanivius", "email": os.environ.get("BRIEFING_SENDER", "alerts@sanivius.com")}

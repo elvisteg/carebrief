@@ -1247,18 +1247,5 @@
     "publisher": true,
     "group": "International agencies",
     "url": "https://news.google.com/rss/search?q=%22Disease+Outbreak+News%22+site%3Awho.int+when%3A30d&hl=en-US&gl=US&ceid=US:en"
-  },
-  {
-    "name": "International news: Canada",
-    "category": "Alerts",
-    "kind": "Early signal",
-    "signal": true,
-    "publisher": true,
-    "max_age_days": 10,
-    "country": "Canada",
-    "group": "International news",
-    "pause": 0.8,
-    "max_items": 10,
-    "url": "https://news.google.com/rss/search?q=%28outbreak+OR+epidemic+OR+cholera+OR+dengue+OR+measles+OR+mpox+OR+%22bird+flu%22+OR+%22health+alert%22%29+when%3A7d&hl=en-CA&gl=CA&ceid=CA%3Aen"
   }
 ]
