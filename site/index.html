@@ -819,7 +819,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       if (state.cat === 'News') { if (i.category === 'Alerts') return false; }
       else if (state.cat !== 'All' && i.category !== state.cat) return false;
       if (state.cat === 'Alerts') {
-        if (!inWindow(i.published)) return false;
+        if (!(Date.parse(i.published) >= Date.now() - 86400000)) return false;  // Alerts: the last 24 hours only
         if (!state.kind) {  // Top alerts: the most important items of every kind
           if (i.kind === 'Social risk' && !i.health_link) return false;
           if ((i.kind === 'Social risk' || i.kind === 'Public safety' || i.kind === 'Major event') && !(i.states && i.states.length)) return false;  // US places only here
@@ -1041,8 +1041,8 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function renderKinds() {
     var on = state.cat === 'Alerts';
     $('alert-note').hidden = !on;
-    var wb = $('whenbar'); wb.hidden = !on;
-    if (on) wb.innerHTML = [['', 'Any time'], ['day', 'Last 24 hours'], ['week', 'Last 7 days']].map(function (w) {
+    var wb = $('whenbar'); wb.hidden = true;
+    if (false) wb.innerHTML = [['', 'Any time'], ['day', 'Last 24 hours'], ['week', 'Last 7 days']].map(function (w) {
       return '<button class="chip" data-when="' + w[0] + '" aria-pressed="' + (w[0] === state.when) + '">' + w[1] + '</button>';
     }).join('');
     var bar = $('kindbar');
@@ -1336,10 +1336,10 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (outs.length) panel += box('Medical outbreaks', outs.length, 'From health agencies worldwide. Symptoms or exposure? Contact your doctor or local health department.', outs, 'disease|outbreak');
     if (sigs.length) panel += box('Early signals', sigs.length, '<b>Unverified</b> leads from local media and blogs, often before an official notice. Check official sources.', sigs, 'disease|signal');
     $('lead').innerHTML = panel;
-    $('latest-tools').textContent = 'Newest first';
+    $('latest-tools').textContent = 'Last 24 hours';
     $('latest-title').textContent = state.kind ? GROUP_NAME[state.kind] : (outs.length || sigs.length ? 'More top alerts' : 'Top alerts');
     if (!rest.length) {
-      $('grid').innerHTML = (outs.length || sigs.length) ? '<div class="empty">No recalls or safety notices right now.</div>' : '<div class="empty">No alerts match. Try another search or kind.</div>';
+      $('grid').innerHTML = (outs.length || sigs.length) ? '<div class="empty">No other alerts in the last 24 hours.</div>' : '<div class="empty">No alerts in the last 24 hours' + (state.q || state.kind ? ' match. Try another search or kind.' : '. Good news: nothing new to report.') + '</div>';
       $('more').hidden = true; return;
     }
     var html = '', last = '';
