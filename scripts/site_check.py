@@ -156,6 +156,14 @@ def run(pw, name, vp, mobile):
         pg.wait_for_selector(".awsec", timeout=20000); pg.wait_for_timeout(800)
         log(f"[{name}] be aware: " + " | ".join(l.strip() for l in pg.locator('#lead').inner_text().split(chr(10)) if l.strip())[:400])
         pg.screenshot(path=f"shots/{name}-11-aware.png", full_page=True)
+        log(f"[{name}] be aware charts: forecast={pg.locator('.fcsvg').count()} dist={pg.locator('.dsvg').count()} strip={pg.locator('.ssvg').count()} viruses={pg.locator('.awseg button').count()}")
+        try:
+            o = pg.evaluate("fetch('outlook.json').then(r=>r.json())")
+            models = sum(1 for st in o['states'].values() for r in st['resp'] if r.get('model'))
+            nat = [(r['virus'], r['outlook'], (r.get('model') or {}).get('p'), (r.get('model') or {}).get('change')) for r in o['national']['resp']]
+            log(f"[{name}] outlook models: {models} state forecasts; national {nat}")
+        except Exception as e2:
+            log(f"[{name}] outlook json: {str(e2)[:120]}")
     except Exception as e:
         log(f"[{name}] be aware failed: {str(e)[:150]}")
     if name == "phone":  # hospital parking from OpenStreetMap
