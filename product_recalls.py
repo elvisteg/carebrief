@@ -74,6 +74,8 @@ def summarize_nhtsa(rows, min_units=500):
         maker = re.sub(r",?\s+(?:LLC|Inc\.?|Co\.?|Ltd\.?|Corporation|Corp\.?|Company|USA|America|North America|Motor Company|Motors)\b\.?", "", maker).strip(" ,") or "Manufacturer"
         title = f"{maker} recalls {units:,} {what}: {r.get('subject') or 'safety defect'}" if units else f"{maker} recall: {r.get('subject') or 'safety defect'}"
         advisory = "Do not drive these vehicles until repaired. " if dnd else "Park outside and away from buildings until repaired. " if park else ""
+        if not re.match(r"\d{4}-\d{2}-\d{2}$", (r.get("report_received_date") or "")[:10]):
+            continue  # no usable date: skip rather than break the run
         out.append({
             "title": title,
             "url": (r.get("recall_link") or {}).get("url") or f"https://www.nhtsa.gov/recalls?nhtsaId={r.get('nhtsa_id', '')}",
@@ -104,6 +106,8 @@ def summarize_cpsc(rows):
         deaths = re.search(r"\b(deaths?|died|fatal)\b", injuries, re.I)
         high = bool(deaths) or units >= 100000 or bool(re.search(r"\b(deaths?|died)\b", title, re.I) and units >= 10000)
         text = title + " " + " ".join((p.get("Type") or "") + " " + (p.get("Name") or "") for p in prods)
+        if not re.match(r"\d{4}-\d{2}-\d{2}$", (r.get("RecallDate") or "")[:10]):
+            continue  # no usable date: skip rather than break the run
         out.append({
             "title": title,
             "url": r.get("URL") or "https://www.cpsc.gov/Recalls",
