@@ -624,6 +624,18 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .mf-arrow:hover b{text-decoration:underline}.mf-arico{flex:0 0 34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,transparent);display:flex;align-items:center;justify-content:center;font-size:17px}
 .mf-artx{display:flex;flex-direction:column;gap:2px;min-width:0}.mf-artx b{font-size:15px;line-height:1.35;font-weight:600}
 #mf-state{margin-top:10px;width:100%}
+
+.setup{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px 16px}
+.su-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.su-head b{display:block;font-size:17px}
+.su-bar{height:6px;border-radius:3px;background:var(--line);margin:10px 0 12px;overflow:hidden}.su-bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .4s}
+.su-steps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.su-step{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;color:var(--ink);background:color-mix(in srgb,var(--accent) 5%,var(--card));border:1px solid var(--line);border-radius:14px;padding:10px;cursor:pointer}
+.su-step:hover{border-color:var(--accent)}.su-step b{display:block;font-size:14px;line-height:1.25}.su-step .meta{font-size:12px;line-height:1.3;display:block;margin-top:2px}
+.su-ic{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);font-size:15px;border:1px solid var(--line)}
+.su-step.done{opacity:.6;cursor:default;background:var(--card)}.su-step.done .su-ic{background:var(--lo);color:#fff;border-color:var(--lo);font-weight:700}
+.nlopen{display:none}
+@media (max-width:640px){#alert-signup.nlc>:not(h2):not(.nlopen){display:none}#alert-signup.nlc .nlopen{display:flex;justify-content:center;margin-top:4px}#alert-signup.nlc{padding:16px}}
+.awreach{margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--hi) 6%,var(--card));border:1px solid color-mix(in srgb,var(--hi) 20%,var(--line))}.awreach>b{font-size:14px}
 </style>
 </head>
 <body>
@@ -642,6 +654,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       <div class="chips" id="whenbar" hidden></div>
       <p id="alert-note" class="meta" hidden></p>
     </div>
+    <section id="setup" class="setup" hidden aria-label="Get started"></section>
     <section id="checks" class="checks" hidden aria-labelledby="checks-h"></section>
     <section id="strip" class="evboard" hidden aria-label="Threat watch summary"></section>
     <section class="lead" id="lead" aria-label="Top stories"><div class="skel" aria-hidden="true"><div class="sk sk-hero"></div><div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line s"></div></div></div></section>
@@ -652,7 +665,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     </section>
   </div>
   <aside>
-    <section class="panel" id="alert-signup"><h2 class="label" style="margin-bottom:8px">Daily threat briefing by email</h2>
+    <section class="panel nlc" id="alert-signup"><h2 class="label" style="margin-bottom:8px">📬 Daily threat briefing by email</h2><button type="button" class="btn nlopen" data-nlopen="1">Get the daily briefing</button>
       <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">One short email each morning with what changed for your state, county or city. Free. Unsubscribe anytime.</p>
       <form id="al" method="post" target="al-frame" novalidate>
         <label for="al-email" class="sr">Email address</label>
@@ -682,13 +695,13 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       <iframe name="al-frame" title="Sign-up" style="display:none"></iframe>
       <div id="al-msg" class="meta" role="status"></div>
       <div class="meta">By signing up you agree to the <a href="terms.html">Terms</a>. Your email is kept by our email service, Brevo, only to send this briefing. <a href="privacy.html">Privacy</a> · <a href="alerts.xml">RSS feed</a></div></section>
-    <section class="panel hide-m" id="watch"><h2 class="label" style="margin-bottom:8px">My watchlist</h2>
+    <section class="panel hide-m" id="watch" hidden><h2 class="label" style="margin-bottom:8px">My watchlist</h2>
       <p style="margin:0 0 10px;font-size:15px;line-height:1.5;color:#3b424d">Follow a disease, state, country or any keyword. Matches collect under My feed and matching events are starred. Saved only in this browser.</p>
       <form id="wf"><label for="wi" style="position:absolute;left:-9999px">Disease or country to follow</label>
         <input id="wi" class="nl-input" list="wopts" placeholder="e.g. Measles or Michigan" autocomplete="off" maxlength="40">
         <datalist id="wopts"></datalist><button class="btn" type="submit">Follow</button></form>
       <div class="chips" id="wchips" style="margin-top:10px"></div></section>
-    <section class="panel hide-m"><h2 class="label" style="margin-bottom:8px">Latest alerts</h2><div id="latest-alerts"></div></section>
+    <section class="panel hide-m" hidden><h2 class="label" style="margin-bottom:8px">Latest alerts</h2><div id="latest-alerts"></div></section>
     <div id="trending" hidden></div>
   </aside>
 </main>
@@ -1069,9 +1082,9 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function inNews() { return state.cat === 'News' || NEWS_CATS.indexOf(state.cat) >= 0; }
   function renderTabs() {
     var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine', news = inNews(), today = state.cat === 'All';
-    var top = [['All', 'Today', today], ['Aware', 'Be aware', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['News', 'News', news], ['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]];
+    var top = [['All', 'Today', today || news], ['Aware', 'Be aware', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]];
     $('tabs').innerHTML = top.map(function (t) { return '<button class="tab" data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>'; }).join('');
-    $('mnav').innerHTML = '<div class="seg seg4 seg5" role="group" aria-label="Section">' + top.map(function (t) {
+    $('mnav').innerHTML = '<div class="seg seg4 seg5" role="group" aria-label="Section">' + (news ? '' : '') + top.map(function (t) {
       return '<button data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>';
     }).join('') + '</div>';
   }
@@ -1378,13 +1391,13 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     }
     var nNew = (state.events || []).filter(function (e) { return (e.trend === 'New' || e.trend === 'Rising') && inScope(e); }).length;
     var panel = sectioned && nNew ? '<button type="button" class="awlink" data-cat="Aware" data-awjump="aw-new"><span><b>Outbreaks that are new or rising</b><span class="meta" style="display:block;margin:2px 0 0">Tracked with the 2-week outlook in Be aware</span></span><span aria-hidden="true">›</span></button>' : '';
-    if (outs.length) panel += box('Medical outbreaks', outs.length, 'From US health agencies. Symptoms or exposure? Contact your doctor or local health department.', outs, 'disease|outbreak');
-    if (sigs.length) panel += box('Early signals', sigs.length, '<b>Unverified</b> leads from local media and blogs, often before an official notice. Check official sources.', sigs, 'disease|signal');
+    if (false) panel += box('Medical outbreaks', outs.length, 'From US health agencies. Symptoms or exposure? Contact your doctor or local health department.', outs, 'disease|outbreak');
+    if (false) panel += box('Early signals', sigs.length, '<b>Unverified</b> leads from local media and blogs, often before an official notice. Check official sources.', sigs, 'disease|signal');
     $('lead').innerHTML = panel;
     $('latest-tools').textContent = 'Last 24 hours';
-    $('latest-title').textContent = state.kind ? GROUP_NAME[state.kind] : (outs.length || sigs.length ? 'More top alerts' : 'Top alerts');
+    $('latest-title').textContent = state.kind ? GROUP_NAME[state.kind] : 'Top alerts';
     if (!rest.length) {
-      $('grid').innerHTML = (outs.length || sigs.length) ? '<div class="empty">No other alerts in the last 24 hours.</div>' : '<div class="empty">No alerts in the last 24 hours' + (state.q || state.kind ? ' match. Try another search or kind.' : '. Good news: nothing new to report.') + '</div>';
+      $('grid').innerHTML = false ? '' : '<div class="empty">No alerts in the last 24 hours' + (state.q || state.kind ? ' match. Try another search or kind.' : '. Good news: nothing new to report.') + '</div>';
       $('more').hidden = true; return;
     }
     var html = '', last = '';
@@ -2185,7 +2198,34 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       '<p class="meta strip-intro" style="margin:12px 0 0">From the WHO, regional health agencies (ECDC, PAHO, Africa CDC), global disaster alerts (GDACS) and local news, grouped by event. Labels show how well supported a report is, not how risky it is for you. Local and US-only tools (weather forecast, US recalls, ER finder) are not shown. <a href="methodology.html">How we label threats</a></p>' +
       '<p class="meta smalllinks" style="margin:10px 0 0"><button class="linkbtn" data-follow="' + esc(c) + '">Follow ' + esc(c) + ' in My feed</button></p>';
   }
+  function setupHtml() {
+    if (load('sanivius.setupdone')) return '';
+    var steps = [
+      ['state', '📍', 'Choose your state', 'Local threats, weather and ER levels', !!state.usState],
+      ['med', '💊', 'Add a medicine', 'Shortage and recall alerts for it', state.meds.length > 0],
+      ['push', '🔔', 'Turn on phone alerts', 'Only the important ones, a few a week', load('sanivius.push') === 'on'],
+      ['email', '📬', 'Get the morning briefing', 'One short email a day', !!load('sanivius.emailed')]];
+    var done = steps.filter(function (x) { return x[4]; }).length;
+    if (done === steps.length) return '';
+    return '<div class="su-head"><div><b>Make Sanivius yours</b><span class="meta" style="margin:0">' + done + ' of ' + steps.length + ' done · takes a minute</span></div><button type="button" class="x" data-sudone="1" aria-label="Hide this">✕</button></div>' +
+      '<div class="su-bar" aria-hidden="true"><i style="width:' + Math.round(100 * done / steps.length) + '%"></i></div>' +
+      '<div class="su-steps">' + steps.map(function (x) {
+        return '<button type="button" class="su-step' + (x[4] ? ' done' : '') + '" data-su="' + x[0] + '"' + (x[4] ? ' aria-disabled="true"' : '') + '><span class="su-ic" aria-hidden="true">' + (x[4] ? '✓' : x[1]) + '</span><span><b>' + x[2] + '</b><span class="meta" style="margin:0">' + x[3] + '</span></span></button>';
+      }).join('') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-su],[data-sudone],[data-nlopen]'); if (!t) return;
+    if (t.dataset.nlopen) { var pn = $('alert-signup'); pn.classList.remove('nlc'); var em = $('al-email'); if (em) em.focus(); return; }
+    if (t.dataset.sudone) { save('sanivius.setupdone', 1); $('setup').hidden = true; return; }
+    if (t.getAttribute('aria-disabled')) return;
+    var k = t.dataset.su;
+    if (k === 'state') { var sp = $('us-state'); if (sp) { sp.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { sp.focus(); }, 400); } }
+    else if (k === 'med') { state.cat = 'Mine'; state.mine = 'care'; renderTabs(); renderMain(); window.scrollTo(0, 0); setTimeout(function () { var mi = $('medin'); if (mi) mi.focus(); }, 200); }
+    else if (k === 'push') { var bl = $('bell'); if (bl) bl.click(); }
+    else if (k === 'email') { var pn2 = $('alert-signup'); pn2.classList.remove('nlc'); pn2.scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(function () { var em2 = $('al-email'); if (em2) em2.focus(); }, 500); }
+  });
   function renderStrip() {
+    var su = $('setup'); if (su) { var sh = state.cat === 'All' && !state.q && state.loaded ? setupHtml() : ''; su.hidden = !sh; su.innerHTML = sh; }
     var el = $('strip');
     var ck = $('checks');
     if (state.cat !== 'All' || state.q || !state.loaded) { el.hidden = true; el.innerHTML = ''; if (ck) ck.hidden = true; return; }
@@ -2213,7 +2253,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
           '<span class="meta" style="margin:0">Updated ' + ago(e.last_seen) + '</span>' + chgTag(e) + '</button>';
       }).join('') + '</div>'
       : '<div class="empty" style="padding:16px 0">' + (state.usState
-          ? 'No reports for ' + esc(state.usState) + ' in the last 21 days from the sources we follow. That does not mean nothing is happening, because coverage varies by state. Check your state health department.'
+          ? 'No reports for ' + esc(state.usState) + ' in the last 21 days. See the 2-week outlook in Be aware.'
           : 'No US events right now.') + '</div>') +
       '<h3 class="subh">Map</h3>' + mapHtml(us) + '<details class="fold"><summary>Wastewater and ER data' + (state.usState ? ' for ' + esc(state.usState) : '') + '</summary>' + wwBox() + clinBox() + '</details>' + '<p class="meta smalllinks" style="margin:12px 0 0">' + (state.usState ? '<button class="linkbtn" data-sharestate="1">Share the ' + esc(state.usState) + ' page</button> · ' : '') + '<button class="linkbtn" data-global="1">All US outbreaks</button></p>';
   }
@@ -3623,17 +3663,20 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   var nrAll = false, awJump = '', nrActive = false;
   document.addEventListener('click', function (e) { var j = e.target.closest && e.target.closest('[data-awjump]'); if (j) awJump = j.dataset.awjump; }, true);
   function newRisingHtml(st, s) {
-    var inSpread = (s && s.spread || []).map(function (x) { return x.event; });
+    var spread = (s && s.spread || []), inSpread = spread.map(function (x) { return x.event; });
     var near = function (e) { return !!st && (e.state === st || (e.states || []).indexOf(st) >= 0); };
     var nNR = (state.events || []).filter(function (e) { return (e.trend === 'New' || e.trend === 'Rising') && inScope(e) && inSpread.indexOf(e.id) < 0; }).length;
     var evs = (state.events || []).filter(function (e) { return (nrActive || e.trend === 'New' || e.trend === 'Rising') && inScope(e) && inSpread.indexOf(e.id) < 0; })
       .map(function (e, n) { return { e: e, n: n }; })
       .sort(function (a, b) { return (near(b.e) - near(a.e)) || ((b.e.level === 'Confirmed') - (a.e.level === 'Confirmed')) || (a.n - b.n); })
       .map(function (o) { return o.e; });
-    if (!evs.length && !nrActive) return '';
+    if (!evs.length && !nrActive && !spread.length) return '';
     var mine = evs.filter(near).length, shown = nrAll ? evs : evs.slice(0, 5);
     return '<section class="awsec" id="aw-new"><div class="ohead"><h3>Outbreaks to watch</h3><span class="meta" style="margin:0">' + evs.length + (evs.length === 1 ? ' outbreak' : ' outbreaks') + (mine ? ' · ' + mine + ' in ' + esc(st) : '') + '</span></div>' +
       '<div class="seg awseg" role="group" aria-label="Which outbreaks" style="margin:6px 0 4px"><button type="button" data-nract="0" aria-pressed="' + !nrActive + '">New or rising (' + nNR + ')</button><button type="button" data-nract="1" aria-pressed="' + nrActive + '">All active</button></div>' +
+      (spread.length ? '<div class="awreach"><b>May reach ' + esc(st) + '</b>' + spread.map(function (x) {
+        return '<div class="awrow"><div class="awtx"><div class="awtop">' + (x.event ? '<a href="#" data-detail="e:' + esc(x.event) + '"><b>' + esc(x.disease) + '</b></a>' : '<b>' + esc(x.disease) + '</b>') + ' <span class="abadge ' + (CHANCE_CLS[x.chance] || '') + '">' + esc(x.chance === 'Signal' ? 'Early signal' : x.chance === 'Here now' ? 'In your state now' : x.chance + ' chance') + '</span></div>' +
+          '<div class="meta" style="margin:2px 0 0">' + esc(x.why) + '</div><p class="awact">' + esc(x.action) + '</p></div></div>'; }).join('') + '</div>' : '') +
       '<p class="meta" style="margin:2px 0 6px">' + (nrActive ? 'Every outbreak reported in the last 21 days. Labels show how well supported a report is, not how risky it is for you.' : 'First seen in the last 48 hours, or with more reports in the last 3 days than before.') + '</p>' +
       shown.map(function (e) {
         var w = e.scope === 'state' ? e.state : e.country || 'United States';
@@ -3683,18 +3726,6 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         if (others.length) h += '<div class="awmini">' + others.map(function (r) { var L2 = OUT_LABEL[r.outlook] || OUT_LABEL.steady; return '<button type="button" class="awminib" data-awv="' + esc(r.key) + '"><span class="awic aw-' + L2[2] + '" aria-hidden="true">' + L2[1] + '</span><span><b>' + esc(r.virus) + '</b><br><span class="awout aw-' + L2[2] + '">' + L2[0] + '</span>' + (r.model ? ' · ' + Math.round(r.model.p.rise * 100) + '% rise' : '') + '</span></button>'; }).join('') + '</div>';
       }
       h += newRisingHtml(st, s);
-      if (s) {
-        h += '<section class="awsec"><h3>Outbreaks that may reach you</h3>' + (s.spread.length ? s.spread.map(function (x) {
-          return '<div class="awrow"><div class="awtx"><div class="awtop">' + (x.event ? '<a href="#" data-detail="e:' + esc(x.event) + '"><b>' + esc(x.disease) + '</b></a>' : '<b>' + esc(x.disease) + '</b>') + ' <span class="abadge ' + (CHANCE_CLS[x.chance] || '') + '">' + esc(x.chance === 'Signal' ? 'Early signal' : x.chance === 'Here now' ? 'In your state now' : x.chance + ' chance') + '</span></div>' +
-            '<div class="meta" style="margin:2px 0 0">' + esc(x.why) + '</div><p class="awact">' + esc(x.action) + '</p></div></div>';
-        }).join('') : '<p class="meta">No growing outbreaks in ' + esc(st) + ' or its neighboring states right now.</p>') + '</section>';
-        h += '<section class="awsec"><h3>Disruptions ahead</h3>' + (s.disrupt.length ? s.disrupt.map(function (x) {
-          return '<div class="awrow"><div class="awtx"><div class="awtop"><span class="abadge ' + (x.risk === 'High' ? 'rk-High' : '') + '">' + esc(x.type) + '</span> <a href="#" data-detail="i:' + esc(x.id) + '">' + esc(x.title) + '</a></div><p class="awact">' + esc(x.action) + '</p></div></div>';
-        }).join('') : '<p class="meta">No severe weather, care disruptions or big events reported for ' + esc(st) + ' in the next days.</p>') + '</section>';
-      }
-      h += '<section class="awsec"><h3>Your medicines</h3>' + (state.meds.length ? '<div id="awmeds">' + state.meds.map(function (m2) {
-        return '<div class="awrow"><div class="awtx"><div class="awtop"><b>' + esc(m2.name) + '</b></div><div class="riskslot" data-riskslot="' + esc(m2.name + '|' + (m2.generic || '')) + '"></div><button type="button" class="linkbtn" style="font-size:13px" data-medopen="' + esc(m2.name) + '">Full check and early warning ›</button></div></div>';
-      }).join('') + '</div>' : '<p class="meta" style="margin:0 0 6px">Add the medicines you or your family take to see their shortage risk here.</p><button class="chip" data-cat="Mine">+ Add medicines in My feed</button>') + '</section>';
       h += '<section class="awsec"><h3>This time of year</h3><ul class="awseason">' + o.seasonal.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>';
       var tr = o.track || {};
       h += '<section class="awsec awtrack"><h3>How good is this outlook?</h3>' + (tr.checked ? '<p style="margin:0"><b>Right ' + Math.round(100 * tr.right / tr.checked) + '% of the time.</b> We compared ' + tr.checked + ' outlooks made two weeks earlier with what emergency rooms then saw.</p>'
@@ -3867,7 +3898,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       var tone = TONES[i.category] || '#DCE8F5';
       return '<article class="card' + (i.image ? '' : ' noimg') + '"' + (i.image ? '' : ' style="--tone:' + tone + '"') + '>' + (i.image ? img(i) : '') + '<div class="body"><div class="kicker">' + esc(label(i)) + '</div>' +
         '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
-        '<div class="meta" style="margin:0">' + esc(i.source) + ' · ' + ago(i.published) + '</div>' + covLine(i, false) + note(i) + saveBtn(i) + '</div></article>';
+        '<div class="meta" style="margin:0">' + esc(i.source) + ' · ' + ago(i.published) + '</div>' + covLine(i, false) + note(i) + '</div></article>';
     }).join('');
     $('more').hidden = shownRest.length <= state.shown;
   }
@@ -4018,6 +4049,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         msg.textContent = 'Email briefings open in the next few days. Until then, tap the bell at the top for alerts in your state and area, or install the app.';
         return;
       }
+      save('sanivius.emailed', 1);
       msg.textContent = 'Almost done: check ' + email + ' and tap the confirmation link. (Look in spam or promotions if you do not see it.)';
       setTimeout(function () { f.reset(); prefill(); }, 500);
     });
