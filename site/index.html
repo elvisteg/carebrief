@@ -1005,6 +1005,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     var prev = dstack[dstack.length - 2], pt = prev ? (prev.type === 't' ? 'Quick checks' : prev.type === 'i' ? (findItem(prev.id) || {}).title : (function (e) { return e ? e.disease + ' in ' + evPlace(e) : ''; })(findEvent(prev.id))) : '';
     sh.querySelector('.dcrumb').textContent = prev ? 'Back to: ' + (pt || 'previous') : '';
     stopSpeak(); sh.querySelector('.dbody').innerHTML = detailHtml(cur); annotateWarnings(sh.querySelector('.dbody'));
+    if (cur.type === 't' && cur.id === 'community') setTimeout(csRender, 0);
     sh.querySelector('.dpanel').scrollTop = 0;
     sh.querySelector('[data-dclose]').focus({ preventScroll: true });
   }
@@ -2385,6 +2386,18 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         '<form id="tpark" class="mine-add" style="margin-top:8px"><label class="sr" for="tparkin">City, ZIP code or hospital name</label><input id="tparkin" class="nl-input" autocomplete="off" placeholder="City, ZIP code or hospital name"' + (a ? ' value="' + esc(a.label) + '"' : '') + '>' + micBtn('tparkin') + '<button class="btn" type="submit">Find</button></form>' +
         '<div id="tres"></div><p class="meta">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Free/paid and accessible spaces are shown when mapped; live availability is not available. Check signs on arrival.</p>';
     },
+    community: function () {
+      var st = state.usState;
+      if (!st) return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Community safety</h2><p>Shootings and security incidents, road closures and big crowds, and community and environmental risks near you, from the last 7 days.</p>' +
+        '<label class="sr" for="cs-state">Your state</label><select id="cs-state" class="nl-input sel"><option value="">Choose your state</option>' + US52.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select>';
+      var a = state.area && state.area.state === st ? state.area : null;
+      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Community safety</h2>' +
+        '<p class="ernote"><b>In danger right now? Call 911.</b> For a mental health or suicide crisis, call or text <a href="tel:988">988</a>.</p>' +
+        '<p class="meta" style="margin:0 0 8px">Last 7 days in ' + esc(a ? a.name + ', ' + POSTAL[st] : st) + '. <button type="button" class="linkbtn" data-csst="1">Change</button></p>' +
+        '<div class="chips" id="csfilt">' + CS_KINDS.map(function (k) { return '<button type="button" class="chip" data-csf="' + k[0] + '" aria-pressed="' + (csFilter === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div><div id="tres"></div>' +
+        '<div class="nextbox"><h3>Stay safe</h3><ul><li><b>Road closures or big events?</b> Leave extra time to reach hospitals, pharmacies and appointments.</li>' +
+        '<li><b>Active incident nearby?</b> Follow police instructions and local alerts; avoid the area.</li><li><b>Bad air or water advisories?</b> Follow your local health department and keep medicines and water on hand.</li></ul></div>';
+    },
     pharmacy: function () {
       var a = myArea(), st = state.usState;
       var short = state.meds.filter(function (m) { return medShortage(m).length; });
@@ -2932,6 +2945,39 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       out.innerHTML = html;
     }).catch(function () { out.innerHTML = '<p class="meta">The map service is busy. Try again in a minute.</p><p><button type="button" class="chip" data-pkh="' + pkHosp.indexOf(h) + '">Try again</button></p>'; });
   }
+  // ---------- Community safety (quick check) ----------
+  var CS_KINDS = [['', 'All'], ['safety', '🚨 Incidents'], ['events', '🎟️ Events and closures'], ['community', '🏙️ Community and environment']];
+  var csFilter = '';
+  function csRender() {
+    var out = $('tres'), st = state.usState; if (!out || !st) return;
+    var a = state.area && state.area.state === st ? state.area : null, d = state.localData[POSTAL[st]];
+    var near = {}; if (a && d) areaReports(a, d).forEach(function (i) { near[i.id] = 1; });
+    var kindOf = function (i) { return i.kind === 'Public safety' ? 'safety' : i.kind === 'Major event' ? 'events' : i.kind === 'Social risk' ? 'community' : ''; };
+    var seen = [];
+    var rows = state.items.filter(function (i) { return !i.dup_of && kindOf(i) && withinDays(i.published, 7) && (near[i.id] || (i.states || []).indexOf(st) >= 0); })
+      .sort(function (x, y) { return ((near[y.id] ? 1 : 0) - (near[x.id] ? 1 : 0)) || ((y.risk === 'High') - (x.risk === 'High')) || (Date.parse(y.published) - Date.parse(x.published)); })
+      .filter(function (i) { var w = words(i.title); if (seen.some(function (o) { return overlap(w, o) >= 3; })) return false; seen.push(w); return true; });
+    var counts = {}; rows.forEach(function (i) { var k = kindOf(i); counts[k] = (counts[k] || 0) + 1; });
+    document.querySelectorAll('[data-csf]').forEach(function (b) { var k = b.dataset.csf, n = k ? counts[k] || 0 : rows.length; b.setAttribute('aria-pressed', k === csFilter); b.innerHTML = esc(CS_KINDS.filter(function (x) { return x[0] === k; })[0][1]) + ' <span class="mf-cnt">' + n + '</span>'; });
+    var list = rows.filter(function (i) { return !csFilter || kindOf(i) === csFilter; });
+    var ico = { safety: '🚨', events: '🎟️', community: '🏙️' };
+    out.innerHTML = list.length ? '<div class="mf-arlist" style="margin-top:8px">' + list.slice(0, 20).map(function (i) {
+      var loc = near[i.id] && a ? a.name : ((i.cities || [])[0] || '').split('|').pop() || ((i.counties || [])[0] || '').split('|').pop() || st;
+      return '<a class="mf-arrow" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '"><span class="mf-arico" aria-hidden="true">' + ico[kindOf(i)] + '</span><span class="mf-artx"><b>' + esc(i.title) + '</b>' +
+        '<span class="meta" style="margin:0">' + (i.risk === 'High' ? '<span style="color:var(--hi);font-weight:700">High risk · </span>' : '') + (i.status === 'Ongoing' ? 'Ongoing · ' : '') + esc(loc) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</span></span></a>';
+    }).join('') + '</div>' : '<p class="meta" style="margin:10px 0">Nothing reported ' + (csFilter ? 'of this kind ' : '') + 'in ' + esc(st) + ' in the last 7 days.</p>';
+    if (a && d === undefined) localFor(st, function () { csRender(); });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-csf],[data-csst]'); if (!t) return;
+    if (t.dataset.csst) { state.usState = ''; showDetail(); return; }
+    csFilter = t.dataset.csf; csRender();
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'cs-state') return;
+    state.country = ''; state.usState = e.target.value; save('sanivius.state', state.usState); save('sanivius.country', ''); setTimeout(pushSync, 1500);
+    setTitle(); showDetail(); renderMain();
+  });
   // ---------- Pharmacies near you (OpenStreetMap) ----------
   var phFilter = '', phRows = [], phLabel = '';
   var DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
@@ -3398,9 +3444,9 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     }, 1200);
   })();
   var CHECKS = [['med', '💊', 'My medicine', 'Recalls, shortages and early warning'], ['device', '🩺', 'Medical device', 'Recalls and FDA warnings'], ['food', '🥫', 'Food', 'Recalls and outbreaks'],
-    ['product', '🧴', 'Other products', 'Electronics, toys, appliances'], ['car', '🚗', 'My car', 'Recalls by VIN'], ['er', '🏥', 'Nearest ER', 'Closest emergency rooms'], ['parking', '🅿️', 'Hospital parking', 'Lots, garages and accessible spaces'], ['pharmacy', '⚕️', 'Pharmacy', 'Open now, 24-hour and nearby']];
+    ['product', '🧴', 'Other products', 'Electronics, toys, appliances'], ['car', '🚗', 'My car', 'Recalls by VIN'], ['er', '🏥', 'Nearest ER', 'Closest emergency rooms'], ['parking', '🅿️', 'Hospital parking', 'Lots, garages and accessible spaces'], ['pharmacy', '⚕️', 'Pharmacy', 'Open now, 24-hour and nearby'], ['community', '🛡️', 'Community safety', 'Incidents, closures and crowds near you']];
   function checksHtml() {
-    return '<div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Check medicines, devices, food, products and your car for recalls and shortages, or find the nearest ER, pharmacy and parking. Type it, say it 🎤 or scan it 📷.</p></div>' +
+    return '<div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Check medicines, devices, food, products and your car for recalls and shortages, see what\u2019s happening in your community, or find the nearest ER, pharmacy and parking. Type it, say it 🎤 or scan it 📷.</p></div>' +
       '<div class="cgrid">' + CHECKS.map(function (c) { return '<button type="button" class="ctile" data-detail="t:' + c[0] + '"><span class="cic" aria-hidden="true">' + c[1] + '</span><span class="ctx"><b>' + c[2] + '</b><span class="chint">' + c[3] + '</span></span></button>'; }).join('') + '</div>';
   }
   function quickBar() {
