@@ -3721,15 +3721,13 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     ['weather', '⛈️', 'Weather', function (i) { return i.kind === 'Natural hazard'; }],
     ['outbreak', '🦠', 'Outbreaks', function (i) { return i.kind === 'Outbreak notice' || i.kind === 'Early signal'; }],
     ['care', '🏥', 'Hospitals and care', function (i) { return i.kind === 'Care access' || i.kind === 'Provider safety'; }],
-    ['safety', '🚨', 'Safety', function (i) { return i.kind === 'Public safety'; }],
     ['events', '🎟️', 'Events', function (i) { return i.kind === 'Major event'; }],
-    ['community', '🏙️', 'Community', function (i) { return i.kind === 'Social risk' && (i.health_link || i.risk === 'High'); }],
-    ['recall', '📦', 'Recalls', function (i) { return i.kind === 'Recall' && (i.states || []).length && (i.states || []).length < 5; }]];
+    ['community', '🏙️', 'Community', function (i) { return i.kind === 'Social risk' && (i.health_link || i.risk === 'High'); }]];
   var arFilter = '', arAll = false;
   function arKind(i) { for (var k = 0; k < AR_KIND.length; k++) if (AR_KIND[k][3](i)) return AR_KIND[k]; return null; }
   function aroundHtml() {
     var st = state.usState;
-    if (!st) return '<section class="mf-around"><div class="mf-arhead"><div><h3 class="mf-h" style="margin:0">What\u2019s happening around you</h3><p class="meta" style="margin:2px 0 0">Weather, outbreaks, ER and hospital news, safety and events near you.</p></div></div>' +
+    if (!st) return '<section class="mf-around"><div class="mf-arhead"><div><h3 class="mf-h" style="margin:0">What\u2019s happening around you</h3><p class="meta" style="margin:2px 0 0">Weather, outbreaks, ER and hospital news, events and community news near you.</p></div></div>' +
       '<label class="sr" for="mf-state">Your state</label><select id="mf-state" class="nl-input sel"><option value="">Choose your state</option>' + US52.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></section>';
     var code = POSTAL[st], a = state.area && state.area.state === st ? state.area : null, d = state.localData[code];
     if (a && d === undefined) localFor(st, function () { if (state.cat === 'Mine') renderMine(); });
