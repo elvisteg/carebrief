@@ -37,14 +37,18 @@ jobs:
       - name: Restore supply history
         run: |
           mkdir -p .cache
-          if git fetch -q origin history 2>/dev/null; then git show origin/history:supply_history.jsonl > /tmp/h.jsonl && [ $(wc -l < /tmp/h.jsonl) -ge $(wc -l < .cache/supply_history.jsonl 2>/dev/null || echo 0) ] && cp /tmp/h.jsonl .cache/supply_history.jsonl; fi
+          if git fetch -q origin history 2>/dev/null; then
+            for f in supply_history.jsonl outlook_history.jsonl; do
+              git show origin/history:$f > /tmp/h.jsonl 2>/dev/null && [ $(wc -l < /tmp/h.jsonl) -ge $(wc -l < .cache/$f 2>/dev/null || echo 0) ] && cp /tmp/h.jsonl .cache/$f || true
+            done
+          fi
           rm -f .cache/history_changed
           echo "history lines: $(wc -l < .cache/supply_history.jsonl 2>/dev/null || echo 0)"
       - run: python fetch_news.py
       - name: Save supply history
         if: hashFiles('.cache/history_changed') != ''
         run: |
-          rm -rf /tmp/hist && mkdir /tmp/hist && cp .cache/supply_history.jsonl /tmp/hist/ && cd /tmp/hist
+          rm -rf /tmp/hist && mkdir /tmp/hist && cp .cache/supply_history.jsonl /tmp/hist/ 2>/dev/null; cp .cache/outlook_history.jsonl /tmp/hist/ 2>/dev/null; cd /tmp/hist
           git init -q -b history
           git -c user.name=bot -c user.email=bot@users.noreply.github.com add -A
           git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Supply history $(date -u +%F)"

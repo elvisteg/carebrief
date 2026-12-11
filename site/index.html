@@ -540,6 +540,19 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 @media (min-width:1101px){.cgrid{grid-template-columns:repeat(7,1fr)}}
 
 .pkfees{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;line-height:1.45}.pkfees span{color:var(--muted)}.pkfees a{color:var(--accent);font-weight:600}
+
+.aware{flex:1 1 100%;min-width:0;max-width:820px}
+.awhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.awhead h2{margin:0;font:800 30px Public Sans,system-ui,sans-serif;letter-spacing:-.03em}.awhead .lede{margin:4px 0 10px;color:var(--muted);font-size:16px}
+.awsec{border-top:1px solid var(--line);padding:14px 0 6px;margin-top:10px}.awsec h3{margin:0 0 8px;font:800 19px Public Sans,system-ui,sans-serif;letter-spacing:-.01em}
+.awrow{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}.awrow:last-child{border-bottom:0}
+.awic{flex:0 0 40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:800 22px Public Sans,system-ui,sans-serif;background:var(--soft)}
+.awic.aw-hi{background:color-mix(in srgb,var(--hi) 14%,var(--card));color:var(--hi)}.awic.aw-mid{background:color-mix(in srgb,var(--mid) 15%,var(--card));color:var(--mid)}.awic.aw-lo{background:color-mix(in srgb,var(--lo) 15%,var(--card));color:var(--lo)}.awic.aw-muted{color:var(--muted)}
+.awtx{flex:1;min-width:0}.awtop{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.awtop b{font-size:17px}.awtop a{color:inherit}
+.awout{font-weight:700}.awout.aw-hi{color:var(--hi)}.awout.aw-mid{color:var(--mid)}.awout.aw-lo{color:var(--lo)}.awout.aw-muted{color:var(--muted)}
+.awact{margin:6px 0 2px;font-size:14.5px;line-height:1.45}.awseason{margin:0;padding-left:20px}.awseason li{margin:4px 0;font-size:14.5px}
+.awbox{background:var(--soft);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.awtrack{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:16px}
+@media (max-width:640px){.seg5 button{font-size:13px;padding-left:2px;padding-right:2px}.awhead h2{font-size:26px}}
 </style>
 </head>
 <body>
@@ -983,9 +996,9 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function inNews() { return state.cat === 'News' || NEWS_CATS.indexOf(state.cat) >= 0; }
   function renderTabs() {
     var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine', news = inNews(), today = state.cat === 'All';
-    var top = [['All', 'Today', today], ['Alerts', 'Alerts', inAlerts], ['News', 'News', news], ['Mine', 'My feed' + (mineCount() ? ' <span class="tg">' + mineCount() + '</span>' : ''), inMine]];
+    var top = [['All', 'Today', today], ['Aware', 'Be aware', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['News', 'News', news], ['Mine', 'My feed' + (mineCount() ? ' <span class="tg">' + mineCount() + '</span>' : ''), inMine]];
     $('tabs').innerHTML = top.map(function (t) { return '<button class="tab" data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>'; }).join('');
-    $('mnav').innerHTML = '<div class="seg seg4" role="group" aria-label="Section">' + top.map(function (t) {
+    $('mnav').innerHTML = '<div class="seg seg4 seg5" role="group" aria-label="Section">' + top.map(function (t) {
       return '<button data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>';
     }).join('') + '</div>';
   }
@@ -3114,6 +3127,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     ev.preventDefault();
     if (speaking === l) { stopSpeak(); return; }
     if (l.dataset.listen === 'brief') speak(briefText(), l);
+    else if (l.dataset.listen === 'aware') { var la = $('lead'); if (la) speak(readable(la), l); }
     else { var b = document.querySelector('#dsheet .dbody'); if (b) speak(readable(b), l); }
   });
   if (TTS && speechSynthesis.getVoices) { speechSynthesis.getVoices(); if ('onvoiceschanged' in speechSynthesis) speechSynthesis.onvoiceschanged = function () {}; }
@@ -3284,6 +3298,61 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     else if (t.dataset.placerm) { state.places.splice(+t.dataset.placerm, 1); save('sanivius.places', state.places); renderMine(); renderBell(); }
     else if (t.dataset.gocare) { ev.preventDefault(); state.cat = 'Mine'; state.mine = 'care'; renderTabs(); renderMain(); window.scrollTo(0, 0); }
   });
+
+  // ---------- Be aware: the two-week outlook ----------
+  var outlookP = null;
+  function loadOutlook() {
+    if (!outlookP) outlookP = fetch(ROOT + 'outlook.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { outlookP = null; return null; });
+    return outlookP;
+  }
+  var OUT_LABEL = { rise: ['Likely to rise', '↗', 'hi'], may_rise: ['May rise', '↗', 'mid'], peak: ['Near its peak', '↝', 'mid'], steady: ['Steady', '→', 'muted'], ease: ['Likely to ease', '↘', 'lo'] };
+  var NOW_LABEL = ['Very low', 'Low', 'Moderate', 'High', 'Very high'];
+  var CHANCE_CLS = { 'Here now': 'rk-High', Elevated: 'st-Planned', Possible: '', Signal: '' };
+  function renderAware() {
+    $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
+    var lead = $('lead');
+    lead.innerHTML = '<div class="aware"><p class="meta"><span class="spin"></span> Loading the outlook…</p></div>';
+    loadOutlook().then(function (o) {
+      if (state.cat !== 'Aware') return;
+      if (!o) { lead.innerHTML = '<div class="aware"><p class="meta">The outlook could not be loaded. Check your connection and try again.</p></div>'; return; }
+      var st = state.usState, place = st || 'the United States', s = st ? o.states[st] : null, resp = s ? s.resp : o.national.resp;
+      var h = '<div class="aware"><div class="awhead"><div><h2>Be aware</h2><p class="lede">What is likely in the next 2 weeks for ' + esc(place) + ', and what to do now.</p></div>' +
+        '<button class="chip listenbtn" data-listen="aware" aria-label="Read the outlook aloud">🔊 Listen</button></div>';
+      if (state.country) h += '<div class="awbox"><p style="margin:0">The outlook covers US states for now. For ' + esc(state.country) + ', see the threat watch on <button class="linkbtn" data-cat="All">Today</button>.</p></div>';
+      h += '<div class="picker"><label for="us-state">' + (st ? 'Outlook for' : 'Choose your state for a local outlook') + '</label><select id="us-state" class="sel evsel">' + placeOptions() + '</select></div>';
+      // 1. Respiratory illness
+      h += '<section class="awsec"><h3>Respiratory illness</h3>' + (resp.length ? resp.map(function (r) {
+        var L = OUT_LABEL[r.outlook] || OUT_LABEL.steady;
+        return '<div class="awrow"><div class="awic aw-' + L[2] + '" aria-hidden="true">' + L[1] + '</div><div class="awtx"><div class="awtop"><b>' + esc(r.virus) + '</b> <span class="awout aw-' + L[2] + '">' + L[0] + '</span>' +
+          ' <span class="abadge" title="How sure the outlook is">' + esc(r.confidence) + ' confidence</span></div>' +
+          '<div class="meta" style="margin:2px 0 0">Now: ' + esc(NOW_LABEL[r.now] || 'Unknown') + (r.week_end ? ' · data for the week ending ' + esc(new Date(r.week_end + 'T12:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' })) : '') + '</div>' +
+          '<p class="awact">' + esc(r.action) + '</p><details class="fold"><summary>Why</summary><ul>' + r.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></details></div></div>';
+      }).join('') : '<p class="meta">No recent wastewater or emergency room data for ' + esc(place) + '.</p>') + '</section>';
+      // 2. Outbreaks that may reach you
+      if (s) {
+        h += '<section class="awsec"><h3>Outbreaks that may reach you</h3>' + (s.spread.length ? s.spread.map(function (x) {
+          return '<div class="awrow"><div class="awtx"><div class="awtop">' + (x.event ? '<a href="#" data-detail="e:' + esc(x.event) + '"><b>' + esc(x.disease) + '</b></a>' : '<b>' + esc(x.disease) + '</b>') + ' <span class="abadge ' + (CHANCE_CLS[x.chance] || '') + '">' + esc(x.chance === 'Signal' ? 'Early signal' : x.chance === 'Here now' ? 'In your state now' : x.chance + ' chance') + '</span></div>' +
+            '<div class="meta" style="margin:2px 0 0">' + esc(x.why) + '</div><p class="awact">' + esc(x.action) + '</p></div></div>';
+        }).join('') : '<p class="meta">No growing outbreaks in ' + esc(st) + ' or its neighboring states right now.</p>') + '</section>';
+        h += '<section class="awsec"><h3>Disruptions ahead</h3>' + (s.disrupt.length ? s.disrupt.map(function (x) {
+          return '<div class="awrow"><div class="awtx"><div class="awtop"><span class="abadge ' + (x.risk === 'High' ? 'rk-High' : '') + '">' + esc(x.type) + '</span> <a href="#" data-detail="i:' + esc(x.id) + '">' + esc(x.title) + '</a></div><p class="awact">' + esc(x.action) + '</p></div></div>';
+        }).join('') : '<p class="meta">No severe weather, care disruptions or big events reported for ' + esc(st) + ' in the next days.</p>') + '</section>';
+      }
+      // 4. Your medicines
+      h += '<section class="awsec"><h3>Your medicines</h3>' + (state.meds.length ? '<div id="awmeds">' + state.meds.map(function (m) {
+        return '<div class="awrow"><div class="awtx"><div class="awtop"><b>' + esc(m.name) + '</b></div><div class="riskslot" data-riskslot="' + esc(m.name + '|' + (m.generic || '')) + '"></div><button type="button" class="linkbtn" style="font-size:13px" data-medopen="' + esc(m.name) + '">Full check and early warning ›</button></div></div>';
+      }).join('') + '</div>' : '<p class="meta" style="margin:0 0 6px">Add the medicines you or your family take to see their shortage risk here.</p><button class="chip" data-cat="Mine">+ Add medicines in My feed</button>') + '</section>';
+      // 5. Seasonal
+      h += '<section class="awsec"><h3>This time of year</h3><ul class="awseason">' + o.seasonal.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>';
+      // 6. Track record
+      var tr = o.track || {};
+      h += '<section class="awsec awtrack"><h3>How good is this outlook?</h3>' + (tr.checked ? '<p style="margin:0"><b>Right ' + Math.round(100 * tr.right / tr.checked) + '% of the time.</b> We compared ' + tr.checked + ' respiratory outlooks made two weeks earlier with what emergency rooms then saw.</p>'
+        : '<p style="margin:0">We record every outlook and check it two weeks later against what emergency rooms actually saw. Recording started in December 2026; the first results will appear here after two weeks.</p>') +
+        '<p class="meta" style="margin:8px 0 0">The outlook combines CDC wastewater and emergency room data, hospital admissions, the season, outbreaks in neighboring states, severe weather, care disruptions and FDA supply data. It is an estimate, not a certainty, and <a href="terms.html#medical">not medical advice</a>. <a href="methodology.html#outlook">How the outlook works</a></p></section></div>';
+      lead.innerHTML = h;
+      setTimeout(fillRiskSlots, 0);
+    });
+  }
   function renderMine() {
     $('latest-tools').textContent = 'Newest first';
     var lead = function (html) { $('lead').innerHTML = '<div style="flex:1 1 100%;min-width:0">' + html + '</div>'; };
@@ -3338,6 +3407,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function renderMain() {
     renderStrip();
     if (state.cat === 'Mine') { renderKinds(); renderMine(); return; }
+    if (state.cat === 'Aware') { renderKinds(); renderAware(); return; }
     renderKinds();
     if (state.cat === 'Alerts') { renderAlertList(); return; }
     $('grid').className = 'grid';
@@ -3420,7 +3490,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-cat],[data-kind],[data-q],[data-ev],[data-evf],[data-watch],[data-unwatch],[data-evid],[data-share],[data-when],[data-clear],[data-us],[data-intl],[data-global],[data-save],[data-mine],[data-follow],[data-onlynew],[data-sharestory],[data-sharestate],[data-maplayer],[data-mapst],[data-areaclear],[data-areashare],[data-hz],#more');
     if (!t) return;
-    if (t.dataset.cat) { state.cat = t.dataset.cat; if (state.cat !== 'Alerts' && state.cat !== 'Mine') state.lastNews = state.cat; state.kind = ''; state.shown = 24; renderTabs(); }
+    if (t.dataset.cat) { state.cat = t.dataset.cat; if (state.cat !== 'Alerts' && state.cat !== 'Mine' && state.cat !== 'Aware') state.lastNews = state.cat; state.kind = ''; state.shown = 24; renderTabs(); }
     else if ('hz' in t.dataset) { state.hz = t.dataset.hz; state.shown = 24; }
     else if ('kind' in t.dataset) { var kp = t.dataset.kind.split('|'); state.kind = kp[0]; state.hz = kp[1] || ''; state.shown = 24; if (kp[1]) window.scrollTo(0, 0); }
     else if (t.dataset.q) { state.q = t.dataset.q; $('q').value = t.dataset.q; openSearch(true, true); state.shown = 24; }

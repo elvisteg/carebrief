@@ -810,6 +810,18 @@ def main():
          "clinical": {k: v for k, v in (ww.get("clinical") or {}).items() if k not in ("counties", "county_week")}},
         ensure_ascii=False, indent=1))
     print(f"Wrote {len(items)} items to {out}")
+    try:  # Be aware: the two-week outlook, and today's snapshot for the track record
+        import outlook
+        hist_path = ".cache/outlook_history.jsonl"
+        news_now = json.loads(out.read_text())
+        ol = outlook.build(news_now, now, outlook.load_history(hist_path))
+        if outlook.save_snapshot(hist_path, outlook.snapshot(ol, now)):
+            open(".cache/history_changed", "w").close()
+            print("Outlook history: added today's snapshot")
+        (out.parent / "outlook.json").write_text(json.dumps(ol, ensure_ascii=False, separators=(",", ":")))
+        print(f"Outlook: {len(ol['states'])} states, track record {ol['track']}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] outlook: {exc}")
     try:  # FDA warning letters, loaded by the site only when a quick check or a recall pop-up needs them
         import fda_warnings
         letters = fda_warnings.fetch(now)

@@ -150,6 +150,14 @@ def run(pw, name, vp, mobile):
             try: pg.screenshot(path=f"shots/{name}-8-spanish-fail.png")
             except Exception: pass
         log(f"[{name}] Spanish console: {[c for c in cons if not c.startswith('log')][:12]}")
+    try:  # Be aware tab
+        pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
+        pg.evaluate("document.querySelector('[data-cat=Aware]').click()")
+        pg.wait_for_selector(".awsec", timeout=20000); pg.wait_for_timeout(800)
+        log(f"[{name}] be aware: " + " | ".join(l.strip() for l in pg.locator('#lead').inner_text().split(chr(10)) if l.strip())[:400])
+        pg.screenshot(path=f"shots/{name}-11-aware.png", full_page=True)
+    except Exception as e:
+        log(f"[{name}] be aware failed: {str(e)[:150]}")
     if name == "phone":  # hospital parking from OpenStreetMap
         try:
             pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
