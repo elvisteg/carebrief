@@ -579,6 +579,42 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .evt{padding:14px 16px}.evt .evbadges{margin-top:6px}.lvhelp{margin:10px 0 0;font-size:13.5px}.lvhelp dt{font-weight:700;margin-top:6px}.lvhelp dd{margin:0;color:var(--muted)}
 .obox .orow{padding:8px 0}.anote{margin:14px 0 0}
 .awlink{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--hi);border-radius:12px;padding:12px 14px;margin:0 0 14px;cursor:pointer}.awlink:hover{border-color:var(--accent)}.awlink>span[aria-hidden]{font-size:22px;color:var(--accent)}
+
+.mf-head h2{margin:0 0 4px;font:700 26px Public Sans,system-ui,sans-serif;letter-spacing:-.02em}.mf-head{margin:0 0 14px}
+.mf-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 18px}
+.mf-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:12px 10px 10px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0;transition:border-color .15s,box-shadow .15s}
+.mf-tile:hover{border-color:var(--accent)}.mf-tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.mf-ti{color:var(--accent);height:20px;margin-bottom:4px}.mf-n{font:700 26px/1 Public Sans,system-ui,sans-serif;letter-spacing:-.02em}.mf-tl{font-size:13.5px;font-weight:600}
+.mf-ts{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.mf-ts.t-hi{color:var(--hi);font-weight:600}.mf-ts.t-lo{color:var(--lo);font-weight:600}.mf-ts.t-acc{color:var(--accent);font-weight:600}
+.mf-sec{margin:0 0 8px}.mf-h{margin:0 0 10px;font:700 19px Public Sans,system-ui,sans-serif}.mf-h4{margin:16px 0 8px;font-size:14px;color:var(--muted);font-weight:700}
+.mf-add{position:relative}.mf-add .mf-addi{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;display:flex}.mf-add .nl-input{padding-left:44px}
+.mf-list{display:flex;flex-direction:column;gap:10px;margin:12px 0 0}
+.mf-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 12px;overflow:hidden}
+.mf-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--lo)}.mf-card.mf-hi::before{background:var(--hi)}.mf-card.mf-mid::before{background:var(--mid,#B7791F)}
+.mf-row1{display:flex;gap:12px;align-items:flex-start}.mf-main{flex:1;min-width:0}
+.mf-av{flex:0 0 42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--lo) 12%,transparent);color:var(--lo)}
+.mf-hi .mf-av{background:color-mix(in srgb,var(--hi) 12%,transparent);color:var(--hi)}.mf-mid .mf-av{background:color-mix(in srgb,#B7791F 14%,transparent);color:#9A6412}
+.mf-init{border-radius:50%;font:700 15px Public Sans,system-ui,sans-serif;background:color-mix(in srgb,var(--accent) 14%,transparent)!important;color:var(--accent)!important}
+.mf-name{font:700 17px/1.25 Public Sans,system-ui,sans-serif}.mf-sub{font-size:13px;color:var(--muted);font-weight:400}
+.mf-pill{display:inline-block;margin-top:5px;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--lo) 12%,transparent);color:var(--lo)}
+.mf-pill.t-hi{background:color-mix(in srgb,var(--hi) 12%,transparent);color:var(--hi)}.mf-pill.t-mid{background:color-mix(in srgb,#B7791F 14%,transparent);color:#8A5A10}
+.mf-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.mf-chips .mf-pill{margin:0}
+.mf-chip{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.mf-chip.t-hi{color:var(--hi);border-color:color-mix(in srgb,var(--hi) 35%,transparent)}.mf-chip.t-mid{color:#8A5A10;border-color:color-mix(in srgb,#B7791F 40%,transparent)}
+.mf-x{margin-left:auto;flex:none}.mf-note{font-size:13px;color:var(--muted);margin:8px 0 0}.mf-card .riskslot:not(:empty){margin-top:8px}.mf-card .medlist{margin:8px 0 0}
+.mf-fold{margin-top:8px}.mf-fold>summary{font-size:13.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+.mf-go{display:inline-flex;gap:4px;align-items:center;margin-top:10px;padding:0;border:0;background:none;font:600 14px Public Sans,system-ui,sans-serif;color:var(--accent);cursor:pointer;text-decoration:none}.mf-go:hover{text-decoration:underline}
+.mf-empty{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:20px 18px;margin:12px 0 0;border:1px dashed color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--accent) 4%,var(--card))}
+.mf-empty b{font-size:17px}.mf-empty p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}.mf-ei{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);margin-bottom:4px}
+.mf-quick{margin-top:6px}.mf-empty .placeform{width:100%;margin-top:8px}
+.mf-addp{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:4px 16px}.mf-addp>summary{padding:10px 0;font-weight:700;color:var(--accent);cursor:pointer}.mf-addp[open]{padding-bottom:14px}
+.mf-pform{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mf-pform .nl-input{margin:0;width:100%}.mf-pform #plarea,.mf-pform .btn{grid-column:1/-1}
+.mf-following{margin:10px 0 0}.mf-on{background:color-mix(in srgb,var(--accent) 10%,var(--card));border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}.mf-on span{opacity:.6;margin-left:2px}
+.mf-ev{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}.mf-ev:hover{border-color:var(--accent)}.mf-ev .mf-chips{margin-top:6px}
+.mf-stories{display:flex;flex-direction:column;gap:0}.mf-story{padding:12px 0;border-bottom:1px solid var(--line)}.mf-story h3{margin:2px 0 4px;font:600 16.5px/1.35 Public Sans,system-ui,sans-serif}.mf-story h3 a{color:var(--ink);text-decoration:none}.mf-story h3 a:hover{text-decoration:underline}
+.mf-k{font-size:12px;font-weight:600;color:var(--muted)}.mf-story .acts{margin-top:4px}
+.tabn{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;margin-left:4px;border-radius:9px;background:var(--hi);color:#fff;font-size:10.5px;font-weight:700;line-height:1;vertical-align:2px}
+.seg5 button{position:relative;white-space:nowrap}.seg5 .tabn{position:absolute;top:-5px;right:-2px;margin:0;min-width:16px;height:16px;font-size:9.5px;box-shadow:0 0 0 2px var(--bg,#F2F5F5)}
+@media (max-width:380px){.mf-tiles{gap:6px}.mf-tile{padding:10px 7px 8px}.mf-n{font-size:22px}.mf-tl{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -608,11 +644,11 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   </div>
   <aside>
     <section class="panel" id="alert-signup"><h2 class="label" style="margin-bottom:8px">Daily threat briefing by email</h2>
-      <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">One short email each morning with what changed for your state, county or city, or your country. Free. Unsubscribe anytime.</p>
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">One short email each morning with what changed for your state, county or city. Free. Unsubscribe anytime.</p>
       <form id="al" method="post" target="al-frame" novalidate>
         <label for="al-email" class="sr">Email address</label>
         <input id="al-email" class="nl-input" name="EMAIL" type="email" required autocomplete="email" placeholder="you@example.com">
-        <label for="al-state" class="meta" style="display:block;margin:8px 0 2px">State or country</label>
+        <label for="al-state" class="meta" style="display:block;margin:8px 0 2px">State</label>
         <select id="al-state" name="STATE" class="nl-input" required></select>
         <label for="al-area" class="meta" style="display:block;margin:8px 0 2px">County or city (optional)</label>
         <input id="al-area" name="AREA" class="nl-input" autocomplete="off" placeholder="e.g. Harris County or Houston">
@@ -1024,7 +1060,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function inNews() { return state.cat === 'News' || NEWS_CATS.indexOf(state.cat) >= 0; }
   function renderTabs() {
     var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine', news = inNews(), today = state.cat === 'All';
-    var top = [['All', 'Today', today], ['Aware', 'Be aware', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['News', 'News', news], ['Mine', 'My feed' + (mineCount() ? ' <span class="tg">' + mineCount() + '</span>' : ''), inMine]];
+    var top = [['All', 'Today', today], ['Aware', 'Be aware', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['News', 'News', news], ['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]];
     $('tabs').innerHTML = top.map(function (t) { return '<button class="tab" data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>'; }).join('');
     $('mnav').innerHTML = '<div class="seg seg4 seg5" role="group" aria-label="Section">' + top.map(function (t) {
       return '<button data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>';
@@ -2157,7 +2193,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     el.hidden = false;
     el.innerHTML = '<div class="ohead"><h2 style="margin:0;font:600 22px Public Sans,system-ui,sans-serif">' + (state.usState ? esc(state.usState) + ' threat watch' : 'US threat watch') + '</h2>' +
       (mine.length ? '<button class="chip" data-us="1">See all ' + mine.length + (mine.length === 1 ? ' event' : ' events') + '</button>' : '') + '</div>' +
-      '<div class="picker"><label for="us-state">' + (state.usState ? 'Your state' : 'Choose your state or country for local threats, weather and alerts') + '</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' +
+      '<div class="picker"><label for="us-state">' + (state.usState ? 'Your state' : 'Choose your state for local threats, weather and alerts') + '</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' +
       '<div class="tsumrow"><div class="tsumtxt">' + (state.usState ? stateSummary(mine) : threatSummary(us)) + '</div><button class="chip listenbtn" data-listen="brief" aria-label="Read the threat summary aloud">🔊 Listen</button></div>' + areaBox() +
       '<p class="meta strip-intro" style="margin:0 0 10px">Outbreaks and safety signals reported in the United States, from agencies, news and blogs, grouped by event. Labels show how well supported a report is, not how risky it is for you. <a href="methodology.html">How we label threats</a>' +
       (newCount ? ' <b>' + newCount + (newCount === 1 ? ' event' : ' events') + ' updated since your last visit.</b>' : '') + '</p>' +
@@ -3274,40 +3310,78 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       return (k.length && ((i.counties || []).concat(i.cities || [])).some(function (x) { return k.indexOf(x) >= 0; })) || ((i.states || []).indexOf(pl.state) >= 0 && i.risk === 'High');
     });
   }
-  function careHtml() {
+  var MF_ICON = {
+    med: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.2 7.9l5.6 8.2" stroke="currentColor" stroke-width="2"/></svg>',
+    people: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 14c2.4.2 4 1.7 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    follow: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    saved: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
+  };
+  var MF_QUICK = ['Adderall', 'Amoxicillin', 'Insulin', 'Albuterol', 'Ozempic', 'Lisinopril'];
+  function medStatus(m) {
+    var sh = medShortage(m), news = medNews(m), worst = sh.some(function (d) { return d.avail === 'Unavailable'; });
+    return { sh: sh, news: news, tone: worst ? 'hi' : sh.length ? 'mid' : news.length ? 'mid' : 'lo',
+      text: worst ? 'Shortage · some unavailable' : sh.length ? 'Shortage · limited supply' : news.length ? news.length + (news.length === 1 ? ' recall or safety notice' : ' recalls or safety notices') : 'No shortage or recall' };
+  }
+  function placeStatus(pl) {
+    var evs = state.events.filter(function (e) { return e.scope === 'state' && e.state === pl.state; });
+    var hi = state.items.filter(function (i) { return i.category === 'Alerts' && withinDays(i.published, 7) && i.risk === 'High' && (i.states || []).indexOf(pl.state) >= 0; });
+    return { evs: evs, hi: hi, n: evs.length + hi.length };
+  }
+  function initials(t) { var w = String(t || '?').trim().split(/\s+/); return (w[0].charAt(0) + (w[1] ? w[1].charAt(0) : '')).toUpperCase(); }
+  function mfTiles() {
+    var medAlert = state.meds.filter(function (m) { return medStatus(m).tone !== 'lo'; }).length;
+    var plAlert = state.places.filter(function (pl) { return placeStatus(pl).n; }).length;
+    var newStories = mineCount();
+    var tile = function (key, icon, n, name, sub, tone) {
+      return '<button type="button" class="mf-tile" data-mine="' + key + '" aria-pressed="' + (state.mine === key) + '"><span class="mf-ti">' + MF_ICON[icon] + '</span><span class="mf-n">' + n + '</span><span class="mf-tl">' + name + '</span>' +
+        '<span class="mf-ts' + (tone ? ' t-' + tone : '') + '">' + sub + '</span></button>';
+    };
+    return '<div class="mf-tiles" role="group" aria-label="My feed sections">' +
+      tile('care', 'med', state.meds.length, 'Medicines', !state.meds.length ? 'Add one' : medAlert ? medAlert + ' to check' : 'All clear', !state.meds.length ? '' : medAlert ? 'hi' : 'lo') +
+      tile('people', 'people', state.places.length, 'People', !state.places.length ? 'Add one' : plAlert ? plAlert + ' to check' : 'All clear', !state.places.length ? '' : plAlert ? 'hi' : 'lo') +
+      tile('follow', 'follow', state.watch.length, 'Following', !state.watch.length ? 'Add one' : newStories ? newStories + ' new' : 'Up to date', newStories ? 'acc' : '') +
+      tile('saved', 'saved', state.saved.length, 'Saved', state.saved.length ? 'To read' : 'None yet', '') + '</div>';
+  }
+  function mfEmpty(icon, title, text, extra) {
+    return '<div class="mf-empty"><span class="mf-ei">' + MF_ICON[icon] + '</span><b>' + title + '</b><p>' + text + '</p>' + (extra || '') + '</div>';
+  }
+  function medsHtml() {
     var medOpts = Object.keys(BRANDS).map(cap1).concat(COMMON_MEDS).concat(((state.shortages || {}).drugs || []).map(function (d) { return d.name; }));
-    var h = '<section class="carebox"><h3>My medicines</h3>' +
-      '<form id="medform" class="mine-add"><label class="sr" for="medin">Medicine name</label><input id="medin" class="nl-input" list="medopts" autocomplete="off" placeholder="Add a medicine, e.g. Adderall"><datalist id="medopts">' +
+    var h = '<form id="medform" class="mine-add mf-add"><span class="mf-addi">' + MF_ICON.med + '</span><label class="sr" for="medin">Medicine name</label><input id="medin" class="nl-input" list="medopts" autocomplete="off" placeholder="Add a medicine"><datalist id="medopts">' +
       medOpts.filter(function (x, k, a) { return a.indexOf(x) === k; }).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist><button class="btn" type="submit">Add</button></form>';
-    if (!state.meds.length) h += '<p class="meta">Add the medicines you or your family take. We check them against the FDA drug shortage list and recalls and safety notices, and the bell tells you when something changes.</p>';
-    h += state.meds.map(function (m, k) {
-      var sh = medShortage(m), news = medNews(m), worst = sh.some(function (d) { return d.avail === 'Unavailable'; });
-      var status = sh.length ? '<span class="abadge ' + (worst ? 'rk-High' : 'st-Planned') + '">' + (worst ? 'In shortage: some products unavailable' : 'In shortage: limited supply') + '</span>' : '<span class="abadge st-Resolved">No FDA shortage listed</span>';
-      return '<div class="medrow"><div class="medtop"><b>' + esc(cap1(m.name)) + '</b>' + (m.generic && m.generic !== m.name.toLowerCase() ? ' <span class="meta" style="margin:0">(' + esc(m.generic) + ')</span>' : '') +
-        '<button class="x" data-medrm="' + k + '" aria-label="Remove ' + esc(m.name) + '">✕</button></div>' + status +
-        '<div class="riskslot" data-riskslot="' + esc(m.name + '|' + (m.generic || '')) + '"></div><button type="button" class="linkbtn" style="font-size:13px" data-medopen="' + esc(m.name) + '">Full check and early warning ›</button>' +
-        (sh.length ? '<p class="meta" style="margin:4px 0 0">' + sh.slice(0, 3).map(function (d) { return esc(d.name) + (d.since ? ' (since ' + esc(d.since) + ')' : ''); }).join('; ') + '. <a href="https://dps.fda.gov/drugshortages" target="_blank" rel="noopener">FDA details</a></p>' : '') +
-        (news.length ? '<ul class="medlist">' + news.map(function (i) { return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a> <span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>'; }).join('') + '</ul>' : '<p class="meta" style="margin:4px 0 0">No recalls or safety notices in the last weeks.</p>') +
-        '</div>';
-    }).join('');
-    if (state.meds.length) { h += '<p class="meta">Ask your pharmacist or doctor before changing or stopping any medicine.</p>'; setTimeout(fillRiskSlots, 0); }
-    h += '</section><section class="carebox"><h3>People and places I watch</h3>' +
-      '<form id="placeform" class="placeform"><input id="plname" class="nl-input" placeholder="Who, e.g. Mom" maxlength="30"><select id="plstate" class="nl-input"><option value="">State</option>' +
-      US52.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select><input id="plarea" class="nl-input" placeholder="County or city (optional)"><button class="btn" type="submit">Watch</button></form>';
-    if (!state.places.length) h += '<p class="meta">Watch where your parents, children or patients live. You will see threats, ER levels and local alerts there, and the bell includes them.</p>';
-    h += state.places.map(function (pl, k) {
-      var code = POSTAL[pl.state], d = state.localData[code], keys = placeKeys(pl);
-      var evs = state.events.filter(function (e) { return e.scope === 'state' && e.state === pl.state; });
-      var er = (((state.clinical || {}).states || {})[pl.state] || {}).er || {};
-      var local = pl.area && d ? areaReports(pl.area, d).sort(function (a, b) { return (b.risk === 'High') - (a.risk === 'High') || (b.published > a.published ? 1 : -1); }).slice(0, 4) : [];
-      var st = state.items.filter(function (i) { return i.category === 'Alerts' && withinDays(i.published, 7) && i.risk === 'High' && (i.states || []).indexOf(pl.state) >= 0 && !(keys.length && local.indexOf(i) >= 0); }).slice(0, 3);
-      return '<div class="placecard"><div class="medtop"><b>' + esc(pl.label || 'Place') + '</b> <span class="meta" style="margin:0">' + esc((pl.area ? pl.area.name + ', ' : '') + pl.state) + '</span><button class="x" data-placerm="' + k + '" aria-label="Stop watching">✕</button></div>' +
-        '<p class="meta" style="margin:2px 0">' + (evs.length ? 'Threats: ' + evs.map(function (e) { return esc(dname(e.disease)) + ' (' + esc(e.level.toLowerCase()) + ')'; }).join(', ') : 'No active disease threats') +
-        (Object.keys(er).length ? ' · ER visits: ' + Object.keys(er).map(function (x) { return esc(x.replace('Influenza', 'flu')) + ' ' + esc((er[x].level || '').toLowerCase()); }).join(', ') : '') + '</p>' +
-        ((local.length || st.length) ? '<ul class="medlist">' + local.concat(st).map(function (i) { return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a>' + (i.risk === 'High' ? ' <span class="abadge rk-High">High risk</span>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="meta" style="margin:2px 0">No high-risk alerts there this week.</p>') +
-        (pl.area && !d ? '<p class="meta">Loading local data…</p>' : '') + '<a class="rlink" style="margin-left:0" href="' + esc(stateUrl(pl.state)) + '">Open the ' + esc(pl.state) + ' page</a></div>';
-    }).join('') + '</section>';
+    if (!state.meds.length) return h + mfEmpty('med', 'Know before the pharmacy runs out', 'Add the medicines you or your family take. We check them every day against FDA shortages, recalls and safety notices, and the bell tells you when something changes.',
+      '<div class="chips mf-quick">' + MF_QUICK.map(function (q) { return '<button type="button" class="chip" data-medquick="' + esc(q) + '">+ ' + esc(q) + '</button>'; }).join('') + '</div>');
+    h += '<div class="mf-list">' + state.meds.map(function (m, k) {
+      var st = medStatus(m);
+      return '<article class="mf-card mf-' + st.tone + '"><div class="mf-row1"><span class="mf-av">' + MF_ICON.med + '</span><div class="mf-main"><div class="mf-name">' + esc(cap1(m.name)) +
+        (m.generic && m.generic !== m.name.toLowerCase() ? ' <span class="mf-sub">' + esc(m.generic) + '</span>' : '') + '</div><span class="mf-pill t-' + st.tone + '">' + esc(st.text) + '</span></div>' +
+        '<button class="x mf-x" data-medrm="' + k + '" aria-label="Remove ' + esc(m.name) + '">✕</button></div>' +
+        '<div class="riskslot" data-riskslot="' + esc(m.name + '|' + (m.generic || '')) + '"></div>' +
+        (st.sh.length ? '<p class="mf-note">' + st.sh.slice(0, 3).map(function (d) { return esc(d.name) + (d.since ? ' (since ' + esc(d.since) + ')' : ''); }).join('; ') + '. <a href="https://dps.fda.gov/drugshortages" target="_blank" rel="noopener">FDA details</a></p>' : '') +
+        (st.news.length ? '<details class="mf-fold"><summary>' + st.news.length + (st.news.length === 1 ? ' notice' : ' notices') + '</summary><ul class="medlist">' + st.news.map(function (i) { return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a> <span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>'; }).join('') + '</ul></details>' : '') +
+        '<button type="button" class="mf-go" data-medopen="' + esc(m.name) + '">Full check and early warning <span aria-hidden="true">›</span></button></article>';
+    }).join('') + '</div><p class="meta mf-foot">Ask your pharmacist or doctor before changing or stopping any medicine.</p>';
+    setTimeout(fillRiskSlots, 0);
     return h;
+  }
+  function peopleHtml() {
+    var form = '<form id="placeform" class="placeform mf-pform"><input id="plname" class="nl-input" placeholder="Who, e.g. Mom" maxlength="30"><select id="plstate" class="nl-input"><option value="">State</option>' +
+      US52.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select><input id="plarea" class="nl-input" placeholder="County or city (optional)"><button class="btn" type="submit">Start watching</button></form>';
+    if (!state.places.length) return mfEmpty('people', 'Keep an eye on the people you care for', 'Add where your parents, children or patients live. You will see outbreaks, ER levels and local alerts there, and the bell includes them.', form);
+    var h = '<div class="mf-list">' + state.places.map(function (pl, k) {
+      var code = POSTAL[pl.state], d = state.localData[code], keys = placeKeys(pl), ps = placeStatus(pl);
+      var er = (((state.clinical || {}).states || {})[pl.state] || {}).er || {};
+      var local = pl.area && d ? areaReports(pl.area, d).sort(function (a, b) { return (b.risk === 'High') - (a.risk === 'High') || (b.published > a.published ? 1 : -1); }).slice(0, 3) : [];
+      var st = ps.hi.filter(function (i) { return !(keys.length && local.indexOf(i) >= 0); }).slice(0, 3);
+      var tone = ps.n ? 'hi' : 'lo';
+      var erChips = Object.keys(er).map(function (x) { var lv = (er[x].level || '').toLowerCase(); return '<span class="mf-chip' + (/high/.test(lv) ? ' t-hi' : /moderate/.test(lv) ? ' t-mid' : '') + '">' + esc(x.replace('Influenza', 'Flu')) + ' ' + esc(lv) + '</span>'; }).join('');
+      return '<article class="mf-card mf-' + tone + '"><div class="mf-row1"><span class="mf-av mf-init">' + esc(initials(pl.label)) + '</span><div class="mf-main"><div class="mf-name">' + esc(pl.label || 'Place') + '</div>' +
+        '<span class="mf-sub">' + esc((pl.area ? pl.area.name + ', ' : '') + pl.state) + '</span></div><button class="x mf-x" data-placerm="' + k + '" aria-label="Stop watching">✕</button></div>' +
+        '<div class="mf-chips"><span class="mf-pill t-' + tone + '">' + (ps.evs.length ? ps.evs.map(function (e) { return esc(dname(e.disease)); }).slice(0, 3).join(', ') + ' active' : 'No active outbreaks') + '</span>' + erChips + '</div>' +
+        ((local.length || st.length) ? '<ul class="medlist">' + local.concat(st).map(function (i) { return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a>' + (i.risk === 'High' ? ' <span class="abadge rk-High">High risk</span>' : '') + '</li>'; }).join('') + '</ul>' : '<p class="mf-note">No high-risk alerts there this week.</p>') +
+        (pl.area && !d ? '<p class="mf-note">Loading local data…</p>' : '') + '<a class="mf-go" href="' + esc(stateUrl(pl.state)) + '">Open the ' + esc(pl.state) + ' page <span aria-hidden="true">›</span></a></article>';
+    }).join('') + '</div>';
+    return h + (state.places.length < 6 ? '<details class="mf-addp"><summary>+ Add a person or place</summary>' + form + '</details>' : '');
   }
   document.addEventListener('submit', function (ev) {
     if (ev.target.id === 'medform') {
@@ -3329,8 +3403,9 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     }
   });
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest && ev.target.closest('[data-medrm],[data-placerm],[data-gocare]');
+    var t = ev.target.closest && ev.target.closest('[data-medrm],[data-placerm],[data-gocare],[data-medquick]');
     if (!t) return;
+    if (t.dataset.medquick) { var mi = $('medin'); if (mi) { mi.value = t.dataset.medquick; var fm = $('medform'); if (fm) { if (fm.requestSubmit) fm.requestSubmit(); else fm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); } } return; }
     if (t.dataset.medrm) { state.meds.splice(+t.dataset.medrm, 1); save('sanivius.meds', state.meds); renderMine(); renderBell(); }
     else if (t.dataset.placerm) { state.places.splice(+t.dataset.placerm, 1); save('sanivius.places', state.places); renderMine(); renderBell(); }
     else if (t.dataset.gocare) { ev.preventDefault(); state.cat = 'Mine'; state.mine = 'care'; renderTabs(); renderMain(); window.scrollTo(0, 0); }
@@ -3525,55 +3600,51 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   });
   var awResize = null;
   window.addEventListener('resize', function () { clearTimeout(awResize); awResize = setTimeout(function () { if (state.cat === 'Aware') renderAware(true); }, 300); });
+  function mfRow(i) {
+    return '<article class="mf-story"><div class="mf-k">' + esc(label(i)) + '</div><h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a></h3>' +
+      '<div class="meta" style="margin:0">' + esc(i.source) + ' · ' + ago(i.published) + '</div>' + saveBtn(i) + '</article>';
+  }
   function renderMine() {
-    $('latest-tools').textContent = 'Newest first';
-    var lead = function (html) { $('lead').innerHTML = '<div style="flex:1 1 100%;min-width:0">' + html + '</div>'; };
-    $('grid').className = 'grid';
-    var tabs = '<div class="chips" style="margin:0 0 12px"><button class="chip" data-mine="care" aria-pressed="' + (state.mine === 'care') + '">Medicines and people</button><button class="chip" data-mine="follow" aria-pressed="' + (state.mine === 'follow') + '">Following</button>' +
-      '<button class="chip" data-mine="saved" aria-pressed="' + (state.mine === 'saved') + '">Saved' + (state.saved.length ? ' (' + state.saved.length + ')' : '') + '</button></div>';
+    if (['care', 'people', 'follow', 'saved'].indexOf(state.mine) < 0) state.mine = 'care';
+    var lead = function (html) { $('lead').innerHTML = '<div class="mf" style="flex:1 1 100%;min-width:0">' + html + '</div>'; };
+    $('grid').className = 'mf-stories'; $('latest-tools').textContent = '';
+    var head = '<div class="mf-head"><h2>My feed</h2><p class="meta" style="margin:0">Your medicines, your people and the topics you follow, checked every 30 minutes. Kept only on this device.</p></div>' + mfTiles();
     var q = state.q.trim().toLowerCase();
     var qok = function (i) { return !q || (i.title + ' ' + i.source + ' ' + (i.summary || '')).toLowerCase().indexOf(q) !== -1; };
-    if (state.mine === 'care') {
-      lead('<div class="mine-head"><h2>My medicines and people</h2><p class="meta" style="margin:0">Watch the medicines your family takes and the places your people live. Kept only in this browser.</p></div>' + tabs + careHtml());
-      $('grid').innerHTML = ''; $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true;
-      state.places.forEach(function (pl) { if (pl.area && !state.localData[POSTAL[pl.state]]) localFor(pl.state, function () { if (state.cat === 'Mine' && state.mine === 'care') renderMine(); }); });
+    var noList = function () { $('grid').innerHTML = ''; $('latest-title').textContent = ''; $('more').hidden = true; };
+    if (state.mine === 'care') { lead(head + '<section class="mf-sec"><h3 class="mf-h">My medicines</h3>' + medsHtml() + '</section>'); noList(); return; }
+    if (state.mine === 'people') {
+      lead(head + '<section class="mf-sec"><h3 class="mf-h">People and places I watch</h3>' + peopleHtml() + '</section>'); noList();
+      if (!state.places.length || !state.places.some(function (p) { return p.area; })) { var dd = document.querySelector('.mf-addp'); if (dd && !state.places.length) dd.open = true; }
+      state.places.forEach(function (pl) { if (pl.area && !state.localData[POSTAL[pl.state]]) localFor(pl.state, function () { if (state.cat === 'Mine' && state.mine === 'people') renderMine(); }); });
       return;
     }
     if (state.mine === 'saved') {
       var sv = state.saved.filter(qok);
-      lead('<div class="mine-head"><h2>Saved for later</h2><p class="meta" style="margin:0">Stories you saved. Kept only in this browser, up to 100.</p></div>' + tabs);
-      $('latest-title').textContent = 'Saved';
-      $('grid').innerHTML = sv.length ? sv.map(function (i) {
-        return '<article class="card"><div class="body"><div class="kicker">' + esc(label(i)) + '</div><h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
-          '<div class="meta" style="margin:0">' + esc(i.source) + ' · ' + ago(i.published) + '</div>' + saveBtn(i) + '</div></article>';
-      }).join('') : '<div class="empty">' + (state.saved.length ? 'No saved stories match your search.' : 'Nothing saved yet. Use “Save for later” on any story.') + '</div>';
+      lead(head + '<section class="mf-sec"><h3 class="mf-h">Saved for later</h3>' + (state.saved.length ? '' : mfEmpty('saved', 'Nothing saved yet', 'Tap ☆ Save on any story to keep it here, up to 100.')) + '</section>');
+      $('latest-title').textContent = '';
+      $('grid').innerHTML = sv.length ? sv.map(mfRow).join('') : (state.saved.length ? '<div class="empty">No saved stories match your search.</div>' : '');
       $('more').hidden = true; return;
     }
-    var chips = state.watch.map(function (w) { return '<button class="chip" data-unwatch="' + esc(w) + '" title="Stop following">' + esc(w) + ' ✕</button>'; }).join('');
-    var opts = ['Measles', 'Avian influenza', 'Salmonella'].concat(state.usState ? [state.usState] : []).concat(state.country ? [state.country] : []).filter(function (o) {
+    var opts = ['Measles', 'Bird flu', 'Salmonella', 'Drug shortages', 'Fentanyl'].concat(state.usState ? [state.usState] : []).filter(function (o) {
       return !state.watch.some(function (w) { return w.toLowerCase() === o.toLowerCase(); }); });
-    var form = '<form class="mine-add" id="wf2"><label class="sr" for="wi2">Disease, place or keyword to follow</label><input id="wi2" class="nl-input" list="wopts" placeholder="Follow a disease, state, country or any keyword" autocomplete="off" maxlength="40"><button class="btn" type="submit">Follow</button></form>';
-    var head = '<div class="mine-head"><h2>My feed</h2><p class="meta" style="margin:0">Stories and events that match what you follow. Saved only in this browser.</p></div>' + tabs + form;
+    var form = '<form class="mine-add mf-add" id="wf2"><span class="mf-addi">' + MF_ICON.follow + '</span><label class="sr" for="wi2">Disease, place or keyword to follow</label><input id="wi2" class="nl-input" list="wopts" placeholder="Follow a topic or place" autocomplete="off" maxlength="40"><button class="btn" type="submit">Follow</button></form>';
+    var sugg = opts.length ? '<div class="chips mf-quick">' + opts.slice(0, 5).map(function (o) { return '<button class="chip" data-follow="' + esc(o) + '">+ ' + esc(o) + '</button>'; }).join('') + '</div>' : '';
     if (!state.watch.length) {
-      lead(head + '<div class="empty" style="padding:18px 0;text-align:left">Follow a disease, a state or any keyword (for example “fentanyl” or “Lubbock”) and matching stories and events collect here.' +
-        (opts.length ? '<div class="chips" style="margin-top:10px">' + opts.map(function (o) { return '<button class="chip" data-follow="' + esc(o) + '">+ ' + esc(o) + '</button>'; }).join('') + '</div>' : '') + '</div>');
-      $('grid').innerHTML = ''; $('latest-title').textContent = 'Matching stories'; $('more').hidden = true; return;
+      lead(head + '<section class="mf-sec"><h3 class="mf-h">Following</h3>' + form + mfEmpty('follow', 'Follow what matters to you', 'A disease, a state or any keyword, like “insulin” or “Lubbock”. Matching stories and outbreaks collect here.', sugg) + '</section>');
+      noList(); return;
     }
     var res = termRes();
-    var evs = state.events.filter(mineEvent).filter(function (e) { return inWindow(e.last_seen) || true; }).slice(0, 6);
+    var evs = state.events.filter(mineEvent).slice(0, 6);
     var list = state.items.filter(function (i) { return itemMatches(i, res) && qok(i); });
-    lead(head + '<div class="chips" style="margin:0 0 12px">' + chips + '</div>' +
-      (evs.length ? '<div class="stripgrid" style="margin-bottom:6px">' + evs.map(function (e) {
-        return '<button class="evmini" data-evid="' + esc(e.id) + '"><b>' + esc(e.disease) + '</b><span class="ctry">' + esc(e.scope === 'state' ? e.state : e.country || 'Location unclear') + '</span>' +
-          '<span class="evbadges" style="margin:0"><span class="lv lv-' + esc(e.level.toLowerCase()) + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span></span>' +
-          '<span class="meta" style="margin:0">Updated ' + ago(e.last_seen) + '</span>' + chgTag(e) + '</button>';
-      }).join('') + '</div>' : ''));
+    var chips = '<div class="chips mf-following">' + state.watch.map(function (w) { return '<button class="chip mf-on" data-unwatch="' + esc(w) + '" title="Stop following" aria-label="Stop following ' + esc(w) + '">' + esc(w) + ' <span aria-hidden="true">✕</span></button>'; }).join('') + '</div>';
+    lead(head + '<section class="mf-sec"><h3 class="mf-h">Following</h3>' + form + chips +
+      (evs.length ? '<h4 class="mf-h4">Outbreaks</h4><div class="mf-list">' + evs.map(function (e) {
+        return '<button type="button" class="mf-ev" data-evid="' + esc(e.id) + '"><span class="mf-name">' + esc(e.disease) + '</span><span class="mf-sub">' + esc(e.scope === 'state' ? e.state : (e.states || []).slice(0, 3).join(', ') || e.country) + ' · ' + esc(evShort(e)) + '</span>' +
+          '<span class="mf-chips"><span class="lv lv-' + esc(e.level.toLowerCase()) + '">' + esc(e.level) + '</span><span class="tg' + (e.trend === 'New' ? ' tg-new' : '') + '">' + esc(e.trend) + '</span></span></button>';
+      }).join('') + '</div>' : '') + '</section>');
     $('latest-title').textContent = list.length + (list.length === 1 ? ' matching story' : ' matching stories');
-    $('grid').innerHTML = list.length ? list.slice(0, state.shown).map(function (i) {
-      return '<article class="card">' + img(i) + '<div class="body"><div class="kicker">' + esc(label(i)) + '</div>' +
-        '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">' + esc(i.title) + '</a></h3>' +
-        '<div class="meta" style="margin:0">' + esc(i.source) + ' · ' + ago(i.published) + '</div>' + saveBtn(i) + '</div></article>';
-    }).join('') : '<div class="empty">No stories match what you follow right now. That does not mean nothing is happening.</div>';
+    $('grid').innerHTML = list.length ? list.slice(0, state.shown).map(mfRow).join('') : '<div class="empty">No stories match what you follow right now.</div>';
     $('more').hidden = list.length <= state.shown;
   }
   function renderMain() {
@@ -3755,7 +3826,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   (function signup() {
     var f = $('al'), sel = $('al-state');
     if (!f) return;
-    sel.innerHTML = '<option value="">Choose your state or country</option><optgroup label="United States">' + US52.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') +
+    sel.innerHTML = '<option value="">Choose your state</option><optgroup label="United States">' + US52.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') +
       '</optgroup>' + (COUNTRIES.length ? '<optgroup label="Other countries">' + COUNTRIES.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</optgroup>' : '');
     function areaVis() { var intl = COUNTRIES.indexOf(sel.value) >= 0; $('al-area').hidden = intl; var lb = document.querySelector('label[for="al-area"]'); if (lb) lb.hidden = intl; if (intl) $('al-area').value = ''; }
     sel.addEventListener('change', areaVis);
