@@ -536,8 +536,8 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
 .pklinks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pklinks .chip,.pkrow .chip{display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none}
 button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:hover{border-color:var(--accent)}.pkrow.static{cursor:default}.pkrow .chip{flex:0 0 auto;text-decoration:none}
 .pkfree{color:var(--lo)}
-@media (max-width:640px){.cgrid{grid-template-columns:repeat(4,1fr)}.ctile b{font-size:12.5px}.ctile .cic{font-size:22px}}
-@media (min-width:1101px){.cgrid{grid-template-columns:repeat(7,1fr)}}
+@media (max-width:640px){.cgrid{grid-template-columns:repeat(3,1fr)}.ctile b{font-size:12.5px}.ctile .cic{font-size:22px}}
+@media (min-width:1101px){.cgrid{grid-template-columns:repeat(6,1fr)}}
 
 .pkfees{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;line-height:1.45}.pkfees span{color:var(--muted)}.pkfees a{color:var(--accent);font-weight:600}
 
@@ -636,6 +636,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .nlopen{display:none}
 @media (max-width:640px){#alert-signup.nlc>:not(h2):not(.nlopen){display:none}#alert-signup.nlc .nlopen{display:flex;justify-content:center;margin-top:4px}#alert-signup.nlc{padding:16px}}
 .awreach{margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--hi) 6%,var(--card));border:1px solid color-mix(in srgb,var(--hi) 20%,var(--line))}.awreach>b{font-size:14px}
+.mf-devlink{display:flex;gap:8px;align-items:center;width:100%;font:700 15px Public Sans,system-ui,sans-serif;color:var(--accent);padding:12px 16px;cursor:pointer;text-align:left}
 </style>
 </head>
 <body>
@@ -686,7 +687,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
           <label class="chk"><input type="checkbox" data-topic="social"> Social and environmental risks</label>
           <label class="chk"><input type="checkbox" data-topic="providers"> Provider and facility safety</label>
         </fieldset></details>
-        <label class="chk" style="margin:0 0 8px"><input type="checkbox" data-topic="pro"><span>Tell me when <b>Sanivius Pro</b> opens (shortage early warning in depth)</span></label>
+        <label class="chk" style="margin:0 0 8px"><input type="checkbox" data-topic="pro"><span>Tell me when <b>Sanivius Pro</b> opens</span></label>
         <input type="hidden" name="TOPICS" id="al-topics" value="">
         <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
         <input type="hidden" name="locale" value="en">
@@ -3445,8 +3446,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   })();
   // Everyday checks first: the site is for everyone, not only people who take medicines.
   var CHECKS = [['community', '🛡️', 'Community safety', 'Incidents, closures and crowds near you'], ['food', '🥫', 'Food', 'Recalls and outbreaks'], ['car', '🚗', 'My car', 'Recalls by VIN'],
-    ['product', '🧴', 'Products', 'Electronics, toys, appliances'], ['er', '🏥', 'Nearest ER', 'Closest ERs and parking'], ['pharmacy', '⚕️', 'Pharmacy', 'Open now, 24-hour and nearby'],
-    ['med', '💊', 'Medicines', 'Recalls and shortages'], ['device', '🩺', 'Medical devices', 'Recalls and FDA warnings']];  // Hospital parking opens from Nearest ER
+    ['product', '🧴', 'Products', 'Electronics, toys, appliances'], ['er', '🏥', 'Nearest ER', 'Closest ERs and parking'], ['pharmacy', '⚕️', 'Pharmacy', 'Open now, 24-hour and nearby']];  // Medicines and medical devices live in My feed; Hospital parking opens from Nearest ER
   function checksHtml() {
     return '<div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Is it recalled? What\u2019s happening nearby? Where\u2019s the closest ER or pharmacy? Type it, say it 🎤 or scan it 📷.</p></div>' +
       '<div class="cgrid">' + CHECKS.map(function (c) { return '<button type="button" class="ctile" data-detail="t:' + c[0] + '"><span class="cic" aria-hidden="true">' + c[1] + '</span><span class="ctx"><b>' + c[2] + '</b><span class="chint">' + c[3] + '</span></span></button>'; }).join('') + '</div>';
@@ -3546,12 +3546,13 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function mfEmpty(icon, title, text, extra) {
     return '<div class="mf-empty"><span class="mf-ei">' + MF_ICON[icon] + '</span><b>' + title + '</b><p>' + text + '</p>' + (extra || '') + '</div>';
   }
+  function mfDeviceLink() { return '<button type="button" class="mf-addp mf-devlink" data-detail="t:device"><span aria-hidden="true">🩺</span> Check a medical device for recalls <span aria-hidden="true">›</span></button>'; }
   function medsHtml() {
     var medOpts = Object.keys(BRANDS).map(cap1).concat(COMMON_MEDS).concat(((state.shortages || {}).drugs || []).map(function (d) { return d.name; }));
     var h = '<form id="medform" class="mine-add mf-add"><span class="mf-addi">' + MF_ICON.med + '</span><label class="sr" for="medin">Medicine name</label><input id="medin" class="nl-input" list="medopts" autocomplete="off" placeholder="Add a medicine"><datalist id="medopts">' +
       medOpts.filter(function (x, k, a) { return a.indexOf(x) === k; }).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist><button class="btn" type="submit">Add</button></form>';
     if (!state.meds.length) return h + mfEmpty('med', 'Know before the pharmacy runs out', 'Add the medicines you or your family take. We check them every day against FDA shortages, recalls and safety notices, and the bell tells you when something changes.',
-      '<div class="chips mf-quick">' + MF_QUICK.map(function (q) { return '<button type="button" class="chip" data-medquick="' + esc(q) + '">+ ' + esc(q) + '</button>'; }).join('') + '</div>');
+      '<div class="chips mf-quick">' + MF_QUICK.map(function (q) { return '<button type="button" class="chip" data-medquick="' + esc(q) + '">+ ' + esc(q) + '</button>'; }).join('') + '</div>') + mfDeviceLink();
     h += '<div class="mf-list">' + state.meds.map(function (m, k) {
       var st = medStatus(m);
       return '<article class="mf-card mf-' + st.tone + '"><div class="mf-row1"><span class="mf-av">' + MF_ICON.med + '</span><div class="mf-main"><div class="mf-name">' + esc(cap1(m.name)) +
@@ -3561,7 +3562,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         (st.sh.length ? '<p class="mf-note">' + st.sh.slice(0, 3).map(function (d) { return esc(d.name) + (d.since ? ' (since ' + esc(d.since) + ')' : ''); }).join('; ') + '. <a href="https://dps.fda.gov/drugshortages" target="_blank" rel="noopener">FDA details</a></p>' : '') +
         (st.news.length ? '<details class="mf-fold"><summary>' + st.news.length + (st.news.length === 1 ? ' notice' : ' notices') + '</summary><ul class="medlist">' + st.news.map(function (i) { return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a> <span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>'; }).join('') + '</ul></details>' : '') +
         '<button type="button" class="mf-go" data-medopen="' + esc(m.name) + '">Full check and early warning <span aria-hidden="true">›</span></button></article>';
-    }).join('') + '</div><p class="meta mf-foot">Ask your pharmacist or doctor before changing or stopping any medicine.</p>';
+    }).join('') + '</div><p class="meta mf-foot">Ask your pharmacist or doctor before changing or stopping any medicine.</p>' + mfDeviceLink();
     setTimeout(fillRiskSlots, 0);
     return h;
   }
