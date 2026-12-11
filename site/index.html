@@ -616,6 +616,14 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .seg5 button{position:relative;white-space:nowrap}.seg5 .tabn{position:absolute;top:-5px;right:-2px;margin:0;min-width:16px;height:16px;font-size:9.5px;box-shadow:0 0 0 2px var(--bg,#F2F5F5)}
 @media (max-width:380px){.mf-tiles{gap:6px}.mf-tile{padding:10px 7px 8px}.mf-n{font-size:22px}.mf-tl{font-size:12.5px}}
 .phact{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none}
+.mf-around{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 16px}
+.mf-arhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.mf-around .t-hi{color:var(--hi)}
+.mf-arev{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.mf-arev .mf-chip{background:none;cursor:pointer;font:inherit;font-size:12.5px;font-weight:600}
+.mf-arf{margin:12px 0 4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mf-arf::-webkit-scrollbar{display:none}.mf-arf .chip{white-space:nowrap;flex:none}.mf-cnt{opacity:.6;font-weight:600;margin-left:2px}
+.mf-arlist{display:flex;flex-direction:column}.mf-arrow{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.mf-arrow:first-child{border-top:0}
+.mf-arrow:hover b{text-decoration:underline}.mf-arico{flex:0 0 34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,transparent);display:flex;align-items:center;justify-content:center;font-size:17px}
+.mf-artx{display:flex;flex-direction:column;gap:2px;min-width:0}.mf-artx b{font-size:15px;line-height:1.35;font-weight:600}
+#mf-state{margin-top:10px;width:100%}
 </style>
 </head>
 <body>
@@ -3709,11 +3717,69 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     return '<article class="mf-story"><div class="mf-k">' + esc(label(i)) + '</div><h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a></h3>' +
       '<div class="meta" style="margin:0">' + esc(i.source) + ' · ' + ago(i.published) + '</div>' + saveBtn(i) + '</article>';
   }
+  var AR_KIND = [
+    ['weather', '⛈️', 'Weather', function (i) { return i.kind === 'Natural hazard'; }],
+    ['outbreak', '🦠', 'Outbreaks', function (i) { return i.kind === 'Outbreak notice' || i.kind === 'Early signal'; }],
+    ['care', '🏥', 'Hospitals and care', function (i) { return i.kind === 'Care access' || i.kind === 'Provider safety'; }],
+    ['safety', '🚨', 'Safety', function (i) { return i.kind === 'Public safety'; }],
+    ['events', '🎟️', 'Events', function (i) { return i.kind === 'Major event'; }],
+    ['community', '🏙️', 'Community', function (i) { return i.kind === 'Social risk' && (i.health_link || i.risk === 'High'); }],
+    ['recall', '📦', 'Recalls', function (i) { return i.kind === 'Recall' && (i.states || []).length && (i.states || []).length < 5; }]];
+  var arFilter = '', arAll = false;
+  function arKind(i) { for (var k = 0; k < AR_KIND.length; k++) if (AR_KIND[k][3](i)) return AR_KIND[k]; return null; }
+  function aroundHtml() {
+    var st = state.usState;
+    if (!st) return '<section class="mf-around"><div class="mf-arhead"><div><h3 class="mf-h" style="margin:0">What\u2019s happening around you</h3><p class="meta" style="margin:2px 0 0">Weather, outbreaks, ER and hospital news, safety and events near you.</p></div></div>' +
+      '<label class="sr" for="mf-state">Your state</label><select id="mf-state" class="nl-input sel"><option value="">Choose your state</option>' + US52.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></section>';
+    var code = POSTAL[st], a = state.area && state.area.state === st ? state.area : null, d = state.localData[code];
+    if (a && d === undefined) localFor(st, function () { if (state.cat === 'Mine') renderMine(); });
+    var near = a && d ? areaReports(a, d) : [];
+    var nearIds = {}; near.forEach(function (i) { nearIds[i.id] = 1; });
+    var pool = state.items.filter(function (i) { return !i.dup_of && withinDays(i.published, 7) && (nearIds[i.id] || (i.states || []).indexOf(st) >= 0); })
+      .map(function (i) { return { i: i, k: arKind(i) }; }).filter(function (x) { return x.k; });
+    var seenW = [];  // one entry per story, even when several outlets covered it
+    pool = pool.sort(function (x, y) { return (y.i.risk === 'High') - (x.i.risk === 'High') || (Date.parse(y.i.published) - Date.parse(x.i.published)); }).filter(function (x) {
+      var w = words(x.i.title); if (seenW.some(function (o) { return overlap(w, o) >= 3; })) return false; seenW.push(w); return true; });
+    var counts = {}; pool.forEach(function (x) { counts[x.k[0]] = (counts[x.k[0]] || 0) + 1; });
+    var evs = state.events.filter(function (e) { return e.scope === 'state' && e.state === st && (e.trend === 'New' || e.trend === 'Rising'); });
+    var list = pool.filter(function (x) { return !arFilter || x.k[0] === arFilter; }).sort(function (x, y) {
+      return ((nearIds[y.i.id] ? 1 : 0) - (nearIds[x.i.id] ? 1 : 0)) * 2 + ((y.i.risk === 'High') - (x.i.risk === 'High')) || (Date.parse(y.i.published) - Date.parse(x.i.published));
+    });
+    var place = a ? a.name + ', ' + code : st;
+    var hi = pool.filter(function (x) { return x.i.risk === 'High'; }).length;
+    var h = '<section class="mf-around"><div class="mf-arhead"><div><h3 class="mf-h" style="margin:0">Happening around ' + esc(place) + '</h3>' +
+      '<p class="meta" style="margin:2px 0 0">' + (pool.length ? pool.length + ' updates in the last 7 days' + (hi ? ' · <b class="t-hi">' + hi + ' high risk</b>' : '') : 'Nothing reported in the last 7 days') + '</p></div>' +
+      '<button type="button" class="chip" data-cat="All">Change</button></div>';
+    if (evs.length) h += '<div class="mf-arev">' + evs.slice(0, 3).map(function (e) { return '<button type="button" class="mf-chip t-hi" data-detail="e:' + esc(e.id) + '">🦠 ' + esc(e.disease) + ' ' + esc(e.trend.toLowerCase()) + '</button>'; }).join('') + '</div>';
+    if (pool.length) {
+      h += '<div class="chips mf-arf">' + [['', '', 'All', pool.length]].concat(AR_KIND.filter(function (k) { return counts[k[0]]; }).map(function (k) { return [k[0], k[1], k[2], counts[k[0]]]; })).map(function (k) {
+        return '<button type="button" class="chip" data-arf="' + k[0] + '" aria-pressed="' + (arFilter === k[0]) + '">' + (k[1] ? k[1] + ' ' : '') + k[2] + ' <span class="mf-cnt">' + k[3] + '</span></button>';
+      }).join('') + '</div>';
+      var shown = arAll ? list.slice(0, 30) : list.slice(0, 5);
+      h += '<div class="mf-arlist">' + shown.map(function (x) {
+        var i = x.i, loc = nearIds[i.id] ? (a ? a.name : st) : ((i.cities || [])[0] || '').split('|').pop() || ((i.counties || [])[0] || '').split('|').pop() || st;
+        return '<a class="mf-arrow" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '"><span class="mf-arico" aria-hidden="true">' + x.k[1] + '</span><span class="mf-artx"><b>' + esc(i.title) + '</b>' +
+          '<span class="meta" style="margin:0">' + (i.risk === 'High' ? '<span class="t-hi" style="font-weight:700">High risk · </span>' : '') + esc(loc) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</span></span></a>';
+      }).join('') + '</div>' + (list.length > 5 ? '<button type="button" class="mf-go" data-arall="1">' + (arAll ? 'Show fewer' : 'Show all ' + list.length) + ' <span aria-hidden="true">›</span></button>' : '');
+    } else h += '<p class="meta" style="margin:8px 0 0">Quiet week. We keep checking every 30 minutes.</p>';
+    if (!a) h += '<p class="meta" style="margin:8px 0 0">Add your county or city on <button type="button" class="linkbtn" data-cat="All">Today</button> to put the closest news first.</p>';
+    return h + '</section>';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-arf],[data-arall]'); if (!t) return;
+    if ('arf' in t.dataset) { arFilter = t.dataset.arf; arAll = false; } else arAll = !arAll;
+    renderMine();
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'mf-state') return;
+    state.country = ''; state.usState = e.target.value; save('sanivius.state', state.usState); save('sanivius.country', ''); setTimeout(pushSync, 1500);
+    setTitle(); renderMine();
+  });
   function renderMine() {
     if (['care', 'people', 'follow', 'saved'].indexOf(state.mine) < 0) state.mine = 'care';
     var lead = function (html) { $('lead').innerHTML = '<div class="mf" style="flex:1 1 100%;min-width:0">' + html + '</div>'; };
     $('grid').className = 'mf-stories'; $('latest-tools').textContent = '';
-    var head = '<div class="mf-head"><h2>My feed</h2><p class="meta" style="margin:0">Your medicines, your people and the topics you follow, checked every 30 minutes. Kept only on this device.</p></div>' + mfTiles();
+    var head = '<div class="mf-head"><h2>My feed</h2><p class="meta" style="margin:0">What\u2019s happening around you, your medicines, your people and the topics you follow, checked every 30 minutes. Kept only on this device.</p></div>' + aroundHtml() + mfTiles();
     var q = state.q.trim().toLowerCase();
     var qok = function (i) { return !q || (i.title + ' ' + i.source + ' ' + (i.summary || '')).toLowerCase().indexOf(q) !== -1; };
     var noList = function () { $('grid').innerHTML = ''; $('latest-title').textContent = ''; $('more').hidden = true; };
