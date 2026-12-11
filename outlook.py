@@ -5,6 +5,7 @@ confident it is, why (the signals behind it) and what to do. Every day's respira
 and two weeks later they are compared with what happened, so the published track record shows how often
 the outlook was right. That history is what a learned model can later be trained on.
 """
+import re
 import datetime as dt
 import json
 import math
@@ -180,6 +181,24 @@ def respiratory(st, ww, er, hosp, month, series=None):
     return out
 
 
+_STOP = set("the a an and of to in on for at is this will what how here's heres your you near through begin begins with by from".split())
+
+
+def _words(t):
+    return {w for w in re.findall(r"[a-z]{3,}", (t or "").lower()) if w not in _STOP}
+
+
+def _dedupe_disrupt(rows):
+    """Several headlines about one event (four stories on the same marathon) show once."""
+    out = []
+    for r in rows:
+        w = _words(r["title"])
+        if any(o["type"] == r["type"] and len(w & _words(o["title"])) >= 2 for o in out):
+            continue
+        out.append(r)
+    return out
+
+
 def build(news, now, history=None, series=None):
     month = now.month
     wwS = (news.get("wastewater") or {}).get("states") or {}
@@ -232,7 +251,7 @@ def build(news, now, history=None, series=None):
                 s["disrupt"].append({"type": "Care access", "title": i["title"], "id": i["id"], "risk": i.get("risk"), "action": "Call ahead before you go, and know your backup pharmacy and ER."})
             elif k == "Major event" and i.get("status") in ("Disruption expected", "Planned"):
                 s["disrupt"].append({"type": "Big event", "title": i["title"], "id": i["id"], "risk": i.get("risk"), "action": "Expect road closures: plan extra time to reach hospitals, clinics and pharmacies."})
-        s["disrupt"] = sorted(s["disrupt"], key=lambda x: {"High": 0, "Moderate": 1}.get(x.get("risk"), 2))[:4]
+        s["disrupt"] = _dedupe_disrupt(sorted(s["disrupt"], key=lambda x: {"High": 0, "Moderate": 1}.get(x.get("risk"), 2)))[:4]
         out["states"][st] = s
     out["track"] = track_record(history or [], now)
     return out
