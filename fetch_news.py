@@ -351,6 +351,22 @@ def write_rss(path, title, desc, items):
     path.write_text("\n".join(parts), encoding="utf-8")
 
 
+REGION = ("United States", "Canada")
+REGION_CUE_RE = re.compile(r"\b(US|U\.S\.|USA|America|Americans?|Canada|Canadians?|Ontario|Quebec|British Columbia|Alberta|Manitoba|Saskatchewan|Nova Scotia|New Brunswick|Newfoundland|Toronto|Montreal|Vancouver|Ottawa|Calgary|Edmonton|Winnipeg|FDA|CDC|CMS|Medicare|Medicaid|Beth Israel|Mount Sinai|Lebanon, (NH|PA|TN|OR|OH|MO|IN))\b")
+CANADA_RE = re.compile(r"\b(Canada|Canadians?|Health Canada|Ontario|Quebec|Québec|British Columbia|Alberta|Manitoba|Saskatchewan|Nova Scotia|Newfoundland|Prince Edward Island|Yukon|Nunavut|Northwest Territories|Toronto|Montreal|Montréal|Vancouver|Ottawa|Calgary|Edmonton|Winnipeg|Halifax)\b")
+GLOBAL_STORY_RE = re.compile(r"\b(global(ly)?|worldwide|world health organi[sz]ation|across africa|in africa|in europe|in asia)\b", re.I)
+
+
+def in_region(i):
+    """True when a story is about the US or Canada, or names no country at all (US outlets, US agencies)."""
+    cs = [c for c in (i.get("countries") or ([i["country"]] if i.get("country") else [])) if c]
+    if REGION_CUE_RE.search(i.get("title", "")):
+        return True
+    if not cs:
+        return not GLOBAL_STORY_RE.search(i.get("title", ""))  # "global", "worldwide", WHO reports with no US or Canada angle
+    return any(c in REGION for c in cs)
+
+
 def main():
     kept_social = {}
     seen_hazard_posts = set()
@@ -656,8 +672,20 @@ def main():
                 found = ["United States"] + found
             i["countries"] = found or ([i["country"]] if i["country"] else [])
             i["country"] = i["countries"][0] if i["countries"] else ""
+    # Sanivius covers the United States and Canada only: drop stories that are only about other countries.
+    before = len(items)
+    for i in items:
+        if "countries" not in i:  # news stories: tag countries the same way alerts are tagged
+            i["countries"] = find_countries(i["title"], i.get("summary", ""), i.get("source", "")) or ([i["country"]] if i.get("country") else [])
+        if CANADA_RE.search(i["title"]) and "Canada" not in i["countries"]:
+            i["countries"] = [c for c in i["countries"] if c != "Global"] + ["Canada"]
+            if not i.get("country") or i["country"] == "Global":
+                i["country"] = i["countries"][0]
+    items = [i for i in items if in_region(i)]
+    print(f"Region filter (US and Canada): kept {len(items)} of {before} stories")
     items.sort(key=lambda i: i["published"], reverse=True)
     events = build_events(items, now)
+    events = [e for e in events if e.get("country") in REGION]
     counts = {}
     try:
         status, _, body = fetch_feed(CDC_MEASLES_URL)
