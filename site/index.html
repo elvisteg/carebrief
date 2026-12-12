@@ -916,6 +916,14 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     return out;
   }
   function overlap(a, b) { var n = 0; for (var k in a) if (b[k]) n++; return n; }
+  // Same story from several outlets? Official notices are never merged ("Winter Weather Advisory in Idaho" vs "... in Texas"),
+  // and stories naming different states are different stories.
+  function sameStory(a, b) {
+    if (a.official || b.official) return false;
+    if ((a.states || []).length && (b.states || []).length && !shares(a.states, b.states)) return false;
+    return overlap(a._w || (a._w = words(a.title)), b._w || (b._w = words(b.title))) >= 3;
+  }
+  function oneEach(list, get) { var kept = []; return list.filter(function (x) { var i = get ? get(x) : x; if (kept.some(function (o) { return sameStory(i, o); })) return false; kept.push(i); return true; }); }
   function shares(a, b) { return (a || []).some(function (x) { return (b || []).indexOf(x) >= 0; }); }
   function diseaseIn(t) {
     var low = (t || '').toLowerCase(), hit = null;
@@ -1369,12 +1377,8 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       var shown = [], COURT = /\b(sentenced|indicted|pleads? guilty|pleaded guilty|convicts?|convicted|charged|arrested|jury|lawsuit|settles?|settlement)\b/i;
       var FRAUDNEWS = /\b(fraud|prison|pardon(ed)?|suspects?|tosses|indictment|prosecutors?|task force)\b/i, WARN = /\b(warn(s|ing)?|alert|beware|scam (call|text)s?|recall|outbreak|shortage)\b/i;
       list = list.filter(function (i) { return i.risk === 'High' || WARN.test(i.title) || !(COURT.test(i.title) || FRAUDNEWS.test(i.title)); });
-      list = list.filter(function (i) {
-        var w = words(i.title);
-        if (shown.some(function (o) { return overlap(w, o) >= 4; })) return false;
-        shown.push(w); return true;
-      });
     }
+    list = oneEach(list);  // one entry per story in every alert list
     $('grid').className = 'alist';
     var sectioned = !state.kind;
     var outs = sectioned ? list.filter(isOutbreak) : [];
@@ -2984,7 +2988,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     var seen = [];
     var rows = state.items.filter(function (i) { return !i.dup_of && kindOf(i) && withinDays(i.published, 7) && (near[i.id] || (i.states || []).indexOf(st) >= 0); })
       .sort(function (x, y) { return ((near[y.id] ? 1 : 0) - (near[x.id] ? 1 : 0)) || ((y.risk === 'High') - (x.risk === 'High')) || (Date.parse(y.published) - Date.parse(x.published)); })
-      .filter(function (i) { var w = words(i.title); if (seen.some(function (o) { return overlap(w, o) >= 3; })) return false; seen.push(w); return true; });
+      ; rows = oneEach(rows);
     var counts = {}; rows.forEach(function (i) { var k = kindOf(i); counts[k] = (counts[k] || 0) + 1; });
     document.querySelectorAll('[data-csf]').forEach(function (b) { var k = b.dataset.csf, n = k ? counts[k] || 0 : rows.length; b.setAttribute('aria-pressed', k === csFilter); b.innerHTML = esc(CS_KINDS.filter(function (x) { return x[0] === k; })[0][1]) + ' <span class="mf-cnt">' + n + '</span>'; });
     var list = rows.filter(function (i) { return !csFilter || kindOf(i) === csFilter; });
@@ -3841,9 +3845,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     var nearIds = {}; near.forEach(function (i) { nearIds[i.id] = 1; });
     var pool = state.items.filter(function (i) { return !i.dup_of && withinDays(i.published, 7) && (nearIds[i.id] || (i.states || []).indexOf(st) >= 0); })
       .map(function (i) { return { i: i, k: arKind(i) }; }).filter(function (x) { return x.k; });
-    var seenW = [];  // one entry per story, even when several outlets covered it
-    pool = pool.sort(function (x, y) { return (y.i.risk === 'High') - (x.i.risk === 'High') || (Date.parse(y.i.published) - Date.parse(x.i.published)); }).filter(function (x) {
-      var w = words(x.i.title); if (seenW.some(function (o) { return overlap(w, o) >= 3; })) return false; seenW.push(w); return true; });
+    pool = oneEach(pool.sort(function (x, y) { return (y.i.risk === 'High') - (x.i.risk === 'High') || (Date.parse(y.i.published) - Date.parse(x.i.published)); }), function (x) { return x.i; });
     var counts = {}; pool.forEach(function (x) { counts[x.k[0]] = (counts[x.k[0]] || 0) + 1; });
     var evs = state.events.filter(function (e) { return e.scope === 'state' && e.state === st && (e.trend === 'New' || e.trend === 'Rising'); });
     var list = pool.filter(function (x) { return !arFilter || x.k[0] === arFilter; }).sort(function (x, y) {

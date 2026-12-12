@@ -277,7 +277,11 @@ def build_events(items, now):
         disease = disease_of(text)
         if not disease:
             continue
-        for country in (i.get("countries") or [i.get("country") or ""])[:3]:
+        cs = (i.get("countries") or [i.get("country") or ""])[:3]
+        if "United States" in cs and len([c for c in cs if c]) > 1 and not i.get("states"):
+            # "CDC watches Nipah in India": the outbreak is in India, not the US, unless a US state is named.
+            cs = [c for c in cs if c != "United States"]
+        for country in cs:
             # A report with no place is too loose to group with others; only official ones make a card.
             if not country and not i.get("official"):
                 continue
