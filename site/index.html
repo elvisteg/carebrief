@@ -638,6 +638,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .awreach{margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--hi) 6%,var(--card));border:1px solid color-mix(in srgb,var(--hi) 20%,var(--line))}.awreach>b{font-size:14px}
 .mf-devlink{display:flex;gap:8px;align-items:center;width:100%;font:700 15px Public Sans,system-ui,sans-serif;color:var(--accent);padding:12px 16px;cursor:pointer;text-align:left}
 .awnew{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line));font-size:13.5px;line-height:1.45}
+.mf-setup{margin:0 0 16px}
 </style>
 </head>
 <body>
@@ -2238,16 +2239,19 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-su],[data-sudone],[data-nlopen]'); if (!t) return;
     if (t.dataset.nlopen) { var pn = $('alert-signup'); pn.classList.remove('nlc'); var em = $('al-email'); if (em) em.focus(); return; }
-    if (t.dataset.sudone) { save('sanivius.setupdone', 1); $('setup').hidden = true; return; }
+    if (t.dataset.sudone) { save('sanivius.setupdone', 1); var ms = document.querySelector('.mf-setup'); if (ms) ms.remove(); return; }
     if (t.getAttribute('aria-disabled')) return;
     var k = t.dataset.su;
-    if (k === 'state') { var sp = $('us-state'); if (sp) { sp.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { sp.focus(); }, 400); } }
-    else if (k === 'area') { var ai = $('area-in') || $('us-state'); if (ai) { ai.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { ai.focus(); }, 400); } }
+    if (k === 'state') { var sp = $('mf-state') || $('us-state'); if (sp) { sp.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { sp.focus(); }, 400); } }
+    else if (k === 'area') {  // the city or county box is on Today
+      if (state.cat !== 'All') { state.cat = 'All'; renderTabs(); renderMain(); }
+      setTimeout(function () { var ai = $('area-in') || $('us-state'); if (ai) { ai.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { ai.focus(); }, 400); } }, 300);
+    }
     else if (k === 'push') { var bl = $('bell'); if (bl) bl.click(); }
     else if (k === 'email') { var pn2 = $('alert-signup'); pn2.classList.remove('nlc'); pn2.scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(function () { var em2 = $('al-email'); if (em2) em2.focus(); }, 500); }
   });
   function renderStrip() {
-    var su = $('setup'); if (su) { var sh = state.cat === 'All' && !state.q && state.loaded ? setupHtml() : ''; su.hidden = !sh; su.innerHTML = sh; }
+    var su = $('setup'); if (su) su.hidden = true;  // 'Make Sanivius yours' lives in My feed
     var el = $('strip');
     var ck = $('checks');
     if (state.cat !== 'All' || state.q || !state.loaded) { el.hidden = true; el.innerHTML = ''; if (ck) ck.hidden = true; return; }
@@ -3898,7 +3902,8 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (['care', 'people', 'follow', 'saved'].indexOf(state.mine) < 0) state.mine = 'care';
     var lead = function (html) { $('lead').innerHTML = '<div class="mf" style="flex:1 1 100%;min-width:0">' + html + '</div>'; };
     $('grid').className = 'mf-stories'; $('latest-tools').textContent = '';
-    var head = '<div class="mf-head"><h2>My feed</h2><p class="meta" style="margin:0">What\u2019s happening around you, your medicines, your people and the topics you follow, checked every 30 minutes. Kept only on this device.</p></div>' + aroundHtml() + mfTiles();
+    var su = setupHtml();
+    var head = (su ? '<section class="setup mf-setup" aria-label="Get started">' + su + '</section>' : '') + '<div class="mf-head"><h2>My feed</h2><p class="meta" style="margin:0">What\u2019s happening around you, your medicines, your people and the topics you follow, checked every 30 minutes. Kept only on this device.</p></div>' + aroundHtml() + mfTiles();
     var q = state.q.trim().toLowerCase();
     var qok = function (i) { return !q || (i.title + ' ' + i.source + ' ' + (i.summary || '')).toLowerCase().indexOf(q) !== -1; };
     var noList = function () { $('grid').innerHTML = ''; $('latest-title').textContent = ''; $('more').hidden = true; };
