@@ -2879,10 +2879,34 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     }).join('; ');
   }
   var pkHosp = [];
+  // Map lookups: OpenStreetMap's Nominatim first, Photon (komoot) as a backup when Nominatim is busy or limits us.
+  var GEO_CACHE = {};
+  function photonFeat(f) { var p = f.properties || {}, c = (f.geometry || {}).coordinates || [0, 0];
+    return { lat: c[1], lon: c[0], name: p.name || '', type: p.osm_value || '', category: p.osm_key || '', extratags: {},
+      display_name: [p.name, [p.housenumber, p.street].filter(Boolean).join(' '), p.city || p.county, p.state].filter(Boolean).join(', ') }; }
+  function geocode(q) {  // -> [{lat, lon, display_name}] (US places)
+    var k = q.toLowerCase().trim();
+    if (GEO_CACHE[k]) return Promise.resolve(GEO_CACHE[k]);
+    var keep = function (rs) { if (rs && rs.length) GEO_CACHE[k] = rs; return rs || []; };
+    return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=' + encodeURIComponent(q), { headers: { 'Accept-Language': 'en' } })
+      .then(function (r) { if (!r.ok) throw new Error('nominatim ' + r.status); return r.json(); })
+      .then(function (rs) { if (!rs || !rs.length) throw new Error('empty'); return keep(rs); })
+      .catch(function () {
+        return fetch('https://photon.komoot.io/api/?limit=5&lang=en&q=' + encodeURIComponent(q)).then(function (r) { return r.json(); })
+          .then(function (d) { return keep((d.features || []).filter(function (f) { return (f.properties || {}).countrycode === 'US'; }).slice(0, 1).map(photonFeat)); })
+          .catch(function () { return []; });
+      });
+  }
   function nominatimNear(what, ll, deg, n) {
     var vb = [ll[1] - deg, ll[0] + deg, ll[1] + deg, ll[0] - deg].map(function (x) { return x.toFixed(5); }).join(',');
     return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&bounded=1&limit=' + n + '&viewbox=' + vb + '&q=' + encodeURIComponent(what), { headers: { 'Accept-Language': 'en' } })
-      .then(function (r) { if (!r.ok) throw new Error('nominatim ' + r.status); return r.json(); });
+      .then(function (r) { if (!r.ok) throw new Error('nominatim ' + r.status); return r.json(); })
+      .catch(function () {
+        var tag = /pharm/i.test(what) ? 'amenity:pharmacy' : /hospital/i.test(what) ? 'amenity:hospital' : /park/i.test(what) ? 'amenity:parking' : '';
+        return fetch('https://photon.komoot.io/api/?limit=' + n + '&lang=en&lat=' + ll[0] + '&lon=' + ll[1] + '&q=' + encodeURIComponent(what) + (tag ? '&osm_tag=' + tag : ''))
+          .then(function (r) { if (!r.ok) throw new Error('photon ' + r.status); return r.json(); })
+          .then(function (d) { return (d.features || []).map(photonFeat).filter(function (x) { return Math.abs(x.lat - ll[0]) <= deg && Math.abs(x.lon - ll[1]) <= deg; }); });
+      });
   }
   function hospitalsNear(ll, out, label) {
     out.innerHTML = '<p class="meta"><span class="spin"></span> Finding hospitals near ' + esc(label) + '…</p>';
@@ -3034,7 +3058,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     out.innerHTML = '<p class="meta"><span class="spin"></span> Finding pharmacies near ' + esc(label) + '…</p>';
     var c = ll[0] + ',' + ll[1];
     overpass('(nwr[amenity=pharmacy](around:8000,' + c + ');nwr[healthcare=pharmacy](around:8000,' + c + '););out center tags;')
-      .catch(function () { return nominatimNear('pharmacy', ll, 0.08, 40).then(function (rs) { return { elements: rs.filter(function (r) { return /pharmacy|chemist/.test(r.type || ''); }).map(function (r) { var t = r.extratags || {}; t.name = r.name || String(r.display_name).split(',')[0]; t.addr = String(r.display_name).split(',').slice(0, 3).join(','); return { lat: +r.lat, lon: +r.lon, tags: t }; }) }; }); })
+      .catch(function () { return nominatimNear('pharmacy', ll, 0.08, 40).then(function (rs) { return { elements: rs.filter(function (r) { return /pharmacy|chemist/.test(r.type || ''); }).map(function (r) { var t = r.extratags || {}; t.name = r.name || String(r.display_name).split(',')[0]; t.addr = String(r.display_name).split(',').slice(1, 3).join(',').trim(); return { lat: +r.lat, lon: +r.lon, tags: t }; }) }; }); })
       .then(function (d) {
         var now = new Date(), seen = {};
         phRows = (d.elements || []).map(function (e) {
@@ -3052,8 +3076,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if ((!v || (a && v === a.label)) && a) { pharmNear(a.ll, out, a.label); return; }
     if (!v) { out.innerHTML = '<p class="meta">Type a city or ZIP code, or use your location.</p>'; return; }
     out.innerHTML = '<p class="meta"><span class="spin"></span> Looking up ' + esc(v) + '…</p>';
-    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=' + encodeURIComponent(v), { headers: { 'Accept-Language': 'en' } })
-      .then(function (r) { return r.json(); }).then(function (rs) {
+    geocode(v).then(function (rs) {
         var r = rs && rs[0]; if (!r) { out.innerHTML = '<p class="meta">Could not find "' + esc(v) + '". Try a city and state, or a ZIP code.</p>'; return; }
         pharmNear([+r.lat, +r.lon], out, String(r.display_name).split(',').slice(0, 2).join(','));
       }).catch(function () { out.innerHTML = '<p class="meta">The map service is busy. Try again in a minute.</p>'; });
@@ -3073,8 +3096,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (!v) { out.innerHTML = '<p class="meta">Type a city, ZIP code or hospital name, or use your location.</p>'; return; }
     if (a && v === a.label) { hospitalsNear(a.ll, out, a.label); return; }
     out.innerHTML = '<p class="meta"><span class="spin"></span> Looking up ' + esc(v) + '…</p>';
-    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=' + (state.country ? '' : 'us') + '&q=' + encodeURIComponent(v), { headers: { 'Accept-Language': 'en' } })
-      .then(function (r) { return r.json(); }).then(function (rs) {
+    geocode(v).then(function (rs) {
         var r = rs && rs[0]; if (!r) { out.innerHTML = '<p class="meta">Could not find "' + esc(v) + '". Try a city and state, or a ZIP code.</p>'; return; }
         var ll = [+r.lat, +r.lon];
         if (/hospital|medical center|clinic/i.test(r.type + ' ' + (r.class || '') + ' ' + (r.display_name || '')) && /hospital|clinic|healthcare/.test((r.type || '') + (r.class || ''))) { var h = { name: String(r.display_name).split(',')[0], ll: ll }; pkHosp = [h]; parkingNear(h, out); return; }
