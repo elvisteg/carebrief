@@ -18,6 +18,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Phone notification test
+        if: ${{ !inputs.quick }}
+        continue-on-error: true
+        run: python scripts/push_probe.py
       - run: python scripts/site_check.py
         env:
           QUICK: ${{ inputs.quick && '1' || '' }}

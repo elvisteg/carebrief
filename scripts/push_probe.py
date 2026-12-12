@@ -1,0 +1,35 @@
+"""Try to turn on phone notifications on the live site in a real browser and report what OneSignal says."""
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as p:
+    b = p.chromium.launch(headless=False, args=["--no-sandbox"]) if False else p.chromium.launch(args=["--no-sandbox"])
+    ctx = b.new_context(viewport={"width": 1280, "height": 900}, permissions=["notifications"])
+    pg = ctx.new_page()
+    logs = []
+    pg.on("console", lambda m: logs.append(f"console.{m.type}: {m.text[:300]}"))
+    pg.on("pageerror", lambda e: logs.append(f"pageerror: {str(e)[:300]}"))
+    pg.on("response", lambda r: logs.append(f"HTTP {r.status} {r.request.method} {r.url[:160]}") if "onesignal" in r.url else None)
+    pg.on("requestfailed", lambda r: logs.append(f"FAILED {r.url[:160]} {r.failure}") if "onesignal" in r.url or "sw.js" in r.url else None)
+    pg.goto("https://sanivius.com/", wait_until="networkidle")
+    pg.evaluate("localStorage.setItem('sanivius.state', JSON.stringify('Texas'))"); pg.reload(wait_until="networkidle")
+    import re
+    m = re.search(r"pushAppId: '([0-9a-f-]{36})'", pg.content())
+    print("## appId in page:", (m.group(1)[:8] + "…") if m else "missing")
+    print("## Notification.permission:", pg.evaluate("Notification.permission"))
+    pg.click("#bell"); pg.wait_for_timeout(800)
+    btn = pg.locator("[data-pushon]")
+    print("## turn-on button present:", btn.count())
+    if btn.count():
+        btn.first.click()
+        pg.wait_for_timeout(15000)
+    print("## toast:", pg.evaluate("(document.getElementById('toast')||{}).textContent || ''"))
+    print("## saved push flag:", pg.evaluate("localStorage.getItem('sanivius.push')"))
+    print("## service workers:", pg.evaluate("navigator.serviceWorker.getRegistrations().then(rs => rs.map(r => r.scope + ' ' + ((r.active||r.installing||r.waiting||{}).scriptURL||'')))"))
+    try:
+        print("## OneSignal state:", pg.evaluate("""new Promise(res => { if (!window.OneSignal) return res('no OneSignal'); try { res(JSON.stringify({ id: OneSignal.User.PushSubscription.id, optedIn: OneSignal.User.PushSubscription.optedIn, token: !!OneSignal.User.PushSubscription.token, perm: OneSignal.Notifications.permission })); } catch (e) { res('err ' + e); } })"""))
+    except Exception as e:
+        print("## OneSignal state error", e)
+    print("## log:")
+    for l in logs[-60:]:
+        print("   ", l)
+    b.close()
