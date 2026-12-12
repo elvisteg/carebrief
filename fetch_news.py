@@ -360,6 +360,7 @@ FOREIGN_SOURCE_RE = re.compile(r"\b(Times of India|Hindustan Times|Economic Time
                                r"Free Malaysia Today|The Star Malaysia|Straits Times|CNA|Rappler|Inquirer\.net|Jakarta|Antara|Bangkok Post|Japan Times|News On Japan|"
                                r"South China Morning Post|Taipei Times|Korea Herald|Punjab Newsline|Inshorts|The Quint|MillenniumPost|Northeast News|Hub News|Urban Acres|urbanacres|"
                                r"Howl\.Link|Limapagi|Business Standard|Mint|NDTV|EL PAÍS|Le Monde|Deutsche Welle|DW|France 24|Al Jazeera|TVB|The West Australian|Latest News Delhi)\b", re.I)
+NON_US_AGENCY_RE = re.compile(r"World Health Organization|UK Health Security|PAHO|ECDC|European Centre|Africa CDC|Public Health Agency of Canada|Health Canada", re.I)
 PRESS_RELEASE_RE = re.compile(r"\b(PR Newswire|GlobeNewswire|Business Wire|Accesswire|EIN Presswire|openPR)\b", re.I)
 US_OUTLET_RE = re.compile(r"^(?:(?:\d+(?:\.\d)?\s)?[KW][A-Z]{2,3}(?=\b|\d|-)|\d+Alive|(?:ABC|CBS|NBC|FOX|CW)\s?\d*\b|Patch\b|NewsBreak|Spectrum News|WTOP|Sun Sentinel|NPR|PBS)")
 
@@ -381,7 +382,7 @@ CASE_RE = re.compile(r"\b(cases?|outbreaks?|exposures?|exposed|confirmed|deaths?
                      r"positive|detect(?:ed|ions?)|infections?|infected|clusters?|recall(?:s|ed)?|contaminat\w*|warning|advisory|alert|surge[sd]?|precautions)\b", re.I)
 NOT_ALERT_RE = re.compile(r"\b(opinion|editorial|commentary|letters?|webinar|podcast|interview|explainer|history|anniversary|awareness (week|month)|prevention week|"
                           r"vaccine (guidance|guidelines|recommendations?)|recommend(s|ed|ations?)?|executive order|rules?\b|polic(y|ies)|lawsuit|sues?|sued|settle(s|ment)?|"
-                          r"what to know|what's crazy|why\b|how to|tips|guide\b|fact sheet|phishing|funding|grant|budget|report finds|study finds)", re.I)
+                          r"resolution|bill\b|legislat\w*|lawmakers|committee|what to know|what's crazy|why\b|how to|tips|guide\b|fact sheet|phishing|funding|grant|budget|report finds|study finds)", re.I)
 CARE_EVENT_RE = re.compile(r"\b(clos(e|es|ed|ing|ure|ures)|shut(s|ting)?\s?(down)?|strikes?|walkouts?|divert(s|ed|ing)?|diversions?|outages?|code black|"
                            r"shortages?|evacuat\w*|lockdown|cyber\w*|ransomware|ends? (labor|maternity|services?)|cuts? (services?|beds?)|layoffs?)\b", re.I)
 COURT_RE = re.compile(r"\b(sentenced|indicted|indictment|pleads? guilty|pleaded guilty|convict(s|ed)?|charged|arrested|jury|trial|prison|task force|prosecutors?)\b", re.I)
@@ -392,12 +393,14 @@ def tidy_alerts(items):
     """Move news that is not an alert (policy, opinion, court cases, reference pages) to News, and drop non-US alerts."""
     moved = dropped = 0
     for i in items:
-        if i.get("category") != "Alerts" or i.get("official"):
+        if i.get("category") != "Alerts":
             continue
         t, k, src = i["title"], i.get("kind", ""), i.get("source", "")
+        if i.get("official") and k not in ("Outbreak notice", "Early signal"):
+            continue  # official recalls, weather, shortages and inspections are alerts as published
         to = ""
         if k in ("Outbreak notice", "Early signal"):
-            if src == "World Health Organization" and not REGION_CUE_RE.search(t):
+            if NON_US_AGENCY_RE.search(src) and not REGION_CUE_RE.search(t):
                 i["drop"] = True; dropped += 1; continue  # WHO fact sheets and global reports
             strong = (re.search(r"\d", t) and disease_of(t) and (CASE_RE.search(t) or re.search(r"\b(people|children|residents|patients|students)\b", t, re.I))) \
                 or re.search(r"\b(possible|potential) (measles|exposure)|symptoms\b.*\bvisit", t, re.I)  # "Measles cases surge to 310", "54 people ... have had measles"
