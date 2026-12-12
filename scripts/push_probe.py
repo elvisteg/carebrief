@@ -2,7 +2,10 @@
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as p:
-    b = p.chromium.launch(headless=False, args=["--no-sandbox"]) if False else p.chromium.launch(args=["--no-sandbox"])
+    try:
+        b = p.chromium.launch(channel="chromium", args=["--no-sandbox"])  # new headless mode: real notification permissions
+    except Exception:
+        b = p.chromium.launch(args=["--no-sandbox"])
     ctx = b.new_context(viewport={"width": 1280, "height": 900}, permissions=["notifications"])
     pg = ctx.new_page()
     logs = []
@@ -22,6 +25,18 @@ with sync_playwright() as p:
     if btn.count():
         btn.first.click()
         pg.wait_for_timeout(15000)
+    if not btn.count():
+        # Start OneSignal the same way the page does, to see whether it accepts this site.
+        print("## direct init:", pg.evaluate("""(function(){ return new Promise(function(res){
+          var m = document.documentElement.innerHTML.match(/pushAppId: '([0-9a-f-]{36})'/); if (!m) return res('no app id');
+          window.OneSignalDeferred = window.OneSignalDeferred || [];
+          var sc = document.createElement('script'); sc.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; sc.onerror = function(){ res('sdk load failed'); }; document.head.appendChild(sc);
+          window.OneSignalDeferred.push(function (OS) {
+            return OS.init({ appId: m[1], serviceWorkerPath: 'sw.js', serviceWorkerParam: { scope: '/' }, notifyButton: { enable: false } })
+              .then(function(){ res('init ok; permission ' + OS.Notifications.permission + '; supported ' + OS.Notifications.isPushSupported()); }, function(e){ res('init failed: ' + (e && (e.message || e))); });
+          });
+          setTimeout(function(){ res('init timeout'); }, 20000);
+        }); })()"""))
     print("## toast:", pg.evaluate("(document.getElementById('toast')||{}).textContent || ''"))
     print("## saved push flag:", pg.evaluate("localStorage.getItem('sanivius.push')"))
     print("## service workers:", pg.evaluate("navigator.serviceWorker.getRegistrations().then(rs => rs.map(r => r.scope + ' ' + ((r.active||r.installing||r.waiting||{}).scriptURL||'')))"))
