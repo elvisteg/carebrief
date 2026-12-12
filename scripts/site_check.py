@@ -90,7 +90,8 @@ def run(pw, name, vp, mobile):
     for tool, box, value in (("med", "#tmedin", "Ozempic"), ("med", "#tmedin", "Advil"), ("med", "#tmedin", "amoxicillin"), ("med", "#tmedin", "metformin"), ("med", "#tmedin", "Adderall"), ("device", "#tdevin", "insulin pump"), ("food", "#tfoodin", "cucumbers"), ("food", "#tfoodin", "peanut butter"), ("device", "#tdevin", "CPAP")):
         try:
             pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
-            pg.evaluate(f"document.querySelector('[data-detail=\"t:{tool}\"]').click()"); pg.wait_for_timeout(400)
+            # Medicines and devices open from My feed now, so open any check the same way a link would.
+            pg.evaluate(f"(function(){{var b=document.createElement('button');b.dataset.detail='t:{tool}';document.body.appendChild(b);b.click();b.remove();}})()"); pg.wait_for_timeout(400)
             pg.fill(box, value); pg.keyboard.press("Enter")
             pg.wait_for_function("() => { const t = document.getElementById('tres'); return t && t.innerText.length > 40 && !/^Checking/.test(t.innerText); }", timeout=20000)
             if tool == "med":
