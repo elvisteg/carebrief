@@ -2021,7 +2021,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
           save('sanivius.push', 'on'); toast('Notifications are on. We only send the important ones.'); renderBell(); if (!$('npanel').hidden) renderPanel();
         });
       });
-    }).catch(function () { toast('Could not turn on notifications. Please try again.'); });
+    }).catch(function (e) { try { console.warn('Sanivius push:', e && (e.message || e)); } catch (x) {} toast('Could not turn on notifications. Please try again.'); });
   }
   function pushOff() {
     oneSignal().then(function (OS) { return OS.User.PushSubscription.optOut(); }).catch(function () {}).then(function () {

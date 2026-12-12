@@ -18,6 +18,20 @@ with sync_playwright() as p:
     import re
     m = re.search(r"pushAppId: '([0-9a-f-]{36})'", pg.content())
     print("## appId in page:", (m.group(1)[:8] + "…") if m else "missing")
+    if m:
+        import json, urllib.request
+        try:
+            cfg = json.loads(urllib.request.urlopen("https://api.onesignal.com/sync/" + m.group(1) + "/web", timeout=20).read())
+            def walk(d, path=""):
+                if isinstance(d, dict):
+                    for k, v in d.items(): yield from walk(v, path + "." + k)
+                elif isinstance(d, (str, int, bool)) or d is None:
+                    yield path, d
+            for k, v in walk(cfg):
+                if any(w in k.lower() for w in ("origin", "siteurl", "site_url", "url", "subdomain", "https", "serviceworker", "path", "safari", "enabled", "integration", "vapid")):
+                    print("## config", k, "=", str(v)[:120])
+        except Exception as e:
+            print("## config fetch failed", e)
     print("## Notification.permission:", pg.evaluate("Notification.permission"))
     pg.click("#bell"); pg.wait_for_timeout(800)
     btn = pg.locator("[data-pushon]")
