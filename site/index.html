@@ -1109,7 +1109,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function inNews() { return state.cat === 'News' || NEWS_CATS.indexOf(state.cat) >= 0; }
   function renderTabs() {
     var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine', news = inNews(), today = state.cat === 'All';
-    var top = [['All', 'Today', today || news], ['Aware', 'Be aware', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]];
+    var top = [['All', 'Home', today || news], ['Aware', 'Be aware', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]];
     $('tabs').innerHTML = top.map(function (t) { return '<button class="tab" data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>'; }).join('');
     $('mnav').innerHTML = '<div class="seg seg4 seg5" role="group" aria-label="Section">' + (news ? '' : '') + top.map(function (t) {
       return '<button data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>';
@@ -2243,7 +2243,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (t.getAttribute('aria-disabled')) return;
     var k = t.dataset.su;
     if (k === 'state') { var sp = $('mf-state') || $('us-state'); if (sp) { sp.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { sp.focus(); }, 400); } }
-    else if (k === 'area') {  // the city or county box is on Today
+    else if (k === 'area') {  // the city or county box is on Home
       if (state.cat !== 'All') { state.cat = 'All'; renderTabs(); renderMain(); }
       setTimeout(function () { var ai = $('area-in') || $('us-state'); if (ai) { ai.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { ai.focus(); }, 400); } }, 300);
     }
@@ -2457,7 +2457,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         (st ? '<h3 style="font:600 18px Public Sans,system-ui,sans-serif;margin:14px 0 4px">Before you go, in ' + esc(st) + '</h3>' +
           (closures.length ? '<ul class="medlist">' + closures.map(linkRow).join('') + '</ul>' : '<p class="meta">No reported ER closures, ambulance diversions, hospital outages or strikes in ' + esc(st) + ' in the last two weeks.</p>') +
           (Object.keys(er).length ? '<p class="meta">ER visits this week: ' + Object.keys(er).map(function (x) { return esc(dname(x)) + ' ' + esc((er[x].level || '').toLowerCase()); }).join(', ') + '. Busy ERs can mean longer waits; urgent care can treat minor problems.</p>' : '')
-          : '<p class="meta">Choose your state on Today to see ER closures, diversions and hospital outages near you.</p>');
+          : '<p class="meta">Choose your state on Home to see ER closures, diversions and hospital outages near you.</p>');
     }
   };
   function toolResult(id) {
@@ -3803,7 +3803,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       var h = '<div class="aware"><div class="awhead"><div><h2>Be aware</h2><p class="lede">The next 2 weeks for ' + esc(place) + ', predicted from live CDC data.</p>' +
         '<p class="awlive"><span class="livedot" aria-hidden="true"></span> Live · <span id="awupd">Updated ' + agoTxt(o.generated_at) + '</span></p></div>' +
         '<button class="chip listenbtn" data-listen="aware" aria-label="Listen to the outlook">🔊 Listen</button></div>';
-      if (state.country) h += '<div class="awbox"><p style="margin:0">The outlook covers US states for now. For ' + esc(state.country) + ', see the threat watch on <button class="linkbtn" data-cat="All">Today</button>.</p></div>';
+      if (state.country) h += '<div class="awbox"><p style="margin:0">The outlook covers US states for now. For ' + esc(state.country) + ', see the threat watch on <button class="linkbtn" data-cat="All">Home</button>.</p></div>';
       h += '<div class="picker"><label for="us-state">' + (st ? 'Outlook for' : 'Choose your state for a local outlook') + '</label><select id="us-state" class="sel evsel">' + placeOptions() + '</select></div>';
       if (cur) {
         var L = OUT_LABEL[cur.outlook] || OUT_LABEL.steady, m = cur.model;
@@ -3885,7 +3885,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
           '<span class="meta" style="margin:0">' + (i.risk === 'High' ? '<span class="t-hi" style="font-weight:700">High risk · </span>' : '') + esc(loc) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</span></span></a>';
       }).join('') + '</div>' + (list.length > 5 ? '<button type="button" class="mf-go" data-arall="1">' + (arAll ? 'Show fewer' : 'Show all ' + list.length) + ' <span aria-hidden="true">›</span></button>' : '');
     } else h += '<p class="meta" style="margin:8px 0 0">Quiet week. We keep checking every 30 minutes.</p>';
-    if (!a) h += '<p class="meta" style="margin:8px 0 0">Add your county or city on <button type="button" class="linkbtn" data-cat="All">Today</button> to put the closest news first.</p>';
+    if (!a) h += '<p class="meta" style="margin:8px 0 0">Add your county or city on <button type="button" class="linkbtn" data-cat="All">Home</button> to put the closest news first.</p>';
     return h + '</section>';
   }
   document.addEventListener('click', function (e) {
