@@ -101,18 +101,21 @@ def forecast(pts, ww_trend):
     b = sum((i - xm) * (v - ym) for i, v in enumerate(last4)) / sum((i - xm) ** 2 for i in range(n))
     d = [y[i] - y[i - 1] for i in range(max(1, len(y) - 8), len(y))]
     md = sum(d) / len(d)
-    sd = max(0.06, math.sqrt(sum((x - md) ** 2 for x in d) / max(1, len(d) - 1)))
+    sd = max(0.10, math.sqrt(sum((x - md) ** 2 for x in d) / max(1, len(d) - 1)))  # at least ±10% a week: ER data is noisy and gets revised
     phi, a = 0.85, {"rising": 0.04, "falling": -0.04}.get(ww_trend, 0.0)
     mu1 = b * phi + a
     mu2 = mu1 + b * phi ** 2 + a
-    sd1, sd2 = sd, sd * math.sqrt(2) * 1.1
+    sd1, sd2 = sd, sd * math.sqrt(2) * 1.25 + 0.04  # extra room for trend error and turning points
     last_w = dt.date.fromisoformat(pts[-1][0])
     fc = []
     for h, mu, s_ in ((1, mu1, sd1), (2, mu2, sd2)):
         fc.append([(last_w + dt.timedelta(weeks=h)).isoformat(), round(math.exp(y[-1] + mu), 3),
                    round(math.exp(y[-1] + mu - 1.2816 * s_), 3), round(math.exp(y[-1] + mu + 1.2816 * s_), 3)])
-    p_rise = 1 - _phi((math.log(1.1) - mu2) / sd2)
-    p_ease = _phi((math.log(0.9) - mu2) / sd2)
+    # A new, simple model should never sound certain: chances are kept between 5% and 90%.
+    p_rise = min(0.9, max(0.05, 1 - _phi((math.log(1.1) - mu2) / sd2)))
+    p_ease = min(0.9, max(0.05, _phi((math.log(0.9) - mu2) / sd2)))
+    if p_rise + p_ease > 0.95:
+        p_rise, p_ease = p_rise / (p_rise + p_ease) * 0.95, p_ease / (p_rise + p_ease) * 0.95
     return {"hist": [[w, round(v, 3)] for w, v in pts[-16:]], "fc": fc, "mu2": round(mu2, 4), "sd2": round(sd2, 4),
             "change": round((math.exp(mu2) - 1) * 100, 1), "weekly": round((math.exp(b) - 1) * 100, 1),
             "p": {"rise": round(p_rise, 3), "steady": round(max(0.0, 1 - p_rise - p_ease), 3), "ease": round(p_ease, 3)}}
