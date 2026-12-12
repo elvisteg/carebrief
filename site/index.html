@@ -28,7 +28,7 @@
 :root{--ink:#10242E;--muted:#4F626A;--line:#D8E0E2;--bg:#F2F5F5;--card:#fff;--accent:#0B6B69;--hi:#B8321C;--mid:#8F5A05;--lo:#26734A;--soft:#EAF0F1;--biz:#F5EBD3;--tech:#E3E0F5}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-[hidden]{display:none!important}
+[hidden]{display:none!important}h2:empty,h3:empty{display:none}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Public Sans,system-ui,sans-serif;line-height:1.4}
 a{color:inherit;text-decoration:none}a:hover{color:var(--accent)}
 button,input{font-family:inherit}
@@ -643,7 +643,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 <body>
 <a class="skip" href="#lead">Skip to stories</a>
 <header><div class="wrap top">
-  <div class="brandcol"><a class="logo" href="./"><i></i><span id="site-name" translate="no">Sanivius</span></a></div>
+  <div class="brandcol"><h1 class="sr">Sanivius: health threats near you</h1><a class="logo" href="./" aria-label="Sanivius home"><i></i><span id="site-name" translate="no">Sanivius</span></a></div>
   <div id="sbar" class="sbar"><label for="q" style="position:absolute;left:-9999px">Search headlines</label><input id="q" class="search" type="search" enterkeyhint="search" placeholder="Search threats, alerts and news"><button class="tool micbtn" type="button" data-mic="q" aria-label="Search by voice" title="Search by voice"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="sclose" class="tool" type="button" aria-label="Close search" title="Close search">✕</button></div>
   <div class="hbtns"><button id="langbtn" class="tool" type="button" aria-haspopup="dialog" aria-label="Language / Idioma" title="Language / Idioma"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="langcode" class="langcode" hidden></span></button><div class="updated"><i></i><span id="updated">Loading…</span><span class="tools"><button id="theme" class="tool" type="button" aria-label="Switch to dark mode" title="Light or dark"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="tsize" class="tool" type="button" aria-label="Change text size" title="Text size">Aa</button></span></div><button id="sbtn" class="tool" type="button" aria-label="Search" aria-expanded="false" aria-controls="sbar" title="Search"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button id="bell" class="tool" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="npanel" aria-label="Notifications" title="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 15v1.5h15V15L18 12.5V9a6 6 0 0 0-6-6zM10 18.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="nbadge" id="nbadge" hidden></span></button></div>
 </div></header>
@@ -1021,8 +1021,10 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     sh.querySelector('.dpanel').scrollTop = 0;
     sh.querySelector('[data-dclose]').focus({ preventScroll: true });
   }
+  var dOpener = null;
   function openDetail(refStr, fromHistory) {
     var p = refStr.split(':'), ref = { type: p[0], id: p.slice(1).join(':') };
+    if (!dstack.length && document.activeElement && document.activeElement !== document.body) dOpener = document.activeElement;
     if (ref.type === 't' ? !TOOLS[ref.id] : ref.type === 'i' ? !findItem(ref.id) : !findEvent(ref.id)) return false;
     dstack.push(ref); showDetail();
     if (!fromHistory) try { history.pushState({ detail: dstack.length }, ''); } catch (x) { /* file:// preview */ }
@@ -1044,7 +1046,8 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (nxt) openDetail(nxt.ref);
     else toast('Nothing more to show right now.');
   }
-  function closeDetail() { stopSpeak(); var n = dstack.length; dstack = []; showDetail(); try { if (n && history.state && history.state.detail) history.go(-n); } catch (x) {} }
+  function closeDetail() { stopSpeak(); var n = dstack.length; dstack = []; showDetail(); try { if (n && history.state && history.state.detail) history.go(-n); } catch (x) {}
+    var o = dOpener; dOpener = null; if (o && document.contains(o)) setTimeout(function () { try { o.focus({ preventScroll: true }); } catch (x) {} }, 0); }
   function backDetail() { try { if (history.state && history.state.detail) { history.back(); return; } } catch (x) {} dstack.pop(); showDetail(); }
   window.addEventListener('popstate', function () { if (dstack.length) { dstack.pop(); showDetail(); } });
   document.addEventListener('click', function (ev) {
@@ -1057,6 +1060,16 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (openDetail(t.dataset.detail)) { ev.preventDefault(); ev.stopPropagation(); }
   }, true);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && dstack.length) closeDetail(); });
+  document.addEventListener('keydown', function (ev) {  // keep Tab inside an open pop-up
+    if (ev.key !== 'Tab' || !dstack.length) return;
+    var sh = $('dsheet'); if (!sh) return;
+    var f = Array.prototype.filter.call(sh.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,summary,[tabindex]:not([tabindex="-1"])'), function (x) { return x.offsetParent !== null; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (!sh.contains(document.activeElement)) { ev.preventDefault(); first.focus(); }
+    else if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+    else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+  });
   document.addEventListener('click', function (ev) {  // footer copies of the display buttons (hidden in the phone header)
     var t = ev.target.closest && ev.target.closest('[data-foottheme],[data-footsize]');
     if (!t) return; ev.preventDefault(); $(t.dataset.foottheme ? 'theme' : 'tsize').click();
@@ -2357,33 +2370,33 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is my medicine in shortage or recalled?</h2>' +
         '<form id="tmed" class="mine-add"><label class="sr" for="tmedin">Medicine</label><input id="tmedin" class="nl-input" list="medopts2" autocomplete="off" placeholder="Brand or generic name, e.g. Ozempic"><datalist id="medopts2">' +
         Object.keys(BRANDS).map(cap1).concat(COMMON_MEDS).concat(((state.shortages || {}).drugs || []).map(function (d) { return d.name; })).filter(function (x, k, a) { return a.indexOf(x) === k; }).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') +
-        '</datalist>' + micBtn('tmedin') + '<button class="btn" type="submit">Check</button></form>' + scanBtn('med', 'Scan the box or bottle') + '<div id="tres"></div>' +
+        '</datalist>' + micBtn('tmedin') + '<button class="btn" type="submit">Check</button></form>' + scanBtn('med', 'Scan the box or bottle') + '<div id="tres" aria-live="polite"></div>' +
         '<p class="meta">Checked live against the FDA drug shortage list, FDA recalls from the last two years and the FDA drug directory. General information, <a href="terms.html#medical">not medical advice</a>.</p>';
     },
     device: function () {
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is a medical device recalled?</h2>' +
         '<form id="tdev" class="mine-add"><label class="sr" for="tdevin">Device, model or maker</label><input id="tdevin" class="nl-input" list="devopts" autocomplete="off" placeholder="e.g. insulin pump, CPAP, glucose monitor, Philips"><datalist id="devopts">' +
         ['Insulin pump', 'CPAP', 'Glucose monitor', 'Pacemaker', 'Defibrillator', 'Infusion pump', 'Ventilator', 'Nebulizer', 'Blood pressure monitor', 'Hearing aid', 'Contact lens', 'Catheter', 'Breast pump', 'Wheelchair', 'Thermometer', 'Pulse oximeter', 'Hip implant', 'Knee implant', 'Test strips', 'Syringe'].map(function (x) { return '<option value="' + x + '">'; }).join('') +
-        '</datalist>' + micBtn('tdevin') + '<button class="btn" type="submit">Check</button></form>' + scanBtn('device', 'Scan the device label or box') + '<div id="tres"></div>' +
+        '</datalist>' + micBtn('tdevin') + '<button class="btn" type="submit">Check</button></form>' + scanBtn('device', 'Scan the device label or box') + '<div id="tres" aria-live="polite"></div>' +
         '<p class="meta">Checked live against FDA medical device recalls from the last two years. For phones, chargers, batteries and other electronics, use <button class="linkbtn" data-detail="t:product">Other products</button>.</p>';
     },
     food: function () {
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is my food recalled?</h2>' +
         '<form id="tfood" class="mine-add"><label class="sr" for="tfoodin">Food, brand or ingredient</label><input id="tfoodin" class="nl-input" list="foodopts" autocomplete="off" placeholder="e.g. ground beef, cucumbers, peanut butter, a brand">' +
         '<datalist id="foodopts">' + ['Ground beef', 'Chicken', 'Eggs', 'Cucumbers', 'Lettuce', 'Spinach', 'Onions', 'Cantaloupe', 'Peanut butter', 'Cheese', 'Milk', 'Ice cream', 'Deli meat', 'Hot dogs', 'Sausage', 'Flour', 'Cereal', 'Baby formula', 'Baby food', 'Frozen vegetables', 'Frozen berries', 'Sprouts', 'Oysters', 'Tuna', 'Salmon', 'Candy', 'Cookies', 'Chocolate', 'Spices', 'Nuts', 'Tea', 'Supplements'].map(function (x) { return '<option value="' + x + '">'; }).join('') +
-        '</datalist>' + micBtn('tfoodin') + '<button class="btn" type="submit">Check</button></form>' + scanBtn('food', 'Scan the barcode or package') + '<div id="tres"></div>' +
+        '</datalist>' + micBtn('tfoodin') + '<button class="btn" type="submit">Check</button></form>' + scanBtn('food', 'Scan the barcode or package') + '<div id="tres" aria-live="polite"></div>' +
         '<p class="meta">Checked live against FDA food recalls from the last year, plus USDA, FDA and CDC food alerts and outbreaks on Sanivius. Meat, poultry and eggs are regulated by the USDA.</p>';
     },
     product: function () {
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Other products: is it recalled?</h2>' +
-        '<form id="tprod" class="mine-add"><label class="sr" for="tprodin">Product or brand</label><input id="tprodin" class="nl-input" autocomplete="off" placeholder="Electronics, toy, appliance or brand, e.g. power bank">' + micBtn('tprodin') + '<button class="btn" type="submit">Check</button></form>' + scanBtn('product', 'Scan the barcode or label') + '<div id="tres"></div>' +
+        '<form id="tprod" class="mine-add"><label class="sr" for="tprodin">Product or brand</label><input id="tprodin" class="nl-input" autocomplete="off" placeholder="Electronics, toy, appliance or brand, e.g. power bank">' + micBtn('tprodin') + '<button class="btn" type="submit">Check</button></form>' + scanBtn('product', 'Scan the barcode or label') + '<div id="tres" aria-live="polite"></div>' +
         '<p class="meta">Searches recent FDA, USDA, CDC and CPSC recalls on Sanivius. Older recalls: <a href="https://www.cpsc.gov/Recalls" target="_blank" rel="noopener">CPSC</a> (products), <a href="https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts" target="_blank" rel="noopener">FDA</a> (food, drugs), <a href="https://www.fsis.usda.gov/recalls" target="_blank" rel="noopener">USDA</a> (meat, poultry, eggs).</p>';
     },
     car: function () {
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is my car recalled?</h2>' +
         '<form id="tvin" class="mine-add"><label class="sr" for="tvinin">VIN</label><input id="tvinin" class="nl-input" maxlength="17" autocomplete="off" autocapitalize="characters" placeholder="17-character VIN (on your registration or windshield)"><button class="btn" type="submit">Check VIN</button></form>' + scanBtn('car', 'Scan the VIN barcode (driver door frame)') +
         '<p class="meta" style="margin-top:0">Opens the official NHTSA lookup, which lists every open recall for your exact vehicle. Repairs for safety recalls are free.</p>' +
-        '<form id="tmake" class="mine-add"><label class="sr" for="tmakein">Make</label><select id="tmakein" class="nl-input"><option value="">Or pick a make to see recent recalls</option>' + MAKES.map(function (m) { return '<option>' + m + '</option>'; }).join('') + '</select></form><div id="tres"></div>';
+        '<form id="tmake" class="mine-add"><label class="sr" for="tmakein">Make</label><select id="tmakein" class="nl-input"><option value="">Or pick a make to see recent recalls</option>' + MAKES.map(function (m) { return '<option>' + m + '</option>'; }).join('') + '</select></form><div id="tres" aria-live="polite"></div>';
     },
     parking: function () {
       var a = myArea();
@@ -2392,7 +2405,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         '<p style="margin:0 0 8px">Find a hospital, then see parking lots and garages nearby, accessible parking and walking distance.</p>' +
         '<button type="button" class="btn" data-pkme="1">📍 Use my location</button>' +
         '<form id="tpark" class="mine-add" style="margin-top:8px"><label class="sr" for="tparkin">City, ZIP code or hospital name</label><input id="tparkin" class="nl-input" autocomplete="off" placeholder="City, ZIP code or hospital name"' + (a ? ' value="' + esc(a.label) + '"' : '') + '>' + micBtn('tparkin') + '<button class="btn" type="submit">Find</button></form>' +
-        '<div id="tres"></div><p class="meta">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Free/paid and accessible spaces are shown when mapped; live availability is not available. Check signs on arrival.</p>';
+        '<div id="tres" aria-live="polite"></div><p class="meta">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Free/paid and accessible spaces are shown when mapped; live availability is not available. Check signs on arrival.</p>';
     },
     community: function () {
       var st = state.usState;
@@ -2402,7 +2415,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Community safety</h2>' +
         '<p class="ernote"><b>In danger right now? Call 911.</b> For a mental health or suicide crisis, call or text <a href="tel:988">988</a>.</p>' +
         '<p class="meta" style="margin:0 0 8px">Last 7 days in ' + esc(a ? a.name + ', ' + POSTAL[st] : st) + '. <button type="button" class="linkbtn" data-csst="1">Change</button></p>' +
-        '<div class="chips" id="csfilt">' + CS_KINDS.map(function (k) { return '<button type="button" class="chip" data-csf="' + k[0] + '" aria-pressed="' + (csFilter === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div><div id="tres"></div>' +
+        '<div class="chips" id="csfilt">' + CS_KINDS.map(function (k) { return '<button type="button" class="chip" data-csf="' + k[0] + '" aria-pressed="' + (csFilter === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div><div id="tres" aria-live="polite"></div>' +
         '<div class="nextbox"><h3>Stay safe</h3><ul><li><b>Road closures or big events?</b> Leave extra time to reach hospitals, pharmacies and appointments.</li>' +
         '<li><b>Active incident nearby?</b> Follow police instructions and local alerts; avoid the area.</li><li><b>Bad air or water advisories?</b> Follow your local health department and keep medicines and water on hand.</li></ul></div>';
     },
@@ -2415,7 +2428,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         '<button type="button" class="btn" data-phme="1">📍 Use my location</button>' +
         '<form id="tpharm" class="mine-add" style="margin-top:8px"><label class="sr" for="tpharmin">City or ZIP code</label><input id="tpharmin" class="nl-input" autocomplete="off" placeholder="City or ZIP code"' + (a ? ' value="' + esc(a.label) + '"' : '') + '>' + micBtn('tpharmin') + '<button class="btn" type="submit">Find</button></form>' +
         '<div class="chips" id="phfilt" style="margin:8px 0 0">' + [['', 'All'], ['open', 'Open now'], ['247', '24 hours'], ['drive', 'Drive-through']].map(function (f) { return '<button type="button" class="chip" data-phf="' + f[0] + '" aria-pressed="' + (phFilter === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>' +
-        '<div id="tres"></div>' +
+        '<div id="tres" aria-live="polite"></div>' +
         (short.length ? '<div class="pkfees"><b>💊 Your medicines in shortage</b><span>' + short.map(function (m) { return esc(cap1(m.name)); }).join(', ') + '. Call before you go: the pharmacist can check stock, order it, or ask your doctor about an alternative.</span></div>' : '') +
         (closures.length ? '<h3 class="subh">Pharmacy news in ' + esc(st) + '</h3><ul class="medlist">' + closures.map(linkRow).join('') + '</ul>' : '') +
         '<div class="nextbox"><h3>Good to know</h3><ul>' +
