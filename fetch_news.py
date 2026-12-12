@@ -351,6 +351,80 @@ def write_rss(path, title, desc, items):
     path.write_text("\n".join(parts), encoding="utf-8")
 
 
+# Web addresses that end in another country's code (".in", ".co.uk", ".co.id"), except codes US sites often use.
+US_FRIENDLY_TLD = {"us", "tv", "io", "co", "fm", "me", "ai", "ly", "am", "to", "gg", "cc", "ws", "la"}
+FOREIGN_SOURCE_RE = re.compile(r"\b(Times of India|Hindustan Times|Economic Times|Indian Express|India Today|Punch Newspapers|Premium Times|IOL|News24|The Citizen|"
+                               r"Canberra Times|WAtoday|Nine\.com\.au|Courier Mail|Sydney Morning Herald|ABC \(Australia\)|Irish Independent|RTÉ|The Journal\.ie|"
+                               r"South Wales Argus|York Press|Rochdale Times|Stourbridge News|Glasgow Live|Manchester Evening News|BBC|Sky News|The Guardian|"
+                               r"Daily Observer|Dhaka Tribune|Daily Star|Dawn|Geo News|Gulf News|Khaleej Times|Arab News|Time Out Abu Dhabi|The National|"
+                               r"Free Malaysia Today|The Star Malaysia|Straits Times|CNA|Rappler|Inquirer\.net|Jakarta|Antara|Bangkok Post|Japan Times|News On Japan|"
+                               r"South China Morning Post|Taipei Times|Korea Herald|Punjab Newsline|Inshorts|The Quint|MillenniumPost|Northeast News|Hub News|Urban Acres|urbanacres|"
+                               r"Howl\.Link|Limapagi|Business Standard|Mint|NDTV|EL PAÍS|Le Monde|Deutsche Welle|DW|France 24|Al Jazeera|TVB|The West Australian|Latest News Delhi)\b", re.I)
+PRESS_RELEASE_RE = re.compile(r"\b(PR Newswire|GlobeNewswire|Business Wire|Accesswire|EIN Presswire|openPR)\b", re.I)
+US_OUTLET_RE = re.compile(r"^(?:(?:\d+(?:\.\d)?\s)?[KW][A-Z]{2,3}(?=\b|\d|-)|\d+Alive|(?:ABC|CBS|NBC|FOX|CW)\s?\d*\b|Patch\b|NewsBreak|Spectrum News|WTOP|Sun Sentinel|NPR|PBS)")
+
+
+def foreign_outlet(host, publisher):
+    """True for news outlets from outside the US: a foreign country web address, a non-Latin name, or a known foreign outlet."""
+    tld = host.rsplit(".", 1)[-1] if "." in host else ""
+    if len(tld) == 2 and tld not in US_FRIENDLY_TLD:
+        return True
+    if re.search(r"\.co\.[a-z]{2}$|\.com\.[a-z]{2}$", host):
+        return True
+    if publisher and not re.search(r"[A-Za-z]", publisher):
+        return True  # "懂球帝", "يمن مونيتور"
+    return bool(FOREIGN_SOURCE_RE.search(publisher or "")) or bool(re.search(r"\.(?:co\.)?id\b|\.in\b|\.au\b|\.uk\b|\.za\b|\.ng\b|\.pk\b", publisher or "", re.I))
+
+
+# Alerts must be things that can affect someone's health or care now; policy, opinion and court news go to News.
+CASE_RE = re.compile(r"\b(cases?|outbreaks?|exposures?|exposed|confirmed|deaths?|died|dies|hospitali[sz]ed|ill(?:ness|nesses)?|sick(?:ened)?|spread(?:s|ing)?|"
+                     r"positive|detect(?:ed|ions?)|infections?|infected|clusters?|recall(?:s|ed)?|contaminat\w*|warning|advisory|alert|surge[sd]?|precautions)\b", re.I)
+NOT_ALERT_RE = re.compile(r"\b(opinion|editorial|commentary|letters?|webinar|podcast|interview|explainer|history|anniversary|awareness (week|month)|prevention week|"
+                          r"vaccine (guidance|guidelines|recommendations?)|recommend(s|ed|ations?)?|executive order|rules?\b|polic(y|ies)|lawsuit|sues?|sued|settle(s|ment)?|"
+                          r"what to know|what's crazy|why\b|how to|tips|guide\b|fact sheet|phishing|funding|grant|budget|report finds|study finds)", re.I)
+CARE_EVENT_RE = re.compile(r"\b(clos(e|es|ed|ing|ure|ures)|shut(s|ting)?\s?(down)?|strikes?|walkouts?|divert(s|ed|ing)?|diversions?|outages?|code black|"
+                           r"shortages?|evacuat\w*|lockdown|cyber\w*|ransomware|ends? (labor|maternity|services?)|cuts? (services?|beds?)|layoffs?)\b", re.I)
+COURT_RE = re.compile(r"\b(sentenced|indicted|indictment|pleads? guilty|pleaded guilty|convict(s|ed)?|charged|arrested|jury|trial|prison|task force|prosecutors?)\b", re.I)
+GAME_RE = re.compile(r"\b(game|gaming|raid|HBO|Netflix|movie|film|series|book|album|concert review|history|stroller|recap)\b", re.I)
+
+
+def tidy_alerts(items):
+    """Move news that is not an alert (policy, opinion, court cases, reference pages) to News, and drop non-US alerts."""
+    moved = dropped = 0
+    for i in items:
+        if i.get("category") != "Alerts" or i.get("official"):
+            continue
+        t, k, src = i["title"], i.get("kind", ""), i.get("source", "")
+        to = ""
+        if k in ("Outbreak notice", "Early signal"):
+            if src == "World Health Organization" and not REGION_CUE_RE.search(t):
+                i["drop"] = True; dropped += 1; continue  # WHO fact sheets and global reports
+            strong = (re.search(r"\d", t) and disease_of(t) and (CASE_RE.search(t) or re.search(r"\b(people|children|residents|patients|students)\b", t, re.I))) \
+                or re.search(r"\b(possible|potential) (measles|exposure)|symptoms\b.*\bvisit", t, re.I)  # "Measles cases surge to 310", "54 people ... have had measles"
+            if not strong and (NOT_ALERT_RE.search(t) or not CASE_RE.search(t)):
+                to = "Policy"
+        elif k == "Care access" and not CARE_EVENT_RE.search(t):
+            to = "Insurance" if re.search(r"medicaid|medicare|insurance|aca\b|obamacare|snap", t, re.I) else "Policy"
+        elif k == "Scam and fraud" and COURT_RE.search(t) and not re.search(r"\b(warn(s|ing)?|alert|beware|targeting|scam calls?|texts?)\b", t, re.I):
+            to = "Insurance"
+        elif k == "Natural hazard" and GAME_RE.search(t):
+            i["drop"] = True; dropped += 1; continue
+        if PRESS_RELEASE_RE.search(src):
+            to = to or "Health Tech"
+        if to:
+            i["category"], i["kind"] = to, ""
+            moved += 1
+            continue
+        if foreign_outlet("", src):
+            i["drop"] = True; dropped += 1; continue
+        if k in ("Public safety", "Major event", "Social risk", "Natural hazard", "Provider safety"):
+            # News searches return the whole world: keep only stories with a US place, a US word or a US outlet
+            # (TV and radio call letters, or a US city in the outlet's name: "Atlanta News First", "Miami Herald").
+            if not (i.get("states") or REGION_CUE_RE.search(t + " " + i.get("summary", "")) or US_OUTLET_RE.search(src) or find_states(src)):
+                i["drop"] = True; dropped += 1
+    return moved, dropped
+
+
 REGION = ("United States",)  # US only for now; add "Canada" here to bring it back
 REGION_CUE_RE = re.compile(r"\b(US|U\.S\.|USA|America|Americans?|FDA|CDC|CMS|Medicare|Medicaid|Beth Israel|Mount Sinai|Lebanon, (NH|PA|TN|OR|OH|MO|IN))\b")
 CANADA_RE = re.compile(r"\b(Canada|Canadians?|Health Canada|Ontario|Quebec|Québec|British Columbia|Alberta|Manitoba|Saskatchewan|Nova Scotia|Newfoundland|Prince Edward Island|Yukon|Nunavut|Northwest Territories|Toronto|Montreal|Montréal|Vancouver|Ottawa|Calgary|Edmonton|Winnipeg|Halifax)\b")
@@ -442,6 +516,9 @@ def main():
                             title = title[:m.start()].strip()
                     if not publisher or not title:
                         continue
+                    host = (urlsplit((e.get("source") or {}).get("href") or "").hostname or "").lower()
+                    if foreign_outlet(host, publisher):
+                        continue  # US only: outlets from other countries (by web address or script)
                 lang = feed.get("lang", "en")
                 original, summary = "", clean(e.get("summary") or e.get("description"))
                 if publisher:
@@ -673,6 +750,9 @@ def main():
             i["countries"] = found or ([i["country"]] if i["country"] else [])
             i["country"] = i["countries"][0] if i["countries"] else ""
     # Sanivius covers the United States only: drop stories that are only about other countries.
+    moved, dropped = tidy_alerts(items)
+    items = [i for i in items if not i.get("drop")]
+    print(f"Alert tidy: {moved} moved to News (policy, opinion, court, press releases), {dropped} dropped (no US place, reference pages, games)")
     before = len(items)
     for i in items:
         if "countries" not in i:  # news stories: tag countries the same way alerts are tagged
