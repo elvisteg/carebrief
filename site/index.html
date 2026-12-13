@@ -1436,6 +1436,22 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     var st = e.states || [];
     return st.length ? st.slice(0, 2).join(', ') + (st.length > 2 ? ' +' + (st.length - 2) : '') : 'United States';
   }
+  var TREND_WORD = { New: 'New', Rising: 'Growing', Ongoing: 'Ongoing', Quiet: 'Quieting down' };
+  var LEVEL_WORD = { Confirmed: 'Confirmed by health officials', Corroborated: 'Reported by several sources', Unconfirmed: 'Not yet confirmed' };
+  function plainPlaces(sts) { return !sts.length ? '' : sts.length <= 2 ? sts.join(' and ') : sts.slice(0, 2).join(', ') + ' and ' + (sts.length - 2) + ' more ' + (sts.length - 2 === 1 ? 'state' : 'states'); }
+  function plainList(xs) { return xs.length <= 1 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]; }
+  function plainSummary(evs) {  // two short sentences anyone can read
+    var st = state.usState, cl = state.clinical || {}, src = st ? (cl.states || {})[st] : cl.national;
+    var er = (src || {}).er || {};
+    var growing = evs.filter(function (e) { return e.trend === 'New' || e.trend === 'Rising'; }).map(function (e) { return dname(e.disease); })
+      .filter(function (x, k, a) { return a.indexOf(x) === k; });
+    var up = CL_ORDER.filter(function (k) { return er[k] && er[k].trend === 'rising'; }).map(function (k) { return (WW_LABEL[k] || k).replace(/^(Influenza|Flu)( [AB])?$/, 'flu').replace(/^COVID-19$/, 'COVID'); })
+      .filter(function (x, k, a) { return a.indexOf(x) === k; });
+    var a = growing.length ? '<b>' + (growing.length === 1 ? '1 outbreak is' : growing.length + ' outbreaks are') + ' new or growing:</b> ' + esc(growing.length > 4 ? growing.slice(0, 4).join(', ') + ' and more' : plainList(growing)) + '.'
+      : evs.length ? 'No outbreaks are growing right now; ' + evs.length + ' ' + (evs.length === 1 ? 'is' : 'are') + ' ongoing.' : 'No outbreaks reported right now.';
+    var b = up.length ? ' More people are going to the ER for <b>' + esc(plainList(up)) + '</b>.' : '';
+    return '<p class="tsum">' + a + b + '</p>';
+  }
   function threatSummary(us) {
     us = us.filter(function (e) { return e.scope !== 'state'; });
     var conf = us.filter(function (e) { return e.level === 'Confirmed'; }).length;
@@ -1457,7 +1473,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     KY:[4,6],WV:[4,7],VA:[4,8],MD:[4,9],DE:[4,10],AZ:[5,2],NM:[5,3],KS:[5,4],AR:[5,5],TN:[5,6],NC:[5,7],SC:[5,8],DC:[5,9],OK:[6,4],LA:[6,5],MS:[6,6],
     AL:[6,7],GA:[6,8],HI:[7,0],TX:[7,4],FL:[7,9],PR:[7,11]};
   var POSTAL = {Alabama:'AL',Alaska:'AK',Arizona:'AZ',Arkansas:'AR',California:'CA',Colorado:'CO',Connecticut:'CT',Delaware:'DE','District of Columbia':'DC',Florida:'FL',Georgia:'GA',Hawaii:'HI',Idaho:'ID',Illinois:'IL',Indiana:'IN',Iowa:'IA',Kansas:'KS',Kentucky:'KY',Louisiana:'LA',Maine:'ME',Maryland:'MD',Massachusetts:'MA',Michigan:'MI',Minnesota:'MN',Mississippi:'MS',Missouri:'MO',Montana:'MT',Nebraska:'NE',Nevada:'NV','New Hampshire':'NH','New Jersey':'NJ','New Mexico':'NM','New York':'NY','North Carolina':'NC','North Dakota':'ND',Ohio:'OH',Oklahoma:'OK',Oregon:'OR',Pennsylvania:'PA','Puerto Rico':'PR','Rhode Island':'RI','South Carolina':'SC','South Dakota':'SD',Tennessee:'TN',Texas:'TX',Utah:'UT',Vermont:'VT',Virginia:'VA',Washington:'WA','West Virginia':'WV',Wisconsin:'WI',Wyoming:'WY'};
-  var MAP_LAYERS = [['threats', 'Threats'], ['changed', 'Changed this week'], ['ww', 'Wastewater'], ['flu', 'Flu ER'], ['covid', 'COVID ER'], ['access', 'Care access'], ['weather', 'Weather and hazards'], ['community', 'Community safety']];
+  var MAP_LAYERS = [['threats', 'Outbreaks'], ['flu', 'Flu in ERs'], ['covid', 'COVID in ERs'], ['weather', 'Weather']];
   var LVL_SHADE = { 'Very Low': 0, Low: 1, Moderate: 2, High: 3, 'Very High': 4 };
   var WW_DET = ['Measles', 'Mpox', 'Avian influenza'];
   function dname(k) { return k === 'Avian influenza' ? 'H5 bird flu' : k === 'Influenza' ? 'Flu' : k; }
@@ -1507,7 +1523,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       (PAGE_STATE ? '<a class="chip" href="' + esc(stateUrl('')) + '">All states</a>' : '<button class="chip" data-mapst="' + esc(st) + '">Clear</button>') + '</div></div>';
   }
   function mapValue(st, us) {
-    var layer = state.mapLayer || 'threats';
+    var layer = (MAP_LAYERS.some(function (l) { return l[0] === state.mapLayer; }) ? state.mapLayer : 'threats');
     if (layer === 'threats') {
       var evs = stateCards(st, us);
       var conf = evs.some(function (e) { return e.level === 'Confirmed'; });
@@ -1597,7 +1613,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 
   // ---------- Interactive map: tap a state for details, hover for a quick look, zoom and pan ----------
   function pickCard(st, us) {
-    var layer = state.mapLayer || 'threats', v = mapValue(st, us), rows = [];
+    var layer = (MAP_LAYERS.some(function (l) { return l[0] === state.mapLayer; }) ? state.mapLayer : 'threats'), v = mapValue(st, us), rows = [];
     var lname = (MAP_LAYERS.filter(function (l) { return l[0] === layer; })[0] || ['', ''])[1];
     function itemRow(x) { return x.id && findItem(x.id) ? '<li><a href="#" data-detail="i:' + esc(x.id) + '">' + esc(x.title) + '</a>' + (x.risk === 'High' ? ' <span class="abadge rk-High">High risk</span>' : '') + '</li>' : '<li>' + esc(x.title || x) + '</li>'; }
     if (layer === 'threats') rows = stateCards(st, us).map(function (e) { return '<li><a href="#" data-detail="e:' + esc(e.id) + '">' + esc(e.disease) + '</a> <span class="meta" style="margin:0">' + esc(e.level) + (e.trend ? ' · ' + esc(e.trend) : '') + '</span></li>'; });
@@ -1693,14 +1709,14 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     });
   })();
   function mapHtml(us) {
-    var layer = state.mapLayer || 'threats';
+    var layer = (MAP_LAYERS.some(function (l) { return l[0] === state.mapLayer; }) ? state.mapLayer : 'threats');
     var tiles = US52.map(function (st) {
       var code = POSTAL[st], pos = TILE[code]; if (!pos) return '';
       var v = mapValue(st, us);
       return '<button class="tile' + (v.shade > 0 ? ' t' + v.shade : '') + (st === state.usState ? ' sel' : '') + '" style="grid-row:' + (pos[0] + 1) + ';grid-column:' + (pos[1] + 1) +
         (v.shade < 0 ? ';opacity:.45' : '') + '" data-mappick="' + esc(st) + '" title="' + esc(st + ': ' + v.tip) + '" aria-label="' + esc(st + ': ' + v.tip) + '">' + code + (v.label ? '<small>' + esc(v.label) + '</small>' : '') + '</button>';
     }).join('');
-    var legend = layer === 'threats' ? '<span><i style="background:#ECEAE4"></i>None</span><span><i style="background:#F5EBD3"></i>1</span><span><i style="background:#F0C98E"></i>1 confirmed</span><span><i style="background:#E08A4F"></i>2</span><span><i style="background:#B4421A"></i>3 or more</span>'
+    var legend = layer === 'threats' ? '<span><i style="background:#ECEAE4"></i>None</span><span><i style="background:#F5EBD3"></i>1 reported</span><span><i style="background:#F0C98E"></i>1 confirmed</span><span><i style="background:#E08A4F"></i>2</span><span><i style="background:#B4421A"></i>3 or more outbreaks</span>'
       : layer === 'changed' ? '<span>Changes in the last 7 days: new or updated threats, new wastewater detections, ER visits high and rising</span>'
       : layer === 'weather' ? '<span><i style="background:#F5EBD3"></i>Low-risk alerts</span><span><i style="background:#E08A4F"></i>1 high-risk</span><span><i style="background:#B4421A"></i>2+ high-risk</span><span>National Weather Service, InciWeb</span>'
       : layer === 'safety' ? '<span><i style="background:#F5EBD3"></i>Reports</span><span><i style="background:#E08A4F"></i>1 high-risk</span><span><i style="background:#B4421A"></i>2+ high-risk (mass shootings, attacks, lockdowns)</span><span>News reports, last 7 days</span>'
@@ -2266,22 +2282,22 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     var opts = placeOptions();
     if (state.country) { el.hidden = false; el.innerHTML = intlStrip(opts); return; }
     el.hidden = false;
-    el.innerHTML = '<div class="ohead"><h2 style="margin:0;font:600 22px Public Sans,system-ui,sans-serif">' + (state.usState ? esc(state.usState) + ' threat watch' : 'US threat watch') + '</h2>' +
-      (mine.length ? '<button class="chip" data-us="1">See all ' + mine.length + (mine.length === 1 ? ' event' : ' events') + '</button>' : '') + '</div>' +
-      '<div class="picker"><label for="us-state">' + (state.usState ? 'Your state' : 'Choose your state for local threats, weather and alerts') + '</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' +
-      '<div class="tsumrow"><div class="tsumtxt">' + (state.usState ? stateSummary(mine) : threatSummary(us)) + '</div><button class="chip listenbtn" data-listen="brief" aria-label="Listen to the threat summary">🔊 Listen</button></div>' + areaBox() +
+    el.innerHTML = '<div class="ohead"><h2 style="margin:0;font:600 22px Public Sans,system-ui,sans-serif">What\u2019s happening ' + (state.usState ? 'in ' + esc(state.usState) : 'in the US') + '</h2>' +
+      '<button class="chip listenbtn" data-listen="brief" aria-label="Listen to what\u2019s happening">🔊 Listen</button></div>' +
+      '<div class="picker"><label for="us-state">' + (state.usState ? 'Your state' : 'Pick your state to see what\u2019s happening near you') + '</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' +
+      '<div class="tsumrow"><div class="tsumtxt">' + plainSummary(order) + '</div></div>' + areaBox() +
       '<p class="meta strip-intro" style="margin:0 0 10px">Outbreaks and safety signals reported in the United States, from agencies, news and blogs, grouped by event. Labels show how well supported a report is, not how risky it is for you. <a href="methodology.html">How we label threats</a>' +
       (newCount ? ' <b>' + newCount + (newCount === 1 ? ' event' : ' events') + ' updated since your last visit.</b>' : '') + '</p>' +
       (order.length ? '<div class="stripgrid">' + order.slice(0, 3).map(function (e) {
-        return '<button class="evmini" data-evid="' + esc(e.id) + '" data-detail="e:' + esc(e.id) + '"><b>' + esc(e.disease) + '</b><span class="ctry">' + esc(usLabel(e)) + '</span>' +
-          '<span class="evbadges" style="margin:0"><span class="lv lv-' + esc(e.level.toLowerCase()) + '" title="' + esc(LV_HELP[e.level] || '') + '">' + esc(e.level) + '</span><span class="tg">' + esc(e.trend) + '</span>' +
-          (watched(e) ? '<span class="tg">★</span>' : '') + (fresh(e) ? '<span class="tg tg-new">Updated</span>' : '') + '</span>' +
-          '<span class="meta" style="margin:0">Updated ' + ago(e.last_seen) + '</span>' + chgTag(e) + '</button>';
-      }).join('') + '</div>'
-      : '<div class="empty" style="padding:16px 0">' + (state.usState
-          ? 'No reports for ' + esc(state.usState) + ' in the last 21 days. See the 2-week outlook in Be aware.'
-          : 'No US events right now.') + '</div>') +
-      '<h3 class="subh">Map</h3>' + mapHtml(us) + '<details class="fold"><summary>Wastewater and ER data' + (state.usState ? ' for ' + esc(state.usState) : '') + '</summary>' + wwBox() + clinBox() + '</details>' + '<p class="meta smalllinks" style="margin:12px 0 0">' + (state.usState ? '<button class="linkbtn" data-sharestate="1">Share the ' + esc(state.usState) + ' page</button> · ' : '') + '<button class="linkbtn" data-global="1">All US outbreaks</button></p>';
+        var where = e.scope === 'state' ? e.state : plainPlaces(e.states || []);
+        var news = (e.since_yesterday || [])[0];
+        return '<button class="evmini" data-evid="' + esc(e.id) + '" data-detail="e:' + esc(e.id) + '"><b>' + esc(dname(e.disease)) + '</b>' +
+          '<span class="ctry">' + esc(TREND_WORD[e.trend] || 'Reported') + (where ? ' in ' + esc(where) : '') + '</span>' +
+          '<span class="evbadges" style="margin:0"><span class="lv lv-' + esc(e.level.toLowerCase()) + '">' + esc(LEVEL_WORD[e.level] || e.level) + '</span>' + (watched(e) ? '<span class="tg">★ Following</span>' : '') + '</span>' +
+          (news ? '<span class="meta" style="margin:0">' + esc(news.charAt(0).toUpperCase() + news.slice(1)) + '</span>' : '') + '</button>';
+      }).join('') + '</div>' + (order.length > 3 ? '<button type="button" class="mf-go" data-global="1">See all ' + order.length + ' outbreaks <span aria-hidden="true">›</span></button>' : '')
+      : '<button type="button" class="mf-go" data-cat="Aware" style="margin:4px 0 0">See the 2-week outlook <span aria-hidden="true">›</span></button>') +
+      '<h3 class="subh">Map</h3>' + mapHtml(us) + (state.usState ? '<p class="meta smalllinks" style="margin:12px 0 0"><button class="linkbtn" data-sharestate="1">Share the ' + esc(state.usState) + ' page</button></p>' : '');
   }
   function renderWatch() {
     var opts = DISEASE_NAMES.concat(US52).concat(COUNTRIES);
