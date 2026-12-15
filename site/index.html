@@ -730,6 +730,20 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .ag-next small{display:block;font-size:11.5px;font-weight:800;color:var(--accent)}.ag-next b{display:block;font-size:16px}.ag-next>span:nth-child(2){flex:1}
 .ag-go{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;animation:pulse 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.gh-gi,.gh-streak.on span,.ag-go{animation:none}}
+
+.ac{display:flex;flex-direction:row;gap:12px;align-items:flex-start;position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px 12px 16px;margin:0 0 8px;overflow:hidden;transition:border-color .15s}
+.ac:hover{border-color:var(--accent)}.ac::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}.ac-hi::before{background:var(--hi)}.ac-mid::before{background:var(--mid)}
+.ac-ic{flex:0 0 38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.ac-hi .ac-ic{background:color-mix(in srgb,var(--hi) 10%,transparent)}
+.ac-body{flex:1;min-width:0}.ac-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 3px}
+.ac-kind{font-size:12.5px;font-weight:700;color:var(--muted)}.ac-tag{font-size:11.5px;font-weight:700;color:var(--hi);background:color-mix(in srgb,var(--hi) 10%,transparent);padding:1px 7px;border-radius:999px}
+.ac-ok{font-size:11.5px;font-weight:700;color:var(--lo)}.ac-un{font-size:11.5px;font-weight:700;color:var(--muted)}
+.ac h3{margin:0;font:600 16px/1.35 Public Sans,system-ui,sans-serif;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.ac h3 a{color:var(--ink);text-decoration:none}.ac h3 a:hover{text-decoration:underline}
+.ac-meta{margin:4px 0 0;font-size:13px;color:var(--muted)}
+#grid h3.day{font:700 13.5px Public Sans,system-ui,sans-serif;color:var(--muted);border:0;margin:16px 0 8px;padding:0}#grid h3.day:first-child{margin-top:4px}
+#whenbar{display:flex;gap:0;background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:12px;padding:3px;width:100%}
+#whenbar .chip{flex:1;border:0;background:transparent;border-radius:9px;min-height:34px;font-weight:600;color:var(--muted);box-shadow:none}
+#whenbar .chip[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12);opacity:1}
 </style>
 </head>
 <body>
@@ -1256,18 +1270,21 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   }
   var FOODDRUG = { 'Food': 1, 'Drugs and medical devices': 1, 'Cosmetics and personal care': 1 };
   var RECALL_TOPICS = [['', 'All'], ['High', 'High risk'], ['Vehicles', 'Cars and vehicles'], ['Child car seats', 'Car seats'], ['Electronics and batteries', 'Electronics and batteries'], ["Children's products", "Children's products"], ['Home and appliances', 'Home and appliances'], ['Outdoor and sports', 'Outdoor and sports'], ['Food', 'Food'], ['Drugs and medical devices', 'Drugs and devices'], ['Other products', 'Other']];
+  var ALERT_IC = [[/hazard|flood|storm|snow|ice|wind|heat|fire|tornado|hurricane|winter|weather/i, '⛈️'], [/outbreak|early signal|disease|virus/i, '🦠'], [/recall/i, '📦'],
+    [/care access|hospital|clinic|cyber|outage/i, '🏥'], [/public safety|shooting|crowd|security/i, '🚨'], [/drug|medicine|shortage|supplement/i, '💊'], [/scam|fraud|insurance|medicare/i, '🛡️'],
+    [/provider|facility|nursing|inspection/i, '🩺'], [/event/i, '🎟️'], [/pollution|environment|water|air/i, '🌫️']];
+  function alertIcon(i) { var t = (i.kind || '') + ' ' + (i.topic || ''); for (var k = 0; k < ALERT_IC.length; k++) if (ALERT_IC[k][0].test(t)) return ALERT_IC[k][1]; return '⚠️'; }
   function alertRow(i) {
-    // Compact row: what it is, how serious, where and when. Details, what to do and the original are in the pop-up.
-    var badges = [];
-    if (i.advisory) badges.push('<span class="abadge rk-High">' + esc(i.advisory) + '</span>');
-    else if (i.risk === 'High') badges.push('<span class="abadge rk-High">High risk</span>');
-    if (i.status && /^(Ongoing|Official action|Official|Allegation|Confirmed|Incident reported|Planned)$/.test(i.status)) badges.push('<span class="abadge st-' + esc(String(i.status).replace(/ /g, '-')) + '">' + esc(i.status) + '</span>');
-    if (isSignal(i)) badges.push('<span class="abadge">Unverified</span>');
-    var where = (i.states && i.states.length ? i.states.slice(0, 2).join(', ') + (i.states.length > 2 ? ' +' + (i.states.length - 2) : '') : (i.country && i.country !== 'United States' ? i.country : ''));
-    return '<article class="arow"><div class="ameta"><span class="akind">' + esc(i.topic || (i.kind === 'Social risk' ? 'Social and environmental' : i.kind === 'Provider safety' ? 'Care providers' : i.kind === 'Public safety' ? 'Shootings and security' : (i.kind || 'Alert'))) + '</span>' + badges.join('') + '</div>' +
+    // A tidy card: icon, one line of what it is, the headline, where and when. Details, what to do and the original are in the pop-up.
+    var kind = i.topic || (i.kind === 'Social risk' ? 'Community' : i.kind === 'Provider safety' ? 'Care providers' : i.kind === 'Public safety' ? 'Safety' : i.kind || 'Alert');
+    var tone = i.advisory || i.risk === 'High' ? 'hi' : i.risk === 'Moderate' ? 'mid' : 'lo';
+    var tag = i.advisory ? esc(i.advisory) : i.risk === 'High' ? 'High risk' : '';
+    var official = i.official || /^(Official action|Official|Confirmed)$/.test(i.status || '');
+    var where = (i.states && i.states.length ? i.states.slice(0, 2).join(', ') + (i.states.length > 2 ? ' +' + (i.states.length - 2) : '') : '');
+    return '<article class="arow ac ac-' + tone + '"><span class="ac-ic" aria-hidden="true">' + alertIcon(i) + '</span><div class="ac-body">' +
+      '<div class="ac-top"><span class="ac-kind">' + esc(kind) + '</span>' + (tag ? '<span class="ac-tag">' + tag + '</span>' : '') + (official ? '<span class="ac-ok" title="From an official source">✓ Official</span>' : isSignal(i) ? '<span class="ac-un">Unverified</span>' : '') + '</div>' +
       '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a></h3>' +
-      '<div class="meta" style="margin:2px 0 0">' + (where ? esc(where) + ' · ' : '') + esc(i.source) + ' · ' + ago(i.published) + '</div>' +
-      '</article>';
+      '<div class="ac-meta">' + (where ? esc(where) + ' · ' : '') + esc(i.source) + ' · ' + ago(i.published) + '</div></div></article>';
   }
 
   function hasStateCards() { return state.events.some(function (e) { return e.scope === 'state'; }); }
