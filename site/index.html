@@ -761,6 +761,14 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .awwhy{margin-top:8px}.awcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0 0}.awcard h3{margin:0 0 8px}
 #aw-new .ac{margin:0 0 8px}
 .awh4{margin:12px 0 8px;font:700 13.5px Public Sans,system-ui,sans-serif;color:var(--muted)}.ac-do{margin:6px 0 0;font-size:14px;line-height:1.45}
+
+.lvp{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;max-width:360px;margin:6px 0 2px}
+.lvb{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.lvb b{font-size:16px}.lvb small{font-size:10px;font-weight:600;color:var(--muted)}.lvb[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.lvb.lock{opacity:.5;cursor:not-allowed}.lvgoal{margin:2px 0 4px;font-size:13px;color:var(--muted)}.lvgoal b{color:var(--ink)}
+.lvup{margin:0;font:800 16px Public Sans,system-ui,sans-serif;color:var(--lo);animation:pulse .6s ease-in-out 2}
+.gm-intro .fc-acts .btn,.gm-intro .fc-acts .chip{white-space:nowrap}
+.lvstars{color:#E08A4F;letter-spacing:1px}.lvstars i{font-style:normal;color:var(--line)}
 </style>
 </head>
 <body>
@@ -4248,12 +4256,13 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   var gb = null;
   function germHtml() {
     var best = gameBest('germs');
-    return '<div class="gm-intro" id="gb-intro"><span class="gm-big" aria-hidden="true">🦠</span><b>Germ buster</b><p class="meta" style="margin:0">Tap germs before they spread. 30 seconds. Soap bubbles 🫧 are worth 3.' + (best != null ? ' Your best: ' + best + '.' : '') + '</p><button type="button" class="btn" data-gbstart="1">Start</button></div>' +
+    return '<div class="gm-intro" id="gb-intro"><span class="gm-big" aria-hidden="true">🦠</span><b>Germ buster</b><p class="meta" style="margin:0">Tap germs before they spread. 30 seconds. Soap bubbles 🫧 are worth 3.' + (best != null ? ' Your best: ' + best + '.' : '') + '</p>' + lvPicker('germs') + '<button type="button" class="btn" data-gbstart="1">Start Level ' + lvPick('germs') + '</button></div>' +
       '<div class="gb-arena" id="gb" hidden><div class="gb-hud"><span id="gb-score">0</span><span id="gb-time">30s</span><span id="gb-miss">Spread: 0</span></div></div>';
   }
   function germStart() {
     var ar = $('gb'); if (!ar) return; $('gb-intro').hidden = true; ar.hidden = false;
-    gb = { score: 0, miss: 0, end: Date.now() + 30000, rate: 750 };
+    var glv = lvPick('germs'), gd = 1 + 0.3 * (glv - 1);
+    gb = { score: 0, miss: 0, end: Date.now() + 30000, rate: 750 / gd, lv: glv, d: gd };
     var spawn = function () {
       if (!gb || !document.contains(ar)) return;
       var left = gb.end - Date.now(); $('gb-time').textContent = Math.max(0, Math.ceil(left / 1000)) + 's';
@@ -4261,28 +4270,29 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       var g = document.createElement('button'), soap = Math.random() < 0.15;
       g.type = 'button'; g.className = 'gb-germ' + (soap ? ' soap' : ''); g.textContent = soap ? '🫧' : '🦠'; g.setAttribute('aria-label', soap ? 'Soap bubble' : 'Germ');
       g.style.left = (6 + Math.random() * 80) + '%'; g.style.top = (16 + Math.random() * 68) + '%';
-      var life = Math.max(900, 1900 - (30000 - left) / 25);
+      var life = Math.max(900 / gb.d, (1900 - (30000 - left) / 25) / gb.d);
       g.onclick = function () { if (g.dataset.hit) return; g.dataset.hit = 1; gb.score += soap ? 3 : 1; $('gb-score').textContent = gb.score; g.classList.add('pop'); setTimeout(function () { g.remove(); }, 250); };
       ar.appendChild(g);
       setTimeout(function () { if (!g.dataset.hit && document.contains(g)) { g.classList.add('spread'); if (!soap) { gb.miss++; var m = $('gb-miss'); if (m) m.textContent = 'Spread: ' + gb.miss; } setTimeout(function () { g.remove(); }, 300); } }, life);
-      gb.rate = Math.max(380, gb.rate - 12); gb.t = setTimeout(spawn, gb.rate);
+      gb.rate = Math.max(380 / gb.d, gb.rate - 12); gb.t = setTimeout(spawn, gb.rate);
     };
     spawn();
   }
   function germEnd() {
-    var ar = $('gb'); var sc = gb ? gb.score : 0; gb = null; if (!ar) return;
-    var r = gameAward('germs', Math.floor(sc / 4), sc);
-    ar.innerHTML = '<div class="gm-intro gb-over"><span class="gm-big" aria-hidden="true">' + (sc >= 30 ? '🏆' : '🧼') + '</span><b>' + sc + ' germs busted</b><p class="meta" style="margin:0">+' + r.add + ' points' + (r.better ? ' · new best!' : ' · best ' + r.best) + '. Real-life tip: 20 seconds of handwashing does this for real.</p><button type="button" class="btn" data-gbstart="1">Play again</button></div>';
+    var ar = $('gb'); var sc = gb ? gb.score : 0, glv = gb ? gb.lv : 1; gb = null; if (!ar) return;
+    var r = gameAward('germs', Math.round(Math.floor(sc / 4) * lvMult(glv)), sc), L = lvResult('germs', glv, sc);
+    if (L.unlocked) { toast('🔓 Level ' + L.unlocked + ' unlocked: ' + LV_NAMES[L.unlocked - 1]); sfx('win'); }
+    ar.innerHTML = '<div class="gm-intro gb-over"><span class="gm-big" aria-hidden="true">' + (sc >= 30 ? '🏆' : '🧼') + '</span><b>' + sc + ' germs busted</b>' + (L.unlocked ? '<p class="lvup">Level ' + L.unlocked + ' unlocked: ' + LV_NAMES[L.unlocked - 1] + '!</p>' : glv < 5 && glv === lvMax('germs') ? '<p class="lvgoal">Score ' + L.goal + ' to unlock Level ' + (glv + 1) + '.</p>' : '') + '<p class="meta" style="margin:0">Level ' + glv + ' · +' + r.add + ' points' + (r.better ? ' · new best!' : ' · best ' + r.best) + '. Real-life tip: 20 seconds of handwashing does this for real.</p><button type="button" class="btn" data-gbstart="1">Play again</button></div>';
     var ns = document.createElement('div'); ns.innerHTML = nextCard('germs'); ar.parentNode.appendChild(ns.firstChild);
     if (r.better) confetti(ar);
   }
   // ---------- Memory match ----------
-  var mm = null, MM_ICONS = ['🧼', '💧', '🥦', '😴', '🚶', '💉'];
-  function memoryNew() { var d = MM_ICONS.concat(MM_ICONS).map(function (x) { return { ic: x, open: false, done: false }; }); for (var k = d.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = d[k]; d[k] = d[j]; d[j] = t; } mm = { cards: d, first: null, moves: 0, lock: false }; }
+  var mm = null, MM_ALL = ['🧼', '💧', '🥦', '😴', '🚶', '💉', '🍎', '🩹', '🧘', '🦷', '☀️', '🫁'];
+  function memoryNew() { var lv = lvPick('memory'), MM_ICONS = MM_ALL.slice(0, 2 + 2 * lv); var d = MM_ICONS.concat(MM_ICONS).map(function (x) { return { ic: x, open: false, done: false }; }); for (var k = d.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = d[k]; d[k] = d[j]; d[j] = t; } mm = { cards: d, first: null, moves: 0, lock: false, lv: lv }; }
   function memoryHtml() {
     if (!mm) memoryNew();
     var best = gameBest('memory'), left = mm.cards.filter(function (c) { return !c.done; }).length;
-    return '<div class="tv-top"><span>Find the 6 healthy-habit pairs</span><span>' + mm.moves + ' moves' + (best != null ? ' · best ' + best : '') + '</span></div>' +
+    return '<div class="tv-top"><span>Find the ' + (mm.cards.length / 2) + ' healthy-habit pairs</span><span>' + mm.moves + ' moves' + (best != null ? ' · best ' + best : '') + '</span></div>' +
       '<div class="mm">' + mm.cards.map(function (c, k) { return '<button type="button" class="mm-c' + (c.open || c.done ? ' open' : '') + (c.done ? ' done' : '') + '" data-mm="' + k + '" aria-label="' + (c.open || c.done ? 'Card ' + c.ic : 'Hidden card ' + (k + 1)) + '"><span class="mm-in"><span class="mm-f mm-back" aria-hidden="true">?</span><span class="mm-f mm-front" aria-hidden="true">' + c.ic + '</span></span></button>'; }).join('') + '</div>' +
       (left ? '' : '<p class="bscore" role="status">🎉 All pairs in ' + mm.moves + ' moves!</p>') + '<div class="fc-acts"><button type="button" class="chip" data-mmnew="1">New game</button></div>' + (left ? '' : nextCard('memory'));
   }
@@ -4292,7 +4302,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (mm.first === null) { mm.first = k; gRender(); return; }
     var a = mm.cards[mm.first]; mm.moves++;
     if (a.ic === c.ic) { a.done = c.done = true; a.open = c.open = false; mm.first = null; gRender();
-      if (mm.cards.every(function (x) { return x.done; })) { var r = gameAward('memory', 15, mm.moves); toast('🎉 Matched them all! +' + r.add + ' points' + (r.better ? ' · new best' : '')); var g0 = document.querySelector('.mm'); if (g0) confetti(g0); }
+      if (mm.cards.every(function (x) { return x.done; })) { var r = gameAward('memory', Math.round(15 * lvMult(mm.lv)), mm.moves), L = lvResult('memory', mm.lv, 0); toast(L.unlocked ? '🔓 Level ' + L.unlocked + ' unlocked: ' + LV_NAMES[L.unlocked - 1] + ' (+' + r.add + ' points)' : '🎉 Matched them all! +' + r.add + ' points'); var g0 = document.querySelector('.mm'); if (g0) confetti(g0); }
       return; }
     mm.lock = true; gRender();
     setTimeout(function () { a.open = c.open = false; mm.first = null; mm.lock = false; if (state.cat === 'Games' && chTab === 'arcade' && arcadeGame === 'memory') gRender(); }, 850);
@@ -4305,7 +4315,32 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     ['stack', '🩹', 'First-aid stack', 'Stack the kit as high as you can', 'boxes', 0.5], ['breathe', '🫁', 'Calm breathing', 'A calming 48-second breathing game', '% calm', 10],
     ['scramble', '🔤', 'Word scramble', 'Unscramble health words', 'words', 0.5], ['sweep', '🧽', 'Clean sweep', 'Wipe the counter clean in 15 seconds', '% clean', 10]];
   var arcadeGame = '', arcadeResult = null, gamesP = null;
-  function loadGames() { return gamesP || (gamesP = new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = ROOT + 'games.js?v=1'; sc.onload = function () { res(window.SaniviusArcade); }; sc.onerror = function () { gamesP = null; rej(); }; document.head.appendChild(sc); })); }
+  // Levels: 5 per game. Reach the goal on your highest level to unlock the next one; higher levels pay more.
+  var LV_NAMES = ['Rookie', 'Regular', 'Pro', 'Expert', 'Legend'];
+  var LV_GOAL = { germs: 20, memory: 0, handwash: 12, catcher: 15, heart: 12, mosquito: 15, dodge: 8, snake: 8, stack: 8, breathe: 70, scramble: 3, sweep: 85 };
+  var LV_PCT = { breathe: 1, sweep: 1 };
+  var arcadeLv = {};
+  function lvMax(id) { var g = chState()._games || {}; return ((g.lv || {})[id]) || 1; }
+  function lvGoal(id, lv) { var b = LV_GOAL[id]; if (!b) return 0; return LV_PCT[id] ? Math.min(97, b + 4 * (lv - 1)) : Math.round(b * (1 + 0.2 * (lv - 1))); }
+  function lvPick(id) { var m = lvMax(id); return Math.min(m, arcadeLv[id] || m); }
+  function lvMult(lv) { return 1 + 0.25 * (lv - 1); }
+  function lvResult(id, lv, score) {  // unlock the next level when the goal is met on the highest level
+    var c = chState(), g = c._games || { points: 0, best: {}, day: {} }; g.lv = g.lv || {};
+    var max = g.lv[id] || 1, goal = lvGoal(id, lv), passed = id === 'memory' ? true : score >= goal, unlocked = 0;
+    if (passed && lv === max && max < 5) { g.lv[id] = max + 1; unlocked = max + 1; arcadeLv[id] = max + 1; c._games = g; chSave(c); }
+    return { passed: passed, unlocked: unlocked, goal: goal };
+  }
+  function lvPicker(id) {
+    var max = lvMax(id), cur = lvPick(id), goal = lvGoal(id, cur);
+    return '<div class="lvp" role="group" aria-label="Level">' + LV_NAMES.map(function (n, k) {
+        var lv = k + 1, locked = lv > max;
+        return '<button type="button" class="lvb' + (locked ? ' lock' : '') + '" data-aglv="' + lv + '" aria-pressed="' + (lv === cur) + '"' + (locked ? ' disabled aria-label="Level ' + lv + ' locked"' : ' aria-label="Level ' + lv + ', ' + n + '"') + '><b>' + (locked ? '🔒' : lv) + '</b><small>' + n + '</small></button>';
+      }).join('') + '</div>' +
+      (cur < 5 && cur === max ? '<p class="lvgoal">' + (id === 'memory' ? 'Finish this level to unlock Level ' + (cur + 1) + '.' : 'Score <b>' + goal + (LV_PCT[id] ? '%' : '') + '</b> to unlock Level ' + (cur + 1) + '.') + ' Higher levels earn ' + Math.round(lvMult(cur + 1) * 100 - 100) + '% more points.</p>'
+        : '<p class="lvgoal">' + (cur === 5 ? 'Top level: Legend. ' : '') + 'Level ' + cur + ' earns ' + (cur > 1 ? Math.round(lvMult(cur) * 100 - 100) + '% more points.' : 'standard points.') + '</p>');
+  }
+  function lvStars(id) { var m = lvMax(id); return '<span class="lvstars" aria-label="Level ' + m + ' of 5">' + '★★★★★'.slice(0, m) + '<i>' + '★★★★★'.slice(m) + '</i></span>'; }
+  function loadGames() { return gamesP || (gamesP = new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = ROOT + 'games.js?v=2'; sc.onload = function () { res(window.SaniviusArcade); }; sc.onerror = function () { gamesP = null; rej(); }; document.head.appendChild(sc); })); }
   function arcadeStop() { try { if (window.SaniviusArcade) window.SaniviusArcade.stop(); } catch (x) {} if (gb) { clearTimeout(gb.t); gb = null; } }
   function nextCard(after) {
     var n = ARCADE.filter(function (x) { return x[0] === nextSuggestion(after); })[0];
@@ -4316,34 +4351,40 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       return '<p class="meta" style="margin:0 0 10px">12 quick games, 15 to 60 seconds each. Points add to your level, up to 60 a day per game.</p><div class="ag-grid">' + ARCADE.map(function (g) {
         var b = gameBest(g[0] === 'germs' || g[0] === 'memory' ? g[0] : 'g_' + g[0]);
         return '<button type="button" class="ag-card" data-agopen="' + g[0] + '"><span class="ag-ic" aria-hidden="true">' + g[1] + '</span><b>' + g[2] + '</b><span class="meta" style="margin:0">' + g[3] + '</span>' +
-          (b != null ? '<span class="ag-best">Best: ' + b + (g[0] === 'memory' ? ' moves' : ' ' + g[4]) + '</span>' : '<span class="ag-best ag-new">New</span>') + (g[0] === gameOfDay() ? '<span class="ag-2x">2×</span>' : '') + '</button>';
+          (b != null ? '<span class="ag-best">' + lvStars(g[0]) + ' · best ' + b + (g[0] === 'memory' ? ' moves' : ' ' + g[4]) + '</span>' : '<span class="ag-best ag-new">New</span>') + (g[0] === gameOfDay() ? '<span class="ag-2x">2×</span>' : '') + '</button>';
       }).join('') + '</div>';
     }
     var g = ARCADE.filter(function (x) { return x[0] === arcadeGame; })[0];
     var head = '<div class="ag-head"><button type="button" class="chip" data-agback="1">‹ All games</button><b>' + g[1] + ' ' + g[2] + '</b></div>';
     if (arcadeGame === 'germs') return head + germHtml();
-    if (arcadeGame === 'memory') return head + memoryHtml();
+    if (arcadeGame === 'memory') return head + lvPicker('memory') + memoryHtml();
     if (arcadeResult && arcadeResult.id === arcadeGame) {
       var r = arcadeResult;
-      return head + '<div class="gm-intro"><span class="gm-big" aria-hidden="true">' + (r.better ? '🏆' : g[1]) + '</span><b>' + r.score + ' ' + g[4] + '</b><p class="meta" style="margin:0">+' + r.add + ' points' + (r.better ? ' · new best!' : r.best != null ? ' · best ' + r.best : '') + '</p>' +
-        '<div class="fc-acts" style="margin:4px 0 0"><button type="button" class="btn" data-agplay="' + g[0] + '">Play again</button><button type="button" class="chip" data-agback="1">All games</button></div></div>' + nextCard(g[0]);
+      return head + '<div class="gm-intro"><span class="gm-big" aria-hidden="true">' + (r.unlocked ? '🔓' : r.better ? '🏆' : g[1]) + '</span>' + (r.unlocked ? '<p class="lvup">Level ' + r.unlocked + ' unlocked: ' + LV_NAMES[r.unlocked - 1] + '!</p>' : '') +
+        '<b>' + r.score + ' ' + g[4] + '</b><p class="meta" style="margin:0">Level ' + r.lv + ' · +' + r.add + ' points' + (r.better ? ' · new best!' : r.best != null ? ' · best ' + r.best : '') + '</p>' +
+        (!r.unlocked && r.lv < 5 && r.lv === lvMax(g[0]) ? '<p class="lvgoal">' + (r.passed ? '' : 'So close! ') + 'Score ' + r.goal + (LV_PCT[g[0]] ? '%' : '') + ' to unlock Level ' + (r.lv + 1) + '.</p>' : '') +
+        '<div class="fc-acts" style="margin:4px 0 0">' + (r.unlocked ? '<button type="button" class="btn" data-agplay="' + g[0] + '" data-aglvgo="' + r.unlocked + '">Play Level ' + r.unlocked + '</button><button type="button" class="chip" data-agplay="' + g[0] + '" data-aglvgo="' + r.lv + '" aria-label="Replay Level ' + r.lv + '">Replay</button>' : '<button type="button" class="btn" data-agplay="' + g[0] + '">Play again</button>') + '<button type="button" class="chip" data-agback="1">All games</button></div></div>' + nextCard(g[0]);
     }
-    return head + '<div class="gm-intro"><span class="gm-big" aria-hidden="true">' + g[1] + '</span><b>' + g[2] + '</b><p class="meta" style="margin:0">' + g[3] + '.</p><button type="button" class="btn" data-agplay="' + g[0] + '">Start</button></div><div class="ag-stage" id="ag-stage" hidden></div>';
+    return head + '<div class="gm-intro"><span class="gm-big" aria-hidden="true">' + g[1] + '</span><b>' + g[2] + '</b><p class="meta" style="margin:0">' + g[3] + '.</p>' + lvPicker(g[0]) + '<button type="button" class="btn" data-agplay="' + g[0] + '">Start Level ' + lvPick(g[0]) + '</button></div><div class="ag-stage" id="ag-stage" hidden></div>';
   }
   document.addEventListener('click', function (e) {
+    var lb = e.target.closest && e.target.closest('[data-aglv]');
+    if (lb && !lb.disabled) { arcadeLv[arcadeGame] = +lb.dataset.aglv; if (arcadeGame === 'memory') memoryNew(); if (arcadeGame === 'germs' && gb) return; gRender(); return; }
     var t = e.target.closest && e.target.closest('[data-agopen],[data-agback],[data-agplay]'); if (!t) return;
     if (t.dataset.agback) { arcadeStop(); arcadeGame = ''; arcadeResult = null; gRender(); return; }
     if (t.dataset.agopen) { arcadeStop(); arcadeGame = t.dataset.agopen; arcadeResult = null; gRender(); var top0 = document.querySelector('.ch-tabs'); if (top0) top0.scrollIntoView({ block: 'start' }); return; }
-    var id = t.dataset.agplay; arcadeResult = null; gRender();
+    var id = t.dataset.agplay; if (t.dataset.aglvgo) arcadeLv[id] = +t.dataset.aglvgo; arcadeResult = null; gRender();
     var intro = document.querySelector('#lead .gm-intro'), stage = $('ag-stage'); if (!stage) return;
     intro.innerHTML = '<p class="meta"><span class="spin"></span> Loading…</p>';
     loadGames().then(function (A) {
       intro.hidden = true; stage.hidden = false; var cv0;
+      var lv = lvPick(id);
       A.start(id, stage, function (score) {
-        var g = ARCADE.filter(function (x) { return x[0] === id; })[0], r = gameAward('g_' + id, Math.floor(score / g[5]) * (id === gameOfDay() ? 2 : 1), score);
-        arcadeResult = { id: id, score: score, add: r.add, best: r.best, better: r.better }; gRender();
-        if (r.better) { var gi = document.querySelector('#lead .gm-intro'); if (gi) confetti(gi); }
-      });
+        var g = ARCADE.filter(function (x) { return x[0] === id; })[0], r = gameAward('g_' + id, Math.round(Math.floor(score / g[5]) * (id === gameOfDay() ? 2 : 1) * lvMult(lv)), score), L = lvResult(id, lv, score);
+        arcadeResult = { id: id, score: score, add: r.add, best: r.best, better: r.better, lv: lv, unlocked: L.unlocked, passed: L.passed, goal: L.goal }; gRender();
+        if (r.better || L.unlocked) { var gi = document.querySelector('#lead .gm-intro'); if (gi) confetti(gi); sfx('win'); }
+        if (L.unlocked) toast('🔓 Level ' + L.unlocked + ' unlocked: ' + LV_NAMES[L.unlocked - 1]);
+      }, lv);
       cv0 = stage.querySelector('canvas'); if (cv0) try { cv0.focus({ preventScroll: true }); } catch (x) {}
     }).catch(function () { intro.innerHTML = '<p class="meta">The game could not load. Check your connection and try again.</p>'; });
   });

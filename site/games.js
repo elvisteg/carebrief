@@ -23,7 +23,9 @@
   function on(target, ev, fn, opt) { target.addEventListener(ev, fn, opt); stopFns.push(function () { target.removeEventListener(ev, fn, opt); }); }
   function pos(cv, e) { var r = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e; return { x: p.clientX - r.left, y: p.clientY - r.top }; }
   function emoji(ctx, ch, x, y, size) { ctx.font = size + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ch, x, y); }
+  var CUR_LV = 1;
   function hud(ctx, W, left, right) {
+    ctx.fillStyle = css('--accent'); ctx.font = '800 12px "Public Sans",system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('Level ' + CUR_LV, W / 2, 11);
     ctx.fillStyle = css('--ink'); ctx.font = '800 15px "Public Sans",system-ui,sans-serif'; ctx.textBaseline = 'top';
     ctx.textAlign = 'left'; ctx.fillText(left, 12, 10); ctx.textAlign = 'right'; ctx.fillText(right, W - 12, 10);
   }
@@ -41,20 +43,20 @@
   var GAMES = {};
 
   // 1. Hand-wash hero: tap when the bubble fills the ring.
-  GAMES.handwash = function (el, end) {
-    var c = canvas(el, 340), ctx = c.ctx, W = c.W, H = c.H, t = 0, T = 30, score = 0, streak = 0, ph = 0, fl = floaters(), flash = 0, period = 1.3;
+  GAMES.handwash = function (el, end, L) {
+    var c = canvas(el, 340), ctx = c.ctx, W = c.W, H = c.H, t = 0, T = 30, score = 0, streak = 0, ph = 0, fl = floaters(), flash = 0, period = 1.3 / L.d, tol = 0.07 / Math.sqrt(L.d);
     function tap() {
       var r = (ph % period) / period; // 0..1
       var d = Math.abs(r - 0.8);
-      if (d < 0.07) { streak++; score += 1 + Math.floor(streak / 5); fl.add(W / 2, H / 2 - 90, streak > 4 ? 'Perfect x' + streak : 'Perfect!'); flash = 0.3; }
-      else if (d < 0.14) { streak = 0; score += 1; fl.add(W / 2, H / 2 - 90, 'Good', css('--accent')); }
+      if (d < tol) { streak++; score += 1 + Math.floor(streak / 5); fl.add(W / 2, H / 2 - 90, streak > 4 ? 'Perfect x' + streak : 'Perfect!'); flash = 0.3; }
+      else if (d < tol * 2) { streak = 0; score += 1; fl.add(W / 2, H / 2 - 90, 'Good', css('--accent')); }
       else { streak = 0; fl.add(W / 2, H / 2 - 90, 'Too ' + (r < 0.8 ? 'early' : 'late'), css('--hi')); }
       ph = period * 0.95; // next bubble
     }
     on(c.cv, 'pointerdown', function (e) { e.preventDefault(); tap(); });
     on(window, 'keydown', function (e) { if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); tap(); } });
     loop(function (dt) {
-      t += dt; ph += dt; period = Math.max(0.8, 1.3 - t / 60);
+      t += dt; ph += dt; period = Math.max(0.8 / L.d, 1.3 / L.d - t / 60);
       bg(ctx, W, H); var cx = W / 2, cy = H / 2 + 10, R = 90;
       ctx.lineWidth = 6; ctx.strokeStyle = css('--accent'); ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
       var r = (ph % period) / period, rad = R * r / 0.8;
@@ -70,7 +72,7 @@
   };
 
   // 2. Vitamin catcher: move the basket, catch fruit and water, miss the germs.
-  GAMES.catcher = function (el, end) {
+  GAMES.catcher = function (el, end, L) {
     var c = canvas(el, 380), ctx = c.ctx, W = c.W, H = c.H, x = W / 2, items = [], t = 0, T = 45, score = 0, lives = 3, spawn = 0, keys = {}, fl = floaters();
     var GOOD = ['🍎', '🥕', '💧', '🍊', '🫐', '🥦', '🍌'];
     on(c.cv, 'pointermove', function (e) { x = pos(c.cv, e).x; });
@@ -81,7 +83,7 @@
     loop(function (dt) {
       t += dt; spawn -= dt;
       if (keys.ArrowLeft) x -= 320 * dt; if (keys.ArrowRight) x += 320 * dt; x = Math.max(28, Math.min(W - 28, x));
-      if (spawn <= 0) { var bad = Math.random() < 0.28; items.push({ x: rnd(20, W - 20), y: -20, v: rnd(110, 160) + t * 4, ch: bad ? '🦠' : GOOD[Math.floor(Math.random() * GOOD.length)], bad: bad, r: rnd(-1, 1) }); spawn = Math.max(0.35, 0.9 - t / 70); }
+      if (spawn <= 0) { var bad = Math.random() < 0.24 + 0.05 * L.lv; items.push({ x: rnd(20, W - 20), y: -20, v: (rnd(110, 160) + t * 4) * L.d, ch: bad ? '🦠' : GOOD[Math.floor(Math.random() * GOOD.length)], bad: bad, r: rnd(-1, 1) }); spawn = Math.max(0.3, (0.9 - t / 70) / Math.sqrt(L.d)); }
       bg(ctx, W, H);
       items = items.filter(function (it) {
         it.y += it.v * dt; it.r += dt;
@@ -100,13 +102,13 @@
   };
 
   // 3. Heartbeat: tap on the beat to keep a steady rhythm.
-  GAMES.heart = function (el, end) {
-    var c = canvas(el, 300), ctx = c.ctx, W = c.W, H = c.H, t = 0, T = 30, score = 0, streak = 0, beat = 0.85, fl = floaters(), pts = [], pulse = 0;
+  GAMES.heart = function (el, end, L) {
+    var c = canvas(el, 300), ctx = c.ctx, W = c.W, H = c.H, t = 0, T = 30, score = 0, streak = 0, beat = 0.85 / (1 + 0.14 * (L.lv - 1)), tol = 0.09 / Math.sqrt(L.d), fl = floaters(), pts = [], pulse = 0;
     function nearest() { var k = Math.round(t / beat); return { k: k, d: t - k * beat }; }
     var hit = {};
     function tap() {
       var n = nearest();
-      if (hit[n.k]) return; if (Math.abs(n.d) < 0.09) { hit[n.k] = 1; streak++; score += streak > 3 ? 2 : 1; fl.add(W / 2, 70, streak > 3 ? 'In rhythm x' + streak : 'On beat!'); pulse = 1; }
+      if (hit[n.k]) return; if (Math.abs(n.d) < tol) { hit[n.k] = 1; streak++; score += streak > 3 ? 2 : 1; fl.add(W / 2, 70, streak > 3 ? 'In rhythm x' + streak : 'On beat!'); pulse = 1; }
       else { streak = 0; fl.add(W / 2, 70, 'Off beat', css('--hi')); }
     }
     on(c.cv, 'pointerdown', function (e) { e.preventDefault(); tap(); });
@@ -132,7 +134,7 @@
   };
 
   // 4. Mosquito swat: tap the mosquitoes before they bite.
-  GAMES.mosquito = function (el, end) {
+  GAMES.mosquito = function (el, end, L) {
     var c = canvas(el, 360), ctx = c.ctx, W = c.W, H = c.H, t = 0, T = 30, score = 0, bugs = [], splats = [], fl = floaters(), spawn = 0;
     on(c.cv, 'pointerdown', function (e) {
       e.preventDefault(); var p = pos(c.cv, e), hit = false;
@@ -141,10 +143,10 @@
     });
     loop(function (dt) {
       t += dt; spawn -= dt;
-      if (spawn <= 0 && bugs.length < 4 + Math.floor(t / 8)) { bugs.push({ x: rnd(30, W - 30), y: rnd(50, H - 30), vx: rnd(-1, 1), vy: rnd(-1, 1), ph: Math.random() * 6 }); spawn = 0.5; }
+      if (spawn <= 0 && bugs.length < 3 + L.lv + Math.floor(t / 8)) { bugs.push({ x: rnd(30, W - 30), y: rnd(50, H - 30), vx: rnd(-1, 1), vy: rnd(-1, 1), ph: Math.random() * 6 }); spawn = 0.5; }
       bg(ctx, W, H);
       splats = splats.filter(function (s) { s.a -= dt; ctx.globalAlpha = Math.max(0, s.a); emoji(ctx, '💥', s.x, s.y, 30); ctx.globalAlpha = 1; return s.a > 0; });
-      var sp = 90 + t * 4;
+      var sp = (90 + t * 4) * L.d;
       bugs.forEach(function (b) {
         b.ph += dt * 6; b.vx += rnd(-2, 2) * dt; b.vy += rnd(-2, 2) * dt; var m = Math.hypot(b.vx, b.vy) || 1; b.vx /= m; b.vy /= m;
         b.x += b.vx * sp * dt; b.y += b.vy * sp * dt;
@@ -159,7 +161,7 @@
   };
 
   // 5. Sneeze dodge: jump over sneeze clouds.
-  GAMES.dodge = function (el, end) {
+  GAMES.dodge = function (el, end, L) {
     var c = canvas(el, 300), ctx = c.ctx, W = c.W, H = c.H, ground = H - 50, y = ground, vy = 0, t = 0, obs = [], spawn = 1.2, score = 0, speed = 220, dead = 0, fl = floaters();
     function jump() { if (y >= ground - 1) vy = -560; }
     on(c.cv, 'pointerdown', function (e) { e.preventDefault(); jump(); });
@@ -167,9 +169,9 @@
     loop(function (dt) {
       if (dead) { dead -= dt; if (dead <= 0) { end(score); return false; } }
       else {
-        t += dt; speed = 220 + t * 9; spawn -= dt;
+        t += dt; speed = (220 + t * 9) * (0.85 + 0.15 * L.d); spawn -= dt;
         vy += 1500 * dt; y = Math.min(ground, y + vy * dt);
-        if (spawn <= 0) { obs.push({ x: W + 20, big: Math.random() < 0.3 }); spawn = rnd(0.9, 1.6) - Math.min(0.4, t / 80); }
+        if (spawn <= 0) { obs.push({ x: W + 20, big: Math.random() < 0.2 + 0.08 * L.lv }); spawn = Math.max(0.55, rnd(0.9, 1.6) / Math.sqrt(L.d) - Math.min(0.4, t / 80)); }
       }
       bg(ctx, W, H);
       ctx.fillStyle = 'rgba(14,124,123,0.25)'; ctx.fillRect(0, ground + 22, W, 3);
@@ -187,10 +189,11 @@
   };
 
   // 6. Germ snake: eat soap bubbles, don't hit the walls or yourself.
-  GAMES.snake = function (el, end) {
+  GAMES.snake = function (el, end, L) {
     var N = 15, c = canvas(el, 0), W = c.W; c = canvas(el, W), W = c.W;
-    var ctx = c.ctx, cell = W / N, snake = [{ x: 7, y: 7 }, { x: 6, y: 7 }, { x: 5, y: 7 }], dir = { x: 1, y: 0 }, next = dir, food = place(), acc = 0, step = 0.18, score = 0, over = 0;
-    function place() { var p; do { p = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; } while (snake && snake.some(function (s) { return s.x === p.x && s.y === p.y; })); return p; }
+    var ctx = c.ctx, cell = W / N, snake = [{ x: 7, y: 7 }, { x: 6, y: 7 }, { x: 5, y: 7 }], dir = { x: 1, y: 0 }, next = dir, food = place(), acc = 0, step = 0.18 / Math.pow(L.d, 0.6), score = 0, over = 0, walls = [];
+    function blocked(p) { return walls.some(function (w) { return w.x === p.x && w.y === p.y; }); }
+    function place() { var p; do { p = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; } while ((snake && snake.some(function (s) { return s.x === p.x && s.y === p.y; })) || blocked(p)); return p; }
     function turn(dx, dy) { if (dx === -dir.x && dy === -dir.y) return; next = { x: dx, y: dy }; }
     on(window, 'keydown', function (e) { var m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key]; if (m) { e.preventDefault(); turn(m[0], m[1]); } });
     var sx = 0, sy = 0;
@@ -198,19 +201,22 @@
     on(c.cv, 'touchmove', function (e) { e.preventDefault(); }, { passive: false });
     on(c.cv, 'touchend', function (e) { var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return; Math.abs(dx) > Math.abs(dy) ? turn(dx > 0 ? 1 : -1, 0) : turn(0, dy > 0 ? 1 : -1); });
     on(c.cv, 'mousedown', function (e) { var p = pos(c.cv, e), h = snake[0], hx = (h.x + 0.5) * cell, hy = (h.y + 0.5) * cell, dx = p.x - hx, dy = p.y - hy; Math.abs(dx) > Math.abs(dy) ? turn(dx > 0 ? 1 : -1, 0) : turn(0, dy > 0 ? 1 : -1); });
+    for (var wk = 0; wk < (L.lv - 1) * 3; wk++) { var wp = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; if (Math.abs(wp.y - 7) > 1 && !blocked(wp)) walls.push(wp); }  // germ walls from level 2
+    if (blocked(food)) food = place();
     loop(function (dt) {
       if (over) { over -= dt; if (over <= 0) { end(score); return false; } }
       else {
         acc += dt;
         while (acc >= step) {
           acc -= step; dir = next; var h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-          if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || snake.some(function (s) { return s.x === h.x && s.y === h.y; })) { over = 1; break; }
+          if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || blocked(h) || snake.some(function (s) { return s.x === h.x && s.y === h.y; })) { over = 1; break; }
           snake.unshift(h);
           if (h.x === food.x && h.y === food.y) { score++; food = place(); step = Math.max(0.08, step - 0.006); } else snake.pop();
         }
       }
       bg(ctx, W, W);
       ctx.fillStyle = 'rgba(14,124,123,0.06)'; for (var i = 0; i < N; i++) for (var j = (i % 2); j < N; j += 2) ctx.fillRect(i * cell, j * cell, cell, cell);
+      walls.forEach(function (w) { emoji(ctx, '🦠', (w.x + 0.5) * cell, (w.y + 0.5) * cell, cell * 0.85); });
       emoji(ctx, '🫧', (food.x + 0.5) * cell, (food.y + 0.5) * cell, cell * 0.9);
       snake.forEach(function (s, k) {
         ctx.fillStyle = k ? 'rgba(38,115,74,' + (0.9 - k / snake.length * 0.5) + ')' : '#26734A';
@@ -222,15 +228,15 @@
   };
 
   // 7. First-aid stack: drop each box so it lands on the one below.
-  GAMES.stack = function (el, end) {
-    var c = canvas(el, 420), ctx = c.ctx, W = c.W, H = c.H, bh = 30, stack = [{ x: W / 2 - 70, w: 140 }], cur = null, dir = 1, speed = 160, score = 0, over = 0, cam = 0, ITEMS = ['🩹', '💊', '🌡️', '🧴', '🧤', '✂️', '🩺', '😷'], drop = [];
+  GAMES.stack = function (el, end, L) {
+    var c = canvas(el, 420), ctx = c.ctx, W = c.W, H = c.H, bh = 30, stack = [{ x: W / 2 - 70, w: 140 }], cur = null, dir = 1, speed = 160 * L.d, score = 0, over = 0, cam = 0, ITEMS = ['🩹', '💊', '🌡️', '🧴', '🧤', '✂️', '🩺', '😷'], drop = [];
     function newBlock() { var top = stack[stack.length - 1]; cur = { x: dir > 0 ? -top.w : W, w: top.w, ic: ITEMS[stack.length % ITEMS.length] }; }
     newBlock();
     function place() {
       if (over) return; var top = stack[stack.length - 1], l = Math.max(cur.x, top.x), r = Math.min(cur.x + cur.w, top.x + top.w);
       if (r - l <= 2) { over = 1.2; drop.push({ x: cur.x, w: cur.w, y: 0, vy: 0, ic: cur.ic }); return; }
       if (cur.w - (r - l) > 2) drop.push({ x: cur.x < top.x ? cur.x : r, w: cur.w - (r - l), y: 0, vy: 0 });
-      stack.push({ x: l, w: r - l, ic: cur.ic }); score++; dir *= -1; speed = Math.min(380, speed + 12); newBlock();
+      stack.push({ x: l, w: r - l, ic: cur.ic }); score++; dir *= -1; speed = Math.min(380 * L.d, speed + 12); newBlock();
     }
     on(c.cv, 'pointerdown', function (e) { e.preventDefault(); place(); });
     on(window, 'keydown', function (e) { if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); place(); } });
@@ -253,8 +259,8 @@
   };
 
   // 8. Calm breathing: hold while the circle grows, let go while it shrinks.
-  GAMES.breathe = function (el, end) {
-    var c = canvas(el, 360), ctx = c.ctx, W = c.W, H = c.H, t = 0, cycles = 3, P = 4, holding = false, good = 0, total = 0;
+  GAMES.breathe = function (el, end, L) {
+    var c = canvas(el, 360), ctx = c.ctx, W = c.W, H = c.H, t = 0, cycles = 2 + L.lv, P = 4 + Math.floor((L.lv - 1) / 2), holding = false, good = 0, total = 0;
     var PH = [['Breathe in', true], ['Hold', true], ['Breathe out', false], ['Hold', false]];
     on(c.cv, 'pointerdown', function (e) { e.preventDefault(); holding = true; });
     on(window, 'pointerup', function () { holding = false; });
@@ -276,10 +282,10 @@
   };
 
   // 9. Word scramble: tap the letters in order to spell a health word.
-  GAMES.scramble = function (el, end) {
+  GAMES.scramble = function (el, end, L) {
     var WORDS = ['VACCINE', 'IMMUNE', 'HYDRATE', 'WELLNESS', 'PHARMACY', 'VITAMIN', 'FEVER', 'PULSE', 'SLEEP', 'STRETCH', 'HEALTHY', 'NURSE', 'SOAP', 'HEART', 'LUNGS', 'DOCTOR', 'RECALL', 'OUTBREAK'];
-    var order = WORDS.slice().sort(function () { return Math.random() - 0.5; }), wi = 0, built = '', used = [], score = 0, T = 60, t0 = Date.now(), timer;
-    el.innerHTML = '<div class="ag-ws"><div class="ag-hud"><span id="ws-s">Solved 0</span><span id="ws-t">60s</span></div><div class="ag-built" id="ws-b" aria-live="polite"></div><div class="ag-tiles" id="ws-tiles"></div><div class="ag-row"><button type="button" class="chip" id="ws-undo">Undo</button><button type="button" class="chip" id="ws-skip">Skip</button></div></div>';
+    var maxLen = [0, 5, 6, 7, 8, 99][L.lv], minLen = L.lv >= 4 ? 6 : 0, order = WORDS.filter(function (w) { return w.length <= maxLen && w.length >= minLen; }).sort(function () { return Math.random() - 0.5; }), wi = 0, built = '', used = [], score = 0, T = [0, 60, 60, 55, 50, 45][L.lv], t0 = Date.now(), timer;
+    el.innerHTML = '<div class="ag-ws"><div class="ag-hud"><span id="ws-s">Solved 0</span><span id="ws-t">' + T + 's</span></div><div class="ag-built" id="ws-b" aria-live="polite"></div><div class="ag-tiles" id="ws-tiles"></div><div class="ag-row"><button type="button" class="chip" id="ws-undo">Undo</button><button type="button" class="chip" id="ws-skip">Skip</button></div></div>';
     var tilesEl = el.querySelector('#ws-tiles'), bEl = el.querySelector('#ws-b');
     function render() {
       var w = order[wi % order.length];
@@ -304,12 +310,12 @@
   };
 
   // 10. Clean sweep: wipe the counter clean before time runs out.
-  GAMES.sweep = function (el, end) {
-    var c = canvas(el, 340), ctx = c.ctx, W = c.W, H = c.H, T = 15, t = 0, down = false, last = null, pct = 0, check = 0;
+  GAMES.sweep = function (el, end, L) {
+    var c = canvas(el, 340), ctx = c.ctx, W = c.W, H = c.H, T = Math.round(17 - 2 * L.lv), t = 0, down = false, last = null, pct = 0, check = 0;
     var dirt = document.createElement('canvas'), dpr = c.cv.width / W; dirt.width = c.cv.width; dirt.height = c.cv.height; var dx = dirt.getContext('2d'); dx.scale(dpr, dpr);
     dx.fillStyle = 'rgba(120,110,70,0.85)'; dx.fillRect(0, 0, W, H);
-    for (var k = 0; k < 26; k++) { emoji(dx, Math.random() < 0.6 ? '🦠' : '🟤', rnd(20, W - 20), rnd(40, H - 20), rnd(18, 34)); }
-    dx.globalCompositeOperation = 'destination-out'; dx.lineCap = 'round'; dx.lineJoin = 'round'; dx.lineWidth = 46;
+    for (var k = 0; k < 18 + 8 * L.lv; k++) { emoji(dx, Math.random() < 0.6 ? '🦠' : '🟤', rnd(20, W - 20), rnd(40, H - 20), rnd(18, 34)); }
+    dx.globalCompositeOperation = 'destination-out'; dx.lineCap = 'round'; dx.lineJoin = 'round'; dx.lineWidth = 50 - 4 * L.lv;
     function wipe(p) { dx.beginPath(); dx.moveTo((last || p).x, (last || p).y); dx.lineTo(p.x, p.y); dx.stroke(); last = p; }
     on(c.cv, 'pointerdown', function (e) { e.preventDefault(); down = true; last = null; wipe(pos(c.cv, e)); });
     on(c.cv, 'pointermove', function (e) { if (down) wipe(pos(c.cv, e)); });
@@ -339,7 +345,7 @@
       ['scramble', '🔤', 'Word scramble', 'Unscramble health words', 'words', 0.5],
       ['sweep', '🧽', 'Clean sweep', 'Wipe the counter clean in 15 seconds', '% clean', 10]
     ],
-    start: function (id, el, onEnd) { stopAll(); GAMES[id](el, function (score) { stopAll(); onEnd(score); }); },
+    start: function (id, el, onEnd, lv) { stopAll(); lv = Math.max(1, Math.min(5, lv || 1)); CUR_LV = lv; GAMES[id](el, function (score) { stopAll(); onEnd(score); }, { lv: lv, d: 1 + 0.3 * (lv - 1) }); },
     stop: stopAll
   };
 })();
