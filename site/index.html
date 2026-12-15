@@ -695,6 +695,20 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .mm-back{background:linear-gradient(150deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#000));color:#fff;font-weight:800}.mm-front{background:var(--card);transform:rotateY(180deg)}.mm-c.done .mm-front{background:color-mix(in srgb,var(--lo) 16%,var(--card));animation:pulse .4s}
 @media (prefers-reduced-motion:reduce){.gm-big,.gb-germ{animation:none}.mm-in{transition:none}}
 #lead:empty{display:none}.sec-head:has(#latest-title:empty){display:none}
+
+.ag-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media (min-width:700px){.ag-grid{grid-template-columns:repeat(3,1fr)}}
+.ag-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;transition:transform .12s,border-color .15s}
+.ag-card:hover{border-color:var(--accent)}.ag-card:active{transform:scale(.97)}.ag-card b{font-size:15px}.ag-card .meta{font-size:12.5px;line-height:1.35}
+.ag-ic{font-size:30px;line-height:1;margin-bottom:4px;display:inline-block;transition:transform .2s}.ag-card:hover .ag-ic{transform:scale(1.15) rotate(-6deg)}
+.ag-best{margin-top:4px;font-size:12px;font-weight:700;color:var(--accent)}
+.ag-head{display:flex;align-items:center;gap:10px;margin:0 0 10px}.ag-head b{font-size:17px}
+.ag-stage{display:flex;justify-content:center}.ag-cv{display:block;border-radius:18px;border:1px solid var(--line);touch-action:none;max-width:100%;outline-offset:3px}
+.ag-ws{width:100%;max-width:520px;margin:0 auto}.ag-hud{display:flex;justify-content:space-between;font:800 15px Public Sans,system-ui,sans-serif;margin:0 0 12px}
+.ag-built{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;min-height:48px;margin:0 0 14px}.ag-slot{width:36px;height:44px;border-radius:10px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font:800 20px Public Sans,system-ui,sans-serif}
+.ag-slot.on{border-style:solid;border-color:var(--accent);animation:pulse .25s}.ag-built.win .ag-slot{border-color:var(--lo);background:color-mix(in srgb,var(--lo) 15%,var(--card))}.ag-built.shake{animation:shake .35s}
+.ag-tiles{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.ag-tile{width:46px;height:52px;border-radius:12px;border:0;background:var(--accent);color:#fff;font:800 22px Public Sans,system-ui,sans-serif;cursor:pointer;animation:gin .3s ease-out backwards;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.ag-tile:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 60%,#000)}.ag-tile.used{opacity:.2;cursor:default}
+.ag-row{display:flex;justify-content:center;gap:8px;margin:14px 0 0}
 </style>
 </head>
 <body>
@@ -4207,27 +4221,68 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       if (mm.cards.every(function (x) { return x.done; })) { var r = gameAward('memory', 15, mm.moves); toast('🎉 Matched them all! +' + r.add + ' points' + (r.better ? ' · new best' : '')); var g0 = document.querySelector('.mm'); if (g0) confetti(g0); }
       return; }
     mm.lock = true; gRender();
-    setTimeout(function () { a.open = c.open = false; mm.first = null; mm.lock = false; if (state.cat === 'Games' && chTab === 'arcade') gRender(); }, 850);
+    setTimeout(function () { a.open = c.open = false; mm.first = null; mm.lock = false; if (state.cat === 'Games' && chTab === 'arcade' && arcadeGame === 'memory') gRender(); }, 850);
   }
-  var arcadeGame = 'germs';
+  // Arcade: 12 games. Germ buster and Memory match live here; the other ten load from games.js on first use.
+  var ARCADE = [['germs', '🦠', 'Germ buster', 'Tap germs before they spread', 'germs', 4], ['memory', '🃏', 'Memory match', 'Find the healthy-habit pairs', 'moves', 0],
+    ['handwash', '🧼', 'Hand-wash hero', 'Tap when the bubble meets the ring', 'points', 1], ['catcher', '🧺', 'Vitamin catcher', 'Catch fruit and water, dodge germs', 'caught', 1],
+    ['heart', '❤️', 'Heartbeat', 'Tap in rhythm with the pulse', 'points', 1], ['mosquito', '🦟', 'Mosquito swat', 'Swat them before they bite', 'swatted', 1],
+    ['dodge', '🏃', 'Sneeze dodge', 'Jump over sneeze clouds', 'dodged', 1], ['snake', '🐍', 'Germ snake', 'Eat soap bubbles, avoid the walls', 'bubbles', 0.5],
+    ['stack', '🩹', 'First-aid stack', 'Stack the kit as high as you can', 'boxes', 0.5], ['breathe', '🫁', 'Calm breathing', 'A calming 48-second breathing game', '% calm', 10],
+    ['scramble', '🔤', 'Word scramble', 'Unscramble health words', 'words', 0.5], ['sweep', '🧽', 'Clean sweep', 'Wipe the counter clean in 15 seconds', '% clean', 10]];
+  var arcadeGame = '', arcadeResult = null, gamesP = null;
+  function loadGames() { return gamesP || (gamesP = new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = ROOT + 'games.js?v=1'; sc.onload = function () { res(window.SaniviusArcade); }; sc.onerror = function () { gamesP = null; rej(); }; document.head.appendChild(sc); })); }
+  function arcadeStop() { try { if (window.SaniviusArcade) window.SaniviusArcade.stop(); } catch (x) {} if (gb) { clearTimeout(gb.t); gb = null; } }
   function arcadeHtml() {
-    return '<div class="chips" style="margin:0 0 10px"><button type="button" class="chip" data-arcade="germs" aria-pressed="' + (arcadeGame === 'germs') + '">🦠 Germ buster</button><button type="button" class="chip" data-arcade="memory" aria-pressed="' + (arcadeGame === 'memory') + '">🃏 Memory match</button></div>' +
-      (arcadeGame === 'germs' ? germHtml() : memoryHtml());
+    if (!arcadeGame) {
+      return '<p class="meta" style="margin:0 0 10px">12 quick games, 15 to 60 seconds each. Points add to your level, up to 60 a day per game.</p><div class="ag-grid">' + ARCADE.map(function (g) {
+        var b = gameBest(g[0] === 'germs' || g[0] === 'memory' ? g[0] : 'g_' + g[0]);
+        return '<button type="button" class="ag-card" data-agopen="' + g[0] + '"><span class="ag-ic" aria-hidden="true">' + g[1] + '</span><b>' + g[2] + '</b><span class="meta" style="margin:0">' + g[3] + '</span>' +
+          (b != null ? '<span class="ag-best">Best: ' + b + (g[0] === 'memory' ? ' moves' : ' ' + g[4]) + '</span>' : '') + '</button>';
+      }).join('') + '</div>';
+    }
+    var g = ARCADE.filter(function (x) { return x[0] === arcadeGame; })[0];
+    var head = '<div class="ag-head"><button type="button" class="chip" data-agback="1">‹ All games</button><b>' + g[1] + ' ' + g[2] + '</b></div>';
+    if (arcadeGame === 'germs') return head + germHtml();
+    if (arcadeGame === 'memory') return head + memoryHtml();
+    if (arcadeResult && arcadeResult.id === arcadeGame) {
+      var r = arcadeResult;
+      return head + '<div class="gm-intro"><span class="gm-big" aria-hidden="true">' + (r.better ? '🏆' : g[1]) + '</span><b>' + r.score + ' ' + g[4] + '</b><p class="meta" style="margin:0">+' + r.add + ' points' + (r.better ? ' · new best!' : r.best != null ? ' · best ' + r.best : '') + '</p>' +
+        '<div class="fc-acts" style="margin:4px 0 0"><button type="button" class="btn" data-agplay="' + g[0] + '">Play again</button><button type="button" class="chip" data-agback="1">Other games</button></div></div>';
+    }
+    return head + '<div class="gm-intro"><span class="gm-big" aria-hidden="true">' + g[1] + '</span><b>' + g[2] + '</b><p class="meta" style="margin:0">' + g[3] + '.</p><button type="button" class="btn" data-agplay="' + g[0] + '">Start</button></div><div class="ag-stage" id="ag-stage" hidden></div>';
   }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-agopen],[data-agback],[data-agplay]'); if (!t) return;
+    if (t.dataset.agback) { arcadeStop(); arcadeGame = ''; arcadeResult = null; gRender(); return; }
+    if (t.dataset.agopen) { arcadeStop(); arcadeGame = t.dataset.agopen; arcadeResult = null; gRender(); var top0 = document.querySelector('.ch-tabs'); if (top0) top0.scrollIntoView({ block: 'start' }); return; }
+    var id = t.dataset.agplay; arcadeResult = null; gRender();
+    var intro = document.querySelector('#lead .gm-intro'), stage = $('ag-stage'); if (!stage) return;
+    intro.innerHTML = '<p class="meta"><span class="spin"></span> Loading…</p>';
+    loadGames().then(function (A) {
+      intro.hidden = true; stage.hidden = false; var cv0;
+      A.start(id, stage, function (score) {
+        var g = ARCADE.filter(function (x) { return x[0] === id; })[0], r = gameAward('g_' + id, Math.floor(score / g[5]), score);
+        arcadeResult = { id: id, score: score, add: r.add, best: r.best, better: r.better }; gRender();
+        if (r.better) { var gi = document.querySelector('#lead .gm-intro'); if (gi) confetti(gi); }
+      });
+      cv0 = stage.querySelector('canvas'); if (cv0) try { cv0.focus({ preventScroll: true }); } catch (x) {}
+    }).catch(function () { intro.innerHTML = '<p class="meta">The game could not load. Check your connection and try again.</p>'; });
+  });
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-tvstart],[data-tvpick],[data-tvnext],[data-gbstart],[data-mm],[data-mmnew],[data-arcade]'); if (!t) return;
     if (t.dataset.tvstart) { triviaStart(); gRender(); tvArm(); return; }
     if (t.dataset.tvpick) { if (!tv || tv.picked !== null) return; clearTimeout(tvTimer); tv.picked = +t.dataset.tvpick; var q = TRIVIA[tv.qs[tv.i]]; if (tv.picked === q[2]) { tv.right++; tv.streak++; confetti(t); } else tv.streak = 0; gRender(); return; }
     if (t.dataset.tvnext) { tv.i++; tv.picked = null; gRender(); tvArm(); return; }
     if (t.dataset.gbstart) { if (!$('gb-intro')) { gRender(); } setTimeout(germStart, 30); return; }
-    if (t.dataset.arcade) { arcadeGame = t.dataset.arcade; if (gb) { clearTimeout(gb.t); gb = null; } gRender(); return; }
+
     if (t.dataset.mmnew) { memoryNew(); gRender(); return; }
     if (t.dataset.mm) memoryPick(+t.dataset.mm);
   });
   var chTab = 'challenges';
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-chtab],[data-fcdeck],[data-fcflip],[data-fcmove],[data-fcknow],[data-bsq]'); if (!t) return;
-    if (t.dataset.chtab) { chTab = t.dataset.chtab; if (gb) { clearTimeout(gb.t); gb = null; } clearTimeout(tvTimer); if (chTab === 'trivia' && tv && tv.i >= tv.qs.length) tv = null; gRender(); return; }
+    if (t.dataset.chtab) { chTab = t.dataset.chtab; arcadeStop(); if (chTab === 'arcade') { arcadeGame = ''; arcadeResult = null; } clearTimeout(tvTimer); if (chTab === 'trivia' && tv && tv.i >= tv.qs.length) tv = null; gRender(); return; }
     if (t.dataset.fcdeck) { fcDeck = t.dataset.fcdeck; fcIdx = 0; fcFlip = false; gRender(); return; }
     if (t.dataset.fcflip) { fcFlip = !fcFlip; t.classList.toggle('flip', fcFlip); var c0 = fcCards()[fcIdx]; t.setAttribute('aria-label', fcFlip ? 'Answer: ' + c0.a : 'Question: ' + c0.q + '. Tap to see the answer'); return; }
     if (t.dataset.fcmove) { var n = fcCards().length; fcIdx = (fcIdx + (+t.dataset.fcmove) + n) % n; fcFlip = false; gRender(); return; }
@@ -4347,6 +4402,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     renderStrip();
     if (state.cat === 'Mine') { renderKinds(); renderMine(); return; }
     if (state.cat === 'Aware') { renderKinds(); renderAware(); return; }
+    if (state.cat !== 'Games') { try { arcadeStop(); } catch (x) {} }
     if (state.cat === 'Games') { renderKinds(); renderGames(); return; }
     renderKinds();
     if (state.cat === 'Alerts') { renderAlertList(); return; }
