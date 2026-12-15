@@ -4,8 +4,8 @@
   'use strict';
   var stopFns = [];
   function stopAll() { stopFns.splice(0).forEach(function (f) { try { f(); } catch (e) {} }); }
-  var FALLBACK = { '--ink': '#14171B', '--card': '#FFFFFF', '--muted': '#5B6470', '--accent': '#0E7C7B', '--lo': '#26734A', '--hi': '#B8321C' };
-  function css(v) { var x = getComputedStyle(document.body).getPropertyValue(v).trim() || getComputedStyle(document.documentElement).getPropertyValue(v).trim(); return x || FALLBACK[v] || '#0E7C7B'; }
+  var FALLBACK = { '--ink': '#14223D', '--card': '#FFFFFF', '--muted': '#505E75', '--accent': '#1F5FCC', '--lo': '#26734A', '--hi': '#B8321C' };
+  function css(v) { var x = getComputedStyle(document.body).getPropertyValue(v).trim() || getComputedStyle(document.documentElement).getPropertyValue(v).trim(); return x || FALLBACK[v] || '#1F5FCC'; }
   function canvas(el, h) {
     el.innerHTML = '';
     var W = Math.max(280, Math.min(560, el.clientWidth || 340)), dpr = Math.min(2, window.devicePixelRatio || 1);

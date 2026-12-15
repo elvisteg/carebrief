@@ -1,10 +1,10 @@
-"""Draw the app icons: a deep ink tile with a white Public Sans S and a teal status light. Maskable icons keep the mark inside the safe zone."""
+"""Draw the app icons: a brand-blue tile with a white Public Sans S and a light-blue status light. Maskable icons keep the mark inside the safe zone."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 OUT = Path(__file__).resolve().parent.parent / "site" / "icons"
 FONT = str(Path(__file__).resolve().parent / "fonts" / "public-sans-latin-800-normal.woff")
-ORANGE, WHITE, TEAL = (16, 36, 46, 255), (255, 255, 255, 255), (77, 182, 175, 255)  # ORANGE kept as the tile name; now deep ink
+ORANGE, WHITE, TEAL = (31, 95, 204, 255), (255, 255, 255, 255), (142, 197, 255, 255)  # ORANGE kept as the tile name; now brand blue
 
 
 def icon(size, maskable=False, rounded=True):

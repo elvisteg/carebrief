@@ -2,7 +2,7 @@
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1200, 630
-BG, INK, MUTED, ACCENT, HI = "#F2F5F5", "#10242E", "#4F626A", "#0B6B69", "#B8321C"
+BG, INK, MUTED, ACCENT, HI = "#F5F8FD", "#14223D", "#505E75", "#1F5FCC", "#C23A2B"
 import os
 FD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
 serif = os.path.join(FD, "public-sans-latin-800-normal.woff")
