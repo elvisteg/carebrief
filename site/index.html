@@ -672,6 +672,28 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .bsq:active{transform:scale(.95)}.bsq small{font-size:10.5px;font-weight:600;color:var(--accent)}.bsq.free{background:color-mix(in srgb,var(--accent) 14%,var(--card));cursor:default}
 .bsq.on{background:color-mix(in srgb,var(--lo) 16%,var(--card));border-color:color-mix(in srgb,var(--lo) 45%,var(--line))}.bsq.line{background:color-mix(in srgb,#E08A4F 22%,var(--card));border-color:#E08A4F}
 .bmark{position:absolute;top:6px;right:8px;color:var(--lo);font-weight:800}.bscore{text-align:center;font:700 17px Public Sans,system-ui,sans-serif;margin:12px 0 0}
+
+.ch-tabs{overflow-x:auto;scrollbar-width:none}.ch-tabs::-webkit-scrollbar{display:none}.ch-tabs button{flex:1 0 auto;padding:9px 12px}
+.gm-intro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 16px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 10%,var(--card)),var(--card))}
+.gm-intro b{font-size:19px}.gm-big{font-size:46px;line-height:1;animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
+.tv-top{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600;margin:0 0 8px}
+.tv-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.tv-bar i{display:block;height:100%;background:var(--accent);width:100%}.tv-bar i.run{animation:tvt 15s linear forwards}@keyframes tvt{to{width:0}}
+.tv-q{font:700 19px/1.35 Public Sans,system-ui,sans-serif;margin:14px 0 12px}
+.tv-o{display:block;width:100%;text-align:left;font:600 15.5px Public Sans,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 0 8px;cursor:pointer;transition:transform .12s,border-color .15s}
+.tv-o:hover:not([disabled]){border-color:var(--accent)}.tv-o:active{transform:scale(.98)}.tv-o.ok{border-color:var(--lo);background:color-mix(in srgb,var(--lo) 14%,var(--card));animation:pulse .4s}.tv-o.no{border-color:var(--hi);background:color-mix(in srgb,var(--hi) 10%,var(--card));animation:shake .35s}.tv-o.dim{opacity:.5}
+@keyframes pulse{50%{transform:scale(1.03)}}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tv-why{margin:6px 0 12px;font-size:14.5px;line-height:1.5}
+.gb-arena{position:relative;height:340px;border-radius:18px;border:1px solid var(--line);background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--accent) 12%,var(--card)),var(--card));overflow:hidden;touch-action:manipulation}
+.gb-hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:10px 14px;font:800 15px Public Sans,system-ui,sans-serif;z-index:2}
+.gb-germ{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;font-size:34px;line-height:52px;border:0;background:none;padding:0;cursor:pointer;animation:gin .25s ease-out,wob 1.2s ease-in-out infinite .25s}
+.gb-germ.pop{animation:gpop .25s ease-out forwards}.gb-germ.spread{animation:gspread .3s ease-in forwards}
+@keyframes gin{from{transform:scale(0)}}@keyframes wob{50%{transform:rotate(12deg) scale(1.08)}}@keyframes gpop{to{transform:scale(1.8);opacity:0}}@keyframes gspread{to{transform:scale(.2);opacity:0;filter:hue-rotate(90deg)}}
+.gb-over{position:absolute;inset:0;border:0;border-radius:0;justify-content:center}
+.mm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mm-c{aspect-ratio:1;border:0;padding:0;background:none;perspective:600px;cursor:pointer}
+.mm-in{position:relative;display:block;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}.mm-c.open .mm-in{transform:rotateY(180deg)}
+.mm-f{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-size:30px;border:1px solid var(--line)}
+.mm-back{background:linear-gradient(150deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#000));color:#fff;font-weight:800}.mm-front{background:var(--card);transform:rotateY(180deg)}.mm-c.done .mm-front{background:color-mix(in srgb,var(--lo) 16%,var(--card));animation:pulse .4s}
+@media (prefers-reduced-motion:reduce){.gm-big,.gb-germ{animation:none}.mm-in{transition:none}}
 </style>
 </head>
 <body>
@@ -3975,7 +3997,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function chPoints(c) { var n = 0; Object.keys(c).forEach(function (k) { var x = c[k];
     if (k === '_fc') { n += (x.known || []).length * 3; return; }
-    if (k === '_bingo') { n += (x.points || 0); return; } n += (x.days || []).length * 10 + (x.done ? 50 : 0) + ((x.items || []).length * 5); }); return n; }
+    if (k === '_bingo' || k === '_games') { n += (x.points || 0); return; } n += (x.days || []).length * 10 + (x.done ? 50 : 0) + ((x.items || []).length * 5); }); return n; }
   function chLevel(pts) { var l = CH_LEVELS[0], nx = null; CH_LEVELS.forEach(function (x, k) { if (pts >= x[0]) { l = x; nx = CH_LEVELS[k + 1] || null; } }); return { name: l[1], at: l[0], next: nx }; }
   function chStreak(days) { var set = {}; (days || []).forEach(function (d) { set[d] = 1; }); var n = 0, d = new Date(); if (!set[dayKey(d)]) d.setDate(d.getDate() - 1); while (set[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
   function chDone(def, x) { return def.quest ? !!(x && x.done) : !!(x && (x.days || []).length >= def.days); }
@@ -4085,12 +4107,125 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     return false;
   }
   function bingoAuto(what) { var b = bingoState(), board = bingoBoard(b.week); board.forEach(function (t, i) { if (BINGO_AUTO[t] === what) bingoMark(i, true); }); }
+
+  // ---------- Games: shared score keeping ----------
+  function gameAward(key, pts, score) {  // points (capped at 60 a day per game) and a best score per game
+    var c = chState(), g = c._games || { points: 0, best: {}, day: {} }, td = dayKey();
+    g.day = g.day || {}; if (!g.day[key] || g.day[key].d !== td) g.day[key] = { d: td, p: 0 };
+    var add = Math.max(0, Math.min(pts, 60 - g.day[key].p)); g.day[key].p += add; g.points = (g.points || 0) + add;
+    g.best = g.best || {}; var better = score != null && (key === 'memory' || score > 0) && (g.best[key] == null || (key === 'memory' ? score < g.best[key] : score > g.best[key]));
+    if (better) g.best[key] = score; c._games = g; chSave(c);
+    return { add: add, best: g.best[key], better: better };
+  }
+  function gameBest(key) { var g = chState()._games || {}; return (g.best || {})[key]; }
+  // ---------- Trivia ----------
+  var TRIVIA = [
+    ['How long should you wash your hands?', ['5 seconds', '20 seconds', '2 minutes'], 1, 'At least 20 seconds with soap, about two rounds of “Happy Birthday.”'],
+    ['Antibiotics work against…', ['Viruses like flu', 'Bacteria', 'Both'], 1, 'Antibiotics only treat bacterial infections, not colds or flu.'],
+    ['What number reaches Poison Control in the US?', ['1-800-222-1222', '311', '211'], 0, 'Poison Control is free, confidential and open 24 hours.'],
+    ['In BE FAST for stroke, what does the T stand for?', ['Temperature', 'Time to call 911', 'Tingling'], 1, 'Every minute counts in a stroke. Call 911 right away.'],
+    ['Which spreads more easily through the air?', ['Measles', 'Salmonella', 'Lyme disease'], 0, 'Measles is one of the most contagious diseases known.'],
+    ['Who can get a yearly flu shot?', ['Only seniors', 'Almost everyone 6 months and older', 'Only children'], 1, 'Health agencies recommend it for almost everyone 6 months and older.'],
+    ['Where should old medicines go?', ['Down the sink', 'A drug take-back site', 'A friend who needs them'], 1, 'Many pharmacies have take-back kiosks. Never share prescriptions.'],
+    ['What can wastewater testing show?', ['Viruses spreading in a community', 'Your personal test result', 'Air quality'], 0, 'Sewage testing can show rising viruses days before clinics see cases.'],
+    ['Carbon monoxide poisoning often feels like…', ['A sunburn', 'The flu (headache, dizziness, nausea)', 'An itchy rash'], 1, 'If several people at home feel this way, get outside and call 911.'],
+    ['How much water per person per day for an emergency kit?', ['1 cup', 'About 1 gallon', '5 gallons'], 1, 'About one gallon per person per day, for at least three days.'],
+    ['Which crisis line can you call or text any time?', ['988', '411', '611'], 0, '988 is the Suicide and Crisis Lifeline in the US.'],
+    ['A fever of 100.4°F in a baby under 3 months means…', ['Wait a few days', 'Call a doctor right away', 'Give a cold bath'], 1, 'Young babies with a fever need to be checked quickly.'],
+    ['What does a Class I recall mean?', ['A minor labeling issue', 'A reasonable chance of serious harm', 'A voluntary price change'], 1, 'Class I is the most serious FDA recall level.'],
+    ['Sprained ankle, no other injuries: where to go first?', ['The ER', 'Urgent care', 'A pharmacy only'], 1, 'Urgent care usually fits. Save the ER for emergencies like chest pain or stroke signs.'],
+    ['Why check cold medicine labels for acetaminophen?', ['It makes you sleepy', 'Two products can add up to too much', 'It expires quickly'], 1, 'Acetaminophen is in many products; too much can harm the liver.']
+  ];
+  var tv = null;
+  function triviaStart() { var idx = TRIVIA.map(function (_, k) { return k; }); for (var k = idx.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = idx[k]; idx[k] = idx[j]; idx[j] = t; } tv = { qs: idx.slice(0, 7), i: 0, right: 0, streak: 0, picked: null, t0: Date.now() }; }
+  function triviaHtml() {
+    var best = gameBest('trivia');
+    if (!tv) return '<div class="gm-intro"><span class="gm-big" aria-hidden="true">🧠</span><b>Health trivia</b><p class="meta" style="margin:0">7 quick questions, 15 seconds each. +5 points for every right answer.' + (best != null ? ' Your best: ' + best + ' of 7.' : '') + '</p><button type="button" class="btn" data-tvstart="1">Play</button></div>';
+    if (tv.i >= tv.qs.length) {
+      var r = tv.award || (tv.award = gameAward('trivia', tv.right * 5, tv.right));
+      return '<div class="gm-intro"><span class="gm-big" aria-hidden="true">' + (tv.right >= 6 ? '🏆' : tv.right >= 4 ? '🎉' : '💪') + '</span><b>' + tv.right + ' of 7 right</b><p class="meta" style="margin:0">+' + r.add + ' points' + (r.better ? ' · new best!' : ' · best ' + r.best + ' of 7') + '</p><button type="button" class="btn" data-tvstart="1">Play again</button></div>';
+    }
+    var q = TRIVIA[tv.qs[tv.i]], done = tv.picked !== null;
+    return '<div class="tv"><div class="tv-top"><span>Question ' + (tv.i + 1) + ' of 7</span><span>' + (tv.streak > 1 ? '🔥 ' + tv.streak + ' in a row · ' : '') + tv.right + ' right</span></div>' +
+      '<div class="tv-bar"><i class="' + (done ? 'stop' : 'run') + '"></i></div><h4 class="tv-q">' + esc(q[0]) + '</h4>' +
+      q[1].map(function (o, k) { var cls = done ? (k === q[2] ? ' ok' : k === tv.picked ? ' no' : ' dim') : ''; return '<button type="button" class="tv-o' + cls + '" data-tvpick="' + k + '"' + (done ? ' disabled' : '') + '>' + esc(o) + '</button>'; }).join('') +
+      (done ? '<p class="tv-why" role="status">' + (tv.picked === q[2] ? '✅ Right! ' : tv.picked === -1 ? '⏰ Time’s up. ' : '❌ Not quite. ') + esc(q[3]) + '</p><button type="button" class="btn" data-tvnext="1">' + (tv.i + 1 < 7 ? 'Next question' : 'See my score') + '</button>' : '') + '</div>';
+  }
+  var tvTimer = null;
+  function tvArm() { clearTimeout(tvTimer); if (tv && tv.i < tv.qs.length && tv.picked === null) tvTimer = setTimeout(function () { if (tv && tv.picked === null) { tv.picked = -1; tv.streak = 0; renderMine(); } }, 15000); }
+  // ---------- Germ buster (arcade) ----------
+  var gb = null;
+  function germHtml() {
+    var best = gameBest('germs');
+    return '<div class="gm-intro" id="gb-intro"><span class="gm-big" aria-hidden="true">🦠</span><b>Germ buster</b><p class="meta" style="margin:0">Tap germs before they spread. 30 seconds. Soap bubbles 🫧 are worth 3.' + (best != null ? ' Your best: ' + best + '.' : '') + '</p><button type="button" class="btn" data-gbstart="1">Start</button></div>' +
+      '<div class="gb-arena" id="gb" hidden><div class="gb-hud"><span id="gb-score">0</span><span id="gb-time">30s</span><span id="gb-miss">Spread: 0</span></div></div>';
+  }
+  function germStart() {
+    var ar = $('gb'); if (!ar) return; $('gb-intro').hidden = true; ar.hidden = false;
+    gb = { score: 0, miss: 0, end: Date.now() + 30000, rate: 750 };
+    var spawn = function () {
+      if (!gb || !document.contains(ar)) return;
+      var left = gb.end - Date.now(); $('gb-time').textContent = Math.max(0, Math.ceil(left / 1000)) + 's';
+      if (left <= 0) return germEnd();
+      var g = document.createElement('button'), soap = Math.random() < 0.15;
+      g.type = 'button'; g.className = 'gb-germ' + (soap ? ' soap' : ''); g.textContent = soap ? '🫧' : '🦠'; g.setAttribute('aria-label', soap ? 'Soap bubble' : 'Germ');
+      g.style.left = (6 + Math.random() * 80) + '%'; g.style.top = (16 + Math.random() * 68) + '%';
+      var life = Math.max(900, 1900 - (30000 - left) / 25);
+      g.onclick = function () { if (g.dataset.hit) return; g.dataset.hit = 1; gb.score += soap ? 3 : 1; $('gb-score').textContent = gb.score; g.classList.add('pop'); setTimeout(function () { g.remove(); }, 250); };
+      ar.appendChild(g);
+      setTimeout(function () { if (!g.dataset.hit && document.contains(g)) { g.classList.add('spread'); if (!soap) { gb.miss++; var m = $('gb-miss'); if (m) m.textContent = 'Spread: ' + gb.miss; } setTimeout(function () { g.remove(); }, 300); } }, life);
+      gb.rate = Math.max(380, gb.rate - 12); gb.t = setTimeout(spawn, gb.rate);
+    };
+    spawn();
+  }
+  function germEnd() {
+    var ar = $('gb'); var sc = gb ? gb.score : 0; gb = null; if (!ar) return;
+    var r = gameAward('germs', Math.floor(sc / 4), sc);
+    ar.innerHTML = '<div class="gm-intro gb-over"><span class="gm-big" aria-hidden="true">' + (sc >= 30 ? '🏆' : '🧼') + '</span><b>' + sc + ' germs busted</b><p class="meta" style="margin:0">+' + r.add + ' points' + (r.better ? ' · new best!' : ' · best ' + r.best) + '. Real-life tip: 20 seconds of handwashing does this for real.</p><button type="button" class="btn" data-gbstart="1">Play again</button></div>';
+    if (r.better) confetti(ar);
+  }
+  // ---------- Memory match ----------
+  var mm = null, MM_ICONS = ['🧼', '💧', '🥦', '😴', '🚶', '💉'];
+  function memoryNew() { var d = MM_ICONS.concat(MM_ICONS).map(function (x) { return { ic: x, open: false, done: false }; }); for (var k = d.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = d[k]; d[k] = d[j]; d[j] = t; } mm = { cards: d, first: null, moves: 0, lock: false }; }
+  function memoryHtml() {
+    if (!mm) memoryNew();
+    var best = gameBest('memory'), left = mm.cards.filter(function (c) { return !c.done; }).length;
+    return '<div class="tv-top"><span>Find the 6 healthy-habit pairs</span><span>' + mm.moves + ' moves' + (best != null ? ' · best ' + best : '') + '</span></div>' +
+      '<div class="mm">' + mm.cards.map(function (c, k) { return '<button type="button" class="mm-c' + (c.open || c.done ? ' open' : '') + (c.done ? ' done' : '') + '" data-mm="' + k + '" aria-label="' + (c.open || c.done ? 'Card ' + c.ic : 'Hidden card ' + (k + 1)) + '"><span class="mm-in"><span class="mm-f mm-back" aria-hidden="true">?</span><span class="mm-f mm-front" aria-hidden="true">' + c.ic + '</span></span></button>'; }).join('') + '</div>' +
+      (left ? '' : '<p class="bscore" role="status">🎉 All pairs in ' + mm.moves + ' moves!</p>') + '<div class="fc-acts"><button type="button" class="chip" data-mmnew="1">New game</button></div>';
+  }
+  function memoryPick(k) {
+    var c = mm.cards[k]; if (mm.lock || c.open || c.done) return;
+    c.open = true;
+    if (mm.first === null) { mm.first = k; renderMine(); return; }
+    var a = mm.cards[mm.first]; mm.moves++;
+    if (a.ic === c.ic) { a.done = c.done = true; a.open = c.open = false; mm.first = null; renderMine();
+      if (mm.cards.every(function (x) { return x.done; })) { var r = gameAward('memory', 15, mm.moves); toast('🎉 Matched them all! +' + r.add + ' points' + (r.better ? ' · new best' : '')); var g0 = document.querySelector('.mm'); if (g0) confetti(g0); }
+      return; }
+    mm.lock = true; renderMine();
+    setTimeout(function () { a.open = c.open = false; mm.first = null; mm.lock = false; if (state.mine === 'challenges' && chTab === 'arcade') renderMine(); }, 850);
+  }
+  var arcadeGame = 'germs';
+  function arcadeHtml() {
+    return '<div class="chips" style="margin:0 0 10px"><button type="button" class="chip" data-arcade="germs" aria-pressed="' + (arcadeGame === 'germs') + '">🦠 Germ buster</button><button type="button" class="chip" data-arcade="memory" aria-pressed="' + (arcadeGame === 'memory') + '">🃏 Memory match</button></div>' +
+      (arcadeGame === 'germs' ? germHtml() : memoryHtml());
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-tvstart],[data-tvpick],[data-tvnext],[data-gbstart],[data-mm],[data-mmnew],[data-arcade]'); if (!t) return;
+    if (t.dataset.tvstart) { triviaStart(); renderMine(); tvArm(); return; }
+    if (t.dataset.tvpick) { if (!tv || tv.picked !== null) return; clearTimeout(tvTimer); tv.picked = +t.dataset.tvpick; var q = TRIVIA[tv.qs[tv.i]]; if (tv.picked === q[2]) { tv.right++; tv.streak++; confetti(t); } else tv.streak = 0; renderMine(); return; }
+    if (t.dataset.tvnext) { tv.i++; tv.picked = null; renderMine(); tvArm(); return; }
+    if (t.dataset.gbstart) { if (!$('gb-intro')) { renderMine(); } setTimeout(germStart, 30); return; }
+    if (t.dataset.arcade) { arcadeGame = t.dataset.arcade; if (gb) { clearTimeout(gb.t); gb = null; } renderMine(); return; }
+    if (t.dataset.mmnew) { memoryNew(); renderMine(); return; }
+    if (t.dataset.mm) memoryPick(+t.dataset.mm);
+  });
   var chTab = 'challenges';
   document.addEventListener('click', function (e) {
     var g = e.target.closest && e.target.closest('[data-chtab-go]'); if (g) chTab = g.dataset.chtabGo; else if (e.target.closest && e.target.closest('.mf-ch [data-mine=challenges]')) chTab = 'challenges';
     if (g) setTimeout(function () { if (state.cat === 'Mine' && state.mine === 'challenges') renderMine(); }, 0);
     var t = e.target.closest && e.target.closest('[data-chtab],[data-fcdeck],[data-fcflip],[data-fcmove],[data-fcknow],[data-bsq]'); if (!t) return;
-    if (t.dataset.chtab) { chTab = t.dataset.chtab; renderMine(); return; }
+    if (t.dataset.chtab) { chTab = t.dataset.chtab; if (gb) { clearTimeout(gb.t); gb = null; } clearTimeout(tvTimer); if (chTab === 'trivia' && tv && tv.i >= tv.qs.length) tv = null; renderMine(); return; }
     if (t.dataset.fcdeck) { fcDeck = t.dataset.fcdeck; fcIdx = 0; fcFlip = false; renderMine(); return; }
     if (t.dataset.fcflip) { fcFlip = !fcFlip; t.classList.toggle('flip', fcFlip); var c0 = fcCards()[fcIdx]; t.setAttribute('aria-label', fcFlip ? 'Answer: ' + c0.a : 'Question: ' + c0.q + '. Tap to see the answer'); return; }
     if (t.dataset.fcmove) { var n = fcCards().length; fcIdx = (fcIdx + (+t.dataset.fcmove) + n) % n; fcFlip = false; renderMine(); return; }
@@ -4113,7 +4248,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       var show = active.slice(0, 2);
       if (!show.length) { var f = feat && !c[feat.id] ? CH.filter(function (d) { return d.id === feat.id; })[0] : CH.filter(function (d) { return !c[d.id]; })[0]; if (f) show = [f]; }
       return '<section class="mf-ch"><div class="mf-arhead"><h3 class="mf-h" style="margin:0">Health games</h3><button type="button" class="chip" data-mine="challenges">See all ›</button></div>' + head +
-        '<div class="ch-quick"><button type="button" class="chip" data-mine="challenges" data-chtab-go="cards">🃏 Flash cards</button><button type="button" class="chip" data-mine="challenges" data-chtab-go="bingo">🎯 This week\u2019s bingo</button></div>' +
+        '<div class="ch-quick"><button type="button" class="chip" data-mine="challenges" data-chtab-go="trivia">🧠 Trivia</button><button type="button" class="chip" data-mine="challenges" data-chtab-go="arcade">🎮 Germ buster</button><button type="button" class="chip" data-mine="challenges" data-chtab-go="cards">📇 Flash cards</button><button type="button" class="chip" data-mine="challenges" data-chtab-go="bingo">🎯 Bingo</button></div>' +
         (feat && !c[feat.id] && show[0] && show[0].id === feat.id ? '<p class="ch-feat">💡 ' + esc(feat.why) + '</p>' : '') +
         show.map(function (d) { return chCard(d, c, false); }).join('') + '</section>';
     }
@@ -4164,8 +4299,8 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     var qok = function (i) { return !q || (i.title + ' ' + i.source + ' ' + (i.summary || '')).toLowerCase().indexOf(q) !== -1; };
     var noList = function () { $('grid').innerHTML = ''; $('latest-title').textContent = ''; $('more').hidden = true; };
     if (state.mine === 'challenges') { lead(head + '<section class="mf-sec"><div class="mf-arhead"><h3 class="mf-h" style="margin:0 0 10px">Health games</h3><button type="button" class="chip" data-mine="care">Close</button></div>' +
-      '<div class="seg ch-tabs" role="group" aria-label="Games">' + [['challenges', '🏅 Challenges'], ['cards', '🃏 Flash cards'], ['bingo', '🎯 Bingo']].map(function (x) { return '<button type="button" data-chtab="' + x[0] + '" aria-pressed="' + (chTab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-      (chTab === 'cards' ? flashHtml() : chTab === 'bingo' ? bingoHtml() : challengesHtml(false)) + '</section>'); noList();
+      '<div class="seg ch-tabs" role="group" aria-label="Games">' + [['challenges', '🏅 Challenges'], ['trivia', '🧠 Trivia'], ['arcade', '🎮 Arcade'], ['cards', '📇 Flash cards'], ['bingo', '🎯 Bingo']].map(function (x) { return '<button type="button" data-chtab="' + x[0] + '" aria-pressed="' + (chTab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      (chTab === 'cards' ? flashHtml() : chTab === 'bingo' ? bingoHtml() : chTab === 'trivia' ? triviaHtml() : chTab === 'arcade' ? arcadeHtml() : challengesHtml(false)) + '</section>'); noList();
       var cs = document.querySelector('#lead .mf-sec'); if (cs && !renderMine.kept) setTimeout(function () { cs.scrollIntoView({ block: 'start' }); }, 30); renderMine.kept = true; return; }
     renderMine.kept = false;
     if (state.mine === 'care') { lead(head + '<section class="mf-sec"><h3 class="mf-h">My medicines</h3>' + medsHtml() + '</section>'); noList(); return; }
