@@ -657,6 +657,21 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .ch-done{background:color-mix(in srgb,var(--lo) 5%,var(--card))}.ch-grid{display:grid;grid-template-columns:1fr;gap:0}@media (min-width:700px){.ch-grid{grid-template-columns:1fr 1fr;gap:0 10px}}
 .confetti{position:fixed;z-index:9999;pointer-events:none;width:0;height:0}.confetti i{position:absolute;width:8px;height:8px;border-radius:2px;animation:cf .8s ease-out forwards}
 @keyframes cf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 60px)) rotate(240deg);opacity:0}}
+
+.ch-tabs{display:flex;width:100%;margin:0 0 12px}.ch-tabs button{flex:1;white-space:nowrap;padding:9px 6px;font-size:14px}.ch-quick{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 8px}
+.fc-decks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.fc-decks .chip{flex:none;white-space:nowrap}
+.fc{display:block;width:100%;height:230px;perspective:1000px;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit}
+.fc-in{position:relative;display:block;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}.fc.flip .fc-in{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:20px;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:center;border:1px solid var(--line)}
+.fc-front{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 14%,var(--card)),var(--card))}.fc-back{background:color-mix(in srgb,var(--lo) 10%,var(--card));transform:rotateY(180deg)}
+.fc-face small{font-size:12px;font-weight:700;color:var(--accent)}.fc-front b{font-size:20px;line-height:1.3}.fc-back b{font-size:16px;line-height:1.45;font-weight:500}.fc-face em{font-style:normal;font-size:12.5px;color:var(--muted)}
+.fc-acts{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0 0}.fc-yes{background:var(--lo);border-color:var(--lo);color:#fff}[data-theme=dark] .fc-yes{color:#0F1A14}
+@media (prefers-reduced-motion:reduce){.fc-in{transition:none}}
+.bingo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bsq{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:600 13.5px/1.25 Public Sans,system-ui,sans-serif;text-align:center;cursor:pointer;transition:transform .12s,background .2s}
+.bsq:active{transform:scale(.95)}.bsq small{font-size:10.5px;font-weight:600;color:var(--accent)}.bsq.free{background:color-mix(in srgb,var(--accent) 14%,var(--card));cursor:default}
+.bsq.on{background:color-mix(in srgb,var(--lo) 16%,var(--card));border-color:color-mix(in srgb,var(--lo) 45%,var(--line))}.bsq.line{background:color-mix(in srgb,#E08A4F 22%,var(--card));border-color:#E08A4F}
+.bmark{position:absolute;top:6px;right:8px;color:var(--lo);font-weight:800}.bscore{text-align:center;font:700 17px Public Sans,system-ui,sans-serif;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -3825,6 +3840,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     nrAll = !nrAll; renderAware(true);
   });
   function renderAware(fresh) {
+    setTimeout(function () { try { bingoAuto('aware'); } catch (x) {} }, 3000);
     $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
     var lead = $('lead');
     if (!fresh) lead.innerHTML = '<div class="aware"><p class="meta"><span class="spin"></span> Loading the outlook…</p></div>';
@@ -3941,6 +3957,10 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     { id: 'walk', ic: '🚶', name: '20-minute walks', days: 7, what: 'Take a 20-minute walk, at any pace.', why: 'Daily walks help your heart, mood and sleep.' },
     { id: 'water', ic: '💧', name: 'A glass with every meal', days: 7, what: 'Drink a glass of water with each meal.', why: 'Staying hydrated helps energy and focus, especially in dry winter air.' },
     { id: 'sleep', ic: '😴', name: 'Screens off before bed', days: 7, what: 'Put screens away 30 minutes before sleep.', why: 'Better sleep means a stronger immune system.' },
+    { id: 'stairs', ic: '🪜', name: 'Take the stairs', days: 5, what: 'Choose the stairs over the elevator at least once.', why: 'Short bursts of climbing are good for your heart and legs.' },
+    { id: 'veggie', ic: '🥦', name: 'Add a fruit or vegetable', days: 7, what: 'Add one fruit or vegetable to a meal.', why: 'Small additions add up to more vitamins and fiber.' },
+    { id: 'call', ic: '📞', name: 'Check on someone', days: 5, what: 'Call or text someone you care about to see how they are.', why: 'Staying connected is good for both of you, especially in winter.' },
+    { id: 'stretch', ic: '🧘', name: '5-minute stretch', days: 7, what: 'Stretch for 5 minutes, any time of day.', why: 'Stretching eases stiffness and stress.' },
     { id: 'outside', ic: '🌳', name: '10 minutes outside', days: 5, what: 'Spend 10 minutes outdoors in daylight.', why: 'Daylight lifts mood and helps your body clock.' },
     { id: 'er', ic: '🏥', name: 'Know your nearest ER', quest: 'Find the closest emergency rooms to you with Nearest ER.', why: 'In an emergency, every minute counts. Know where to go before you need it.', go: 't:er' },
     { id: 'pantry', ic: '🥫', name: 'Pantry recall check', quest: 'Check one food from your kitchen for recalls.', why: 'Recalled food can sit in pantries for months.', go: 't:food' },
@@ -3953,11 +3973,14 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function chState() { var c = load('sanivius.challenges'); return c && typeof c === 'object' ? c : {}; }
   function chSave(c) { save('sanivius.challenges', c); }
   function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-  function chPoints(c) { var n = 0; Object.keys(c).forEach(function (k) { var x = c[k]; n += (x.days || []).length * 10 + (x.done ? 50 : 0) + ((x.items || []).length * 5); }); return n; }
+  function chPoints(c) { var n = 0; Object.keys(c).forEach(function (k) { var x = c[k];
+    if (k === '_fc') { n += (x.known || []).length * 3; return; }
+    if (k === '_bingo') { n += (x.points || 0); return; } n += (x.days || []).length * 10 + (x.done ? 50 : 0) + ((x.items || []).length * 5); }); return n; }
   function chLevel(pts) { var l = CH_LEVELS[0], nx = null; CH_LEVELS.forEach(function (x, k) { if (pts >= x[0]) { l = x; nx = CH_LEVELS[k + 1] || null; } }); return { name: l[1], at: l[0], next: nx }; }
   function chStreak(days) { var set = {}; (days || []).forEach(function (d) { set[d] = 1; }); var n = 0, d = new Date(); if (!set[dayKey(d)]) d.setDate(d.getDate() - 1); while (set[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
   function chDone(def, x) { return def.quest ? !!(x && x.done) : !!(x && (x.days || []).length >= def.days); }
   function questDone(id) {  // called when someone does the thing on the site
+    try { bingoAuto(id); } catch (x) {}
     var c = chState(); if (!c[id] || c[id].done) return;
     c[id].done = dayKey(); chSave(c); toast('🎉 Challenge complete: ' + CH.filter(function (d) { return d.id === id; })[0].name + ' (+50 points)');
     if (state.cat === 'Mine') setTimeout(renderMine, 400);
@@ -3986,6 +4009,99 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       (done ? '<button type="button" class="chip" data-chagain="' + def.id + '">Go again</button>' : '<button type="button" class="btn ch-check' + (checked ? ' on' : '') + '" data-chcheck="' + def.id + '"' + (checked ? ' aria-pressed="true"' : '') + '>' + (checked ? '✓ Done today' : 'Check in today') + '</button>') + '</div>';
     return h + '</article>';
   }
+
+  // ---------- Flash cards: plain, well-established health facts ----------
+  var FC = [
+    { d: 'Know the signs', q: 'What does BE FAST stand for in a stroke?', a: 'Balance loss, Eyes (vision changes), Face drooping, Arm weakness, Speech trouble, Time to call 911.' },
+    { d: 'Know the signs', q: 'Common heart attack signs?', a: 'Chest pain or pressure, pain in the arm, jaw or back, shortness of breath, cold sweat, nausea. Women more often have shortness of breath, nausea or back or jaw pain. Call 911.' },
+    { d: 'Know the signs', q: 'Signs of sepsis?', a: 'A known infection plus confusion, fast breathing or heart rate, fever or feeling very cold, clammy skin, or extreme pain. It’s an emergency.' },
+    { d: 'Know the signs', q: 'Signs of dehydration?', a: 'Thirst, dark urine or peeing less, dry mouth, dizziness, tiredness. In babies: fewer wet diapers and no tears when crying.' },
+    { d: 'Know the signs', q: 'When is a fever an emergency for a baby?', a: 'Any fever of 100.4°F (38°C) or higher in a baby under 3 months needs a doctor right away.' },
+    { d: 'Germs and seasons', q: 'How long should you wash your hands?', a: 'At least 20 seconds with soap and water, about two rounds of “Happy Birthday.”' },
+    { d: 'Germs and seasons', q: 'Cold or flu: which comes on suddenly?', a: 'Flu usually starts suddenly with fever, aches and tiredness. Colds build up gradually and are milder.' },
+    { d: 'Germs and seasons', q: 'Do antibiotics treat colds or flu?', a: 'No. Colds and flu are caused by viruses; antibiotics only work on bacteria.' },
+    { d: 'Germs and seasons', q: 'Who should get a flu shot?', a: 'Almost everyone 6 months and older, every flu season.' },
+    { d: 'Germs and seasons', q: 'What does measles start like?', a: 'High fever, cough, runny nose and red, watery eyes, then a rash a few days later. It spreads very easily; call ahead before visiting a clinic.' },
+    { d: 'Medicine safety', q: 'Why check labels for acetaminophen?', a: 'It’s in many cold and pain products. Taking two at once can mean too much, which can harm the liver.' },
+    { d: 'Medicine safety', q: 'How should you get rid of old medicines?', a: 'Use a drug take-back site or kiosk at many pharmacies. If none is near, follow the FDA’s home disposal steps on the label or fda.gov.' },
+    { d: 'Medicine safety', q: 'Can you share a prescription with family?', a: 'No. A prescription is chosen for one person’s health, dose and other medicines.' },
+    { d: 'Medicine safety', q: 'What should you bring to every appointment?', a: 'A list of all your medicines, vitamins and supplements, with doses.' },
+    { d: 'Be ready', q: 'Poison Control number in the US?', a: '1-800-222-1222. Free, confidential and open 24 hours.' },
+    { d: 'Be ready', q: 'Mental health or suicide crisis line?', a: 'Call or text 988, any time.' },
+    { d: 'Be ready', q: 'ER or urgent care for a sprained ankle?', a: 'Usually urgent care. Go to the ER for chest pain, trouble breathing, stroke signs, severe bleeding or a serious injury.' },
+    { d: 'Be ready', q: 'What carbon monoxide symptoms look like?', a: 'Headache, dizziness, weakness, nausea and confusion, often in several people at home. Get outside and call 911.' },
+    { d: 'Be ready', q: 'How much water for an emergency kit?', a: 'About one gallon per person per day, for at least three days.' }
+  ];
+  var fcDeck = 'all', fcIdx = 0, fcFlip = false;
+  function fcCards() { return FC.map(function (c, k) { c.k = k; return c; }).filter(function (c) { return fcDeck === 'all' || c.d === fcDeck; }); }
+  function flashHtml() {
+    var c = chState(), known = (c._fc || {}).known || [], cards = fcCards(); if (fcIdx >= cards.length) fcIdx = 0;
+    var card = cards[fcIdx], decks = ['all'].concat(FC.map(function (x) { return x.d; }).filter(function (x, k, a) { return a.indexOf(x) === k; }));
+    var kn = cards.filter(function (x) { return known.indexOf(x.k) >= 0; }).length;
+    return '<div class="chips fc-decks">' + decks.map(function (d) { return '<button type="button" class="chip" data-fcdeck="' + esc(d) + '" aria-pressed="' + (d === fcDeck) + '">' + (d === 'all' ? 'All cards' : esc(d)) + '</button>'; }).join('') + '</div>' +
+      '<p class="meta" style="margin:6px 0 10px">' + kn + ' of ' + cards.length + ' known · card ' + (fcIdx + 1) + ' of ' + cards.length + ' · 3 points for each new card you know</p>' +
+      '<button type="button" class="fc' + (fcFlip ? ' flip' : '') + '" data-fcflip="1" aria-label="' + (fcFlip ? 'Answer: ' + esc(card.a) : 'Question: ' + esc(card.q) + '. Tap to see the answer') + '">' +
+        '<span class="fc-in"><span class="fc-face fc-front"><small>' + esc(card.d) + '</small><b>' + esc(card.q) + '</b><em>Tap to flip</em></span>' +
+        '<span class="fc-face fc-back"><small>Answer</small><b>' + esc(card.a) + '</b></span></span></button>' +
+      '<div class="fc-acts"><button type="button" class="chip" data-fcmove="-1" aria-label="Previous card">‹</button>' +
+        '<button type="button" class="btn" data-fcknow="0">Review again</button><button type="button" class="btn fc-yes" data-fcknow="1">' + (known.indexOf(card.k) >= 0 ? '✓ I know it' : 'I know it') + '</button>' +
+        '<button type="button" class="chip" data-fcmove="1" aria-label="Next card">›</button></div>' +
+      '<p class="meta mf-foot">General health information, not medical advice. In an emergency, call 911.</p>';
+  }
+  // ---------- Weekly health bingo ----------
+  var BINGO = ['Walk 20 minutes', 'Drink water with lunch', 'Wash hands before a meal', '10 minutes outside', 'Call or text a loved one', 'In bed on time', 'Eat a fruit or vegetable', 'Take the stairs',
+    'Stretch for 5 minutes', 'Check a food for recalls', 'Find your nearest ER', 'Read a Be aware outlook', 'A screen-free meal', 'Laugh out loud', 'Tidy your medicine cabinet', 'Learn a flash card', 'Cook a meal at home', 'Thank someone'];
+  var BINGO_AUTO = { 'Check a food for recalls': 'pantry', 'Find your nearest ER': 'er', 'Read a Be aware outlook': 'aware', 'Learn a flash card': 'fc' };
+  function isoWeek(d) { d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); var day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day); var y = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return d.getUTCFullYear() + '-W' + Math.ceil(((d - y) / 86400000 + 1) / 7); }
+  function bingoBoard(week) {  // the same card for everyone this week, a new one next week
+    var seed = 0; for (var k = 0; k < week.length; k++) seed = (seed * 31 + week.charCodeAt(k)) >>> 0;
+    var pool = BINGO.slice(), out = [];
+    while (out.length < 8) { seed = (seed * 1103515245 + 12345) >>> 0; out.push(pool.splice(seed % pool.length, 1)[0]); }
+    out.splice(4, 0, 'Open Sanivius');  // free center square
+    return out;
+  }
+  var BLINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function bingoState() { var c = chState(), wk = isoWeek(new Date()), b = c._bingo || {}; if (b.week !== wk) b = { week: wk, marks: [4], lines: 0, points: (b.points || 0) }; return b; }
+  function bingoHtml() {
+    var b = bingoState(), board = bingoBoard(b.week);
+    var lines = BLINES.filter(function (l) { return l.every(function (i) { return b.marks.indexOf(i) >= 0; }); });
+    var inLine = {}; lines.forEach(function (l) { l.forEach(function (i) { inLine[i] = 1; }); });
+    return '<p class="meta" style="margin:0 0 10px">A new card every Monday. Tap a square when you’ve done it this week. Get 3 in a row for BINGO (+25 points), all 9 for a blackout (+50).</p>' +
+      '<div class="bingo" role="group" aria-label="Health bingo, week ' + esc(b.week) + '">' + board.map(function (t, i) {
+        var on = b.marks.indexOf(i) >= 0;
+        return '<button type="button" class="bsq' + (on ? ' on' : '') + (inLine[i] ? ' line' : '') + (i === 4 ? ' free' : '') + '" data-bsq="' + i + '" aria-pressed="' + on + '">' + (on ? '<span class="bmark" aria-hidden="true">✓</span>' : '') + esc(t) + (BINGO_AUTO[t] && !on ? '<small>auto</small>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<p class="bscore">' + (b.marks.length === 9 ? '🎉 Blackout! Amazing week.' : lines.length ? '🎉 ' + lines.length + (lines.length === 1 ? ' BINGO' : ' BINGOs') + ' this week' : (9 - b.marks.length) + ' squares left this week') + '</p>' +
+      '<p class="meta mf-foot">Squares marked “auto” fill in when you do them on Sanivius.</p>';
+  }
+  function bingoMark(i, auto) {
+    var c = chState(), b = bingoState(); if (b.marks.indexOf(i) >= 0) { if (auto) return; b.marks = b.marks.filter(function (x) { return x !== i || x === 4; }); }
+    else b.marks.push(i);
+    var lines = BLINES.filter(function (l) { return l.every(function (k) { return b.marks.indexOf(k) >= 0; }); }).length;
+    var gained = (lines > b.lines ? (lines - b.lines) * 25 : 0) + (b.marks.length === 9 && !b.black ? 50 : 0);
+    if (b.marks.length === 9) b.black = true;
+    b.points = (b.points || 0) + gained; b.lines = Math.max(b.lines, lines); c._bingo = b; chSave(c);
+    if (gained) { toast(b.marks.length === 9 ? '🎉 Blackout! +' + gained + ' points' : '🎉 BINGO! +' + gained + ' points'); return true; }
+    return false;
+  }
+  function bingoAuto(what) { var b = bingoState(), board = bingoBoard(b.week); board.forEach(function (t, i) { if (BINGO_AUTO[t] === what) bingoMark(i, true); }); }
+  var chTab = 'challenges';
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest && e.target.closest('[data-chtab-go]'); if (g) chTab = g.dataset.chtabGo; else if (e.target.closest && e.target.closest('.mf-ch [data-mine=challenges]')) chTab = 'challenges';
+    if (g) setTimeout(function () { if (state.cat === 'Mine' && state.mine === 'challenges') renderMine(); }, 0);
+    var t = e.target.closest && e.target.closest('[data-chtab],[data-fcdeck],[data-fcflip],[data-fcmove],[data-fcknow],[data-bsq]'); if (!t) return;
+    if (t.dataset.chtab) { chTab = t.dataset.chtab; renderMine(); return; }
+    if (t.dataset.fcdeck) { fcDeck = t.dataset.fcdeck; fcIdx = 0; fcFlip = false; renderMine(); return; }
+    if (t.dataset.fcflip) { fcFlip = !fcFlip; t.classList.toggle('flip', fcFlip); var c0 = fcCards()[fcIdx]; t.setAttribute('aria-label', fcFlip ? 'Answer: ' + c0.a : 'Question: ' + c0.q + '. Tap to see the answer'); return; }
+    if (t.dataset.fcmove) { var n = fcCards().length; fcIdx = (fcIdx + (+t.dataset.fcmove) + n) % n; fcFlip = false; renderMine(); return; }
+    if ('fcknow' in t.dataset) {
+      var c = chState(), f = c._fc || { known: [] }, card = fcCards()[fcIdx];
+      if (t.dataset.fcknow === '1') { if (f.known.indexOf(card.k) < 0) { f.known.push(card.k); confetti(t); toast('+3 points'); bingoAuto('fc'); } }
+      else f.known = f.known.filter(function (x) { return x !== card.k; });
+      c._fc = f; chSave(c); fcIdx = (fcIdx + 1) % fcCards().length; fcFlip = false; setTimeout(renderMine, 200); return;
+    }
+    if (t.dataset.bsq) { var i = +t.dataset.bsq; if (i === 4) return; if (bingoMark(i)) confetti(t); renderMine(); }
+  });
   function challengesHtml(compact) {
     var c = chState(), pts = chPoints(c), lv = chLevel(pts), feat = chFeatured();
     var active = CH.filter(function (d) { return c[d.id] && !chDone(d, c[d.id]); }), done = CH.filter(function (d) { return chDone(d, c[d.id]); });
@@ -3996,7 +4112,8 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (compact) {
       var show = active.slice(0, 2);
       if (!show.length) { var f = feat && !c[feat.id] ? CH.filter(function (d) { return d.id === feat.id; })[0] : CH.filter(function (d) { return !c[d.id]; })[0]; if (f) show = [f]; }
-      return '<section class="mf-ch"><div class="mf-arhead"><h3 class="mf-h" style="margin:0">Health challenges</h3><button type="button" class="chip" data-mine="challenges">See all ›</button></div>' + head +
+      return '<section class="mf-ch"><div class="mf-arhead"><h3 class="mf-h" style="margin:0">Health games</h3><button type="button" class="chip" data-mine="challenges">See all ›</button></div>' + head +
+        '<div class="ch-quick"><button type="button" class="chip" data-mine="challenges" data-chtab-go="cards">🃏 Flash cards</button><button type="button" class="chip" data-mine="challenges" data-chtab-go="bingo">🎯 This week\u2019s bingo</button></div>' +
         (feat && !c[feat.id] && show[0] && show[0].id === feat.id ? '<p class="ch-feat">💡 ' + esc(feat.why) + '</p>' : '') +
         show.map(function (d) { return chCard(d, c, false); }).join('') + '</section>';
     }
@@ -4046,7 +4163,9 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     var q = state.q.trim().toLowerCase();
     var qok = function (i) { return !q || (i.title + ' ' + i.source + ' ' + (i.summary || '')).toLowerCase().indexOf(q) !== -1; };
     var noList = function () { $('grid').innerHTML = ''; $('latest-title').textContent = ''; $('more').hidden = true; };
-    if (state.mine === 'challenges') { lead(head + '<section class="mf-sec"><div class="mf-arhead"><h3 class="mf-h" style="margin:0 0 10px">Health challenges</h3><button type="button" class="chip" data-mine="care">Close</button></div>' + challengesHtml(false) + '</section>'); noList();
+    if (state.mine === 'challenges') { lead(head + '<section class="mf-sec"><div class="mf-arhead"><h3 class="mf-h" style="margin:0 0 10px">Health games</h3><button type="button" class="chip" data-mine="care">Close</button></div>' +
+      '<div class="seg ch-tabs" role="group" aria-label="Games">' + [['challenges', '🏅 Challenges'], ['cards', '🃏 Flash cards'], ['bingo', '🎯 Bingo']].map(function (x) { return '<button type="button" data-chtab="' + x[0] + '" aria-pressed="' + (chTab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      (chTab === 'cards' ? flashHtml() : chTab === 'bingo' ? bingoHtml() : challengesHtml(false)) + '</section>'); noList();
       var cs = document.querySelector('#lead .mf-sec'); if (cs && !renderMine.kept) setTimeout(function () { cs.scrollIntoView({ block: 'start' }); }, 30); renderMine.kept = true; return; }
     renderMine.kept = false;
     if (state.mine === 'care') { lead(head + '<section class="mf-sec"><h3 class="mf-h">My medicines</h3>' + medsHtml() + '</section>'); noList(); return; }
