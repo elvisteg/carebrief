@@ -12,6 +12,8 @@
     var cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = h * dpr; cv.style.width = W + 'px'; cv.style.height = h + 'px';
     cv.className = 'ag-cv'; cv.tabIndex = 0; el.appendChild(cv);
     var ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+    var arc0 = ctx.arc; ctx.arc = function (x, y, r, a0, a1, ccw) { return arc0.call(ctx, x, y, Math.max(0, r || 0), a0, a1, ccw); };  // a negative radius throws and would freeze the game
+    if (ctx.ellipse) { var el0 = ctx.ellipse; ctx.ellipse = function (x, y, rx, ry, rot, a0, a1, ccw) { return el0.call(ctx, x, y, Math.max(0, rx), Math.max(0, ry), rot, a0, a1, ccw); }; }
     return { cv: cv, ctx: ctx, W: W, H: h };
   }
   function loop(step) {
@@ -22,7 +24,59 @@
   }
   function on(target, ev, fn, opt) { target.addEventListener(ev, fn, opt); stopFns.push(function () { target.removeEventListener(ev, fn, opt); }); }
   function pos(cv, e) { var r = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e; return { x: p.clientX - r.left, y: p.clientY - r.top }; }
-  function emoji(ctx, ch, x, y, size) { ctx.font = size + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ch, x, y); }
+  var EMOJI_FONT = 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Android Emoji","EmojiSymbols",sans-serif';
+  // Germ: a bold blob with spikes and a face. Always drawn (the 🦠 emoji is small and dull on many phones).
+  function drawGerm(ctx, x, y, size, ph) {
+    var r = size * 0.36, sp = 8, t = (ph || 0);
+    ctx.save(); ctx.translate(x, y);
+    ctx.strokeStyle = '#1E7A4C'; ctx.lineWidth = Math.max(1.5, size * 0.06); ctx.lineCap = 'round';
+    for (var k = 0; k < sp; k++) { var a = k / sp * 6.283 + t * 0.6; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8); ctx.lineTo(Math.cos(a) * r * 1.35, Math.sin(a) * r * 1.35); ctx.stroke();
+      ctx.fillStyle = '#1E7A4C'; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 1.38, Math.sin(a) * r * 1.38, size * 0.05, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#3DBE6E'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#14223D'; ctx.beginPath(); ctx.arc(-r * 0.35, -r * 0.15, r * 0.16, 0, 7); ctx.arc(r * 0.35, -r * 0.15, r * 0.16, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#14223D'; ctx.lineWidth = Math.max(1, size * 0.04); ctx.beginPath(); ctx.arc(0, r * 0.2, r * 0.32, 3.6, 5.8); ctx.stroke();  // frown
+    ctx.restore();
+  }
+  // Soap bubble: a blue ring with a shine. Always drawn (the 🫧 emoji is pale and nearly invisible).
+  function drawBubble(ctx, x, y, size) {
+    var r = size * 0.42; ctx.save(); ctx.translate(x, y);
+    var g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r); g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.55, 'rgba(120,180,255,0.45)'); g.addColorStop(1, 'rgba(31,95,204,0.75)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#1F5FCC'; ctx.lineWidth = Math.max(1.5, size * 0.07); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.4, r * 0.22, r * 0.12, -0.6, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function drawCloud(ctx, x, y, size) {
+    var r = size * 0.22; ctx.save(); ctx.translate(x, y); ctx.fillStyle = 'rgba(150,170,200,0.9)'; ctx.strokeStyle = '#505E75'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(-r, r * 0.3, r, 0, 7); ctx.arc(r * 0.2, -r * 0.3, r * 1.2, 0, 7); ctx.arc(r * 1.3, r * 0.35, r * 0.9, 0, 7); ctx.fill(); ctx.restore();
+  }
+  function drawFace(ctx, x, y, size, sad) {
+    var r = size * 0.42; ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#FFCC4D'; ctx.strokeStyle = '#14223D'; ctx.lineWidth = Math.max(1, size * 0.06);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#14223D';
+    ctx.beginPath(); ctx.arc(-r * 0.35, -r * 0.2, r * 0.12, 0, 7); ctx.arc(r * 0.35, -r * 0.2, r * 0.12, 0, 7); ctx.fill();
+    ctx.beginPath(); if (sad) ctx.arc(0, r * 0.55, r * 0.35, 3.6, 5.8); else ctx.arc(0, r * 0.05, r * 0.4, 0.4, 2.7); ctx.stroke(); ctx.restore();
+  }
+  var SHAPES = { '🦠': drawGerm, '🫧': drawBubble, '💨': drawCloud, '🙂': function (c, x, y, s) { drawFace(c, x, y, s); }, '😵': function (c, x, y, s) { drawFace(c, x, y, s, 1); } };
+  var ALWAYS = { '🦠': 1, '🫧': 1 };
+  // Does this phone draw the emoji on a canvas? Compare it with a character no font has (the "missing" box).
+  var glyphCache = {}, missingSig = null;
+  function sig(ch) {
+    var cv = document.createElement('canvas'); cv.width = cv.height = 24; var c = cv.getContext('2d');
+    c.font = '20' + EMOJI_FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(ch, 12, 12);
+    var d = c.getImageData(0, 0, 24, 24).data, n = 0, h = 0; for (var i = 3; i < d.length; i += 4) if (d[i] > 20) { n++; h = (h * 31 + i + d[i - 3] + d[i - 2]) | 0; }
+    return n + ':' + h;
+  }
+  function glyphOK(ch) {
+    if (ch in glyphCache) return glyphCache[ch];
+    var ok = true;
+    try { if (missingSig === null) missingSig = sig('\uDB40\uDDEF'); var g = sig(ch); ok = g.split(':')[0] > 12 && g !== missingSig; } catch (e) { ok = true; }
+    return (glyphCache[ch] = ok);
+  }
+  function emoji(ctx, ch, x, y, size) {
+    if (ALWAYS[ch] || (SHAPES[ch] && !glyphOK(ch))) { SHAPES[ch](ctx, x, y, size); return; }
+    if (!glyphOK(ch)) { ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.arc(x, y, size * 0.35, 0, 7); ctx.fill(); return; }  // last resort: a visible dot
+    ctx.font = size + EMOJI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ch, x, y);
+  }
   // Drawn mosquito (not an emoji): the 🦟 emoji is thin and grey, and some phones draw it faintly or not at all.
   function drawMosquito(ctx, x, y, ph, dir) {
     var dark = css('--ink'), hi = css('--hi');
@@ -55,7 +109,7 @@
   }
   function bg(ctx, W, H) {
     ctx.fillStyle = css('--card'); ctx.fillRect(0, 0, W, H);  // opaque first, or frames pile up
-    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(14,124,123,0)'); g.addColorStop(1, 'rgba(14,124,123,0.12)');
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(31,95,204,0)'); g.addColorStop(1, 'rgba(31,95,204,0.12)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
   function floaters() { var list = []; return { add: function (x, y, t, c) { list.push({ x: x, y: y, t: t, c: c || css('--lo'), a: 1 }); try { if (window.SaniviusSfx) window.SaniviusSfx(c === css('--hi') ? 'miss' : (c === css('--muted') ? '' : 'hit')); } catch (e) {} }, draw: function (ctx, dt) {
@@ -198,7 +252,7 @@
         if (spawn <= 0) { obs.push({ x: W + 20, big: Math.random() < 0.2 + 0.08 * L.lv }); spawn = Math.max(0.55, rnd(0.9, 1.6) / Math.sqrt(L.d) - Math.min(0.4, t / 80)); }
       }
       bg(ctx, W, H);
-      ctx.fillStyle = 'rgba(14,124,123,0.25)'; ctx.fillRect(0, ground + 22, W, 3);
+      ctx.fillStyle = 'rgba(31,95,204,0.25)'; ctx.fillRect(0, ground + 22, W, 3);
       obs = obs.filter(function (o) {
         if (!dead) o.x -= speed * dt;
         var s = o.big ? 40 : 30; emoji(ctx, '💨', o.x, ground + 6 - (o.big ? 6 : 0), s);
@@ -215,7 +269,7 @@
   // 6. Germ snake: eat soap bubbles, don't hit the walls or yourself.
   GAMES.snake = function (el, end, L) {
     var N = 15, c = canvas(el, 0), W = c.W; c = canvas(el, W), W = c.W;
-    var ctx = c.ctx, cell = W / N, snake = [{ x: 7, y: 7 }, { x: 6, y: 7 }, { x: 5, y: 7 }], dir = { x: 1, y: 0 }, next = dir, food = place(), acc = 0, step = 0.18 / Math.pow(L.d, 0.6), score = 0, over = 0, walls = [];
+    var walls = [], ctx = c.ctx, cell = W / N, snake = [{ x: 7, y: 7 }, { x: 6, y: 7 }, { x: 5, y: 7 }], dir = { x: 1, y: 0 }, next = dir, food = place(), acc = 0, step = 0.18 / Math.pow(L.d, 0.6), score = 0, over = 0;
     function blocked(p) { return walls.some(function (w) { return w.x === p.x && w.y === p.y; }); }
     function place() { var p; do { p = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; } while ((snake && snake.some(function (s) { return s.x === p.x && s.y === p.y; })) || blocked(p)); return p; }
     function turn(dx, dy) { if (dx === -dir.x && dy === -dir.y) return; next = { x: dx, y: dy }; }
@@ -239,14 +293,14 @@
         }
       }
       bg(ctx, W, W);
-      ctx.fillStyle = 'rgba(14,124,123,0.06)'; for (var i = 0; i < N; i++) for (var j = (i % 2); j < N; j += 2) ctx.fillRect(i * cell, j * cell, cell, cell);
-      walls.forEach(function (w) { emoji(ctx, '🦠', (w.x + 0.5) * cell, (w.y + 0.5) * cell, cell * 0.85); });
-      emoji(ctx, '🫧', (food.x + 0.5) * cell, (food.y + 0.5) * cell, cell * 0.9);
+      ctx.fillStyle = 'rgba(31,95,204,0.06)'; for (var i = 0; i < N; i++) for (var j = (i % 2); j < N; j += 2) ctx.fillRect(i * cell, j * cell, cell, cell);
+      walls.forEach(function (w) { drawGerm(ctx, (w.x + 0.5) * cell, (w.y + 0.5) * cell, cell * 0.95, acc * 3); });
+      drawBubble(ctx, (food.x + 0.5) * cell, (food.y + 0.5) * cell, cell * (0.95 + Math.sin(performance.now() / 200) * 0.08));
       snake.forEach(function (s, k) {
-        ctx.fillStyle = k ? 'rgba(38,115,74,' + (0.9 - k / snake.length * 0.5) + ')' : '#26734A';
+        ctx.fillStyle = k ? 'rgba(46,170,98,' + (1 - k / snake.length * 0.4) + ')' : '#2EAA62';
         var p = 2, r = cell / 3; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(s.x * cell + p, s.y * cell + p, cell - 2 * p, cell - 2 * p, r); else ctx.rect(s.x * cell + p, s.y * cell + p, cell - 2 * p, cell - 2 * p); ctx.fill();
       });
-      var hd = snake[0]; emoji(ctx, over ? '😵' : '🙂', (hd.x + 0.5) * cell, (hd.y + 0.5) * cell, cell * 0.75);
+      var hd = snake[0]; drawFace(ctx, (hd.x + 0.5) * cell, (hd.y + 0.5) * cell, cell * 0.85, over);
       hud(ctx, W, 'Bubbles ' + score, 'Swipe or arrows');
     });
   };
@@ -295,7 +349,7 @@
       if (t > 0.6) { total += dt; if (holding === phase[1]) good += dt; }
       var s = k === 0 ? f : k === 1 ? 1 : k === 2 ? 1 - f : 0;
       bg(ctx, W, H); var cx = W / 2, cy = H / 2 + 10, R = 50 + s * 80;
-      var g = ctx.createRadialGradient(cx, cy, 10, cx, cy, R); g.addColorStop(0, 'rgba(14,124,123,0.55)'); g.addColorStop(1, 'rgba(14,124,123,0.08)');
+      var g = ctx.createRadialGradient(cx, cy, 10, cx, cy, R); g.addColorStop(0, 'rgba(31,95,204,0.55)'); g.addColorStop(1, 'rgba(31,95,204,0.08)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
       ctx.strokeStyle = holding === phase[1] ? css('--lo') : css('--muted'); ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); ctx.stroke();
       ctx.fillStyle = css('--ink'); ctx.font = '700 20px "Public Sans",system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(phase[0], cx, cy);
