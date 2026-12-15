@@ -709,6 +709,27 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .ag-tiles{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.ag-tile{width:46px;height:52px;border-radius:12px;border:0;background:var(--accent);color:#fff;font:800 22px Public Sans,system-ui,sans-serif;cursor:pointer;animation:gin .3s ease-out backwards;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000)}
 .ag-tile:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 60%,#000)}.ag-tile.used{opacity:.2;cursor:default}
 .ag-row{display:flex;justify-content:center;gap:8px;margin:14px 0 0}
+
+.gh{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 14px}
+.gh-top{display:flex;align-items:center;gap:12px}.gh-lv{flex:1;min-width:0;display:flex;flex-direction:column}.gh-lv b{font-size:16px}
+.gh-streak{display:flex;flex-direction:column;align-items:center;line-height:1.05;padding:4px 10px;border-radius:12px;background:color-mix(in srgb,var(--line) 50%,transparent)}
+.gh-streak span{font-size:20px;filter:grayscale(1);opacity:.6}.gh-streak.on span{filter:none;opacity:1;animation:bob 1.6s ease-in-out infinite}.gh-streak b{font-size:17px}.gh-streak small{font-size:10.5px;color:var(--muted);font-weight:600}
+.gh-snd{padding:6px 10px}
+.gh-cols{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}@media (min-width:640px){.gh-cols{grid-template-columns:1.6fr 1fr}}
+.gh-h{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}.gh-ms{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.gh-m{position:relative;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);overflow:hidden;font-size:14px}
+.gh-m i{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);transition:width .4s}.gh-m.done{background:color-mix(in srgb,var(--lo) 8%,var(--card))}.gh-m.done i{background:var(--lo)}
+.gh-mc{flex:0 0 18px;height:18px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff}.gh-m.done .gh-mc{background:var(--lo);border-color:var(--lo)}
+.gh-mt{flex:1}.gh-mp{font-weight:700;font-size:12.5px;color:var(--muted)}
+.gh-gotd{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;color:var(--ink);border:0;border-radius:14px;padding:12px;cursor:pointer;background:linear-gradient(140deg,color-mix(in srgb,#E08A4F 22%,var(--card)),color-mix(in srgb,var(--accent) 14%,var(--card)))}
+.gh-gotd small{font-size:11.5px;font-weight:800;color:#9A4A12}[data-theme=dark] .gh-gotd small{color:#F0C98E}.gh-gi{font-size:34px;animation:bob 2s ease-in-out infinite}.gh-gotd b{font-size:16px}
+.gh-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:20px}.gh-badges span{filter:grayscale(1);opacity:.3}.gh-badges span.on{filter:none;opacity:1}
+.ag-card{position:relative}.ag-new{color:var(--muted)}.ag-2x{position:absolute;top:8px;right:8px;font:800 11px Public Sans,system-ui,sans-serif;background:#E08A4F;color:#fff;border-radius:999px;padding:2px 7px}
+[data-theme=dark] .ag-2x{color:#14171B}
+.ag-next{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--accent);border-radius:16px;padding:12px 14px;cursor:pointer;animation:gin .35s ease-out}
+.ag-next small{display:block;font-size:11.5px;font-weight:800;color:var(--accent)}.ag-next b{display:block;font-size:16px}.ag-next>span:nth-child(2){flex:1}
+.ag-go{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;animation:pulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.gh-gi,.gh-streak.on span,.ag-go{animation:none}}
 </style>
 </head>
 <body>
@@ -4016,7 +4037,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function chPoints(c) { var n = 0; Object.keys(c).forEach(function (k) { var x = c[k];
     if (k === '_fc') { n += (x.known || []).length * 3; return; }
-    if (k === '_bingo' || k === '_games') { n += (x.points || 0); return; } n += (x.days || []).length * 10 + (x.done ? 50 : 0) + ((x.items || []).length * 5); }); return n; }
+    if (k === '_bingo' || k === '_games' || k === '_meta') { n += (x.points || 0); return; } n += (x.days || []).length * 10 + (x.done ? 50 : 0) + ((x.items || []).length * 5); }); return n; }
   function chLevel(pts) { var l = CH_LEVELS[0], nx = null; CH_LEVELS.forEach(function (x, k) { if (pts >= x[0]) { l = x; nx = CH_LEVELS[k + 1] || null; } }); return { name: l[1], at: l[0], next: nx }; }
   function chStreak(days) { var set = {}; (days || []).forEach(function (d) { set[d] = 1; }); var n = 0, d = new Date(); if (!set[dayKey(d)]) d.setDate(d.getDate() - 1); while (set[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
   function chDone(def, x) { return def.quest ? !!(x && x.done) : !!(x && (x.days || []).length >= def.days); }
@@ -4134,6 +4155,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     var add = Math.max(0, Math.min(pts, 60 - g.day[key].p)); g.day[key].p += add; g.points = (g.points || 0) + add;
     g.best = g.best || {}; var better = score != null && (key === 'memory' || score > 0) && (g.best[key] == null || (key === 'memory' ? score < g.best[key] : score > g.best[key]));
     if (better) g.best[key] = score; c._games = g; chSave(c);
+    setTimeout(function () { gameEvent('play', { id: key.replace(/^g_/, ''), score: score, better: better }); }, 0);
     return { add: add, best: g.best[key], better: better };
   }
   function gameBest(key) { var g = chState()._games || {}; return (g.best || {})[key]; }
@@ -4153,16 +4175,31 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     ['A fever of 100.4°F in a baby under 3 months means…', ['Wait a few days', 'Call a doctor right away', 'Give a cold bath'], 1, 'Young babies with a fever need to be checked quickly.'],
     ['What does a Class I recall mean?', ['A minor labeling issue', 'A reasonable chance of serious harm', 'A voluntary price change'], 1, 'Class I is the most serious FDA recall level.'],
     ['Sprained ankle, no other injuries: where to go first?', ['The ER', 'Urgent care', 'A pharmacy only'], 1, 'Urgent care usually fits. Save the ER for emergencies like chest pain or stroke signs.'],
-    ['Why check cold medicine labels for acetaminophen?', ['It makes you sleepy', 'Two products can add up to too much', 'It expires quickly'], 1, 'Acetaminophen is in many products; too much can harm the liver.']
+    ['Why check cold medicine labels for acetaminophen?', ['It makes you sleepy', 'Two products can add up to too much', 'It expires quickly'], 1, 'Acetaminophen is in many products; too much can harm the liver.'],
+    ['Which organ pumps blood through your body?', ['Lungs', 'Heart', 'Liver'], 1, 'Your heart beats about 100,000 times a day.'],
+    ['What is a normal resting heart rate for most adults?', ['20–40 beats a minute', '60–100 beats a minute', '120–160 beats a minute'], 1, 'Very fit people can be lower; ask a doctor if yours is often outside this range.'],
+    ['Which vitamin does your skin make from sunlight?', ['Vitamin C', 'Vitamin D', 'Vitamin B12'], 1, 'Vitamin D helps keep bones strong.'],
+    ['How do most colds spread?', ['Through the air and hands', 'Only by kissing', 'From cold weather itself'], 0, 'Cold air doesn\u2019t cause colds; viruses do, passed by droplets and hands.'],
+    ['Which is a sign of heat stroke?', ['Shivering', 'Hot skin and confusion', 'Feeling hungry'], 1, 'Heat stroke is an emergency: call 911 and cool the person down.'],
+    ['How many hours of sleep do most adults need?', ['4–5', '7–9', '11–12'], 1, 'Most adults do best with at least 7 hours.'],
+    ['What does SPF on sunscreen measure?', ['Smell', 'Protection from sunburn (UVB)', 'Water resistance'], 1, 'Use SPF 30 or higher and reapply every 2 hours outdoors.'],
+    ['Which disease do mosquitoes NOT spread?', ['West Nile virus', 'Dengue', 'The common cold'], 2, 'Colds spread person to person, not by mosquitoes.'],
+    ['What should you do with a recalled food at home?', ['Eat it quickly', 'Throw it away or return it', 'Freeze it'], 1, 'Follow the recall notice; many stores give refunds.'],
+    ['What is the safest way to thaw meat?', ['On the counter', 'In the fridge', 'In hot water overnight'], 1, 'Thawing in the fridge keeps it out of the bacteria \u201cdanger zone.\u201d'],
+    ['What does a blood pressure of 120/80 mean?', ['Very high', 'In the normal range', 'Very low'], 1, 'Under 120/80 is considered normal for adults.'],
+    ['Which helps prevent the spread of flu at work or school?', ['Staying home when sick', 'Sharing water bottles', 'Skipping handwashing'], 0, 'Staying home when sick protects everyone around you.'],
+    ['How long can someone with measles spread it before the rash?', ['About 4 days', 'Not at all', '1 hour'], 0, 'People can spread measles about 4 days before to 4 days after the rash starts.'],
+    ['Which number should you call in a life-threatening emergency?', ['988', '911', '411'], 1, '911 for emergencies; 988 for a mental health crisis.'],
+    ['What helps most after a minor burn?', ['Butter', 'Cool running water', 'Ice directly on the skin'], 1, 'Cool (not ice-cold) water for 10–20 minutes. Seek care for large or deep burns.']
   ];
   var tv = null;
   function triviaStart() { var idx = TRIVIA.map(function (_, k) { return k; }); for (var k = idx.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = idx[k]; idx[k] = idx[j]; idx[j] = t; } tv = { qs: idx.slice(0, 7), i: 0, right: 0, streak: 0, picked: null, t0: Date.now() }; }
   function triviaHtml() {
     var best = gameBest('trivia');
-    if (!tv) return '<div class="gm-intro"><span class="gm-big" aria-hidden="true">🧠</span><b>Health trivia</b><p class="meta" style="margin:0">7 quick questions, 15 seconds each. +5 points for every right answer.' + (best != null ? ' Your best: ' + best + ' of 7.' : '') + '</p><button type="button" class="btn" data-tvstart="1">Play</button></div>';
+    if (!tv) return '<div class="gm-intro"><span class="gm-big" aria-hidden="true">🧠</span><b>Health trivia</b><p class="meta" style="margin:0">7 quick questions from 30, 15 seconds each. +5 points for every right answer.' + (best != null ? ' Your best: ' + best + ' of 7.' : '') + '</p><button type="button" class="btn" data-tvstart="1">Play</button></div>';
     if (tv.i >= tv.qs.length) {
       var r = tv.award || (tv.award = gameAward('trivia', tv.right * 5, tv.right));
-      return '<div class="gm-intro"><span class="gm-big" aria-hidden="true">' + (tv.right >= 6 ? '🏆' : tv.right >= 4 ? '🎉' : '💪') + '</span><b>' + tv.right + ' of 7 right</b><p class="meta" style="margin:0">+' + r.add + ' points' + (r.better ? ' · new best!' : ' · best ' + r.best + ' of 7') + '</p><button type="button" class="btn" data-tvstart="1">Play again</button></div>';
+      return '<div class="gm-intro"><span class="gm-big" aria-hidden="true">' + (tv.right >= 6 ? '🏆' : tv.right >= 4 ? '🎉' : '💪') + '</span><b>' + tv.right + ' of 7 right</b><p class="meta" style="margin:0">+' + r.add + ' points' + (r.better ? ' · new best!' : ' · best ' + r.best + ' of 7') + '</p><button type="button" class="btn" data-tvstart="1">Play again</button></div>' + nextCard('trivia');
     }
     var q = TRIVIA[tv.qs[tv.i]], done = tv.picked !== null;
     return '<div class="tv"><div class="tv-top"><span>Question ' + (tv.i + 1) + ' of 7</span><span>' + (tv.streak > 1 ? '🔥 ' + tv.streak + ' in a row · ' : '') + tv.right + ' right</span></div>' +
@@ -4201,6 +4238,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     var ar = $('gb'); var sc = gb ? gb.score : 0; gb = null; if (!ar) return;
     var r = gameAward('germs', Math.floor(sc / 4), sc);
     ar.innerHTML = '<div class="gm-intro gb-over"><span class="gm-big" aria-hidden="true">' + (sc >= 30 ? '🏆' : '🧼') + '</span><b>' + sc + ' germs busted</b><p class="meta" style="margin:0">+' + r.add + ' points' + (r.better ? ' · new best!' : ' · best ' + r.best) + '. Real-life tip: 20 seconds of handwashing does this for real.</p><button type="button" class="btn" data-gbstart="1">Play again</button></div>';
+    var ns = document.createElement('div'); ns.innerHTML = nextCard('germs'); ar.parentNode.appendChild(ns.firstChild);
     if (r.better) confetti(ar);
   }
   // ---------- Memory match ----------
@@ -4211,7 +4249,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     var best = gameBest('memory'), left = mm.cards.filter(function (c) { return !c.done; }).length;
     return '<div class="tv-top"><span>Find the 6 healthy-habit pairs</span><span>' + mm.moves + ' moves' + (best != null ? ' · best ' + best : '') + '</span></div>' +
       '<div class="mm">' + mm.cards.map(function (c, k) { return '<button type="button" class="mm-c' + (c.open || c.done ? ' open' : '') + (c.done ? ' done' : '') + '" data-mm="' + k + '" aria-label="' + (c.open || c.done ? 'Card ' + c.ic : 'Hidden card ' + (k + 1)) + '"><span class="mm-in"><span class="mm-f mm-back" aria-hidden="true">?</span><span class="mm-f mm-front" aria-hidden="true">' + c.ic + '</span></span></button>'; }).join('') + '</div>' +
-      (left ? '' : '<p class="bscore" role="status">🎉 All pairs in ' + mm.moves + ' moves!</p>') + '<div class="fc-acts"><button type="button" class="chip" data-mmnew="1">New game</button></div>';
+      (left ? '' : '<p class="bscore" role="status">🎉 All pairs in ' + mm.moves + ' moves!</p>') + '<div class="fc-acts"><button type="button" class="chip" data-mmnew="1">New game</button></div>' + (left ? '' : nextCard('memory'));
   }
   function memoryPick(k) {
     var c = mm.cards[k]; if (mm.lock || c.open || c.done) return;
@@ -4234,12 +4272,16 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   var arcadeGame = '', arcadeResult = null, gamesP = null;
   function loadGames() { return gamesP || (gamesP = new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = ROOT + 'games.js?v=1'; sc.onload = function () { res(window.SaniviusArcade); }; sc.onerror = function () { gamesP = null; rej(); }; document.head.appendChild(sc); })); }
   function arcadeStop() { try { if (window.SaniviusArcade) window.SaniviusArcade.stop(); } catch (x) {} if (gb) { clearTimeout(gb.t); gb = null; } }
+  function nextCard(after) {
+    var n = ARCADE.filter(function (x) { return x[0] === nextSuggestion(after); })[0];
+    return '<button type="button" class="ag-next" data-agnext="' + n[0] + '"><span class="ag-ic" aria-hidden="true">' + n[1] + '</span><span><small>' + (n[0] === gameOfDay() ? 'Game of the day · 2× points' : 'Up next') + '</small><b>' + esc(n[2]) + '</b><span class="meta" style="margin:0">' + esc(n[3]) + '</span></span><span class="ag-go" aria-hidden="true">▶</span></button>';
+  }
   function arcadeHtml() {
     if (!arcadeGame) {
       return '<p class="meta" style="margin:0 0 10px">12 quick games, 15 to 60 seconds each. Points add to your level, up to 60 a day per game.</p><div class="ag-grid">' + ARCADE.map(function (g) {
         var b = gameBest(g[0] === 'germs' || g[0] === 'memory' ? g[0] : 'g_' + g[0]);
         return '<button type="button" class="ag-card" data-agopen="' + g[0] + '"><span class="ag-ic" aria-hidden="true">' + g[1] + '</span><b>' + g[2] + '</b><span class="meta" style="margin:0">' + g[3] + '</span>' +
-          (b != null ? '<span class="ag-best">Best: ' + b + (g[0] === 'memory' ? ' moves' : ' ' + g[4]) + '</span>' : '') + '</button>';
+          (b != null ? '<span class="ag-best">Best: ' + b + (g[0] === 'memory' ? ' moves' : ' ' + g[4]) + '</span>' : '<span class="ag-best ag-new">New</span>') + (g[0] === gameOfDay() ? '<span class="ag-2x">2×</span>' : '') + '</button>';
       }).join('') + '</div>';
     }
     var g = ARCADE.filter(function (x) { return x[0] === arcadeGame; })[0];
@@ -4249,7 +4291,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (arcadeResult && arcadeResult.id === arcadeGame) {
       var r = arcadeResult;
       return head + '<div class="gm-intro"><span class="gm-big" aria-hidden="true">' + (r.better ? '🏆' : g[1]) + '</span><b>' + r.score + ' ' + g[4] + '</b><p class="meta" style="margin:0">+' + r.add + ' points' + (r.better ? ' · new best!' : r.best != null ? ' · best ' + r.best : '') + '</p>' +
-        '<div class="fc-acts" style="margin:4px 0 0"><button type="button" class="btn" data-agplay="' + g[0] + '">Play again</button><button type="button" class="chip" data-agback="1">Other games</button></div></div>';
+        '<div class="fc-acts" style="margin:4px 0 0"><button type="button" class="btn" data-agplay="' + g[0] + '">Play again</button><button type="button" class="chip" data-agback="1">All games</button></div></div>' + nextCard(g[0]);
     }
     return head + '<div class="gm-intro"><span class="gm-big" aria-hidden="true">' + g[1] + '</span><b>' + g[2] + '</b><p class="meta" style="margin:0">' + g[3] + '.</p><button type="button" class="btn" data-agplay="' + g[0] + '">Start</button></div><div class="ag-stage" id="ag-stage" hidden></div>';
   }
@@ -4263,7 +4305,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     loadGames().then(function (A) {
       intro.hidden = true; stage.hidden = false; var cv0;
       A.start(id, stage, function (score) {
-        var g = ARCADE.filter(function (x) { return x[0] === id; })[0], r = gameAward('g_' + id, Math.floor(score / g[5]), score);
+        var g = ARCADE.filter(function (x) { return x[0] === id; })[0], r = gameAward('g_' + id, Math.floor(score / g[5]) * (id === gameOfDay() ? 2 : 1), score);
         arcadeResult = { id: id, score: score, add: r.add, best: r.best, better: r.better }; gRender();
         if (r.better) { var gi = document.querySelector('#lead .gm-intro'); if (gi) confetti(gi); }
       });
@@ -4289,11 +4331,11 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (t.dataset.fcmove) { var n = fcCards().length; fcIdx = (fcIdx + (+t.dataset.fcmove) + n) % n; fcFlip = false; gRender(); return; }
     if ('fcknow' in t.dataset) {
       var c = chState(), f = c._fc || { known: [] }, card = fcCards()[fcIdx];
-      if (t.dataset.fcknow === '1') { if (f.known.indexOf(card.k) < 0) { f.known.push(card.k); confetti(t); toast('+3 points'); bingoAuto('fc'); } }
+      if (t.dataset.fcknow === '1') { if (f.known.indexOf(card.k) < 0) { f.known.push(card.k); confetti(t); toast('+3 points'); bingoAuto('fc'); setTimeout(function () { gameEvent('card'); }, 0); } }
       else f.known = f.known.filter(function (x) { return x !== card.k; });
       c._fc = f; chSave(c); fcIdx = (fcIdx + 1) % fcCards().length; fcFlip = false; setTimeout(gRender, 200); return;
     }
-    if (t.dataset.bsq) { var i = +t.dataset.bsq; if (i === 4) return; if (bingoMark(i)) confetti(t); gRender(); }
+    if (t.dataset.bsq) { var i = +t.dataset.bsq; if (i === 4) return; var wasOn = bingoState().marks.indexOf(i) >= 0; if (bingoMark(i)) confetti(t); if (!wasOn) gameEvent('bingo'); gRender(); }
   });
   function challengesHtml(compact) {
     var c = chState(), pts = chPoints(c), lv = chLevel(pts), feat = chFeatured();
@@ -4331,7 +4373,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     else if ((id = t.dataset.chcheck)) {
       var x = c[id]; if (!x) return; var td = dayKey();
       if (x.days.indexOf(td) >= 0) x.days = x.days.filter(function (d) { return d !== td; });
-      else { x.days.push(td); confetti(t); var def = CH.filter(function (d) { return d.id === id; })[0]; toast(x.days.length >= def.days ? '🏅 ' + def.name + ' complete! (+10 points)' : 'Checked in: +10 points'); }
+      else { x.days.push(td); confetti(t); setTimeout(function () { gameEvent('checkin'); }, 0); var def = CH.filter(function (d) { return d.id === id; })[0]; toast(x.days.length >= def.days ? '🏅 ' + def.name + ' complete! (+10 points)' : 'Checked in: +10 points'); }
       chSave(c);
     }
     else if ((id = t.dataset.chdone)) { if (c[id]) { c[id].done = dayKey(); chSave(c); confetti(t); toast('🏅 Challenge complete (+50 points)'); } }
@@ -4347,10 +4389,112 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (def.items && x.items.length >= def.items.length && !x.done) { x.done = dayKey(); chSave(c); confetti(cb); toast('🏅 ' + def.name + ' ready! (+50 points)'); setTimeout(gRender, 350); return; }
     chSave(c);
   });
+
+  // ---------- Keep people playing: daily streak, daily missions, game of the day, badges, sounds ----------
+  function dayHash(str) { var h = 0; for (var k = 0; k < str.length; k++) h = (h * 31 + str.charCodeAt(k)) >>> 0; return h; }
+  function gameOfDay() { var ids = ARCADE.map(function (g) { return g[0]; }); return ids[dayHash(dayKey() + 'gotd') % ids.length]; }
+  var MISSIONS = [
+    { id: 'play3', t: 'Play 3 different games', n: 3 },
+    { id: 'trivia5', t: 'Get 5 trivia answers right', n: 5 },
+    { id: 'cards3', t: 'Learn 3 flash cards', n: 3 },
+    { id: 'bingo2', t: 'Mark 2 bingo squares', n: 2 },
+    { id: 'best', t: 'Beat one of your best scores', n: 1 },
+    { id: 'gotd', t: 'Play the game of the day', n: 1 },
+    { id: 'checkin', t: 'Check in to a challenge', n: 1 },
+    { id: 'arcade5', t: 'Finish 5 arcade games', n: 5 }
+  ];
+  function meta() {
+    var c = chState(), m = c._meta || {}, td = dayKey();
+    m.days = m.days || []; m.badges = m.badges || []; m.points = m.points || 0; m.played = m.played || {};
+    if (!m.mis || m.mis.day !== td) {
+      var pool = MISSIONS.slice(), pick = [], h = dayHash(td);
+      while (pick.length < 3) { h = (h * 1103515245 + 12345) >>> 0; pick.push(pool.splice(h % pool.length, 1)[0].id); }
+      m.mis = { day: td, list: pick.map(function (id) { return { id: id, p: 0, done: false }; }), all: false, seen: [] };
+    }
+    return { c: c, m: m };
+  }
+  function metaSave(o) { o.c._meta = o.m; chSave(o.c); }
+  function gStreak(m) { var set = {}; m.days.forEach(function (d) { set[d] = 1; }); var n = 0, d = new Date(); if (!set[dayKey(d)]) d.setDate(d.getDate() - 1); while (set[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
+  var BADGES = [['first', '🎮', 'First game'], ['ten', '🔟', '10 games played'], ['fifty', '🏟️', '50 games played'], ['streak3', '🔥', '3-day streak'], ['streak7', '🌟', '7-day streak'],
+    ['missions', '🎯', 'All daily missions'], ['explorer', '🧭', 'Played all 12 arcade games'], ['record', '🏆', 'New personal best']];
+  function badge(o, id) { if (o.m.badges.indexOf(id) >= 0) return; o.m.badges.push(id); o.m.points += 15; var b = BADGES.filter(function (x) { return x[0] === id; })[0]; setTimeout(function () { toast('🏅 Badge: ' + b[2] + ' (+15)'); sfx('win'); }, 900); }
+  function gameEvent(type, d) {
+    var o = meta(), m = o.m, td = dayKey(), msgs = [];
+    if (type === 'play') {
+      if (m.days.indexOf(td) < 0) { m.days.push(td); m.days = m.days.slice(-60); }
+      m.count = (m.count || 0) + 1; m.played[d.id] = (m.played[d.id] || 0) + 1;
+      m.today = m.today && m.today.day === td ? m.today : { day: td, ids: [], arcade: 0 };
+      if (m.today.ids.indexOf(d.id) < 0) m.today.ids.push(d.id);
+      if (d.id !== 'trivia') m.today.arcade++;
+      badge(o, 'first'); if (m.count >= 10) badge(o, 'ten'); if (m.count >= 50) badge(o, 'fifty');
+      if (d.better) badge(o, 'record');
+      var st = gStreak(m); if (st >= 3) badge(o, 'streak3'); if (st >= 7) badge(o, 'streak7');
+      if (ARCADE.every(function (g) { return m.played[g[0]]; })) badge(o, 'explorer');
+      if (d.id === gameOfDay() && !m.gotdDay) { m.gotdDay = td; }
+    }
+    m.mis.list.forEach(function (x) {
+      if (x.done) return; var def = MISSIONS.filter(function (y) { return y.id === x.id; })[0], before = x.p;
+      if (x.id === 'play3' && type === 'play') x.p = m.today.ids.length;
+      if (x.id === 'trivia5' && type === 'play' && d.id === 'trivia') x.p += d.score || 0;
+      if (x.id === 'cards3' && type === 'card') x.p++;
+      if (x.id === 'bingo2' && type === 'bingo') x.p++;
+      if (x.id === 'best' && type === 'play' && d.better) x.p = 1;
+      if (x.id === 'gotd' && type === 'play' && d.id === gameOfDay()) x.p = 1;
+      if (x.id === 'checkin' && type === 'checkin') x.p = 1;
+      if (x.id === 'arcade5' && type === 'play' && d.id !== 'trivia') x.p = m.today.arcade;
+      if (x.p >= def.n && before < def.n) { x.done = true; m.points += 20; msgs.push('✅ Mission done: ' + def.t + ' (+20)'); }
+    });
+    if (!m.mis.all && m.mis.list.every(function (x) { return x.done; })) { m.mis.all = true; m.points += 30; msgs.push('🎉 All 3 missions done! +30 bonus'); badge(o, 'missions'); }
+    metaSave(o);
+    msgs.forEach(function (t, k) { setTimeout(function () { toast(t); sfx('win'); }, 600 + k * 1600); });
+    if (state.cat === 'Games' && !$('ag-stage')) setTimeout(gRender, 50);
+  }
+  // Little sounds, off until someone turns them on.
+  var audioCtx = null;
+  function sfx(kind) {
+    var o = meta(); if (!o.m.sound) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      var notes = kind === 'win' ? [523, 659, 784] : kind === 'miss' ? [220] : [660];
+      notes.forEach(function (f, k) {
+        var os = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime + k * 0.09;
+        os.type = kind === 'miss' ? 'sawtooth' : 'triangle'; os.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+        os.connect(g); g.connect(audioCtx.destination); os.start(t0); os.stop(t0 + 0.16);
+      });
+    } catch (x) {}
+  }
+  window.SaniviusSfx = sfx;
+  function nextSuggestion(after) {  // keep the session going: the game of the day, then something not played today
+    var o = meta(), m = o.m, played = (m.today && m.today.day === dayKey()) ? m.today.ids : [];
+    var g = gameOfDay();
+    if (g !== after && played.indexOf(g) < 0) return g;
+    var left = ARCADE.filter(function (x) { return x[0] !== after && played.indexOf(x[0]) < 0; });
+    return (left.length ? left : ARCADE.filter(function (x) { return x[0] !== after; }))[dayHash(after + Date.now()) % (left.length || ARCADE.length - 1)][0];
+  }
+  function gamesHeader() {
+    var o = meta(), m = o.m, pts = chPoints(o.c), lv = chLevel(pts), st = gStreak(m), playedToday = m.days.indexOf(dayKey()) >= 0;
+    var pct = lv.next ? Math.round(100 * (pts - lv.at) / (lv.next[0] - lv.at)) : 100, g = ARCADE.filter(function (x) { return x[0] === gameOfDay(); })[0];
+    var ms = m.mis.list.map(function (x) { var def = MISSIONS.filter(function (y) { return y.id === x.id; })[0]; var p = Math.min(def.n, x.p);
+      return '<li class="gh-m' + (x.done ? ' done' : '') + '"><span class="gh-mc" aria-hidden="true">' + (x.done ? '✓' : '') + '</span><span class="gh-mt">' + esc(def.t) + '</span><span class="gh-mp">' + p + '/' + def.n + '</span><i style="width:' + Math.round(100 * p / def.n) + '%"></i></li>'; }).join('');
+    return '<div class="gh"><div class="gh-top"><div class="ch-ring" style="--p:' + pct + '"><span>' + pts + '</span></div><div class="gh-lv"><b>' + esc(lv.name) + '</b><span class="meta" style="margin:0">' + (lv.next ? (lv.next[0] - pts) + ' points to ' + esc(lv.next[1]) : 'Top level') + '</span></div>' +
+      '<div class="gh-streak' + (playedToday ? ' on' : '') + '" title="Days in a row you played"><span aria-hidden="true">🔥</span><b>' + st + '</b><small>' + (playedToday ? 'day streak' : st ? 'play today!' : 'start a streak') + '</small></div>' +
+      '<button type="button" class="chip gh-snd" data-sound="1" aria-pressed="' + !!m.sound + '" aria-label="Sound ' + (m.sound ? 'on' : 'off') + '">' + (m.sound ? '🔊' : '🔇') + '</button></div>' +
+      '<div class="gh-cols"><div><div class="gh-h">Today’s missions' + (m.mis.all ? ' · all done 🎉' : ' · +20 each, +30 for all 3') + '</div><ul class="gh-ms">' + ms + '</ul></div>' +
+      '<button type="button" class="gh-gotd" data-gotd="' + g[0] + '"><small>Game of the day · 2× points</small><span class="gh-gi" aria-hidden="true">' + g[1] + '</span><b>' + esc(g[2]) + '</b><span class="mf-go" style="margin:0">Play now ›</span></button></div>' +
+      (m.badges.length ? '<div class="gh-badges" aria-label="Badges">' + BADGES.map(function (b) { var on = m.badges.indexOf(b[0]) >= 0; return '<span class="' + (on ? 'on' : '') + '" title="' + esc(b[2]) + (on ? '' : ' (locked)') + '">' + b[1] + '</span>'; }).join('') + '</div>' : '') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-sound],[data-gotd],[data-agnext]'); if (!t) return;
+    if (t.dataset.sound) { var o = meta(); o.m.sound = !o.m.sound; metaSave(o); if (o.m.sound) sfx('win'); gRender(); return; }
+    var id = t.dataset.gotd || t.dataset.agnext;
+    if (typeof arcadeStop === 'function') arcadeStop();
+    chTab = 'arcade'; arcadeGame = id; arcadeResult = null; gRender();
+    var top0 = document.querySelector('.ch-tabs'); if (top0) top0.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
   function gRender() { if (state.cat === 'Games') renderGames(); }
   function renderGames() {
     $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
-    $('lead').innerHTML = '<div class="mf" style="flex:1 1 100%;min-width:0"><div class="mf-head"><h2>Health games</h2><p class="meta" style="margin:0">Quick, fun ways to build healthy habits and learn what matters. Your progress stays on this device.</p></div>' +
+    $('lead').innerHTML = '<div class="mf" style="flex:1 1 100%;min-width:0"><div class="mf-head"><h2>Health games</h2><p class="meta" style="margin:0">Quick, fun ways to build healthy habits and learn what matters. Your progress stays on this device.</p></div>' + gamesHeader() +
       '<section class="mf-sec"><div class="seg ch-tabs" role="group" aria-label="Games">' + [['challenges', '🏅 Challenges'], ['trivia', '🧠 Trivia'], ['arcade', '🎮 Arcade'], ['cards', '📇 Flash cards'], ['bingo', '🎯 Bingo']].map(function (x) { return '<button type="button" data-chtab="' + x[0] + '" aria-pressed="' + (chTab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       (chTab === 'cards' ? flashHtml() : chTab === 'bingo' ? bingoHtml() : chTab === 'trivia' ? triviaHtml() : chTab === 'arcade' ? arcadeHtml() : challengesHtml(false)) + '</section></div>';
   }

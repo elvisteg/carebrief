@@ -32,7 +32,7 @@
     var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(14,124,123,0)'); g.addColorStop(1, 'rgba(14,124,123,0.12)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
-  function floaters() { var list = []; return { add: function (x, y, t, c) { list.push({ x: x, y: y, t: t, c: c || css('--lo'), a: 1 }); }, draw: function (ctx, dt) {
+  function floaters() { var list = []; return { add: function (x, y, t, c) { list.push({ x: x, y: y, t: t, c: c || css('--lo'), a: 1 }); try { if (window.SaniviusSfx) window.SaniviusSfx(c === css('--hi') ? 'miss' : (c === css('--muted') ? '' : 'hit')); } catch (e) {} }, draw: function (ctx, dt) {
     list = list.filter(function (f) { f.y -= 40 * dt; f.a -= 1.4 * dt; return f.a > 0; });
     list.forEach(function (f) { ctx.globalAlpha = Math.max(0, f.a); ctx.fillStyle = f.c; ctx.font = '800 16px "Public Sans",system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(f.t, f.x, f.y); });
     ctx.globalAlpha = 1; } }; }
