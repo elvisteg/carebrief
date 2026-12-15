@@ -652,7 +652,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .ch-why{margin:8px 0 0;font-size:13.5px;color:var(--muted)}.ch-join{margin-top:10px}
 .ch-dots{display:flex;gap:6px;margin:12px 0 8px}.ch-dots i{flex:1;height:8px;border-radius:4px;background:var(--line);transition:background .3s}.ch-dots i.on{background:var(--lo)}
 .ch-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.ch-check{transition:transform .15s}.ch-check:active{transform:scale(.94)}.ch-check.on{background:var(--lo);border-color:var(--lo);color:#fff}
+.ch-check{transition:transform .15s}.ch-check:active{transform:scale(.94)}.ch-check.on{background:var(--lo);border-color:var(--lo);color:#fff}[data-theme=dark] .ch-check.on{color:#0F1A14}
 .ch-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ch-items{list-style:none;padding:0;margin:10px 0 0}.ch-items li{padding:5px 0;font-size:14.5px}.ch-items input{width:18px;height:18px;vertical-align:-3px;margin-right:6px;accent-color:var(--lo)}
 .ch-done{background:color-mix(in srgb,var(--lo) 5%,var(--card))}.ch-grid{display:grid;grid-template-columns:1fr;gap:0}@media (min-width:700px){.ch-grid{grid-template-columns:1fr 1fr;gap:0 10px}}
 .confetti{position:fixed;z-index:9999;pointer-events:none;width:0;height:0}.confetti i{position:absolute;width:8px;height:8px;border-radius:2px;animation:cf .8s ease-out forwards}
@@ -3981,7 +3981,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       return h + (done ? '<p class="ch-why">Completed ' + esc(x.done) + '. Nice work.</p>' : '') + '</article>';
     }
     var n = (x.days || []).length, streak = chStreak(x.days), checked = (x.days || []).indexOf(today) >= 0;
-    h += '<div class="ch-dots" aria-label="' + n + ' of ' + def.days + ' days done">' + Array.apply(null, Array(def.days)).map(function (_, k) { return '<i class="' + (k < n ? 'on' : '') + '"></i>'; }).join('') + '</div>';
+    h += '<div class="ch-dots" role="img" aria-label="' + n + ' of ' + def.days + ' days done">' + Array.apply(null, Array(def.days)).map(function (_, k) { return '<i class="' + (k < n ? 'on' : '') + '"></i>'; }).join('') + '</div>';
     h += '<div class="ch-row"><span class="meta" style="margin:0">' + n + ' of ' + def.days + ' days' + (streak > 1 ? ' · 🔥 ' + streak + '-day streak' : '') + '</span>' +
       (done ? '<button type="button" class="chip" data-chagain="' + def.id + '">Go again</button>' : '<button type="button" class="btn ch-check' + (checked ? ' on' : '') + '" data-chcheck="' + def.id + '"' + (checked ? ' aria-pressed="true"' : '') + '>' + (checked ? '✓ Done today' : 'Check in today') + '</button>') + '</div>';
     return h + '</article>';
