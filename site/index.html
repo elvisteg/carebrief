@@ -526,18 +526,18 @@ html[data-theme] .evmini:has(.lv-confirmed){border-left-color:var(--hi)}html[dat
 .ctile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
 .ctile:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--card))}
 .ctile .cic{font-size:24px;line-height:1}.ctile .ctx{display:flex;flex-direction:column;gap:2px}.ctile b{font-size:15px;font-weight:700}.ctile .chint{font-size:12.5px;color:var(--muted);line-height:1.3}
-@media (max-width:1100px){.cgrid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1100px){.cgrid{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:640px){.checks{border:0;border-radius:0;background:transparent;padding:4px 0 14px;margin:0 0 6px;border-bottom:1px solid var(--line)}
 .checkshead h2{font-size:20px}.checkshead .meta{font-size:13.5px}
-.cgrid{grid-template-columns:repeat(3,1fr);gap:6px}.ctile{align-items:center;text-align:center;padding:10px 4px;gap:4px;background:var(--card)}.ctile .ctx{align-items:center}.ctile b{font-size:13.5px;line-height:1.2}.ctile .chint{display:none}}
+.cgrid{grid-template-columns:repeat(4,1fr);gap:6px}.ctile{align-items:center;text-align:center;padding:10px 4px;gap:4px;background:var(--card)}.ctile .ctx{align-items:center}.ctile b{font-size:13.5px;line-height:1.2}.ctile .chint{display:none}}
 
 .pklist{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
 .pkrow{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.pkrow > div{flex:1;min-width:0}
 .pklinks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pklinks .chip,.pkrow .chip{display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none}
 button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:hover{border-color:var(--accent)}.pkrow.static{cursor:default}.pkrow .chip{flex:0 0 auto;text-decoration:none}
 .pkfree{color:var(--lo)}
-@media (max-width:640px){.cgrid{grid-template-columns:repeat(3,1fr)}.ctile b{font-size:12.5px}.ctile .cic{font-size:22px}}
-@media (min-width:1101px){.cgrid{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:640px){.cgrid{grid-template-columns:repeat(4,1fr)}.ctile b{font-size:12.5px}.ctile .cic{font-size:22px}}
+@media (min-width:1101px){.cgrid{grid-template-columns:repeat(4,1fr)}}
 
 .pkfees{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;line-height:1.45}.pkfees span{color:var(--muted)}.pkfees a{color:var(--accent);font-weight:600}
 
@@ -552,7 +552,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .awact{margin:6px 0 2px;font-size:14.5px;line-height:1.45}.awseason{margin:0;padding-left:20px}.awseason li{margin:4px 0;font-size:14.5px}
 .awbox{background:var(--soft);border-radius:12px;padding:10px 12px;margin:0 0 10px}
 .awtrack{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:16px}
-@media (max-width:640px){.seg5 button{font-size:13px;padding-left:2px;padding-right:2px}.awhead h2{font-size:26px}}
+@media (max-width:640px){.seg5 button{font-size:12.5px;padding-left:1px;padding-right:1px}.awhead h2{font-size:26px}}
 
 .awlive{margin:0 0 8px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .livedot{width:9px;height:9px;border-radius:50%;background:var(--lo);box-shadow:0 0 0 0 color-mix(in srgb,var(--lo) 60%,transparent);animation:livep 2s infinite}
@@ -694,6 +694,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .mm-f{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-size:30px;border:1px solid var(--line)}
 .mm-back{background:linear-gradient(150deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#000));color:#fff;font-weight:800}.mm-front{background:var(--card);transform:rotateY(180deg)}.mm-c.done .mm-front{background:color-mix(in srgb,var(--lo) 16%,var(--card));animation:pulse .4s}
 @media (prefers-reduced-motion:reduce){.gm-big,.gb-germ{animation:none}.mm-in{transition:none}}
+#lead:empty{display:none}.sec-head:has(#latest-title:empty){display:none}
 </style>
 </head>
 <body>
@@ -1165,7 +1166,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function inNews() { return state.cat === 'News' || NEWS_CATS.indexOf(state.cat) >= 0; }
   function renderTabs() {
     var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine', news = inNews(), today = state.cat === 'All';
-    var top = [['All', 'Home', today || news], ['Aware', 'Be aware', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['Games', 'Games', state.cat === 'Games'], ['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]];
+    var top = [['All', 'Home', today], ['Aware', 'Be aware', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['News', 'News', news], ['Games', 'Games', state.cat === 'Games'], ['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]];
     $('tabs').innerHTML = top.map(function (t) { return '<button class="tab" data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>'; }).join('');
     $('mnav').innerHTML = '<div class="seg seg4 seg5" role="group" aria-label="Section">' + (news ? '' : '') + top.map(function (t) {
       return '<button data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>';
@@ -3570,7 +3571,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     ['product', '🧴', 'Products', 'Electronics, toys, appliances'], ['er', '🏥', 'Nearest ER', 'Closest ERs and parking'], ['pharmacy', '⚕️', 'Pharmacy', 'Open now, 24-hour and nearby']];  // Medicines and medical devices live in My feed; Hospital parking opens from Nearest ER
   function checksHtml() {
     return '<div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Is it recalled? What\u2019s happening nearby? Where\u2019s the closest ER or pharmacy? Type it, say it 🎤 or scan it 📷.</p></div>' +
-      '<div class="cgrid">' + CHECKS.map(function (c) { return '<button type="button" class="ctile" data-detail="t:' + c[0] + '"><span class="cic" aria-hidden="true">' + c[1] + '</span><span class="ctx"><b>' + c[2] + '</b><span class="chint">' + c[3] + '</span></span></button>'; }).join('') + '</div>';
+      '<div class="cgrid">' + CHECKS.concat([['@News', '📰', 'Health news', 'Top stories today'], ['@Games', '🎮', 'Health games', 'Trivia, bingo and more']]).map(function (c) { return '<button type="button" class="ctile" ' + (c[0].charAt(0) === '@' ? 'data-cat="' + c[0].slice(1) + '"' : 'data-detail="t:' + c[0] + '"') + '><span class="cic" aria-hidden="true">' + c[1] + '</span><span class="ctx"><b>' + c[2] + '</b><span class="chint">' + c[3] + '</span></span></button>'; }).join('') + '</div>';
   }
   function quickBar() {
     return '<div class="qbar" role="group" aria-label="Quick checks"><span class="qlab">Quick checks</span>' +
@@ -4363,12 +4364,8 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     var shownRest = state.onlyNew ? rest.filter(function (i) { return new Date(i.published).getTime() > state.since; }) : rest;
     var grid = shownRest.slice(0, state.shown);
 
-    if (browsing && hero) {  // Today: five headlines, the full feed lives under News
-      $('lead').innerHTML = '<section class="topnews"><div class="ohead"><h2 class="subh" style="margin:0">Top health news</h2><button class="chip" data-cat="News">All news ›</button></div>' +
-        ranked.slice(0, 5).map(function (i) {
-          return '<a class="tnrow" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener"><b>' + esc(i.title) + '</b><span class="meta">' + esc(label(i)) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</span></a>';
-        }).join('') + '</section>';
-      $('grid').innerHTML = ''; $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; return;
+    if (browsing) {  // Home is Quick check; news has its own tab
+      $('lead').innerHTML = ''; $('grid').innerHTML = ''; $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; return;
     }
     if (!hero) {
       $('lead').innerHTML = '<div class="empty">No stories match. Try another search or category.</div>';
