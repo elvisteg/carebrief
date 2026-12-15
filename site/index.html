@@ -1180,7 +1180,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function inNews() { return state.cat === 'News' || NEWS_CATS.indexOf(state.cat) >= 0; }
   function renderTabs() {
     var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine', news = inNews(), today = state.cat === 'All';
-    var top = [['All', 'Home', today], ['Aware', 'Be aware', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['News', 'News', news], ['Games', 'Games', state.cat === 'Games'], ['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]];
+    var top = [['All', 'Home', today], ['Aware', 'Be aware', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['News', 'News', news], ['Games', 'Games', state.cat === 'Games']].concat(PRO_FEED ? [['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]] : []);
     $('tabs').innerHTML = top.map(function (t) { return '<button class="tab" data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>'; }).join('');
     $('mnav').innerHTML = '<div class="seg seg4 seg5" role="group" aria-label="Section">' + (news ? '' : '') + top.map(function (t) {
       return '<button data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>';
@@ -1327,6 +1327,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     return 'https://sanivius-com.translate.goog' + path + '?_x_tr_sl=en&_x_tr_tl=' + encodeURIComponent(code) + '&_x_tr_hl=' + encodeURIComponent(code) + '&_x_tr_pto=wapp' + hash;
   }
   var ROOT = metaC('sanivius-root'), PAGE_STATE = metaC('sanivius-state');
+  var PRO_FEED = false;  // My feed (medicines, people, following, saved) is reserved for Sanivius Pro
   function slugOf(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function stateUrl(s) { return new URL(ROOT + (s ? 'states/' + slugOf(s) + '/' : ''), location.href).href; }
   function hashState() { var m = /state=([a-z-]+)/.exec(location.hash || ''); return m ? (US52.filter(function (s) { return slugOf(s) === m[1]; })[0] || '') : ''; }
@@ -1448,7 +1449,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
           (e.figures ? '<p class="meta" style="margin:4px 0 0"><b>Figures reported:</b> ' + [e.figures.deaths ? e.figures.deaths.toLocaleString() + ' deaths' : '', e.figures.cases ? e.figures.cases.toLocaleString() + ' cases' : ''].filter(Boolean).join(', ') + ' (' + (e.figures.url ? '<a href="' + esc(safeUrl(e.figures.url)) + '" target="_blank" rel="noopener">' + esc(e.figures.source) + '</a>' : esc(e.figures.source)) + (e.figures.as_of ? ', as of ' + esc(new Date(e.figures.as_of + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) : '') + (e.figures.official ? '' : ', unverified') + ')</p>' : '') +
           '<p class="meta" style="margin:4px 0 0">' + e.reports + (e.reports === 1 ? ' report' : ' reports') + ' · ' + e.sources + (e.sources === 1 ? ' source' : ' sources') + ' · updated ' + ago(e.last_seen) + '</p>' +
           sinceHtml(e) + extraLines(e) + (e.related ? '<p class="meta" style="margin:6px 0 0"><b>Related official notice:</b> <a href="' + esc(safeUrl(e.related.url)) + '" target="_blank" rel="noopener">' + esc(e.related.title) + '</a> (' + esc(e.related.source) + ')</p>' : '') +
-          '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-share="' + esc(e.id) + '">Share</button><button class="chip" data-next="e:' + esc(e.id) + '">Next ›</button><button class="chip" data-watch=""' + esc(e.disease) + '" aria-pressed="' + state.watch.some(function (w) { return w.toLowerCase() === e.disease.toLowerCase(); }) + '">★ Follow ' + esc(e.disease) + '</button><a class="rlink" style="align-self:center" href="' + esc(reportLink('a threat', e.disease + (e.states && e.states.length ? ' in ' + e.states.slice(0, 3).join(', ') : ''), '')) + '">Report a problem</a></div>' +
+          '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-share="' + esc(e.id) + '">Share</button><button class="chip" data-next="e:' + esc(e.id) + '">Next ›</button>' + (PRO_FEED ? '<button class="chip" data-watch=""' + esc(e.disease) + '" aria-pressed="' + state.watch.some(function (w) { return w.toLowerCase() === e.disease.toLowerCase(); }) + '">★ Follow ' + esc(e.disease) + '</button>' : '') + '<a class="rlink" style="align-self:center" href="' + esc(reportLink('a threat', e.disease + (e.states && e.states.length ? ' in ' + e.states.slice(0, 3).join(', ') : ''), '')) + '">Report a problem</a></div>' +
           guideHtml(e) + timelineHtml(e) + '<details' + (e.id === state.focus ? ' open' : '') + '><summary>See the reports</summary>' + e.items.map(function (r) {
             return '<a class="evrep" href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.title) +
               '<span class="meta">' + (r.official ? '<b>Official</b> · ' : 'Unverified · ') + esc(r.source) + ' · ' + ago(r.published) + (r.language ? ' · translated from ' + esc(r.language) : '') + '</span></a>';
@@ -1958,7 +1959,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a> <span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>';
     }).join('') + '</ul>' : '<p class="meta" style="margin:0">No reports naming ' + esc(a.label) + ' yet. State-wide threats are above.</p>');
     if (dataHtml) body += '<details class="fold"><summary>Health data for ' + esc(a.label) + ': ER visits, wastewater, nursing homes</summary>' + dataHtml + '</details>';
-    body += '<p style="margin:12px 0 0"><button class="chip" data-gocare="1">💊 Watch your medicines and family</button></p>';
+    if (PRO_FEED) body += '<p style="margin:12px 0 0"><button class="chip" data-gocare="1">💊 Watch your medicines and family</button></p>';
     return head + body + '</div>';
   }
   function setArea(st, value) {
@@ -2306,7 +2307,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       (al.length ? '<div class="alist">' + al.slice(0, 5).map(alertRow).join('') + '</div>' + (al.length > 5 ? '<button class="chip" data-q="' + esc(c) + '" style="margin-top:8px">All ' + al.length + ' alerts for ' + esc(c) + ' ›</button>' : '')
         : '<p class="meta">No alerts for ' + esc(c) + ' in the last 2 weeks from the sources we follow.</p>') +
       '<p class="meta strip-intro" style="margin:12px 0 0">From the WHO, regional health agencies (ECDC, PAHO, Africa CDC), global disaster alerts (GDACS) and local news, grouped by event. Labels show how well supported a report is, not how risky it is for you. Local and US-only tools (weather forecast, US recalls, ER finder) are not shown. <a href="methodology.html">How we label threats</a></p>' +
-      '<p class="meta smalllinks" style="margin:10px 0 0"><button class="linkbtn" data-follow="' + esc(c) + '">Follow ' + esc(c) + ' in My feed</button></p>';
+      (PRO_FEED ? '<p class="meta smalllinks" style="margin:10px 0 0"><button class="linkbtn" data-follow="' + esc(c) + '">Follow ' + esc(c) + ' in My feed</button></p>' : '');
   }
   function setupHtml() {
     if (load('sanivius.setupdone')) return '';
@@ -2409,7 +2410,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function isSaved(id) { return state.saved.some(function (s) { return s.id === id; }); }
   function saveBtn(i) {
     var on = isSaved(i.id);
-    return '<div class="acts"><button class="save" data-save="' + esc(i.id) + '" aria-pressed="' + on + '" title="Save for later" aria-label="' + (on ? 'Saved' : 'Save for later') + '">' + (on ? '★ Saved' : '☆ Save') + '</button>' +
+    return '<div class="acts">' + (PRO_FEED ? '<button class="save" data-save="' + esc(i.id) + '" aria-pressed="' + on + '" title="Save for later" aria-label="' + (on ? 'Saved' : 'Save for later') + '">' + (on ? '★ Saved' : '☆ Save') + '</button>' : '') +
       '<button class="save" data-sharestory="' + esc(i.id) + '" title="Share" aria-label="Share: ' + esc(i.title) + '">↗ Share</button>' +
       '<button class="save" data-next="i:' + esc(i.id) + '" aria-label="Next related to: ' + esc(i.title) + '">Next ›</button></div>';
   }
@@ -4402,6 +4403,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     renderStrip();
     if (state.cat === 'Mine') { renderKinds(); renderMine(); return; }
     if (state.cat === 'Aware') { renderKinds(); renderAware(); return; }
+    if (state.cat === 'Mine' && !PRO_FEED) { state.cat = 'All'; renderTabs(); }
     if (state.cat !== 'Games') { try { arcadeStop(); } catch (x) {} }
     if (state.cat === 'Games') { renderKinds(); renderGames(); return; }
     renderKinds();
