@@ -23,6 +23,30 @@
   function on(target, ev, fn, opt) { target.addEventListener(ev, fn, opt); stopFns.push(function () { target.removeEventListener(ev, fn, opt); }); }
   function pos(cv, e) { var r = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e; return { x: p.clientX - r.left, y: p.clientY - r.top }; }
   function emoji(ctx, ch, x, y, size) { ctx.font = size + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ch, x, y); }
+  // Drawn mosquito (not an emoji): the 🦟 emoji is thin and grey, and some phones draw it faintly or not at all.
+  function drawMosquito(ctx, x, y, ph, dir) {
+    var dark = css('--ink'), hi = css('--hi');
+    ctx.save(); ctx.translate(x, y); if (dir < 0) ctx.scale(-1, 1);
+    ctx.fillStyle = 'rgba(194,58,43,0.16)'; ctx.beginPath(); ctx.arc(0, 0, 24, 0, 7); ctx.fill();  // soft halo so it shows on any background
+    ctx.strokeStyle = dark; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    [-7, -1, 5].forEach(function (lx, k) {  // legs
+      var sw = Math.sin(ph + k) * 2;
+      ctx.beginPath(); ctx.moveTo(lx, 2); ctx.lineTo(lx - 4 + sw, 11); ctx.lineTo(lx - 7 + sw, 17); ctx.stroke();
+    });
+    var flap = Math.abs(Math.sin(ph * 4));  // wings flutter
+    ctx.fillStyle = 'rgba(160,190,230,0.55)'; ctx.strokeStyle = dark; ctx.lineWidth = 1.2;
+    [[-2, -1], [3, -1]].forEach(function (w, k) {
+      ctx.save(); ctx.translate(w[0], w[1]); ctx.rotate(-0.5 - flap * 0.7 - k * 0.25);
+      ctx.beginPath(); ctx.ellipse(0, -9, 4.5, 10, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+    });
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(-7, 1, 9, 3.6, 0.12, 0, 7); ctx.fill();  // abdomen
+    ctx.fillStyle = hi; [-11, -7, -3].forEach(function (bx) { ctx.fillRect(bx, -1.5, 1.6, 5); });  // stripes
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(3, 0, 4.5, 4, 0, 0, 7); ctx.fill();  // thorax
+    ctx.beginPath(); ctx.arc(9, -1, 3.2, 0, 7); ctx.fill();  // head
+    ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(20, 4); ctx.stroke();  // proboscis
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(10, -2, 1, 0, 7); ctx.fill();  // eye glint
+    ctx.restore();
+  }
   var CUR_LV = 1;
   function hud(ctx, W, left, right) {
     ctx.fillStyle = css('--accent'); ctx.font = '800 12px "Public Sans",system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('Level ' + CUR_LV, W / 2, 11);
@@ -152,7 +176,7 @@
         b.x += b.vx * sp * dt; b.y += b.vy * sp * dt;
         if (b.x < 20 || b.x > W - 20) b.vx *= -1; if (b.y < 44 || b.y > H - 20) b.vy *= -1;
         b.x = Math.max(20, Math.min(W - 20, b.x)); b.y = Math.max(44, Math.min(H - 20, b.y));
-        emoji(ctx, '🦟', b.x, b.y + Math.sin(b.ph) * 3, 30);
+        drawMosquito(ctx, b.x, b.y + Math.sin(b.ph) * 3, b.ph, b.vx);
       });
       hud(ctx, W, 'Swatted ' + score, Math.max(0, Math.ceil(T - t)) + 's');
       fl.draw(ctx, dt);

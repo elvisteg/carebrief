@@ -4344,7 +4344,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         : '<p class="lvgoal">' + (cur === 5 ? 'Top level: Legend. ' : '') + 'Level ' + cur + ' earns ' + (cur > 1 ? Math.round(lvMult(cur) * 100 - 100) + '% more points.' : 'standard points.') + '</p>');
   }
   function lvStars(id) { var m = lvMax(id); return '<span class="lvstars" aria-label="Level ' + m + ' of 5">' + '★★★★★'.slice(0, m) + '<i>' + '★★★★★'.slice(m) + '</i></span>'; }
-  function loadGames() { return gamesP || (gamesP = new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = ROOT + 'games.js?v=3'; sc.onload = function () { res(window.SaniviusArcade); }; sc.onerror = function () { gamesP = null; rej(); }; document.head.appendChild(sc); })); }
+  function loadGames() { return gamesP || (gamesP = new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = ROOT + 'games.js?v=4'; sc.onload = function () { res(window.SaniviusArcade); }; sc.onerror = function () { gamesP = null; rej(); }; document.head.appendChild(sc); })); }
   function arcadeStop() { try { if (window.SaniviusArcade) window.SaniviusArcade.stop(); } catch (x) {} if (gb) { clearTimeout(gb.t); gb = null; } }
   function nextCard(after) {
     var n = ARCADE.filter(function (x) { return x[0] === nextSuggestion(after); })[0];
