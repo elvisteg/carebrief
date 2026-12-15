@@ -876,6 +876,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     } else { location.hash = 'event=' + id; toast('Link is in the address bar'); }
   }
   function applyHash() {
+    if (/^#games\b/.test(location.hash || '')) { state.cat = 'Games'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     if (/^#aware\b/.test(location.hash || '')) { state.cat = 'Aware'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     var it = /item=([A-Za-z0-9]+)/.exec(location.hash || '');
     if (it && state.items.length) { if (!openDetail('i:' + it[1])) toast('That alert is no longer on the site.'); history.replaceState(null, '', location.pathname + location.search); return; }
@@ -1164,7 +1165,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function inNews() { return state.cat === 'News' || NEWS_CATS.indexOf(state.cat) >= 0; }
   function renderTabs() {
     var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine', news = inNews(), today = state.cat === 'All';
-    var top = [['All', 'Home', today || news], ['Aware', 'Be aware', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]];
+    var top = [['All', 'Home', today || news], ['Aware', 'Be aware', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['Games', 'Games', state.cat === 'Games'], ['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]];
     $('tabs').innerHTML = top.map(function (t) { return '<button class="tab" data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>'; }).join('');
     $('mnav').innerHTML = '<div class="seg seg4 seg5" role="group" aria-label="Section">' + (news ? '' : '') + top.map(function (t) {
       return '<button data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>';
@@ -3973,7 +3974,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     setTitle(); renderMine();
   });
 
-  // ---------- Health challenges (My feed): kept only on this device ----------
+  // ---------- Health games tab: kept only on this device ----------
   var CH = [
     { id: 'hands', ic: '🧼', name: 'Clean hands week', days: 7, what: 'Wash your hands for 20 seconds before you eat.', why: 'Handwashing cuts colds, flu and stomach bugs, and it’s free.', tag: 'resp' },
     { id: 'walk', ic: '🚶', name: '20-minute walks', days: 7, what: 'Take a 20-minute walk, at any pace.', why: 'Daily walks help your heart, mood and sleep.' },
@@ -4005,7 +4006,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     try { bingoAuto(id); } catch (x) {}
     var c = chState(); if (!c[id] || c[id].done) return;
     c[id].done = dayKey(); chSave(c); toast('🎉 Challenge complete: ' + CH.filter(function (d) { return d.id === id; })[0].name + ' (+50 points)');
-    if (state.cat === 'Mine') setTimeout(renderMine, 400);
+    if (state.cat === 'Games') setTimeout(gRender, 400);
   }
   function chFeatured() {  // match the moment: if respiratory illness is rising near you, suggest clean hands
     var st = state.usState, cl = state.clinical || {}, er = ((st ? (cl.states || {})[st] : cl.national) || {}).er || {};
@@ -4152,7 +4153,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       (done ? '<p class="tv-why" role="status">' + (tv.picked === q[2] ? '✅ Right! ' : tv.picked === -1 ? '⏰ Time’s up. ' : '❌ Not quite. ') + esc(q[3]) + '</p><button type="button" class="btn" data-tvnext="1">' + (tv.i + 1 < 7 ? 'Next question' : 'See my score') + '</button>' : '') + '</div>';
   }
   var tvTimer = null;
-  function tvArm() { clearTimeout(tvTimer); if (tv && tv.i < tv.qs.length && tv.picked === null) tvTimer = setTimeout(function () { if (tv && tv.picked === null) { tv.picked = -1; tv.streak = 0; renderMine(); } }, 15000); }
+  function tvArm() { clearTimeout(tvTimer); if (tv && tv.i < tv.qs.length && tv.picked === null) tvTimer = setTimeout(function () { if (tv && tv.picked === null) { tv.picked = -1; tv.streak = 0; gRender(); } }, 15000); }
   // ---------- Germ buster (arcade) ----------
   var gb = null;
   function germHtml() {
@@ -4197,13 +4198,13 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function memoryPick(k) {
     var c = mm.cards[k]; if (mm.lock || c.open || c.done) return;
     c.open = true;
-    if (mm.first === null) { mm.first = k; renderMine(); return; }
+    if (mm.first === null) { mm.first = k; gRender(); return; }
     var a = mm.cards[mm.first]; mm.moves++;
-    if (a.ic === c.ic) { a.done = c.done = true; a.open = c.open = false; mm.first = null; renderMine();
+    if (a.ic === c.ic) { a.done = c.done = true; a.open = c.open = false; mm.first = null; gRender();
       if (mm.cards.every(function (x) { return x.done; })) { var r = gameAward('memory', 15, mm.moves); toast('🎉 Matched them all! +' + r.add + ' points' + (r.better ? ' · new best' : '')); var g0 = document.querySelector('.mm'); if (g0) confetti(g0); }
       return; }
-    mm.lock = true; renderMine();
-    setTimeout(function () { a.open = c.open = false; mm.first = null; mm.lock = false; if (state.mine === 'challenges' && chTab === 'arcade') renderMine(); }, 850);
+    mm.lock = true; gRender();
+    setTimeout(function () { a.open = c.open = false; mm.first = null; mm.lock = false; if (state.cat === 'Games' && chTab === 'arcade') gRender(); }, 850);
   }
   var arcadeGame = 'germs';
   function arcadeHtml() {
@@ -4212,30 +4213,28 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-tvstart],[data-tvpick],[data-tvnext],[data-gbstart],[data-mm],[data-mmnew],[data-arcade]'); if (!t) return;
-    if (t.dataset.tvstart) { triviaStart(); renderMine(); tvArm(); return; }
-    if (t.dataset.tvpick) { if (!tv || tv.picked !== null) return; clearTimeout(tvTimer); tv.picked = +t.dataset.tvpick; var q = TRIVIA[tv.qs[tv.i]]; if (tv.picked === q[2]) { tv.right++; tv.streak++; confetti(t); } else tv.streak = 0; renderMine(); return; }
-    if (t.dataset.tvnext) { tv.i++; tv.picked = null; renderMine(); tvArm(); return; }
-    if (t.dataset.gbstart) { if (!$('gb-intro')) { renderMine(); } setTimeout(germStart, 30); return; }
-    if (t.dataset.arcade) { arcadeGame = t.dataset.arcade; if (gb) { clearTimeout(gb.t); gb = null; } renderMine(); return; }
-    if (t.dataset.mmnew) { memoryNew(); renderMine(); return; }
+    if (t.dataset.tvstart) { triviaStart(); gRender(); tvArm(); return; }
+    if (t.dataset.tvpick) { if (!tv || tv.picked !== null) return; clearTimeout(tvTimer); tv.picked = +t.dataset.tvpick; var q = TRIVIA[tv.qs[tv.i]]; if (tv.picked === q[2]) { tv.right++; tv.streak++; confetti(t); } else tv.streak = 0; gRender(); return; }
+    if (t.dataset.tvnext) { tv.i++; tv.picked = null; gRender(); tvArm(); return; }
+    if (t.dataset.gbstart) { if (!$('gb-intro')) { gRender(); } setTimeout(germStart, 30); return; }
+    if (t.dataset.arcade) { arcadeGame = t.dataset.arcade; if (gb) { clearTimeout(gb.t); gb = null; } gRender(); return; }
+    if (t.dataset.mmnew) { memoryNew(); gRender(); return; }
     if (t.dataset.mm) memoryPick(+t.dataset.mm);
   });
   var chTab = 'challenges';
   document.addEventListener('click', function (e) {
-    var g = e.target.closest && e.target.closest('[data-chtab-go]'); if (g) chTab = g.dataset.chtabGo; else if (e.target.closest && e.target.closest('.mf-ch [data-mine=challenges]')) chTab = 'challenges';
-    if (g) setTimeout(function () { if (state.cat === 'Mine' && state.mine === 'challenges') renderMine(); }, 0);
     var t = e.target.closest && e.target.closest('[data-chtab],[data-fcdeck],[data-fcflip],[data-fcmove],[data-fcknow],[data-bsq]'); if (!t) return;
-    if (t.dataset.chtab) { chTab = t.dataset.chtab; if (gb) { clearTimeout(gb.t); gb = null; } clearTimeout(tvTimer); if (chTab === 'trivia' && tv && tv.i >= tv.qs.length) tv = null; renderMine(); return; }
-    if (t.dataset.fcdeck) { fcDeck = t.dataset.fcdeck; fcIdx = 0; fcFlip = false; renderMine(); return; }
+    if (t.dataset.chtab) { chTab = t.dataset.chtab; if (gb) { clearTimeout(gb.t); gb = null; } clearTimeout(tvTimer); if (chTab === 'trivia' && tv && tv.i >= tv.qs.length) tv = null; gRender(); return; }
+    if (t.dataset.fcdeck) { fcDeck = t.dataset.fcdeck; fcIdx = 0; fcFlip = false; gRender(); return; }
     if (t.dataset.fcflip) { fcFlip = !fcFlip; t.classList.toggle('flip', fcFlip); var c0 = fcCards()[fcIdx]; t.setAttribute('aria-label', fcFlip ? 'Answer: ' + c0.a : 'Question: ' + c0.q + '. Tap to see the answer'); return; }
-    if (t.dataset.fcmove) { var n = fcCards().length; fcIdx = (fcIdx + (+t.dataset.fcmove) + n) % n; fcFlip = false; renderMine(); return; }
+    if (t.dataset.fcmove) { var n = fcCards().length; fcIdx = (fcIdx + (+t.dataset.fcmove) + n) % n; fcFlip = false; gRender(); return; }
     if ('fcknow' in t.dataset) {
       var c = chState(), f = c._fc || { known: [] }, card = fcCards()[fcIdx];
       if (t.dataset.fcknow === '1') { if (f.known.indexOf(card.k) < 0) { f.known.push(card.k); confetti(t); toast('+3 points'); bingoAuto('fc'); } }
       else f.known = f.known.filter(function (x) { return x !== card.k; });
-      c._fc = f; chSave(c); fcIdx = (fcIdx + 1) % fcCards().length; fcFlip = false; setTimeout(renderMine, 200); return;
+      c._fc = f; chSave(c); fcIdx = (fcIdx + 1) % fcCards().length; fcFlip = false; setTimeout(gRender, 200); return;
     }
-    if (t.dataset.bsq) { var i = +t.dataset.bsq; if (i === 4) return; if (bingoMark(i)) confetti(t); renderMine(); }
+    if (t.dataset.bsq) { var i = +t.dataset.bsq; if (i === 4) return; if (bingoMark(i)) confetti(t); gRender(); }
   });
   function challengesHtml(compact) {
     var c = chState(), pts = chPoints(c), lv = chLevel(pts), feat = chFeatured();
@@ -4279,30 +4278,33 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     else if ((id = t.dataset.chdone)) { if (c[id]) { c[id].done = dayKey(); chSave(c); confetti(t); toast('🏅 Challenge complete (+50 points)'); } }
     else if ((id = t.dataset.chagain)) { c[id] = { joined: dayKey(), days: [], items: [], rounds: ((c[id] || {}).rounds || 0) + 1 }; chSave(c); }
     else if (t.dataset.chshare) { shareSite(); questDone('share'); return; }
-    setTimeout(renderMine, t.dataset.chcheck || t.dataset.chdone ? 350 : 0);
+    setTimeout(gRender, t.dataset.chcheck || t.dataset.chdone ? 350 : 0);
   });
   document.addEventListener('change', function (e) {
     var cb = e.target.closest && e.target.closest('[data-chitem]'); if (!cb) return;
     var p = cb.dataset.chitem.split(':'), c = chState(), x = c[p[0]]; if (!x) return; var k = +p[1];
     x.items = (x.items || []).filter(function (n) { return n !== k; }); if (cb.checked) x.items.push(k);
     var def = CH.filter(function (d) { return d.id === p[0]; })[0];
-    if (def.items && x.items.length >= def.items.length && !x.done) { x.done = dayKey(); chSave(c); confetti(cb); toast('🏅 ' + def.name + ' ready! (+50 points)'); setTimeout(renderMine, 350); return; }
+    if (def.items && x.items.length >= def.items.length && !x.done) { x.done = dayKey(); chSave(c); confetti(cb); toast('🏅 ' + def.name + ' ready! (+50 points)'); setTimeout(gRender, 350); return; }
     chSave(c);
   });
+  function gRender() { if (state.cat === 'Games') renderGames(); }
+  function renderGames() {
+    $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
+    $('lead').innerHTML = '<div class="mf" style="flex:1 1 100%;min-width:0"><div class="mf-head"><h2>Health games</h2><p class="meta" style="margin:0">Quick, fun ways to build healthy habits and learn what matters. Your progress stays on this device.</p></div>' +
+      '<section class="mf-sec"><div class="seg ch-tabs" role="group" aria-label="Games">' + [['challenges', '🏅 Challenges'], ['trivia', '🧠 Trivia'], ['arcade', '🎮 Arcade'], ['cards', '📇 Flash cards'], ['bingo', '🎯 Bingo']].map(function (x) { return '<button type="button" data-chtab="' + x[0] + '" aria-pressed="' + (chTab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      (chTab === 'cards' ? flashHtml() : chTab === 'bingo' ? bingoHtml() : chTab === 'trivia' ? triviaHtml() : chTab === 'arcade' ? arcadeHtml() : challengesHtml(false)) + '</section></div>';
+  }
   function renderMine() {
-    if (['care', 'people', 'follow', 'saved', 'challenges'].indexOf(state.mine) < 0) state.mine = 'care';
+    if (state.mine === 'challenges') { state.mine = 'care'; state.cat = 'Games'; renderTabs(); renderGames(); return; }
+    if (['care', 'people', 'follow', 'saved'].indexOf(state.mine) < 0) state.mine = 'care';
     var lead = function (html) { $('lead').innerHTML = '<div class="mf" style="flex:1 1 100%;min-width:0">' + html + '</div>'; };
     $('grid').className = 'mf-stories'; $('latest-tools').textContent = '';
     var su = setupHtml();
-    var head = (su ? '<section class="setup mf-setup" aria-label="Get started">' + su + '</section>' : '') + '<div class="mf-head"><h2>My feed</h2><p class="meta" style="margin:0">What\u2019s happening around you, your medicines, your people and the topics you follow, checked every 30 minutes. Kept only on this device.</p></div>' + aroundHtml() + (state.mine === 'challenges' ? '' : challengesHtml(true)) + mfTiles();
+    var head = (su ? '<section class="setup mf-setup" aria-label="Get started">' + su + '</section>' : '') + '<div class="mf-head"><h2>My feed</h2><p class="meta" style="margin:0">What\u2019s happening around you, your medicines, your people and the topics you follow, checked every 30 minutes. Kept only on this device.</p></div>' + aroundHtml() + mfTiles();
     var q = state.q.trim().toLowerCase();
     var qok = function (i) { return !q || (i.title + ' ' + i.source + ' ' + (i.summary || '')).toLowerCase().indexOf(q) !== -1; };
     var noList = function () { $('grid').innerHTML = ''; $('latest-title').textContent = ''; $('more').hidden = true; };
-    if (state.mine === 'challenges') { lead(head + '<section class="mf-sec"><div class="mf-arhead"><h3 class="mf-h" style="margin:0 0 10px">Health games</h3><button type="button" class="chip" data-mine="care">Close</button></div>' +
-      '<div class="seg ch-tabs" role="group" aria-label="Games">' + [['challenges', '🏅 Challenges'], ['trivia', '🧠 Trivia'], ['arcade', '🎮 Arcade'], ['cards', '📇 Flash cards'], ['bingo', '🎯 Bingo']].map(function (x) { return '<button type="button" data-chtab="' + x[0] + '" aria-pressed="' + (chTab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-      (chTab === 'cards' ? flashHtml() : chTab === 'bingo' ? bingoHtml() : chTab === 'trivia' ? triviaHtml() : chTab === 'arcade' ? arcadeHtml() : challengesHtml(false)) + '</section>'); noList();
-      var cs = document.querySelector('#lead .mf-sec'); if (cs && !renderMine.kept) setTimeout(function () { cs.scrollIntoView({ block: 'start' }); }, 30); renderMine.kept = true; return; }
-    renderMine.kept = false;
     if (state.mine === 'care') { lead(head + '<section class="mf-sec"><h3 class="mf-h">My medicines</h3>' + medsHtml() + '</section>'); noList(); return; }
     if (state.mine === 'people') {
       lead(head + '<section class="mf-sec"><h3 class="mf-h">People and places I watch</h3>' + peopleHtml() + '</section>'); noList();
@@ -4342,6 +4344,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     renderStrip();
     if (state.cat === 'Mine') { renderKinds(); renderMine(); return; }
     if (state.cat === 'Aware') { renderKinds(); renderAware(); return; }
+    if (state.cat === 'Games') { renderKinds(); renderGames(); return; }
     renderKinds();
     if (state.cat === 'Alerts') { renderAlertList(); return; }
     $('grid').className = 'grid';
