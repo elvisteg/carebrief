@@ -1876,7 +1876,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   function areaBox() {
     var st = state.usState; if (!st) return '';
     var d = state.localData[POSTAL[st]];
-    if (d === undefined) { localFor(st, function () { renderStrip(); }); return ''; }
+    if (d === undefined) { localFor(st, function () { if (state.cat === 'Aware') renderAware(true); else renderStrip(); }); return ''; }
     if (!d) return '';
     var ha = hashArea();
     if (ha && !(state.area && state.area.state === st && slugOf(state.area.name) === ha)) {
@@ -2315,8 +2315,8 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (t.getAttribute('aria-disabled')) return;
     var k = t.dataset.su;
     if (k === 'state') { var sp = $('mf-state') || $('us-state'); if (sp) { sp.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { sp.focus(); }, 400); } }
-    else if (k === 'area') {  // the city or county box is on Home
-      if (state.cat !== 'All') { state.cat = 'All'; renderTabs(); renderMain(); }
+    else if (k === 'area') {  // the city or county box is on Be aware
+      if (state.cat !== 'Aware') { state.cat = 'Aware'; renderTabs(); renderMain(); }
       setTimeout(function () { var ai = $('area-in') || $('us-state'); if (ai) { ai.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { ai.focus(); }, 400); } }, 300);
     }
     else if (k === 'push') { var bl = $('bell'); if (bl) bl.click(); }
@@ -2328,6 +2328,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     var ck = $('checks');
     if (state.cat !== 'All' || state.q || !state.loaded) { el.hidden = true; el.innerHTML = ''; if (ck) ck.hidden = true; return; }
     if (ck) { ck.hidden = !!state.country; if (!state.country && !ck.innerHTML) ck.innerHTML = checksHtml(); }
+    if (!state.country) { el.hidden = true; el.innerHTML = ''; return; }  // the US summary and map were folded into Be aware
     var us = state.events.filter(function (e) { return e.country === 'United States'; });
     var mine = hasStateCards()
       ? us.filter(function (e) { return state.usState ? (e.scope === 'state' && e.state === state.usState) : e.scope !== 'state'; })
@@ -2529,7 +2530,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         (st ? '<h3 style="font:600 18px Public Sans,system-ui,sans-serif;margin:14px 0 4px">Before you go, in ' + esc(st) + '</h3>' +
           (closures.length ? '<ul class="medlist">' + closures.map(linkRow).join('') + '</ul>' : '<p class="meta">No reported ER closures, ambulance diversions, hospital outages or strikes in ' + esc(st) + ' in the last two weeks.</p>') +
           (Object.keys(er).length ? '<p class="meta">ER visits this week: ' + Object.keys(er).map(function (x) { return esc(dname(x)) + ' ' + esc((er[x].level || '').toLowerCase()); }).join(', ') + '. Busy ERs can mean longer waits; urgent care can treat minor problems.</p>' : '')
-          : '<p class="meta">Choose your state on Home to see ER closures, diversions and hospital outages near you.</p>');
+          : '<p class="meta">Choose your state in Be aware to see ER closures, diversions and hospital outages near you.</p>');
     }
   };
   function toolResult(id) {
@@ -3880,6 +3881,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         '<button class="chip listenbtn" data-listen="aware" aria-label="Listen to the outlook">🔊 Listen</button></div>';
       if (state.country) h += '<div class="awbox"><p style="margin:0">The outlook covers US states for now. For ' + esc(state.country) + ', see the threat watch on <button class="linkbtn" data-cat="All">Home</button>.</p></div>';
       h += '<div class="picker"><label for="us-state">' + (st ? 'Outlook for' : 'Choose your state for a local outlook') + '</label><select id="us-state" class="sel evsel">' + placeOptions() + '</select></div>';
+      h += areaBox();  // county or city: closest news first in My feed and Quick check
       if (cur) {
         var L = OUT_LABEL[cur.outlook] || OUT_LABEL.steady, m = cur.model;
         h += '<section class="awhero"><div class="seg awseg" role="group" aria-label="Virus">' + resp.map(function (r) { return '<button type="button" data-awv="' + esc(r.key) + '" aria-pressed="' + (r.key === cur.key) + '">' + esc(r.virus) + '</button>'; }).join('') + '</div>' +
@@ -3960,7 +3962,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
           '<span class="meta" style="margin:0">' + (i.risk === 'High' ? '<span class="t-hi" style="font-weight:700">High risk · </span>' : '') + esc(loc) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</span></span></a>';
       }).join('') + '</div>' + (list.length > 5 ? '<button type="button" class="mf-go" data-arall="1">' + (arAll ? 'Show fewer' : 'Show all ' + list.length) + ' <span aria-hidden="true">›</span></button>' : '');
     } else h += '<p class="meta" style="margin:8px 0 0">Quiet week. We keep checking every 30 minutes.</p>';
-    if (!a) h += '<p class="meta" style="margin:8px 0 0">Add your county or city on <button type="button" class="linkbtn" data-cat="All">Home</button> to put the closest news first.</p>';
+    if (!a) h += '<p class="meta" style="margin:8px 0 0">Add your county or city on <button type="button" class="linkbtn" data-cat="Aware">Be aware</button> to put the closest news first.</p>';
     return h + '</section>';
   }
   document.addEventListener('click', function (e) {
@@ -4431,7 +4433,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     else if ('hz' in t.dataset) { state.hz = t.dataset.hz; state.shown = 24; }
     else if ('kind' in t.dataset) { var kp = t.dataset.kind.split('|'); state.kind = kp[0]; state.hz = kp[1] || ''; state.shown = 24; if (kp[1]) window.scrollTo(0, 0); }
     else if (t.dataset.q) { state.q = t.dataset.q; $('q').value = t.dataset.q; openSearch(true, true); state.shown = 24; }
-    else if (t.dataset.areaclear) { state.area = null; save('sanivius.area', null); renderStrip(); return; }
+    else if (t.dataset.areaclear) { state.area = null; save('sanivius.area', null); if (state.cat === 'Aware') renderAware(true); else renderStrip(); return; }
     else if (t.dataset.areashare) { shareLink(stateUrl(state.usState) + '#area=' + slugOf(state.area.name), state.area.label + ' health threats – ' + SITE.name); return; }
     else if (t.dataset.maplayer) { state.mapLayer = t.dataset.maplayer; renderStrip(); return; }
     else if (t.dataset.mapst) {
@@ -4460,7 +4462,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     renderMain();
   });
   document.addEventListener('change', function (e) {
-    if (e.target.id === 'area-in') { if (setArea(state.usState, e.target.value)) { renderStrip(); var ai = $('area-in'); if (ai) ai.focus(); } return; }
+    if (e.target.id === 'area-in') { if (setArea(state.usState, e.target.value)) { if (state.cat === 'Aware') renderAware(true); else renderStrip(); var ai = $('area-in'); if (ai) ai.focus(); } return; }
     if (e.target.id === 'map-disease') { state.mapDisease = e.target.value; renderStrip(); var md = $('map-disease'); if (md) md.focus(); return; }
     if (e.target.id === 'us-state') {
       var v0 = e.target.value;

@@ -69,6 +69,7 @@ def run(pw, name, vp, mobile):
     try:
         pg.goto(BASE, wait_until="networkidle")
         pg.evaluate("localStorage.setItem('sanivius.state', JSON.stringify('Texas'))"); pg.reload(wait_until="networkidle"); pg.wait_for_timeout(1200)
+        pg.evaluate("document.querySelector('[data-cat=Aware]').click()"); pg.wait_for_timeout(2500)  # the county/city box is on Be aware
         if pg.locator("#area-in").count():
             pg.locator("#area-in").fill("Houston, TX"); pg.dispatch_event("#area-in", "change"); pg.wait_for_timeout(4000)
             t2 = pg.locator(".areabox").inner_text() if pg.locator(".areabox").count() else ""
@@ -130,9 +131,10 @@ def run(pw, name, vp, mobile):
                     log(f"[{name}] Spanish typing {sel} failed: {str(e)[:100]}")
             pg.goto("https://sanivius-com.translate.goog/?_x_tr_sl=en&_x_tr_tl=es&_x_tr_hl=es&_x_tr_pto=wapp", wait_until="networkidle", timeout=60000); pg.wait_for_timeout(4000)
             try:
-                pg.locator("#strip .selbtn").first.click(timeout=5000); pg.wait_for_timeout(600)
+                pg.evaluate("document.querySelector('[data-cat=Aware]').click()"); pg.wait_for_timeout(2500)
+                pg.locator("#lead .selbtn").first.click(timeout=5000); pg.wait_for_timeout(600)
                 pg.locator("[data-selk]").nth(36).click(timeout=5000); pg.wait_for_timeout(2500)
-                log(f"[{name}] Spanish state picker: heading {pg.locator('#strip h2').inner_text()!r}; active {pg.evaluate('document.activeElement && document.activeElement.tagName')!r}")
+                log(f"[{name}] Spanish state picker: heading {pg.locator('#lead h2').first.inner_text()!r}; active {pg.evaluate('document.activeElement && document.activeElement.tagName')!r}")
                 pg.screenshot(path=f"shots/{name}-8-spanish-state.png")
             except Exception as e:
                 log(f"[{name}] Spanish state picker failed: {str(e)[:100]}")
