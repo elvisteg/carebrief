@@ -291,7 +291,7 @@
   // 6. Germ snake: eat soap bubbles, don't hit the walls or yourself.
   GAMES.snake = function (el, end, L) {
     var N = 12, c = canvas(el, 0), W = c.W; c = canvas(el, W), W = c.W;
-    var walls = [], ctx = c.ctx, cell = W / N, snake = [{ x: 6, y: 6 }, { x: 5, y: 6 }, { x: 4, y: 6 }], dir = { x: 1, y: 0 }, next = dir, food = place(), acc = 0, step = 0.18 / Math.pow(L.d, 0.6), score = 0, over = 0;
+    var walls = [], ready = 2.4, ctx = c.ctx, cell = W / N, snake = [{ x: 6, y: 6 }, { x: 5, y: 6 }, { x: 4, y: 6 }], dir = { x: 1, y: 0 }, next = dir, food = place(), acc = 0, step = 0.18 / Math.pow(L.d, 0.6), score = 0, over = 0;
     function blocked(p) { return walls.some(function (w) { return w.x === p.x && w.y === p.y; }); }
     function place() { var p; do { p = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; } while ((snake && snake.some(function (s) { return s.x === p.x && s.y === p.y; })) || blocked(p)); return p; }
     function turn(dx, dy) { if (dx === -dir.x && dy === -dir.y) return; next = { x: dx, y: dy }; }
@@ -305,6 +305,7 @@
     if (blocked(food)) food = place();
     loop(function (dt) {
       if (over) { over -= dt; if (over <= 0) { end(score); return false; } }
+      else if (ready > 0) { ready -= dt; if (next !== dir) ready = 0; }  // short countdown so players can get set (a swipe starts at once)
       else {
         acc += dt;
         while (acc >= step) {
@@ -324,6 +325,9 @@
       });
       var hd = snake[0]; drawFace(ctx, (hd.x + 0.5) * cell, (hd.y + 0.5) * cell, cell * 0.85, over);
       hud(ctx, W, 'Bubbles ' + score, 'Swipe to turn');
+      if (ready > 0) { var dk = isDark(); ctx.fillStyle = dk ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.75)'; pill(ctx, W / 2 - 90, W * 0.22 - 34, 180, 68);
+        ctx.fillStyle = dk ? '#fff' : '#14223D'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '800 30px "Public Sans",system-ui,sans-serif'; ctx.fillText(String(Math.ceil(ready / 0.8)), W / 2, W * 0.22 - 8);
+        ctx.font = '700 13px "Public Sans",system-ui,sans-serif'; ctx.fillText('Swipe to steer', W / 2, W * 0.22 + 20); }
     });
   };
 
