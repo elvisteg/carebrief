@@ -816,6 +816,28 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .nlpop .nlx{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);font-size:17px;cursor:pointer}
 .nlpop h2.label{padding-right:44px;font-size:19px}.nlpop .row{display:flex;justify-content:flex-end;margin-top:12px}
 body.nlopen-body{overflow:hidden}
+/* Home alignment: one centered column; header, tabs, content and footer share the same edges */
+aside{display:none!important}
+.col{flex-basis:100%!important}
+header .wrap,nav .wrap,main.wrap,footer .wrap{max-width:1040px;box-sizing:border-box}
+#tsize{display:none!important}
+.checks{margin-bottom:0}
+@media (max-width:640px){
+  .checks{border-bottom:0;padding-bottom:0}
+  html .cgrid,html[data-textsize] .cgrid{grid-template-columns:repeat(2,1fr)!important;gap:10px}
+  .ctile{flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:8px;padding:10px;min-height:64px}
+  .ctile .ctx{align-items:flex-start;min-width:0}
+  .ctile .cic{font-size:24px;flex:0 0 auto;width:26px;text-align:center}
+  .ctile b{font-size:15px;line-height:1.2;overflow-wrap:normal;word-break:keep-all;hyphens:none}
+  html[data-textsize=xl] .ctile,html[data-textsize=l] .ctile{flex-direction:column;justify-content:center;text-align:center;gap:6px;min-height:84px}
+  html[data-textsize=xl] .ctile .ctx,html[data-textsize=l] .ctile .ctx{align-items:center}
+  main.wrap{padding-bottom:28px}
+  .hbtns .updated #updated{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+@media (max-width:300px){html .cgrid{grid-template-columns:1fr!important}}
+header .wrap .hbtns{margin-left:auto}
+@media (max-width:430px){html[data-textsize=l] .logo,html[data-textsize=xl] .logo{font-size:22px;gap:6px}html[data-textsize=xl] .logo{font-size:20px}html[data-textsize=xl] .hbtns{gap:0}html[data-textsize=xl] .hbtns .updated{display:none}html[data-textsize=xl] .hbtns .tool{width:34px;min-width:34px;height:40px;padding:0}}
+.logo{flex:0 0 auto;white-space:nowrap}
 /* Brand: interactive and selected states use the blue brand color */
 .tab[aria-pressed=true],.tab.on,.tab[aria-selected=true],.chip[aria-pressed=true],.chip.on,.seg button[aria-pressed=true],.btn,.listenbtn.on,.langgrid .chip.on,.sellist .chip.on,.dorig,
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)!important;border-color:var(--brand)}
