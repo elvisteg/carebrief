@@ -74,6 +74,9 @@ jobs:
           echo "app id: $([ -n "$APP" ] && echo found || echo missing) | key: $([ -n "$KEY" ] && echo found || echo missing)"
           if [ -n "$APP" ]; then grep -rl "pushAppId: ''" site | xargs -r sed -i "s/pushAppId: ''/pushAppId: '$APP'/"; fi
           ONESIGNAL_APP_ID="$APP" ONESIGNAL_API_KEY="$KEY" python push.py
+      - name: Shrink code for faster loading
+        continue-on-error: true
+        run: python scripts/minify_site.py site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

@@ -846,7 +846,7 @@ body{font-family:var(--font);background:var(--bg);-webkit-font-smoothing:antiali
 button,input,select,textarea{font-family:inherit}
 h1,h2,h3,.logo,.checkshead h2{font-family:var(--font);letter-spacing:-.022em}
 .logo{font-weight:800}
-header{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line);z-index:40}
+header{background:var(--card);border-bottom:1px solid var(--line);z-index:40}
 nav{background:var(--card)}
 .tool{border-color:transparent!important;background:transparent}
 .tool:hover{background:var(--soft)}
@@ -899,7 +899,7 @@ nav{background:var(--card)}
 @media (max-width:640px){
   nav{position:static;background:transparent;border:0;padding:0!important}
   nav #tabs{display:none!important}
-  nav .mnav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:block!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;background:color-mix(in srgb,var(--card) 97%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-top:1px solid var(--line);max-width:none!important}
+  nav .mnav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:block!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;background:var(--card);border-top:1px solid var(--line);max-width:none!important}
   .bnav{display:grid!important;grid-template-columns:repeat(5,1fr);gap:2px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
   .bnav button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:4px 0!important;border:0!important;border-radius:14px!important;background:none!important;color:var(--muted)!important;font-size:11px!important;font-weight:600;box-shadow:none!important}
   nav .mnav .bnav button[aria-pressed=true]{color:var(--brand)!important;background:none!important}
@@ -926,6 +926,7 @@ nav{background:var(--card)}
 @media (max-width:430px){html[data-textsize=l] .tdstats,html[data-textsize=xl] .tdstats{grid-template-columns:1fr}html[data-textsize=l] .tdst,html[data-textsize=xl] .tdst{flex-direction:row;justify-content:space-between;align-items:center}}
 @media (max-width:359px){.tdstats{grid-template-columns:1fr!important}.tdst{flex-direction:row!important;justify-content:space-between;align-items:center!important}}
 .tdk{display:flex!important;flex:1 1 auto;min-width:0;max-width:100%}.tdsel{flex:0 1 auto;min-width:0;max-width:calc(100% - 24px)!important;overflow:hidden;white-space:nowrap}
+.tdhi{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:rgba(255,155,138,.22);color:#fff;font-weight:800;font-size:13px;padding:6px 11px}.tdhi::before{content:'';width:8px;height:8px;border-radius:50%;background:#FF9B8A}
 /* Brand: interactive and selected states use the blue brand color */
 .tab[aria-pressed=true],.tab.on,.tab[aria-selected=true],.chip[aria-pressed=true],.chip.on,.seg button[aria-pressed=true],.btn,.listenbtn.on,.langgrid .chip.on,.sellist .chip.on,.dorig,
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)!important;border-color:var(--brand)}
@@ -949,8 +950,9 @@ nav{background:var(--card)}
       <p id="alert-note" class="meta" hidden></p>
     </div>
     <section id="setup" class="setup" hidden aria-label="Get started"></section>
-    <section id="today" class="today" hidden aria-labelledby="today-h" aria-live="polite"></section>
-    <section id="checks" class="checks" hidden aria-labelledby="checks-h"></section>
+    <section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="tdsel" style="display:inline-block">Your area</span></span></div><h2 id="today-h" class="tdline"><i class="tddot wait" aria-hidden="true"></i>Checking the latest health alerts…</h2><div class="tdrow"><span class="tdnote">Next 2 weeks:</span></div><div class="tdstats"><span class="tdst sk"><span class="tdv">Flu</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">COVID-19</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">RSV</span><b class="tdo muted">…</b></span></div></section>
+    <section id="checks" class="checks" aria-labelledby="checks-h"><div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Is it recalled? What’s happening nearby? Where’s the closest ER or pharmacy? Type it, say it 🎤 or scan it 📷.</p></div><div class="cgrid"><button type="button" class="ctile" data-detail="t:community"><span class="cic" aria-hidden="true">🛡️</span><span class="ctx"><b>Community safety</b><span class="chint">Incidents, closures and crowds near you</span></span></button><button type="button" class="ctile" data-detail="t:food"><span class="cic" aria-hidden="true">🥫</span><span class="ctx"><b>Food</b><span class="chint">Recalls and outbreaks</span></span></button><button type="button" class="ctile" data-detail="t:car"><span class="cic" aria-hidden="true">🚗</span><span class="ctx"><b>My car</b><span class="chint">Recalls by VIN</span></span></button><button type="button" class="ctile" data-detail="t:product"><span class="cic" aria-hidden="true">🧴</span><span class="ctx"><b>Products</b><span class="chint">Electronics, toys, appliances</span></span></button><button type="button" class="ctile" data-detail="t:er"><span class="cic" aria-hidden="true">🏥</span><span class="ctx"><b>Nearest ER</b><span class="chint">Closest ERs and parking</span></span></button><button type="button" class="ctile" data-detail="t:pharmacy"><span class="cic" aria-hidden="true">⚕️</span><span class="ctx"><b>Pharmacy</b><span class="chint">Open now, 24-hour and nearby</span></span></button><button type="button" class="ctile" data-cat="News"><span class="cic" aria-hidden="true">📰</span><span class="ctx"><b>Health news</b><span class="chint">Top stories today</span></span></button><button type="button" class="ctile" data-cat="Games"><span class="cic" aria-hidden="true">🎮</span><span class="ctx"><b>Health games</b><span class="chint">Trivia, bingo and more</span></span></button></div></section>
+    <script>if(location.hash.length>1){document.getElementById("today").hidden=document.getElementById("checks").hidden=true}</script>
     <section id="strip" class="evboard" hidden aria-label="Threat watch summary"></section>
     <section class="lead" id="lead" aria-label="Top stories"><div class="skel" aria-hidden="true"><div class="sk sk-hero"></div><div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line s"></div></div></div></section>
     <section aria-label="Latest">
@@ -1002,7 +1004,6 @@ nav{background:var(--card)}
 </main>
 <footer><div class="wrap"><p class="meta" style="margin:0 0 8px"><a href="#" data-foottheme="1" style="text-decoration:underline">Dark mode</a> · <button id="shareapp" class="linkbtn" type="button">Share Sanivius</button></p><p class="meta footacts" style="margin:0 0 10px"><button id="nlfoot" class="linkbtn" type="button" aria-haspopup="dialog">📬 Daily email briefing</button><span id="installbtn" hidden> · <button class="linkbtn" type="button">📲 Install the app</button></span></p>Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="terms.html" style="text-decoration:underline">Terms and medical disclaimer</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius" style="text-decoration:underline">Report a problem</a> · Contact <a href="mailto:hello@sanivius.com" style="text-decoration:underline">hello@sanivius.com</a></div></footer>
 
-<script src="us-states.js" defer></script>
 <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">
 <script>
 (function () {
@@ -4966,16 +4967,18 @@ nav{background:var(--card)}
   var todayOut = null;
   function todayAlerts() {
     if (!state.loaded) return null;
-    var keep = state.cat, kk = state.kind; state.cat = 'Alerts'; state.kind = '';
-    var n = 0, hi = 0; try { var l = oneEach(filtered()); n = l.length; hi = l.filter(function (i) { return i.risk === 'High'; }).length; } catch (e) {}
-    state.cat = keep; state.kind = kk; return { n: n, hi: hi };
+    // Same rules as Alerts > Top alerts, last 24 hours; "in <state>" counts only alerts tagged with that state.
+    var keep = [state.cat, state.kind, state.when, state.q]; state.cat = 'Alerts'; state.kind = ''; state.when = 'day'; state.q = '';
+    var l = []; try { l = oneEach(filtered()); } catch (e) {}
+    state.cat = keep[0]; state.kind = keep[1]; state.when = keep[2]; state.q = keep[3];
+    var st = state.usState, mine = st ? l.filter(function (i) { return (i.states || []).indexOf(st) >= 0; }) : l;
+    return { n: mine.length, hi: mine.filter(function (i) { return i.risk === 'High'; }).length, all: l.length };
   }
   function todayHtml() {
     var st = state.usState, a = todayAlerts(), gen = state.generatedAt ? new Date(state.generatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
     var place = '<label class="sr" for="us-state">Your state</label><select id="us-state" class="tdsel">' + (typeof placeOptions === 'function' ? placeOptions() : '<option value="">All of the US</option>') + '</select>';
     var tone = !a ? 'wait' : a.hi ? 'alert' : a.n ? 'watch' : 'calm';
     var line = !a ? 'Checking the latest health alerts…'
-      : a.hi ? a.hi + (a.hi === 1 ? ' high-risk alert' : ' high-risk alerts') + (st ? ' in ' + st : ' in the US') + ' today'
       : a.n ? a.n + (a.n === 1 ? ' health alert' : ' health alerts') + (st ? ' in ' + st : ' in the US') + ' today'
       : 'No new health alerts' + (st ? ' in ' + st : '') + ' today';
     var resp = '';
@@ -4987,7 +4990,7 @@ nav{background:var(--card)}
     else resp = ['Flu', 'COVID-19', 'RSV'].map(function (v) { return '<span class="tdst sk"><span class="tdv">' + v + '</span><b class="tdo muted">…</b></span>'; }).join('');
     return '<div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>' + place + '</span>' + (gen ? '<span class="tdtime">Updated ' + esc(gen) + '</span>' : '') + '</div>' +
       '<h2 id="today-h" class="tdline"><i class="tddot ' + tone + '" aria-hidden="true"></i>' + esc(line) + '</h2>' +
-      '<div class="tdrow">' + (a && a.n ? '<button type="button" class="tdgo" data-cat="Alerts">See alerts</button>' : '') + '<span class="tdnote">Next 2 weeks:</span></div>' +
+      '<div class="tdrow">' + (a && a.hi ? '<span class="tdhi">' + a.hi + ' high-risk</span>' : '') + (a && a.all ? '<button type="button" class="tdgo" data-cat="Alerts">' + (st && !a.n ? 'See ' + a.all + ' across the US' : 'See alerts') + '</button>' : '') + '<span class="tdnote">Next 2 weeks:</span></div>' +
       '<div class="tdstats">' + resp + '</div>';
   }
   function fillToday() {
@@ -5083,7 +5086,7 @@ nav{background:var(--card)}
   (function earlyHome() {  // paint Home straight away; the news file fills in the rest when it arrives
     if (location.hash && !/^#?$/.test(location.hash)) return;
     try { if (!state.usState) state.usState = PAGE_STATE || load('sanivius.state') || ''; } catch (e) {}
-    var ck = $('checks'); if (ck && !ck.innerHTML) { ck.innerHTML = checksHtml(); ck.hidden = false; }
+    var ck = $('checks'); if (ck) { if (!ck.innerHTML) ck.innerHTML = checksHtml(); ck.hidden = false; }
     var td = $('today'); if (td) { td.innerHTML = todayHtml(); td.hidden = false; }
   })();
   var newsP = fetch(ROOT + 'news.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
