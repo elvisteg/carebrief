@@ -1,0 +1,23 @@
+name: Speed check
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: bash scripts/perf_probe.sh
+      - name: Save results to the perf branch
+        if: always()
+        run: |
+          cd perf
+          git init -q -b perf
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com add -A
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Speed check ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" perf
