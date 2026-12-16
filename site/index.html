@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>(function(){try{var t=localStorage.getItem("sanivius.theme");t=t?JSON.parse(t):(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<script>(function(){try{var z=+JSON.parse(localStorage.getItem("sanivius.size")||"0");z=z>=1.3?1.35:z>=1.2?1.25:1.15;var d=document.documentElement;d.style.setProperty("--zoom",z);d.setAttribute("data-textsize",z>1.3?"xl":z>1.2?"l":"m")}catch(e){}})()</script>
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -115,7 +116,7 @@ h2.label{margin:0 0 4px;font-size:14px;font-weight:600;text-transform:uppercase;
 .howto summary{cursor:pointer;font:600 14px Public Sans,system-ui,sans-serif;min-height:40px;display:flex;align-items:center}
 .howto dt{font-weight:600;margin-top:8px}.howto dd{margin:2px 0 0;font-size:15px;color:#3b424d}
 @media (max-width:640px){.evmini:nth-child(n+3){display:none}.hero.noimg{padding-left:16px}.hero.noimg h1{font-size:28px}}
-body{zoom:var(--zoom,1)}
+body{zoom:var(--zoom,1.15)}
 .sr{position:absolute;left:-9999px}
 .skip{position:absolute;left:8px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:20}.skip:focus{top:8px}
 .tools{display:inline-flex;gap:4px;margin-left:8px}
@@ -927,6 +928,9 @@ nav{background:var(--card)}
 @media (max-width:359px){.tdstats{grid-template-columns:1fr!important}.tdst{flex-direction:row!important;justify-content:space-between;align-items:center!important}}
 .tdk{display:flex!important;flex:1 1 auto;min-width:0;max-width:100%}.tdsel{flex:0 1 auto;min-width:0;max-width:calc(100% - 24px)!important;overflow:hidden;white-space:nowrap}
 .tdhi{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:rgba(255,155,138,.22);color:#fff;font-weight:800;font-size:13px;padding:6px 11px}.tdhi::before{content:'';width:8px;height:8px;border-radius:50%;background:#FF9B8A}
+.tdtop{min-height:38px}.tdline{min-height:2.44em}.tdrow{min-height:36px}
+.tdfoot{margin:10px 0 0;font-size:12px;opacity:.82;line-height:1.35}
+.tdsel[style]{display:inline-flex!important;align-items:center;min-height:36px;box-sizing:border-box}
 /* Brand: interactive and selected states use the blue brand color */
 .tab[aria-pressed=true],.tab.on,.tab[aria-selected=true],.chip[aria-pressed=true],.chip.on,.seg button[aria-pressed=true],.btn,.listenbtn.on,.langgrid .chip.on,.sellist .chip.on,.dorig,
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)!important;border-color:var(--brand)}
@@ -950,7 +954,7 @@ nav{background:var(--card)}
       <p id="alert-note" class="meta" hidden></p>
     </div>
     <section id="setup" class="setup" hidden aria-label="Get started"></section>
-    <section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="tdsel" style="display:inline-block">Your area</span></span></div><h2 id="today-h" class="tdline"><i class="tddot wait" aria-hidden="true"></i>Checking the latest health alerts…</h2><div class="tdrow"><span class="tdnote">Next 2 weeks:</span></div><div class="tdstats"><span class="tdst sk"><span class="tdv">Flu</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">COVID-19</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">RSV</span><b class="tdo muted">…</b></span></div></section>
+    <section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="tdsel" style="display:inline-block">Your area</span></span></div><h2 id="today-h" class="tdline"><i class="tddot wait" aria-hidden="true"></i>Checking the latest health alerts…</h2><div class="tdrow"><span class="tdnote">Next 2 weeks:</span></div><div class="tdstats"><span class="tdst sk"><span class="tdv">Flu</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">COVID-19</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">RSV</span><b class="tdo muted">…</b></span></div><p class="tdfoot">Outlook from CDC data</p></section>
     <section id="checks" class="checks" aria-labelledby="checks-h"><div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Is it recalled? What’s happening nearby? Where’s the closest ER or pharmacy? Type it, say it 🎤 or scan it 📷.</p></div><div class="cgrid"><button type="button" class="ctile" data-detail="t:community"><span class="cic" aria-hidden="true">🛡️</span><span class="ctx"><b>Community safety</b><span class="chint">Incidents, closures and crowds near you</span></span></button><button type="button" class="ctile" data-detail="t:food"><span class="cic" aria-hidden="true">🥫</span><span class="ctx"><b>Food</b><span class="chint">Recalls and outbreaks</span></span></button><button type="button" class="ctile" data-detail="t:car"><span class="cic" aria-hidden="true">🚗</span><span class="ctx"><b>My car</b><span class="chint">Recalls by VIN</span></span></button><button type="button" class="ctile" data-detail="t:product"><span class="cic" aria-hidden="true">🧴</span><span class="ctx"><b>Products</b><span class="chint">Electronics, toys, appliances</span></span></button><button type="button" class="ctile" data-detail="t:er"><span class="cic" aria-hidden="true">🏥</span><span class="ctx"><b>Nearest ER</b><span class="chint">Closest ERs and parking</span></span></button><button type="button" class="ctile" data-detail="t:pharmacy"><span class="cic" aria-hidden="true">⚕️</span><span class="ctx"><b>Pharmacy</b><span class="chint">Open now, 24-hour and nearby</span></span></button><button type="button" class="ctile" data-cat="News"><span class="cic" aria-hidden="true">📰</span><span class="ctx"><b>Health news</b><span class="chint">Top stories today</span></span></button><button type="button" class="ctile" data-cat="Games"><span class="cic" aria-hidden="true">🎮</span><span class="ctx"><b>Health games</b><span class="chint">Trivia, bingo and more</span></span></button></div></section>
     <script>if(location.hash.length>1){document.getElementById("today").hidden=document.getElementById("checks").hidden=true}</script>
     <section id="strip" class="evboard" hidden aria-label="Threat watch summary"></section>
@@ -4988,10 +4992,10 @@ nav{background:var(--card)}
       return '<button type="button" class="tdst" data-cat="Aware" aria-label="' + esc(v.virus + ': ' + L[0]) + '"><span class="tdv">' + esc(v.virus) + '</span><b class="tdo ' + L[2] + '"><span aria-hidden="true">' + L[1] + ' </span>' + esc(SHORT[v.outlook] || L[0]) + '</b></button>';
     }).join('');
     else resp = ['Flu', 'COVID-19', 'RSV'].map(function (v) { return '<span class="tdst sk"><span class="tdv">' + v + '</span><b class="tdo muted">…</b></span>'; }).join('');
-    return '<div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>' + place + '</span>' + (gen ? '<span class="tdtime">Updated ' + esc(gen) + '</span>' : '') + '</div>' +
+    return '<div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>' + place + '</span></div>' +
       '<h2 id="today-h" class="tdline"><i class="tddot ' + tone + '" aria-hidden="true"></i>' + esc(line) + '</h2>' +
       '<div class="tdrow">' + (a && a.hi ? '<span class="tdhi">' + a.hi + ' high-risk</span>' : '') + (a && a.all ? '<button type="button" class="tdgo" data-cat="Alerts">' + (st && !a.n ? 'See ' + a.all + ' across the US' : 'See alerts') + '</button>' : '') + '<span class="tdnote">Next 2 weeks:</span></div>' +
-      '<div class="tdstats">' + resp + '</div>';
+      '<div class="tdstats">' + resp + '</div><p class="tdfoot">' + (gen ? 'Updated ' + esc(gen) + ' · ' : '') + 'Outlook from CDC data</p>';
   }
   function fillToday() {
     if (todayOut) return;
