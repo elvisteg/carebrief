@@ -794,6 +794,10 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .ag-ws{background:linear-gradient(170deg,#FFE9D6,#FFD0A8);border-radius:18px;padding:16px 12px;box-shadow:0 6px 20px rgba(20,34,61,.15)}[data-theme=dark] .ag-ws{background:linear-gradient(170deg,#45260F,#2E190A)}
 .ag-hud{font-size:18px}.ag-slot{width:42px;height:52px;font-size:24px;background:rgba(255,255,255,.6)}[data-theme=dark] .ag-slot{background:rgba(0,0,0,.25)}
 .ag-tile{width:54px;height:62px;font-size:26px;background:#E0662E;box-shadow:0 4px 0 #9C3F14}.ag-tile:active{box-shadow:0 1px 0 #9C3F14}
+.ag-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:440px;margin:12px auto 0}
+.ag-pad button{height:58px;border:0;border-radius:16px;background:var(--brand);color:var(--onbrand);font:800 24px Public Sans,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--brand) 60%,#000);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.ag-pad button:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--brand) 60%,#000)}
+.ag-stage{flex-direction:column;align-items:center}
 /* Brand: interactive and selected states use the blue brand color */
 .tab[aria-pressed=true],.tab.on,.tab[aria-selected=true],.chip[aria-pressed=true],.chip.on,.seg button[aria-pressed=true],.btn,.listenbtn.on,.langgrid .chip.on,.sellist .chip.on,.dorig,
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)!important;border-color:var(--brand)}
@@ -4342,12 +4346,12 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     ['handwash', '🧼', 'Hand-wash hero', 'Tap when the bubble meets the ring', 'points', 1], ['catcher', '🧺', 'Vitamin catcher', 'Catch fruit and water, dodge germs', 'caught', 1],
     ['heart', '❤️', 'Heartbeat', 'Tap in rhythm with the pulse', 'points', 1], ['mosquito', '🦟', 'Mosquito swat', 'Swat them before they bite', 'swatted', 1],
     ['dodge', '🏃', 'Sneeze dodge', 'Jump over sneeze clouds', 'dodged', 1], ['snake', '🐍', 'Germ snake', 'Eat soap bubbles, avoid the walls', 'bubbles', 0.5],
-    ['stack', '🩹', 'First-aid stack', 'Stack the kit as high as you can', 'boxes', 0.5], ['breathe', '🫁', 'Calm breathing', 'A calming 48-second breathing game', '% calm', 10],
+    ['stack', '🩹', 'First-aid stack', 'Fit falling kit pieces and clear full rows', 'rows', 0.25], ['breathe', '🫁', 'Calm breathing', 'A calming 48-second breathing game', '% calm', 10],
     ['scramble', '🔤', 'Word scramble', 'Unscramble health words', 'words', 0.5], ['sweep', '🧽', 'Clean sweep', 'Wipe the counter clean in 15 seconds', '% clean', 10]];
   var arcadeGame = '', arcadeResult = null, gamesP = null;
   // Levels: 5 per game. Reach the goal on your highest level to unlock the next one; higher levels pay more.
   var LV_NAMES = ['Rookie', 'Regular', 'Pro', 'Expert', 'Legend'];
-  var LV_GOAL = { germs: 20, memory: 0, handwash: 12, catcher: 15, heart: 12, mosquito: 15, dodge: 8, snake: 8, stack: 8, breathe: 70, scramble: 3, sweep: 85 };
+  var LV_GOAL = { germs: 20, memory: 0, handwash: 12, catcher: 15, heart: 12, mosquito: 15, dodge: 8, snake: 8, stack: 4, breathe: 70, scramble: 3, sweep: 85 };
   var LV_PCT = { breathe: 1, sweep: 1 };
   var arcadeLv = {};
   function lvMax(id) { var g = chState()._games || {}; return ((g.lv || {})[id]) || 1; }
@@ -4370,7 +4374,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         : '<p class="lvgoal">' + (cur === 5 ? 'Top level: Legend. ' : '') + 'Level ' + cur + ' earns ' + (cur > 1 ? Math.round(lvMult(cur) * 100 - 100) + '% more points.' : 'standard points.') + '</p>');
   }
   function lvStars(id) { var m = lvMax(id); return '<span class="lvstars" aria-label="Level ' + m + ' of 5">' + '★★★★★'.slice(0, m) + '<i>' + '★★★★★'.slice(m) + '</i></span>'; }
-  function loadGames() { return gamesP || (gamesP = new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = ROOT + 'games.js?v=8'; sc.onload = function () { res(window.SaniviusArcade); }; sc.onerror = function () { gamesP = null; rej(); }; document.head.appendChild(sc); })); }
+  function loadGames() { return gamesP || (gamesP = new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = ROOT + 'games.js?v=9'; sc.onload = function () { res(window.SaniviusArcade); }; sc.onerror = function () { gamesP = null; rej(); }; document.head.appendChild(sc); })); }
   function arcadeStop() { try { if (window.SaniviusArcade) window.SaniviusArcade.stop(); } catch (x) {} if (gb) { clearTimeout(gb.t); gb = null; } }
   function nextCard(after) {
     var n = ARCADE.filter(function (x) { return x[0] === nextSuggestion(after); })[0];
