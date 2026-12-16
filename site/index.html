@@ -810,6 +810,12 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 @media (max-width:400px){.cgrid{grid-template-columns:repeat(3,1fr)}}
 .awseg{display:flex!important;width:100%;box-sizing:border-box}.awseg button{flex:1 1 0;min-width:0;padding:7px 4px!important;white-space:normal!important;line-height:1.15}
 .awplace{max-width:100%;box-sizing:border-box}.awplace select{min-width:0;max-width:100%;text-overflow:ellipsis}
+.footacts .linkbtn{font-weight:700}
+.nlpop{z-index:65}.nlpop .ibox{position:relative;max-height:90vh;overflow:auto}
+.nlpop .panel{border:0;padding:0;margin:0;background:none;box-shadow:none}.nlpop .nlopen{display:none!important}
+.nlpop .nlx{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);font-size:17px;cursor:pointer}
+.nlpop h2.label{padding-right:44px;font-size:19px}.nlpop .row{display:flex;justify-content:flex-end;margin-top:12px}
+body.nlopen-body{overflow:hidden}
 /* Brand: interactive and selected states use the blue brand color */
 .tab[aria-pressed=true],.tab.on,.tab[aria-selected=true],.chip[aria-pressed=true],.chip.on,.seg button[aria-pressed=true],.btn,.listenbtn.on,.langgrid .chip.on,.sellist .chip.on,.dorig,
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)!important;border-color:var(--brand)}
@@ -843,7 +849,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     </section>
   </div>
   <aside>
-    <section class="panel nlc" id="alert-signup"><h2 class="label" style="margin-bottom:8px">📬 Daily threat briefing by email</h2><button type="button" class="btn nlopen" data-nlopen="1">Get the daily briefing</button>
+    <section class="panel nlc" id="alert-signup" hidden><h2 class="label" id="nltitle" style="margin-bottom:8px">📬 Daily threat briefing by email</h2><button type="button" class="btn nlopen" data-nlopen="1">Get the daily briefing</button>
       <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">One short email each morning with what changed for your state, county or city. Free. Unsubscribe anytime.</p>
       <form id="al" method="post" target="al-frame" novalidate>
         <label for="al-email" class="sr">Email address</label>
@@ -883,7 +889,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     <div id="trending" hidden></div>
   </aside>
 </main>
-<footer><div class="wrap"><p class="meta" style="margin:0 0 8px"><a href="#" data-foottheme="1" style="text-decoration:underline">Dark mode</a> · <button id="shareapp" class="linkbtn" type="button">Share Sanivius</button><span id="installbtn" hidden> · <button class="linkbtn" type="button">Install the app</button></span></p>Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="terms.html" style="text-decoration:underline">Terms and medical disclaimer</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius" style="text-decoration:underline">Report a problem</a> · Contact <a href="mailto:hello@sanivius.com" style="text-decoration:underline">hello@sanivius.com</a></div></footer>
+<footer><div class="wrap"><p class="meta" style="margin:0 0 8px"><a href="#" data-foottheme="1" style="text-decoration:underline">Dark mode</a> · <button id="shareapp" class="linkbtn" type="button">Share Sanivius</button></p><p class="meta footacts" style="margin:0 0 10px"><button id="nlfoot" class="linkbtn" type="button" aria-haspopup="dialog">📬 Daily email briefing</button><span id="installbtn" hidden> · <button class="linkbtn" type="button">📲 Install the app</button></span></p>Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="terms.html" style="text-decoration:underline">Terms and medical disclaimer</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius" style="text-decoration:underline">Report a problem</a> · Contact <a href="mailto:hello@sanivius.com" style="text-decoration:underline">hello@sanivius.com</a></div></footer>
 
 <script src="us-states.js"></script>
 <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">
@@ -2434,7 +2440,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-su],[data-sudone],[data-nlopen]'); if (!t) return;
-    if (t.dataset.nlopen) { var pn = $('alert-signup'); pn.classList.remove('nlc'); var em = $('al-email'); if (em) em.focus(); return; }
+    if (t.dataset.nlopen) { openSignup(); return; }
     if (t.dataset.sudone) { save('sanivius.setupdone', 1); var ms = document.querySelector('.mf-setup'); if (ms) ms.remove(); return; }
     if (t.getAttribute('aria-disabled')) return;
     var k = t.dataset.su;
@@ -2444,7 +2450,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       setTimeout(function () { var ai = $('area-in') || $('us-state'); if (ai) { ai.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { ai.focus(); }, 400); } }, 300);
     }
     else if (k === 'push') { var bl = $('bell'); if (bl) bl.click(); }
-    else if (k === 'email') { var pn2 = $('alert-signup'); pn2.classList.remove('nlc'); pn2.scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(function () { var em2 = $('al-email'); if (em2) em2.focus(); }, 500); }
+    else if (k === 'email') { openSignup(); }
   });
   function renderStrip() {
     var su = $('setup'); if (su) su.hidden = true;  // 'Make Sanivius yours' lives in My feed
@@ -3490,8 +3496,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     if (!(e.target.closest && e.target.closest('[data-prowait]'))) return;
     state.proWait = true; closeDetail();
     var f = $('al'); if (f) { var cb = f.querySelector('[data-topic=pro]'); if (cb) cb.checked = true; }
-    setTimeout(function () { var box = $('alert-signup'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 350);
-    setTimeout(function () { var em = $('al-email'); if (em) em.focus({ preventScroll: true }); }, 900);
+    setTimeout(openSignup, 350);
     toast('Leave your email: we will tell you when Pro opens.');
   });
   function medCheck(v, out) {
@@ -4834,6 +4839,40 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   });
   // Ask once: a first-time visitor sees the text-size pop-up after the page settles.
   if (!load('sanivius.sizeasked')) setTimeout(function () { if (!load('sanivius.sizeasked') && !$('isheet') && !document.querySelector('dialog[open],.dlg:not([hidden])')) { save('sanivius.sizeasked', 1); openSize(); } }, 1500);
+
+  // ---------- Daily email briefing: a pop-up opened from the footer (the form itself is unchanged) ----------
+  var nlPop = null, nlOpener = null;
+  function nlBuild() {
+    if (nlPop) return nlPop;
+    var sec = $('alert-signup'); if (!sec) return null;
+    nlPop = document.createElement('div'); nlPop.className = 'isheet nlpop'; nlPop.id = 'nlpop'; nlPop.hidden = true;
+    nlPop.innerHTML = '<div class="ibox" role="dialog" aria-modal="true" aria-labelledby="nltitle"><button type="button" class="nlx" data-nlclose="1" aria-label="Close">✕</button></div>';
+    nlPop.firstChild.appendChild(sec); sec.hidden = false; sec.classList.remove('nlc');
+    var row = document.createElement('div'); row.className = 'row'; row.innerHTML = '<button type="button" class="chip" data-nlclose="1">Close</button>'; nlPop.firstChild.appendChild(row);
+    document.body.appendChild(nlPop);
+    nlPop.addEventListener('click', function (e) { if (e.target === nlPop || (e.target.closest && e.target.closest('[data-nlclose]'))) closeSignup(); });
+    nlPop.addEventListener('keydown', function (e) {
+      if ($('isheet')) return;  // a picker is open on top
+      if (e.key === 'Escape') { e.preventDefault(); closeSignup(); return; }
+      if (e.key !== 'Tab') return;
+      var f = Array.prototype.filter.call(nlPop.querySelectorAll('button,input,select,a[href],textarea'), function (x) { return !x.disabled && x.offsetParent !== null; });
+      if (!f.length) return; var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    return nlPop;
+  }
+  function openSignup() {
+    var p = nlBuild(); if (!p) return;
+    closeInstall(); nlOpener = document.activeElement; p.hidden = false; document.body.classList.add('nlopen-body');
+    setTimeout(function () { var em = $('al-email'); if (em) em.focus({ preventScroll: true }); }, 60);
+  }
+  function closeSignup() {
+    if (!nlPop || nlPop.hidden) return; nlPop.hidden = true; document.body.classList.remove('nlopen-body');
+    var o = nlOpener; nlOpener = null; if (o && document.contains(o)) try { o.focus({ preventScroll: true }); } catch (x) {}
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#nlfoot')) { e.preventDefault(); openSignup(); } });
+  if (location.hash === '#alert-signup') setTimeout(openSignup, 400);
+  window.addEventListener('hashchange', function () { if (location.hash === '#alert-signup') openSignup(); });
   window.addEventListener('hashchange', applyHash);
   $('wf').addEventListener('submit', function (e) { e.preventDefault(); addWatchTerm($('wi').value); $('wi').value = ''; });
   document.addEventListener('submit', function (e) {
