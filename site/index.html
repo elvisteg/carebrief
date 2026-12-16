@@ -798,6 +798,18 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .ag-pad button{height:58px;border:0;border-radius:16px;background:var(--brand);color:var(--onbrand);font:800 24px Public Sans,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--brand) 60%,#000);touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .ag-pad button:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--brand) 60%,#000)}
 .ag-stage{flex-direction:column;align-items:center}
+#sizebtn{font:800 17px Public Sans,system-ui,sans-serif;letter-spacing:-.02em}#sizebtn small{font-size:12px}
+.szgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 10px}
+.szopt{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:104px;padding:12px 6px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.szopt b{font-size:14px}.szaa{font-weight:800;line-height:1}
+.szopt[aria-pressed=true]{border-color:var(--brand);background:var(--brand2);box-shadow:0 0 0 2px var(--brand) inset}
+.szprev{margin:4px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:15px;line-height:1.45}
+/* Bigger text sizes: fewer columns so words never split */
+@media (max-width:640px){html[data-textsize=l] .cgrid,html[data-textsize=xl] .cgrid{grid-template-columns:repeat(3,1fr)}}
+.cgrid button,.cgrid .chk{overflow-wrap:normal;word-break:normal;hyphens:manual}
+@media (max-width:400px){.cgrid{grid-template-columns:repeat(3,1fr)}}
+.awseg{display:flex!important;width:100%;box-sizing:border-box}.awseg button{flex:1 1 0;min-width:0;padding:7px 4px!important;white-space:normal!important;line-height:1.15}
+.awplace{max-width:100%;box-sizing:border-box}.awplace select{min-width:0;max-width:100%;text-overflow:ellipsis}
 /* Brand: interactive and selected states use the blue brand color */
 .tab[aria-pressed=true],.tab.on,.tab[aria-selected=true],.chip[aria-pressed=true],.chip.on,.seg button[aria-pressed=true],.btn,.listenbtn.on,.langgrid .chip.on,.sellist .chip.on,.dorig,
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)!important;border-color:var(--brand)}
@@ -809,7 +821,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 <header><div class="wrap top">
   <div class="brandcol"><h1 class="sr">Sanivius: health threats near you</h1><a class="logo" href="./" aria-label="Sanivius home"><i></i><span id="site-name" translate="no">Sanivius</span></a></div>
   <div id="sbar" class="sbar"><label for="q" style="position:absolute;left:-9999px">Search headlines</label><input id="q" class="search" type="search" enterkeyhint="search" placeholder="Search threats, alerts and news"><button class="tool micbtn" type="button" data-mic="q" aria-label="Search by voice" title="Search by voice"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="sclose" class="tool" type="button" aria-label="Close search" title="Close search">✕</button></div>
-  <div class="hbtns"><button id="langbtn" class="tool" type="button" aria-haspopup="dialog" aria-label="Language / Idioma" title="Language / Idioma"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="langcode" class="langcode" hidden></span></button><div class="updated"><i></i><span id="updated">Loading…</span><span class="tools"><button id="theme" class="tool" type="button" aria-label="Switch to dark mode" title="Light or dark"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="tsize" class="tool" type="button" aria-label="Change text size" title="Text size">Aa</button></span></div><button id="sbtn" class="tool" type="button" aria-label="Search" aria-expanded="false" aria-controls="sbar" title="Search"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button id="bell" class="tool" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="npanel" aria-label="Notifications" title="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 15v1.5h15V15L18 12.5V9a6 6 0 0 0-6-6zM10 18.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="nbadge" id="nbadge" hidden></span></button></div>
+  <div class="hbtns"><button id="sizebtn" class="tool" type="button" aria-haspopup="dialog" aria-label="Text size" title="Text size"><span aria-hidden="true">A<small>A</small></span></button><button id="langbtn" class="tool" type="button" aria-haspopup="dialog" aria-label="Language / Idioma" title="Language / Idioma"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="langcode" class="langcode" hidden></span></button><div class="updated"><i></i><span id="updated">Loading…</span><span class="tools"><button id="theme" class="tool" type="button" aria-label="Switch to dark mode" title="Light or dark"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="tsize" class="tool" type="button" aria-label="Change text size" title="Text size">Aa</button></span></div><button id="sbtn" class="tool" type="button" aria-label="Search" aria-expanded="false" aria-controls="sbar" title="Search"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button id="bell" class="tool" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="npanel" aria-label="Notifications" title="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 15v1.5h15V15L18 12.5V9a6 6 0 0 0-6-6zM10 18.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="nbadge" id="nbadge" hidden></span></button></div>
 </div></header>
 <div id="npanel" class="npanel" role="dialog" aria-labelledby="ntitle" hidden></div>
 <nav aria-label="Categories"><div class="wrap" id="tabs"></div><div class="wrap mnav" id="mnav"></div></nav>
@@ -871,7 +883,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     <div id="trending" hidden></div>
   </aside>
 </main>
-<footer><div class="wrap"><p class="meta" style="margin:0 0 8px"><a href="#" data-foottheme="1" style="text-decoration:underline">Dark mode</a> · <a href="#" data-footsize="1" style="text-decoration:underline">Text size</a> · <button id="shareapp" class="linkbtn" type="button">Share Sanivius</button><span id="installbtn" hidden> · <button class="linkbtn" type="button">Install the app</button></span></p>Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="terms.html" style="text-decoration:underline">Terms and medical disclaimer</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius" style="text-decoration:underline">Report a problem</a> · Contact <a href="mailto:hello@sanivius.com" style="text-decoration:underline">hello@sanivius.com</a></div></footer>
+<footer><div class="wrap"><p class="meta" style="margin:0 0 8px"><a href="#" data-foottheme="1" style="text-decoration:underline">Dark mode</a> · <button id="shareapp" class="linkbtn" type="button">Share Sanivius</button><span id="installbtn" hidden> · <button class="linkbtn" type="button">Install the app</button></span></p>Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="terms.html" style="text-decoration:underline">Terms and medical disclaimer</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius" style="text-decoration:underline">Report a problem</a> · Contact <a href="mailto:hello@sanivius.com" style="text-decoration:underline">hello@sanivius.com</a></div></footer>
 
 <script src="us-states.js"></script>
 <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">
@@ -941,7 +953,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
       var box = e.target.closest('[data-form]'); if (box && /INPUT|SELECT/.test(e.target.tagName)) { e.preventDefault(); fire(box); }
     }, true);
   })();
-  var CARRY = ['sanivius.country', 'sanivius.state', 'sanivius.area', 'sanivius.meds', 'sanivius.places', 'sanivius.watch', 'sanivius.theme', 'sanivius.size', 'sanivius.notif', 'sanivius.visit', 'sanivius.installhint'];
+  var CARRY = ['sanivius.country', 'sanivius.state', 'sanivius.area', 'sanivius.meds', 'sanivius.places', 'sanivius.watch', 'sanivius.theme', 'sanivius.size', 'sanivius.sizeasked', 'sanivius.notif', 'sanivius.visit', 'sanivius.installhint'];
   (function importPrefs() {  // settings carried over when switching language (the translated site is a different web address)
     var m = /^#sv=([^&]*)/.exec(location.hash); if (!m) return;
     try { var o = JSON.parse(decodeURIComponent(m[1])); CARRY.forEach(function (k) { if (o[k] != null) localStorage.setItem(k, JSON.stringify(o[k])); }); } catch (x) {}
@@ -4374,7 +4386,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         : '<p class="lvgoal">' + (cur === 5 ? 'Top level: Legend. ' : '') + 'Level ' + cur + ' earns ' + (cur > 1 ? Math.round(lvMult(cur) * 100 - 100) + '% more points.' : 'standard points.') + '</p>');
   }
   function lvStars(id) { var m = lvMax(id); return '<span class="lvstars" aria-label="Level ' + m + ' of 5">' + '★★★★★'.slice(0, m) + '<i>' + '★★★★★'.slice(m) + '</i></span>'; }
-  function loadGames() { return gamesP || (gamesP = new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = ROOT + 'games.js?v=9'; sc.onload = function () { res(window.SaniviusArcade); }; sc.onerror = function () { gamesP = null; rej(); }; document.head.appendChild(sc); })); }
+  function loadGames() { return gamesP || (gamesP = new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = ROOT + 'games.js?v=11'; sc.onload = function () { res(window.SaniviusArcade); }; sc.onerror = function () { gamesP = null; rej(); }; document.head.appendChild(sc); })); }
   function arcadeStop() { try { if (window.SaniviusArcade) window.SaniviusArcade.stop(); } catch (x) {} if (gb) { clearTimeout(gb.t); gb = null; } }
   function nextCard(after) {
     var n = ARCADE.filter(function (x) { return x[0] === nextSuggestion(after); })[0];
@@ -4802,13 +4814,26 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     save('sanivius.theme', t); setTheme(t);
   });
   setTheme(document.documentElement.getAttribute('data-theme') || 'light');
-  var SIZES = [1, 1.12, 1.25];
-  function setSize(z) { document.documentElement.style.setProperty('--zoom', z); save('sanivius.size', z); }
-  setSize(load('sanivius.size') || 1);
-  $('tsize').addEventListener('click', function () {
-    var cur = SIZES.indexOf(load('sanivius.size') || 1);
-    var z = SIZES[(cur + 1) % SIZES.length]; setSize(z); toast(z === 1 ? 'Text size: normal' : z === 1.12 ? 'Text size: large' : 'Text size: largest');
+  // Text size: the whole site is zoomed. Standard is now larger than before; people pick their size in a pop-up.
+  var SIZES = [[1.15, 'Standard'], [1.25, 'Large'], [1.35, 'Extra large']];
+  function setSize(z) { document.documentElement.style.setProperty('--zoom', z); document.documentElement.setAttribute('data-textsize', z > 1.3 ? 'xl' : z > 1.2 ? 'l' : 'm'); save('sanivius.size', z); }
+  var z0 = +load('sanivius.size') || 0; setSize(z0 >= 1.3 ? 1.35 : z0 >= 1.2 ? 1.25 : 1.15);  // older, smaller choices move up
+  function openSize() {
+    var cur = +load('sanivius.size') || 1.15;
+    sheet('<div class="ihead"><div><h2 id="ititle">Text size</h2><p class="meta" style="margin:2px 0 0">Pick the size that is easiest for you to read. You can change it any time with the <b>Aa</b> button at the top.</p></div></div>' +
+      '<div class="szgrid" role="group" aria-label="Text size">' + SIZES.map(function (o) {
+        return '<button type="button" class="szopt" data-size="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '"><span class="szaa" style="font-size:' + Math.round(22 * o[0] / 1.15 * (o[0] > 1.3 ? 1.15 : o[0] > 1.2 ? 1.08 : 1)) + 'px" aria-hidden="true">Aa</span><b>' + o[1] + '</b></button>';
+      }).join('') + '</div><p class="szprev">Sample: Flu is likely to rise in your area over the next 2 weeks.</p>', { close: 'Done' });
+  }
+  $('tsize').addEventListener('click', openSize);
+  document.addEventListener('click', function (ev) {
+    if (ev.target.closest && ev.target.closest('#sizebtn')) { save('sanivius.sizeasked', 1); openSize(); return; }
+    var b = ev.target.closest && ev.target.closest('.szopt[data-size]'); if (!b) return;
+    setSize(+b.dataset.size); save('sanivius.sizeasked', 1);
+    document.querySelectorAll('.szopt[data-size]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
   });
+  // Ask once: a first-time visitor sees the text-size pop-up after the page settles.
+  if (!load('sanivius.sizeasked')) setTimeout(function () { if (!load('sanivius.sizeasked') && !$('isheet') && !document.querySelector('dialog[open],.dlg:not([hidden])')) { save('sanivius.sizeasked', 1); openSize(); } }, 1500);
   window.addEventListener('hashchange', applyHash);
   $('wf').addEventListener('submit', function (e) { e.preventDefault(); addWatchTerm($('wi').value); $('wi').value = ''; });
   document.addEventListener('submit', function (e) {

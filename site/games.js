@@ -14,6 +14,9 @@
     var z = avail / W; if (h) z = Math.max(1, Math.min(z, ((window.innerHeight || 800) - 150) / h)); var dpr = Math.min(2.5, window.devicePixelRatio || 1);
     var cv = document.createElement('canvas'); cv.width = Math.round(W * z * dpr); cv.height = Math.round(Math.max(1, h) * z * dpr); cv.style.width = Math.round(W * z) + 'px'; cv.style.height = Math.round(h * z) + 'px';
     cv.className = 'ag-cv'; cv.tabIndex = 0; el.appendChild(cv);
+    // Tapping the board must not make the page jump: focus it without scrolling.
+    cv.addEventListener('pointerdown', function () { if (document.activeElement !== cv) try { cv.focus({ preventScroll: true }); } catch (e) {} });
+    cv.addEventListener('mousedown', function (e) { e.preventDefault(); });
     var ctx = cv.getContext('2d'); ctx.scale(dpr * z, dpr * z); cv._dz = dpr * z;
     var arc0 = ctx.arc; ctx.arc = function (x, y, r, a0, a1, ccw) { return arc0.call(ctx, x, y, Math.max(0, r || 0), a0, a1, ccw); };  // a negative radius throws and would freeze the game
     if (ctx.ellipse) { var el0 = ctx.ellipse; ctx.ellipse = function (x, y, rx, ry, rot, a0, a1, ccw) { return el0.call(ctx, x, y, Math.max(0, rx), Math.max(0, ry), rot, a0, a1, ccw); }; }
@@ -26,7 +29,13 @@
     stopFns.push(function () { stop = true; cancelAnimationFrame(id); });
   }
   function on(target, ev, fn, opt) { target.addEventListener(ev, fn, opt); stopFns.push(function () { target.removeEventListener(ev, fn, opt); }); }
-  function pos(cv, e) { var r = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, k = (cv.width / (cv._dz || 1)) / (r.width || 1); return { x: (p.clientX - r.left) * k, y: (p.clientY - r.top) * k }; }
+  function pos(cv, e) {
+    // The site's text size zooms the page. Some browsers (older Safari) report the canvas box without that zoom while
+    // touch points include it, so detect that case and scale the box before mapping the touch onto the board.
+    var r = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, z = parseFloat(getComputedStyle(document.body).zoom) || 1, L = r.left, T = r.top, Wd = r.width;
+    if (z !== 1 && Math.abs(r.width - cv.offsetWidth) < 1) { L *= z; T *= z; Wd *= z; }
+    var k = (cv.width / (cv._dz || 1)) / (Wd || 1); return { x: (p.clientX - L) * k, y: (p.clientY - T) * k };
+  }
   var EMOJI_FONT = 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Android Emoji","EmojiSymbols",sans-serif';
   // Germ: a bold blob with spikes and a face. Always drawn (the 🦠 emoji is small and dull on many phones).
   function drawGerm(ctx, x, y, size, ph) {
