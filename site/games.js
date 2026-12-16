@@ -8,10 +8,13 @@
   function css(v) { var x = getComputedStyle(document.body).getPropertyValue(v).trim() || getComputedStyle(document.documentElement).getPropertyValue(v).trim(); return x || FALLBACK[v] || '#1F5FCC'; }
   function canvas(el, h) {
     el.innerHTML = '';
-    var W = Math.max(280, Math.min(560, el.clientWidth || 340)), dpr = Math.min(2, window.devicePixelRatio || 1);
-    var cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = h * dpr; cv.style.width = W + 'px'; cv.style.height = h + 'px';
+    // Games are laid out on a small board (W x h) and zoomed up to fill the screen, so everything (pictures, text,
+    // tap areas) gets bigger together. The zoom is capped so the whole board fits on the phone screen.
+    var avail = Math.max(260, Math.min(640, el.clientWidth || 340)), W = Math.round(Math.max(260, Math.min(420, avail / 1.25)));
+    var z = avail / W; if (h) z = Math.max(1, Math.min(z, ((window.innerHeight || 800) - 150) / h)); var dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    var cv = document.createElement('canvas'); cv.width = Math.round(W * z * dpr); cv.height = Math.round(Math.max(1, h) * z * dpr); cv.style.width = Math.round(W * z) + 'px'; cv.style.height = Math.round(h * z) + 'px';
     cv.className = 'ag-cv'; cv.tabIndex = 0; el.appendChild(cv);
-    var ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+    var ctx = cv.getContext('2d'); ctx.scale(dpr * z, dpr * z); cv._dz = dpr * z;
     var arc0 = ctx.arc; ctx.arc = function (x, y, r, a0, a1, ccw) { return arc0.call(ctx, x, y, Math.max(0, r || 0), a0, a1, ccw); };  // a negative radius throws and would freeze the game
     if (ctx.ellipse) { var el0 = ctx.ellipse; ctx.ellipse = function (x, y, rx, ry, rot, a0, a1, ccw) { return el0.call(ctx, x, y, Math.max(0, rx), Math.max(0, ry), rot, a0, a1, ccw); }; }
     return { cv: cv, ctx: ctx, W: W, H: h };
@@ -23,7 +26,7 @@
     stopFns.push(function () { stop = true; cancelAnimationFrame(id); });
   }
   function on(target, ev, fn, opt) { target.addEventListener(ev, fn, opt); stopFns.push(function () { target.removeEventListener(ev, fn, opt); }); }
-  function pos(cv, e) { var r = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e; return { x: p.clientX - r.left, y: p.clientY - r.top }; }
+  function pos(cv, e) { var r = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, k = (cv.width / (cv._dz || 1)) / (r.width || 1); return { x: (p.clientX - r.left) * k, y: (p.clientY - r.top) * k }; }
   var EMOJI_FONT = 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Android Emoji","EmojiSymbols",sans-serif';
   // Germ: a bold blob with spikes and a face. Always drawn (the 🦠 emoji is small and dull on many phones).
   function drawGerm(ctx, x, y, size, ph) {
@@ -81,7 +84,7 @@
   function drawMosquito(ctx, x, y, ph, dir) {
     var dark = css('--ink'), hi = css('--hi');
     ctx.save(); ctx.translate(x, y); if (dir < 0) ctx.scale(-1, 1);
-    ctx.fillStyle = 'rgba(194,58,43,0.16)'; ctx.beginPath(); ctx.arc(0, 0, 24, 0, 7); ctx.fill();  // soft halo so it shows on any background
+    ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.14)' : 'rgba(194,58,43,0.16)'; ctx.beginPath(); ctx.arc(0, 0, 24, 0, 7); ctx.fill();  // soft halo so it shows on any background
     ctx.strokeStyle = dark; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
     [-7, -1, 5].forEach(function (lx, k) {  // legs
       var sw = Math.sin(ph + k) * 2;
@@ -102,15 +105,34 @@
     ctx.restore();
   }
   var CUR_LV = 1;
+  function pill(ctx, x, y, w, h) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, h / 2); else ctx.rect(x, y, w, h); ctx.fill(); }
   function hud(ctx, W, left, right) {
-    ctx.fillStyle = css('--accent'); ctx.font = '800 12px "Public Sans",system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('Level ' + CUR_LV, W / 2, 11);
-    ctx.fillStyle = css('--ink'); ctx.font = '800 15px "Public Sans",system-ui,sans-serif'; ctx.textBaseline = 'top';
-    ctx.textAlign = 'left'; ctx.fillText(left, 12, 10); ctx.textAlign = 'right'; ctx.fillText(right, W - 12, 10);
+    var dk = isDark(); ctx.font = '800 15px "Public Sans",system-ui,sans-serif'; ctx.textBaseline = 'middle';
+    var lw = ctx.measureText(left).width, rw = ctx.measureText(right).width;
+    ctx.fillStyle = dk ? 'rgba(0,0,0,0.35)' : 'rgba(255,255,255,0.8)'; pill(ctx, 6, 6, lw + 18, 26); pill(ctx, W - rw - 24, 6, rw + 18, 26);
+    ctx.fillStyle = dk ? '#fff' : '#14223D'; ctx.textAlign = 'left'; ctx.fillText(left, 15, 19.5); ctx.textAlign = 'right'; ctx.fillText(right, W - 15, 19.5);
+    ctx.font = '800 11px "Public Sans",system-ui,sans-serif'; var lt = 'LEVEL ' + CUR_LV, tw = ctx.measureText(lt).width;
+    var ly = (lw + rw + tw + 90 > W) ? 38 : 8, lx = (ly > 8) ? 6 + (tw + 18) / 2 : W / 2;  // no room between the scores: tuck the level under them
+    ctx.fillStyle = dk ? '#6FA3FF' : '#1F5FCC'; pill(ctx, lx - tw / 2 - 9, ly, tw + 18, 22); ctx.fillStyle = dk ? '#0C1322' : '#fff'; ctx.textAlign = 'center'; ctx.fillText(lt, lx, ly + 11.5);
   }
+  // Bright scene colors for each game: [top, bottom] in light mode, then dark mode.
+  var SCENES = {
+    handwash: [['#D6F0FF', '#A9DDFF'], ['#1A4D7A', '#123A5E']], catcher: [['#CFEFFF', '#BDEBB4'], ['#1D4A78', '#1B5238']],
+    heart: [['#FFE1EA', '#FFC2D3'], ['#632042', '#40152F']], mosquito: [['#E2F7D8', '#B8E7A6'], ['#215230', '#163B21']],
+    dodge: [['#CDE9FF', '#FFE7B8'], ['#1F477A', '#4C3818']], snake: [['#DDF6E6', '#BCEBCD'], ['#1A4A35', '#123426']],
+    stack: [['#FFF0CF', '#FFD9AE'], ['#553A16', '#3A280E']], breathe: [['#E2E4FF', '#C9F0EE'], ['#322F78', '#18504E']],
+    sweep: [['#EAF2FF', '#CFE0FF'], ['#24396A', '#192A50']]
+  };
+  var CUR_ID = '';
+  function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark' || document.body.getAttribute('data-theme') === 'dark'; }
   function bg(ctx, W, H) {
-    ctx.fillStyle = css('--card'); ctx.fillRect(0, 0, W, H);  // opaque first, or frames pile up
-    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(31,95,204,0)'); g.addColorStop(1, 'rgba(31,95,204,0.12)');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var sc = SCENES[CUR_ID], dk = isDark();
+    if (!sc) { ctx.fillStyle = css('--card'); ctx.fillRect(0, 0, W, H); return; }
+    var c2 = sc[dk ? 1 : 0], g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, c2[0]); g.addColorStop(1, c2[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);  // opaque, so frames never pile up
+    ctx.fillStyle = dk ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.45)';  // soft light spots
+    ctx.beginPath(); ctx.arc(W * 0.85, H * 0.12, Math.min(W, H) * 0.22, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(W * 0.1, H * 0.75, Math.min(W, H) * 0.16, 0, 7); ctx.fill();
   }
   function floaters() { var list = []; return { add: function (x, y, t, c) { list.push({ x: x, y: y, t: t, c: c || css('--lo'), a: 1 }); try { if (window.SaniviusSfx) window.SaniviusSfx(c === css('--hi') ? 'miss' : (c === css('--muted') ? '' : 'hit')); } catch (e) {} }, draw: function (ctx, dt) {
     list = list.filter(function (f) { f.y -= 40 * dt; f.a -= 1.4 * dt; return f.a > 0; });
@@ -268,8 +290,8 @@
 
   // 6. Germ snake: eat soap bubbles, don't hit the walls or yourself.
   GAMES.snake = function (el, end, L) {
-    var N = 15, c = canvas(el, 0), W = c.W; c = canvas(el, W), W = c.W;
-    var walls = [], ctx = c.ctx, cell = W / N, snake = [{ x: 7, y: 7 }, { x: 6, y: 7 }, { x: 5, y: 7 }], dir = { x: 1, y: 0 }, next = dir, food = place(), acc = 0, step = 0.18 / Math.pow(L.d, 0.6), score = 0, over = 0;
+    var N = 12, c = canvas(el, 0), W = c.W; c = canvas(el, W), W = c.W;
+    var walls = [], ctx = c.ctx, cell = W / N, snake = [{ x: 6, y: 6 }, { x: 5, y: 6 }, { x: 4, y: 6 }], dir = { x: 1, y: 0 }, next = dir, food = place(), acc = 0, step = 0.18 / Math.pow(L.d, 0.6), score = 0, over = 0;
     function blocked(p) { return walls.some(function (w) { return w.x === p.x && w.y === p.y; }); }
     function place() { var p; do { p = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; } while ((snake && snake.some(function (s) { return s.x === p.x && s.y === p.y; })) || blocked(p)); return p; }
     function turn(dx, dy) { if (dx === -dir.x && dy === -dir.y) return; next = { x: dx, y: dy }; }
@@ -279,7 +301,7 @@
     on(c.cv, 'touchmove', function (e) { e.preventDefault(); }, { passive: false });
     on(c.cv, 'touchend', function (e) { var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return; Math.abs(dx) > Math.abs(dy) ? turn(dx > 0 ? 1 : -1, 0) : turn(0, dy > 0 ? 1 : -1); });
     on(c.cv, 'mousedown', function (e) { var p = pos(c.cv, e), h = snake[0], hx = (h.x + 0.5) * cell, hy = (h.y + 0.5) * cell, dx = p.x - hx, dy = p.y - hy; Math.abs(dx) > Math.abs(dy) ? turn(dx > 0 ? 1 : -1, 0) : turn(0, dy > 0 ? 1 : -1); });
-    for (var wk = 0; wk < (L.lv - 1) * 3; wk++) { var wp = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; if (Math.abs(wp.y - 7) > 1 && !blocked(wp)) walls.push(wp); }  // germ walls from level 2
+    for (var wk = 0; wk < (L.lv - 1) * 3; wk++) { var wp = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; if (Math.abs(wp.y - 6) > 1 && !blocked(wp)) walls.push(wp); }  // germ walls from level 2
     if (blocked(food)) food = place();
     loop(function (dt) {
       if (over) { over -= dt; if (over <= 0) { end(score); return false; } }
@@ -301,7 +323,7 @@
         var p = 2, r = cell / 3; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(s.x * cell + p, s.y * cell + p, cell - 2 * p, cell - 2 * p, r); else ctx.rect(s.x * cell + p, s.y * cell + p, cell - 2 * p, cell - 2 * p); ctx.fill();
       });
       var hd = snake[0]; drawFace(ctx, (hd.x + 0.5) * cell, (hd.y + 0.5) * cell, cell * 0.85, over);
-      hud(ctx, W, 'Bubbles ' + score, 'Swipe or arrows');
+      hud(ctx, W, 'Bubbles ' + score, 'Swipe to turn');
     });
   };
 
@@ -423,7 +445,7 @@
       ['scramble', '🔤', 'Word scramble', 'Unscramble health words', 'words', 0.5],
       ['sweep', '🧽', 'Clean sweep', 'Wipe the counter clean in 15 seconds', '% clean', 10]
     ],
-    start: function (id, el, onEnd, lv) { stopAll(); lv = Math.max(1, Math.min(5, lv || 1)); CUR_LV = lv; GAMES[id](el, function (score) { stopAll(); onEnd(score); }, { lv: lv, d: 1 + 0.3 * (lv - 1) }); },
+    start: function (id, el, onEnd, lv) { stopAll(); lv = Math.max(1, Math.min(5, lv || 1)); CUR_LV = lv; CUR_ID = id; GAMES[id](el, function (score) { stopAll(); onEnd(score); }, { lv: lv, d: 1 + 0.3 * (lv - 1) }); },
     stop: stopAll
   };
 })();

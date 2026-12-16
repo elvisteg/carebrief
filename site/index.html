@@ -769,6 +769,31 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .lvup{margin:0;font:800 16px Public Sans,system-ui,sans-serif;color:var(--lo);animation:pulse .6s ease-in-out 2}
 .gm-intro .fc-acts .btn,.gm-intro .fc-acts .chip{white-space:nowrap}
 .lvstars{color:#E08A4F;letter-spacing:1px}.lvstars i{font-style:normal;color:var(--line)}
+
+/* Games: bright, bigger */
+.ag-card[data-agopen=germs]{background:linear-gradient(160deg,#E3F7D9,#BDEBB0);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=germs]{background:linear-gradient(160deg,#173B22,#0F2A18)}
+.ag-card[data-agopen=memory]{background:linear-gradient(160deg,#E6E4FF,#CFCBFF);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=memory]{background:linear-gradient(160deg,#26235A,#1A1844)}
+.ag-card[data-agopen=handwash]{background:linear-gradient(160deg,#D6F0FF,#A9DDFF);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=handwash]{background:linear-gradient(160deg,#123A5C,#0E2B4A)}
+.ag-card[data-agopen=catcher]{background:linear-gradient(160deg,#CFEFFF,#BDEBB4);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=catcher]{background:linear-gradient(160deg,#14365A,#16402E)}
+.ag-card[data-agopen=heart]{background:linear-gradient(160deg,#FFE1EA,#FFC2D3);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=heart]{background:linear-gradient(160deg,#4A1630,#2E0F22)}
+.ag-card[data-agopen=mosquito]{background:linear-gradient(160deg,#E2F7D8,#B8E7A6);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=mosquito]{background:linear-gradient(160deg,#173B22,#0F2A18)}
+.ag-card[data-agopen=dodge]{background:linear-gradient(160deg,#CDE9FF,#FFE7B8);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=dodge]{background:linear-gradient(160deg,#16355C,#3A2A12)}
+.ag-card[data-agopen=snake]{background:linear-gradient(160deg,#DDF6E6,#BCEBCD);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=snake]{background:linear-gradient(160deg,#123526,#0D261C)}
+.ag-card[data-agopen=stack]{background:linear-gradient(160deg,#FFF0CF,#FFD9AE);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=stack]{background:linear-gradient(160deg,#3E2A10,#2A1C0A)}
+.ag-card[data-agopen=breathe]{background:linear-gradient(160deg,#E2E4FF,#C9F0EE);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=breathe]{background:linear-gradient(160deg,#24225A,#123B3A)}
+.ag-card[data-agopen=scramble]{background:linear-gradient(160deg,#FFE9D6,#FFD0A8);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=scramble]{background:linear-gradient(160deg,#45260F,#2E190A)}
+.ag-card[data-agopen=sweep]{background:linear-gradient(160deg,#EAF2FF,#CFE0FF);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=sweep]{background:linear-gradient(160deg,#1A2A4A,#121E38)}
+.ag-card{min-height:128px;padding:14px;box-shadow:0 2px 8px rgba(20,34,61,.08)}.ag-card .ag-ic{font-size:40px}.ag-card b{font-size:16px}.ag-card .meta{color:var(--ink);opacity:.8}
+.ag-grid{grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:560px){.ag-grid{grid-template-columns:repeat(3,1fr)}}
+.ag-cv{border:0;box-shadow:0 6px 20px rgba(20,34,61,.15)}
+.gm-big{font-size:64px!important}
+.gb-arena{height:min(460px,calc(100vh - 220px));border:0;background:linear-gradient(170deg,#E3F7D9,#BDEBB0);box-shadow:0 6px 20px rgba(20,34,61,.15)}[data-theme=dark] .gb-arena{background:linear-gradient(170deg,#173B22,#0F2A18)}
+.gb-germ{width:68px;height:68px;margin:-34px 0 0 -34px;font-size:48px;line-height:68px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.gb-hud{font-size:17px}
+.mm{gap:10px}.mm-f{font-size:38px;border-radius:14px}.mm-back{background:linear-gradient(150deg,#5B8DEF,#1F5FCC);font-size:24px}.mm-front{background:#fff}[data-theme=dark] .mm-front{background:#1E2B45}
+.ag-ws{background:linear-gradient(170deg,#FFE9D6,#FFD0A8);border-radius:18px;padding:16px 12px;box-shadow:0 6px 20px rgba(20,34,61,.15)}[data-theme=dark] .ag-ws{background:linear-gradient(170deg,#45260F,#2E190A)}
+.ag-hud{font-size:18px}.ag-slot{width:42px;height:52px;font-size:24px;background:rgba(255,255,255,.6)}[data-theme=dark] .ag-slot{background:rgba(0,0,0,.25)}
+.ag-tile{width:54px;height:62px;font-size:26px;background:#E0662E;box-shadow:0 4px 0 #9C3F14}.ag-tile:active{box-shadow:0 1px 0 #9C3F14}
 /* Brand: interactive and selected states use the blue brand color */
 .tab[aria-pressed=true],.tab.on,.tab[aria-selected=true],.chip[aria-pressed=true],.chip.on,.seg button[aria-pressed=true],.btn,.listenbtn.on,.langgrid .chip.on,.sellist .chip.on,.dorig,
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)!important;border-color:var(--brand)}
@@ -4265,6 +4290,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
   }
   function germStart() {
     var ar = $('gb'); if (!ar) return; $('gb-intro').hidden = true; ar.hidden = false;
+    try { var hb = document.querySelector('header'), off = hb ? hb.getBoundingClientRect().height : 0; scrollTo({ top: ar.getBoundingClientRect().top + scrollY - off - 8, behavior: 'smooth' }); } catch (e) {}
     var glv = lvPick('germs'), gd = 1 + 0.3 * (glv - 1);
     gb = { score: 0, miss: 0, end: Date.now() + 30000, rate: 750 / gd, lv: glv, d: gd };
     var spawn = function () {
@@ -4344,7 +4370,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
         : '<p class="lvgoal">' + (cur === 5 ? 'Top level: Legend. ' : '') + 'Level ' + cur + ' earns ' + (cur > 1 ? Math.round(lvMult(cur) * 100 - 100) + '% more points.' : 'standard points.') + '</p>');
   }
   function lvStars(id) { var m = lvMax(id); return '<span class="lvstars" aria-label="Level ' + m + ' of 5">' + '★★★★★'.slice(0, m) + '<i>' + '★★★★★'.slice(m) + '</i></span>'; }
-  function loadGames() { return gamesP || (gamesP = new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = ROOT + 'games.js?v=5'; sc.onload = function () { res(window.SaniviusArcade); }; sc.onerror = function () { gamesP = null; rej(); }; document.head.appendChild(sc); })); }
+  function loadGames() { return gamesP || (gamesP = new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = ROOT + 'games.js?v=7'; sc.onload = function () { res(window.SaniviusArcade); }; sc.onerror = function () { gamesP = null; rej(); }; document.head.appendChild(sc); })); }
   function arcadeStop() { try { if (window.SaniviusArcade) window.SaniviusArcade.stop(); } catch (x) {} if (gb) { clearTimeout(gb.t); gb = null; } }
   function nextCard(after) {
     var n = ARCADE.filter(function (x) { return x[0] === nextSuggestion(after); })[0];
@@ -4382,6 +4408,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
     intro.innerHTML = '<p class="meta"><span class="spin"></span> Loading…</p>';
     loadGames().then(function (A) {
       intro.hidden = true; stage.hidden = false; var cv0;
+      try { var hb = document.querySelector('header'), off = hb ? hb.getBoundingClientRect().height : 0; scrollTo({ top: stage.getBoundingClientRect().top + scrollY - off - 8, behavior: 'smooth' }); } catch (e) {}  // bring the game board into full view
       var lv = lvPick(id);
       A.start(id, stage, function (score) {
         var g = ARCADE.filter(function (x) { return x[0] === id; })[0], r = gameAward('g_' + id, Math.round(Math.floor(score / g[5]) * (id === gameOfDay() ? 2 : 1) * lvMult(lv)), score), L = lvResult(id, lv, score);
