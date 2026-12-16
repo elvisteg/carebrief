@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sanivius: health today</title>
+<style>
+:root{--ink:#0E1A2B;--muted:#586577;--card:#fff;--line:#E3E8EF;--brand:#1F5FCC;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;font-family:var(--font);-webkit-font-smoothing:antialiased}
+.w{position:relative;overflow:hidden;border-radius:20px;padding:16px 16px 12px;color:#fff;background:linear-gradient(155deg,#1F5FCC 0%,#2C74E8 55%,#3B86F2 100%)}
+.dark .w{background:linear-gradient(155deg,#17427F 0%,#1F5FCC 100%)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}
+.place{display:inline-flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.place svg{flex:0 0 16px;width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand{opacity:.9;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+h1{display:flex;gap:9px;align-items:flex-start;margin:12px 0 8px;font-size:20px;line-height:1.22;font-weight:800;letter-spacing:-.02em}
+.dot{flex:0 0 11px;width:11px;height:11px;border-radius:50%;margin-top:7px;background:#9FE3B8;box-shadow:0 0 0 4px rgba(159,227,184,.25)}
+.dot.watch{background:#FFD27A;box-shadow:0 0 0 4px rgba(255,210,122,.25)}.dot.alert{background:#FF9B8A;box-shadow:0 0 0 4px rgba(255,155,138,.28)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:13px}
+.hi{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:rgba(255,155,138,.22);font-weight:800;padding:5px 10px}
+.hi::before{content:"";width:8px;height:8px;border-radius:50%;background:#FF9B8A}
+.list{margin:0 0 10px;padding:0;list-style:none;font-size:13.5px;line-height:1.35}
+.list li{padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.12);margin-bottom:6px}
+.list li span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.st{border-radius:12px;padding:8px 9px;background:rgba(255,255,255,.14);min-width:0}
+.st>span{display:block;font-size:12px;opacity:.9;font-weight:600;white-space:nowrap}
+.st b{display:block;font-size:13.5px;font-weight:800;white-space:nowrap}
+.foot{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:10px;font-size:11.5px;opacity:.9}
+.foot a{color:#fff;font-weight:800;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.5)}
+.foot a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.err{font-size:14px;margin:10px 0}
+@media (max-width:330px){.st{padding:7px}.st b{font-size:12.5px}.st>span{font-size:11.5px}h1{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="w" id="w" role="region" aria-label="Health today, from Sanivius">
+  <div class="top"><span class="place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="pl">United States</span></span><span class="brand">Sanivius</span></div>
+  <h1 id="h"><i class="dot" aria-hidden="true"></i><span>Checking today's health alerts…</span></h1>
+  <div id="body"></div>
+  <div class="foot"><span id="up">Outlook from CDC data</span><a id="more" href="https://sanivius.com/" target="_blank" rel="noopener">Open Sanivius</a></div>
+</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), st = q.get('state') || '', theme = q.get('theme') || 'auto', list = q.get('list') !== '0';
+  if (theme === 'dark' || (theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.className = 'dark';
+  var ARROW = { rise: ['↗', 'Rising'], may_rise: ['↗', 'May rise'], peak: ['⤴', 'Peaking'], steady: ['→', 'Steady'], ease: ['↘', 'Easing'] };
+  function send() { try { parent.postMessage({ sanivius: 'height', h: Math.ceil(document.getElementById('w').getBoundingClientRect().height) }, '*'); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  document.getElementById('more').href = 'https://sanivius.com/' + (st ? 'states/' + st.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '/' : '');
+  fetch('widget.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+    var s = st && d.states[st] ? d.states[st] : st ? { alerts: 0, high: 0, resp: [], top: [] } : d.us, where = st || 'the US';
+    document.getElementById('pl').textContent = st || 'United States';
+    var tone = s.high ? 'alert' : s.alerts ? 'watch' : '';
+    var line = s.alerts ? s.alerts + (s.alerts === 1 ? ' health alert in ' : ' health alerts in ') + where + ' today' : 'No new health alerts in ' + where + ' today';
+    document.getElementById('h').innerHTML = '<i class="dot ' + tone + '" aria-hidden="true"></i><span>' + esc(line) + '</span>';
+    var html = '';
+    if (s.high) html += '<div class="row"><span class="hi">' + s.high + ' high-risk</span></div>';
+    if (list && s.top && s.top.length) html += '<ul class="list">' + s.top.slice(0, 2).map(function (t) { return '<li><span>' + esc(t.title) + '</span></li>'; }).join('') + '</ul>';
+    var resp = (s.resp && s.resp.length ? s.resp : d.us.resp) || [];
+    if (resp.length) html += '<div class="row" style="margin-bottom:6px">Next 2 weeks:</div><div class="stats">' + resp.map(function (v) {
+      var a = ARROW[v.outlook] || ARROW.steady; return '<div class="st"><span>' + esc(v.virus) + '</span><b><span aria-hidden="true">' + a[0] + ' </span>' + a[1] + '</b></div>';
+    }).join('') + '</div>';
+    document.getElementById('body').innerHTML = html;
+    var t = new Date(d.updated); if (!isNaN(t)) document.getElementById('up').textContent = 'Updated ' + t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · Outlook from CDC data';
+    send(); window.addEventListener('resize', send);
+  }).catch(function () {
+    document.getElementById('h').innerHTML = '<span>Health alerts are not available right now.</span>';
+  });
+})();
+</script>
+</body>
+</html>

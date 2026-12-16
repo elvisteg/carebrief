@@ -72,6 +72,16 @@ def get_json(src):
         return json.load(f)
 
 
+def is_pro(raw):
+    """True if this contact joined the Sanivius Pro waitlist (TOPICS contains 'pro' or 'pro-only')."""
+    return any(t.strip().lower() in ("pro", "pro-only") for t in re.split(r"[,;|\s]+", raw or ""))
+
+
+def wants_no_briefing(raw):
+    """True if the contact joined only the Pro waitlist and turned the daily briefing off."""
+    return any(t.strip().lower() == "pro-only" for t in re.split(r"[,;|\s]+", raw or ""))
+
+
 def parse_topics(raw):
     out = []
     for t in re.split(r"[,;|\s]+", raw or ""):
@@ -455,8 +465,13 @@ def main():
     people = contacts()
     print(f"{len(people)} subscriber(s) on list {LIST_ID}")
     groups = {}
+    pro_wait = 0
     for c in people:
         a = c.get("attributes") or {}
+        if is_pro(a.get("TOPICS")):
+            pro_wait += 1
+        if wants_no_briefing(a.get("TOPICS")):
+            continue  # joined the Pro waitlist only; no daily email
         state = (a.get("STATE") or "").strip()
         if state not in CODE and state not in COUNTRY_SET:
             state = "United States"  # no state chosen (or the form did not pass it): national briefing
@@ -474,6 +489,7 @@ def main():
         if send(f"{state}/{area or '-'}", emails, subj, h, t):
             sent += len(emails)
     print(f"BRIEFING sent={sent} groups={len(groups)}")
+    print(f"PRO WAITLIST {pro_wait} contact(s)")
 
 
 if __name__ == "__main__":

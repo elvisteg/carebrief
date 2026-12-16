@@ -934,6 +934,14 @@ def main():
         print(f"Outlook: {len(ol['states'])} states, track record {ol['track']}")
     except Exception as exc:  # noqa: BLE001
         print(f"[warn] outlook: {exc}")
+    try:  # Embeddable widget for organizations: a few KB per visit instead of the whole news file
+        import widget_data
+        ol_now = json.loads((out.parent / "outlook.json").read_text()) if (out.parent / "outlook.json").exists() else {}
+        wd = widget_data.build(json.loads(out.read_text()), ol_now, now)
+        (out.parent / "widget.json").write_text(json.dumps(wd, ensure_ascii=False, separators=(",", ":")))
+        print(f"Widget: {wd['us']['alerts']} US alerts in 24 h, {sum(1 for v in wd['states'].values() if v['alerts'])} states with alerts")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] widget: {exc}")
     try:  # FDA warning letters, loaded by the site only when a quick check or a recall pop-up needs them
         import fda_warnings
         letters = fda_warnings.fetch(now)

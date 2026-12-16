@@ -931,6 +931,13 @@ nav{background:var(--card)}
 .tdtop{min-height:38px}.tdline{min-height:2.44em}.tdrow{min-height:36px}
 .tdfoot{margin:10px 0 0;font-size:12px;opacity:.82;line-height:1.35}
 .tdsel[style]{display:inline-flex!important;align-items:center;min-height:36px;box-sizing:border-box}
+.prorow{display:flex;align-items:center;gap:12px;margin:16px 0 0;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh1)}
+.prob{flex:0 0 42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#FFF4D6;font-size:20px}[data-theme=dark] .prob{background:var(--soft)}
+.prot{flex:1 1 auto;min-width:0;display:grid;gap:2px;font-size:13.5px;color:var(--muted);line-height:1.35}.prot b{font-size:15.5px;color:var(--ink)}
+.prog{flex:0 0 auto;border:0;border-radius:999px;background:var(--brand2);color:var(--brand);font-weight:800;font-size:14px;padding:9px 14px;min-height:40px;cursor:pointer}
+@media (max-width:420px){.prorow{flex-wrap:wrap}.prog{width:100%}}
+.prol{margin:0 0 4px;padding-left:20px;font-size:14.5px;line-height:1.45}.prol li{margin:2px 0}
+.protog{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14.5px}.protog input{width:20px;height:20px}
 /* Brand: interactive and selected states use the blue brand color */
 .tab[aria-pressed=true],.tab.on,.tab[aria-selected=true],.chip[aria-pressed=true],.chip.on,.seg button[aria-pressed=true],.btn,.listenbtn.on,.langgrid .chip.on,.sellist .chip.on,.dorig,
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)!important;border-color:var(--brand)}
@@ -956,7 +963,8 @@ nav{background:var(--card)}
     <section id="setup" class="setup" hidden aria-label="Get started"></section>
     <section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="tdsel" style="display:inline-block">Your area</span></span></div><h2 id="today-h" class="tdline"><i class="tddot wait" aria-hidden="true"></i>Checking the latest health alerts…</h2><div class="tdrow"><span class="tdnote">Next 2 weeks:</span></div><div class="tdstats"><span class="tdst sk"><span class="tdv">Flu</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">COVID-19</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">RSV</span><b class="tdo muted">…</b></span></div><p class="tdfoot">Outlook from CDC data</p></section>
     <section id="checks" class="checks" aria-labelledby="checks-h"><div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Is it recalled? What’s happening nearby? Where’s the closest ER or pharmacy? Type it, say it 🎤 or scan it 📷.</p></div><div class="cgrid"><button type="button" class="ctile" data-detail="t:community"><span class="cic" aria-hidden="true">🛡️</span><span class="ctx"><b>Community safety</b><span class="chint">Incidents, closures and crowds near you</span></span></button><button type="button" class="ctile" data-detail="t:food"><span class="cic" aria-hidden="true">🥫</span><span class="ctx"><b>Food</b><span class="chint">Recalls and outbreaks</span></span></button><button type="button" class="ctile" data-detail="t:car"><span class="cic" aria-hidden="true">🚗</span><span class="ctx"><b>My car</b><span class="chint">Recalls by VIN</span></span></button><button type="button" class="ctile" data-detail="t:product"><span class="cic" aria-hidden="true">🧴</span><span class="ctx"><b>Products</b><span class="chint">Electronics, toys, appliances</span></span></button><button type="button" class="ctile" data-detail="t:er"><span class="cic" aria-hidden="true">🏥</span><span class="ctx"><b>Nearest ER</b><span class="chint">Closest ERs and parking</span></span></button><button type="button" class="ctile" data-detail="t:pharmacy"><span class="cic" aria-hidden="true">⚕️</span><span class="ctx"><b>Pharmacy</b><span class="chint">Open now, 24-hour and nearby</span></span></button><button type="button" class="ctile" data-cat="News"><span class="cic" aria-hidden="true">📰</span><span class="ctx"><b>Health news</b><span class="chint">Top stories today</span></span></button><button type="button" class="ctile" data-cat="Games"><span class="cic" aria-hidden="true">🎮</span><span class="ctx"><b>Health games</b><span class="chint">Trivia, bingo and more</span></span></button></div></section>
-    <script>if(location.hash.length>1){document.getElementById("today").hidden=document.getElementById("checks").hidden=true}</script>
+    <section id="prorow" class="prorow" aria-label="Sanivius Pro"><span class="prob">⭐</span><span class="prot"><b>Sanivius Pro is coming</b><span>Alerts for the products, foods and medicines you use, family profiles and county forecasts. Sanivius stays free.</span></span><button type="button" class="prog" data-proopen="1">Join the waitlist</button></section>
+    <script>if(location.hash.length>1){document.getElementById("today").hidden=document.getElementById("checks").hidden=document.getElementById("prorow").hidden=true}</script>
     <section id="strip" class="evboard" hidden aria-label="Threat watch summary"></section>
     <section class="lead" id="lead" aria-label="Top stories"><div class="skel" aria-hidden="true"><div class="sk sk-hero"></div><div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line s"></div></div></div></section>
     <section aria-label="Latest">
@@ -1006,7 +1014,7 @@ nav{background:var(--card)}
     <div id="trending" hidden></div>
   </aside>
 </main>
-<footer><div class="wrap"><p class="meta" style="margin:0 0 8px"><a href="#" data-foottheme="1" style="text-decoration:underline">Dark mode</a> · <button id="shareapp" class="linkbtn" type="button">Share Sanivius</button></p><p class="meta footacts" style="margin:0 0 10px"><button id="nlfoot" class="linkbtn" type="button" aria-haspopup="dialog">📬 Daily email briefing</button><span id="installbtn" hidden> · <button class="linkbtn" type="button">📲 Install the app</button></span></p>Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="terms.html" style="text-decoration:underline">Terms and medical disclaimer</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius" style="text-decoration:underline">Report a problem</a> · Contact <a href="mailto:hello@sanivius.com" style="text-decoration:underline">hello@sanivius.com</a></div></footer>
+<footer><div class="wrap"><p class="meta" style="margin:0 0 8px"><a href="#" data-foottheme="1" style="text-decoration:underline">Dark mode</a> · <button id="shareapp" class="linkbtn" type="button">Share Sanivius</button></p><p class="meta footacts" style="margin:0 0 10px"><button id="nlfoot" class="linkbtn" type="button" aria-haspopup="dialog">📬 Daily email briefing</button> · <button id="profoot" class="linkbtn" type="button" aria-haspopup="dialog">⭐ Sanivius Pro waitlist</button> · <a href="partners.html">🏫 For organizations</a><span id="installbtn" hidden> · <button class="linkbtn" type="button">📲 Install the app</button></span></p>Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="terms.html" style="text-decoration:underline">Terms and medical disclaimer</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius" style="text-decoration:underline">Report a problem</a> · Contact <a href="mailto:hello@sanivius.com" style="text-decoration:underline">hello@sanivius.com</a></div></footer>
 
 <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">
 <script>
@@ -2581,8 +2589,9 @@ nav{background:var(--card)}
     var el = $('strip');
     var ck = $('checks');
     var td = $('today');
-    if (state.cat !== 'All' || state.q || !state.loaded) { el.hidden = true; el.innerHTML = ''; if (ck) ck.hidden = true; if (td) td.hidden = true; return; }
+    if (state.cat !== 'All' || state.q || !state.loaded) { el.hidden = true; el.innerHTML = ''; if (ck) ck.hidden = true; if (td) td.hidden = true; if ($('prorow')) $('prorow').hidden = true; return; }
     if (td) { td.hidden = !!state.country; if (!state.country) { td.innerHTML = todayHtml(); fillToday(); } }
+    if ($('prorow')) $('prorow').hidden = false;
     if (ck) { ck.hidden = !!state.country; if (!state.country && !ck.innerHTML) ck.innerHTML = checksHtml(); }
     if (!state.country) { el.hidden = true; el.innerHTML = ''; return; }  // the US summary and map were folded into Be aware
     var us = state.events.filter(function (e) { return e.country === 'United States'; });
@@ -5002,6 +5011,57 @@ nav{background:var(--card)}
     var go = function () { loadOutlook().then(function (d) { todayOut = d || { national: null }; var td = $('today'); if (td && !td.hidden && state.cat === 'All') td.innerHTML = todayHtml(); }); };
     if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 600);
   }
+
+  // ---------- Sanivius Pro waitlist: same Brevo list, tagged "pro" (or "pro-only" = no daily email) ----------
+  var proPop = null, proOpener = null;
+  function proOpen() {
+    if (!proPop) {
+      proPop = document.createElement('div'); proPop.className = 'isheet nlpop'; proPop.id = 'propop'; proPop.hidden = true;
+      proPop.innerHTML = '<div class="ibox" role="dialog" aria-modal="true" aria-labelledby="protitle"><button type="button" class="nlx" data-proclose="1" aria-label="Close">✕</button>' +
+        '<h2 class="label" id="protitle">⭐ Sanivius Pro waitlist</h2>' +
+        '<p class="meta" style="font-size:15px;margin:4px 0 10px">Sanivius stays free. Pro will add:</p>' +
+        '<ul class="prol"><li>Alerts for the exact products, foods, medicines and allergens you choose</li><li>Family profiles (kids, parents, pets)</li><li>County-level forecasts and instant phone alerts</li><li>Your personal feed</li></ul>' +
+        '<form id="proform" method="post" target="pro-frame" novalidate>' +
+        '<label for="pro-email" class="meta" style="display:block;margin:10px 0 2px">Email address</label><input id="pro-email" class="nl-input" name="EMAIL" type="email" autocomplete="email" placeholder="you@example.com">' +
+        '<label for="pro-state" class="meta" style="display:block;margin:8px 0 2px">State</label><select id="pro-state" name="STATE" class="nl-input"></select>' +
+        '<input type="hidden" name="AREA" value="none"><input type="hidden" name="TOPICS" id="pro-topics" value="pro-only"><input type="hidden" name="locale" value="en">' +
+        '<input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">' +
+        '<label class="protog"><input type="checkbox" id="pro-daily"> Also send me the free daily briefing</label>' +
+        '<button class="btn" type="submit" style="width:100%;margin-top:10px">Join the waitlist</button><p id="pro-msg" class="meta" role="status" style="min-height:1.2em;margin:8px 0 0"></p></form>' +
+        '<iframe name="pro-frame" title="Waitlist sign-up" style="display:none"></iframe>' +
+        '<p class="meta" style="font-size:13px;margin:6px 0 0">We email you once when Pro opens. We never sell your email or use it for ads. <a href="privacy.html">Privacy</a></p></div>';
+      document.body.appendChild(proPop);
+      var ps = $('pro-state'); ps.innerHTML = $('al-state') ? $('al-state').innerHTML : '';
+      if (SITE.alertsUrl) $('proform').action = SITE.alertsUrl;
+      proPop.addEventListener('click', function (e) { if (e.target === proPop || (e.target.closest && e.target.closest('[data-proclose]'))) proClose(); });
+      proPop.addEventListener('keydown', function (e) {
+        if ($('isheet')) return;
+        if (e.key === 'Escape') { e.preventDefault(); proClose(); return; }
+        if (e.key !== 'Tab') return;
+        var f = Array.prototype.filter.call(proPop.querySelectorAll('button,input,select,a[href]'), function (x) { return !x.disabled && x.offsetParent !== null; });
+        if (!f.length) return; var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      });
+      $('proform').addEventListener('submit', function (e) {
+        var msg = $('pro-msg'), email = $('pro-email').value.trim();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { e.preventDefault(); msg.textContent = 'Please enter a valid email address.'; return; }
+        if (!$('pro-state').value) { e.preventDefault(); msg.textContent = 'Please choose your state.'; return; }
+        $('pro-topics').value = $('pro-daily').checked ? 'threats,access,recalls,drug-device-safety,scams-fraud,hazards,pro' : 'pro-only';
+        if (!SITE.alertsUrl || PROXY) { e.preventDefault(); msg.textContent = 'The waitlist opens on the English page.'; return; }
+        save('sanivius.prowait', 1);
+        msg.textContent = 'Almost done: check ' + email + ' and tap the confirmation link. (Look in spam or promotions if you do not see it.)';
+      });
+    }
+    closeInstall(); proOpener = document.activeElement; proPop.hidden = false; document.body.classList.add('nlopen-body');
+    var ps2 = $('pro-state'); if (ps2 && !ps2.value && state.usState) ps2.value = state.usState;
+    setTimeout(function () { var em = $('pro-email'); if (em) em.focus({ preventScroll: true }); }, 60);
+  }
+  function proClose() {
+    if (!proPop || proPop.hidden) return; proPop.hidden = true; document.body.classList.remove('nlopen-body');
+    var o = proOpener; proOpener = null; if (o && document.contains(o)) try { o.focus({ preventScroll: true }); } catch (x) {}
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#profoot,[data-proopen]')) { e.preventDefault(); proOpen(); } });
+  if (location.hash === '#pro') setTimeout(proOpen, 400);
   // ---------- Daily email briefing: a pop-up opened from the footer (the form itself is unchanged) ----------
   var nlPop = null, nlOpener = null;
   function nlBuild() {
