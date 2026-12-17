@@ -14,7 +14,7 @@ with sync_playwright() as p:
     pg.on("response", lambda r: logs.append(f"HTTP {r.status} {r.request.method} {r.url[:160]}") if "onesignal" in r.url else None)
     pg.on("requestfailed", lambda r: logs.append(f"FAILED {r.url[:160]} {r.failure}") if "onesignal" in r.url or "sw.js" in r.url else None)
     pg.goto("https://sanivius.com/", wait_until="networkidle")
-    pg.evaluate("localStorage.setItem('sanivius.state', JSON.stringify('Texas'))"); pg.reload(wait_until="networkidle")
+    pg.evaluate("localStorage.setItem('sanivius.state', JSON.stringify('Texas')); localStorage.setItem('sanivius.sizeasked', '1'); localStorage.setItem('sanivius.installhint', JSON.stringify('installed'))"); pg.reload(wait_until="networkidle")
     import re
     m = re.search(r"pushAppId: '([0-9a-f-]{36})'", pg.content())
     print("## appId in page:", (m.group(1)[:8] + "…") if m else "missing")
