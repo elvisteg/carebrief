@@ -16,7 +16,7 @@ with sync_playwright() as p:
     pg.goto("https://sanivius.com/", wait_until="networkidle")
     pg.evaluate("localStorage.setItem('sanivius.state', JSON.stringify('Texas')); localStorage.setItem('sanivius.sizeasked', '1'); localStorage.setItem('sanivius.installhint', JSON.stringify('installed'))"); pg.reload(wait_until="networkidle")
     import re
-    m = re.search(r"pushAppId: '([0-9a-f-]{36})'", pg.content())
+    m = re.search(r"pushAppId:\s*['\"]([0-9a-f-]{36})['\"]", pg.content())
     print("## appId in page:", (m.group(1)[:8] + "…") if m else "missing")
     if m:
         import json, urllib.request
@@ -28,8 +28,7 @@ with sync_playwright() as p:
                 elif isinstance(d, (str, int, bool)) or d is None:
                     yield path, d
             for k, v in walk(cfg):
-                if any(w in k.lower() for w in ("origin", "siteurl", "site_url", "url", "subdomain", "https", "serviceworker", "path", "safari", "enabled", "integration", "vapid")):
-                    print("## config", k, "=", str(v)[:120])
+                print("## config", k, "=", str(v)[:120])
         except Exception as e:
             print("## config fetch failed", e)
     print("## Notification.permission:", pg.evaluate("Notification.permission"))
@@ -42,7 +41,7 @@ with sync_playwright() as p:
     if not btn.count():
         # Start OneSignal the same way the page does, to see whether it accepts this site.
         print("## direct init:", pg.evaluate("""(function(){ return new Promise(function(res){
-          var m = document.documentElement.innerHTML.match(/pushAppId: '([0-9a-f-]{36})'/); if (!m) return res('no app id');
+          var m = document.documentElement.innerHTML.match(/pushAppId:\s*['"]([0-9a-f-]{36})['"]/); if (!m) return res('no app id');
           window.OneSignalDeferred = window.OneSignalDeferred || [];
           var sc = document.createElement('script'); sc.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; sc.onerror = function(){ res('sdk load failed'); }; document.head.appendChild(sc);
           window.OneSignalDeferred.push(function (OS) {
