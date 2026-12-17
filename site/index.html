@@ -1364,6 +1364,11 @@ nav{background:var(--card)}
     if (!t || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button > 0) return;
     if (t.dataset.dclose) { ev.preventDefault(); ev.stopPropagation(); closeDetail(); return; }
     if (t.dataset.dback) { ev.preventDefault(); ev.stopPropagation(); backDetail(); return; }
+    if (!state.loaded && typeof newsP !== 'undefined') {
+      ev.preventDefault(); ev.stopPropagation(); newsGo(); var key = t.dataset.detail; toast('Loading the latest data…');
+      newsP.then(function () { setTimeout(function () { openDetail(key); var tt = $('toast'); if (tt) tt.hidden = true; }, 0); });
+      return;
+    }
     if (openDetail(t.dataset.detail)) { ev.preventDefault(); ev.stopPropagation(); }
   }, true);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && dstack.length) closeDetail(); });
@@ -2595,6 +2600,7 @@ nav{background:var(--card)}
     var el = $('strip');
     var ck = $('checks');
     var td = $('today');
+    if (!state.loaded && state.cat === 'All' && !state.q) { if (td && !state.country) { td.innerHTML = todayHtml(); td.hidden = false; } return; }
     if (state.cat !== 'All' || state.q || !state.loaded) { el.hidden = true; el.innerHTML = ''; if (ck) ck.hidden = true; if (td) td.hidden = true; if ($('prorow')) $('prorow').hidden = true; return; }
     if (td) { td.hidden = !!state.country; if (!state.country) { td.innerHTML = todayHtml(); fillToday(); } }
     if ($('prorow')) $('prorow').hidden = false;
@@ -3219,6 +3225,10 @@ nav{background:var(--card)}
     return ll ? { ll: ll, label: a.name + ', ' + POSTAL[st] } : null;
   }
   function overpass(q) {
+    var ok = 'o|' + q, hit = geoGet(ok, 3 * 864e5); if (hit) return Promise.resolve(hit);
+    return overpassLive(q).then(function (d) { try { if (d && d.elements && JSON.stringify(d).length < 60000) geoPut(ok, d); } catch (x) {} return d; });
+  }
+  function overpassLive(q) {
     var ctl = window.AbortController ? new AbortController() : null; if (ctl) setTimeout(function () { ctl.abort(); }, 25000);
     var body = 'data=' + encodeURIComponent('[out:json][timeout:20];' + q);
     var go = function (host) {
@@ -3249,12 +3259,30 @@ nav{background:var(--card)}
   function photonFeat(f) { var p = f.properties || {}, c = (f.geometry || {}).coordinates || [0, 0];
     return { lat: c[1], lon: c[0], name: p.name || '', type: p.osm_value || '', category: p.osm_key || '', extratags: {},
       display_name: [p.name, [p.housenumber, p.street].filter(Boolean).join(' '), p.city || p.county, p.state].filter(Boolean).join(', ') }; }
+  // OpenStreetMap's address service allows about 1 request a second for the whole site, all visitors together.
+  // So: remember answers on this device (addresses 30 days, nearby places 3 days), space this device's requests
+  // at least 1.1 s apart, and switch to the backup service (Photon) for the rest of the visit if we are told to slow down.
+  var GEO_LS = 'sanivius.geo', nomiOff = false, nomiNext = 0;
+  function geoGet(k, ttl) { try { var c = load(GEO_LS) || {}, e = c[k]; if (e && Date.now() - e[0] < ttl) return e[1]; } catch (x) {} return null; }
+  function geoPut(k, v) {
+    try {
+      var c = load(GEO_LS) || {}; c[k] = [Date.now(), v]; var ks = Object.keys(c);
+      if (ks.length > 60) ks.sort(function (a, b) { return c[a][0] - c[b][0]; }).slice(0, ks.length - 60).forEach(function (x) { delete c[x]; });
+      save(GEO_LS, c);
+    } catch (x) {}
+  }
+  function nomi(url) {
+    if (nomiOff) return Promise.reject(new Error('nominatim paused'));
+    var now = Date.now(), wait = Math.max(0, nomiNext - now); nomiNext = now + wait + 1100;
+    return new Promise(function (r) { setTimeout(r, wait); }).then(function () { return fetch(url, { headers: { 'Accept-Language': 'en' } }); })
+      .then(function (r) { if (r.status === 429 || r.status === 403 || r.status === 509) { nomiOff = true; throw new Error('nominatim busy'); } if (!r.ok) throw new Error('nominatim ' + r.status); return r.json(); });
+  }
   function geocode(q) {  // -> [{lat, lon, display_name}] (US places)
     var k = q.toLowerCase().trim();
     if (GEO_CACHE[k]) return Promise.resolve(GEO_CACHE[k]);
-    var keep = function (rs) { if (rs && rs.length) GEO_CACHE[k] = rs; return rs || []; };
-    return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=' + encodeURIComponent(q), { headers: { 'Accept-Language': 'en' } })
-      .then(function (r) { if (!r.ok) throw new Error('nominatim ' + r.status); return r.json(); })
+    var hit = geoGet('g|' + k, 30 * 864e5); if (hit) { GEO_CACHE[k] = hit; return Promise.resolve(hit); }
+    var keep = function (rs) { if (rs && rs.length) { GEO_CACHE[k] = rs; geoPut('g|' + k, rs.map(function (x) { return { lat: x.lat, lon: x.lon, display_name: x.display_name, name: x.name || '', type: x.type || '', category: x.category || x.class || '', 'class': x['class'] || x.category || '' }; })); } return rs || []; };
+    return nomi('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=' + encodeURIComponent(q))
       .then(function (rs) { if (!rs || !rs.length) throw new Error('empty'); return keep(rs); })
       .catch(function () {
         return fetch('https://photon.komoot.io/api/?limit=5&lang=en&q=' + encodeURIComponent(q)).then(function (r) { return r.json(); })
@@ -3263,14 +3291,17 @@ nav{background:var(--card)}
       });
   }
   function nominatimNear(what, ll, deg, n) {
+    var ck = 'n|' + what + '|' + ll[0].toFixed(2) + ',' + ll[1].toFixed(2) + '|' + deg + '|' + n, hit = geoGet(ck, 3 * 864e5);
+    if (hit) return Promise.resolve(hit);
+    var keepN = function (rs) { if (rs && rs.length) geoPut(ck, rs); return rs; };
     var vb = [ll[1] - deg, ll[0] + deg, ll[1] + deg, ll[0] - deg].map(function (x) { return x.toFixed(5); }).join(',');
-    return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&bounded=1&limit=' + n + '&viewbox=' + vb + '&q=' + encodeURIComponent(what), { headers: { 'Accept-Language': 'en' } })
-      .then(function (r) { if (!r.ok) throw new Error('nominatim ' + r.status); return r.json(); })
+    return nomi('https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&bounded=1&limit=' + n + '&viewbox=' + vb + '&q=' + encodeURIComponent(what))
+      .then(keepN)
       .catch(function () {
         var tag = /pharm/i.test(what) ? 'amenity:pharmacy' : /hospital/i.test(what) ? 'amenity:hospital' : /park/i.test(what) ? 'amenity:parking' : '';
         return fetch('https://photon.komoot.io/api/?limit=' + n + '&lang=en&lat=' + ll[0] + '&lon=' + ll[1] + '&q=' + encodeURIComponent(what) + (tag ? '&osm_tag=' + tag : ''))
           .then(function (r) { if (!r.ok) throw new Error('photon ' + r.status); return r.json(); })
-          .then(function (d) { return (d.features || []).map(photonFeat).filter(function (x) { return Math.abs(x.lat - ll[0]) <= deg && Math.abs(x.lon - ll[1]) <= deg; }); });
+          .then(function (d) { return keepN((d.features || []).map(photonFeat).filter(function (x) { return Math.abs(x.lat - ll[0]) <= deg && Math.abs(x.lon - ll[1]) <= deg; })); });
       });
   }
   function hospitalsNear(ll, out, label) {
@@ -4813,6 +4844,12 @@ nav{background:var(--card)}
     $('more').hidden = list.length <= state.shown;
   }
   function renderMain() {
+    if (!state.loaded && state.cat !== 'All' && state.cat !== 'Games') {  // the news file is still on its way
+      if (typeof newsGo === 'function') newsGo();
+      renderStrip(); try { renderKinds(); } catch (x) {}
+      $('lead').innerHTML = '<div class="empty" role="status">Loading the latest data…</div>'; if ($('grid')) $('grid').innerHTML = ''; if ($('more')) $('more').hidden = true;
+      return;
+    }
     renderStrip();
     if (state.cat === 'Mine') { renderKinds(); renderMine(); return; }
     if (state.cat === 'Aware') { renderKinds(); renderAware(); return; }
@@ -4985,6 +5022,10 @@ nav{background:var(--card)}
   // ---------- Home: "Today" at a glance (alerts in your state + the 2-week illness outlook) ----------
   var todayOut = null;
   function todayAlerts() {
+    if (state.wd) {
+      var w = state.wd, s0 = state.usState ? (w.states[state.usState] || { alerts: 0, high: 0 }) : w.us;
+      return { n: s0.alerts, hi: s0.high, all: w.us.alerts };
+    }
     if (!state.loaded) return null;
     // Same rules as Alerts > Top alerts, last 24 hours; "in <state>" counts only alerts tagged with that state.
     var keep = [state.cat, state.kind, state.when, state.q]; state.cat = 'Alerts'; state.kind = ''; state.when = 'day'; state.q = '';
@@ -4994,14 +5035,15 @@ nav{background:var(--card)}
     return { n: mine.length, hi: mine.filter(function (i) { return i.risk === 'High'; }).length, all: l.length };
   }
   function todayHtml() {
-    var st = state.usState, a = todayAlerts(), gen = state.generatedAt ? new Date(state.generatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+    var st = state.usState, a = todayAlerts(), gAt = state.wd ? state.wd.updated : state.generatedAt, gen = gAt ? new Date(gAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
     var place = '<label class="sr" for="us-state">Your state</label><select id="us-state" class="tdsel">' + (typeof placeOptions === 'function' ? placeOptions() : '<option value="">All of the US</option>') + '</select>';
     var tone = !a ? 'wait' : a.hi ? 'alert' : a.n ? 'watch' : 'calm';
     var line = !a ? 'Checking the latest health alerts…'
       : a.n ? a.n + (a.n === 1 ? ' health alert' : ' health alerts') + (st ? ' in ' + st : ' in the US') + ' today'
       : 'No new health alerts' + (st ? ' in ' + st : '') + ' today';
     var resp = '';
-    var o = todayOut && todayOut.states && st ? todayOut.states[st] : todayOut && todayOut.national;
+    var o = state.wd ? (st && state.wd.states[st] && state.wd.states[st].resp && state.wd.states[st].resp.length ? state.wd.states[st] : state.wd.us)
+      : todayOut && todayOut.states && st ? todayOut.states[st] : todayOut && todayOut.national;
     if (o && o.resp) resp = o.resp.slice(0, 3).map(function (v) {
       var L = OUT_LABEL[v.outlook] || OUT_LABEL.steady, SHORT = { rise: 'Rising', may_rise: 'May rise', peak: 'Peaking', steady: 'Steady', ease: 'Easing' };
       return '<button type="button" class="tdst" data-cat="Aware" aria-label="' + esc(v.virus + ': ' + L[0]) + '"><span class="tdv">' + esc(v.virus) + '</span><b class="tdo ' + L[2] + '"><span aria-hidden="true">' + L[1] + ' </span>' + esc(SHORT[v.outlook] || L[0]) + '</b></button>';
@@ -5013,7 +5055,7 @@ nav{background:var(--card)}
       '<div class="tdstats">' + resp + '</div><p class="tdfoot">' + (gen ? 'Updated ' + esc(gen) + ' · ' : '') + 'Outlook from CDC data</p>';
   }
   function fillToday() {
-    if (todayOut) return;
+    if (todayOut || state.wd) return;
     var go = function () { loadOutlook().then(function (d) { todayOut = d || { national: null }; var td = $('today'); if (td && !td.hidden && state.cat === 'All') td.innerHTML = todayHtml(); }); };
     if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 600);
   }
@@ -5159,7 +5201,25 @@ nav{background:var(--card)}
     var ck = $('checks'); if (ck) { if (!ck.innerHTML) ck.innerHTML = checksHtml(); ck.hidden = false; }
     var td = $('today'); if (td) { td.innerHTML = todayHtml(); td.hidden = false; }
   })();
-  var newsP = fetch(ROOT + 'news.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
+  // The full news file (~250 KB) is only needed once someone does something. A visit that just reads Home's
+  // Today card gets the tiny summary (widget.json, ~2 KB) instead; any tap, key or 12 s on screen loads the rest.
+  var newsStarted = false, newsGo = function () {};
+  var newsP = new Promise(function (res, rej) {
+    newsGo = function () {
+      if (newsStarted) return; newsStarted = true;
+      fetch(ROOT + 'news.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(res, rej);
+    };
+  });
+  if ((location.hash && location.hash.length > 1) || typeof LOCAL_PRELOAD !== 'undefined') newsGo();
+  else {
+    ['pointerdown', 'keydown', 'focusin'].forEach(function (t) { document.addEventListener(t, function () { newsGo(); }, { capture: true, once: true }); });
+    setTimeout(function () { if (!document.hidden) newsGo(); }, 12000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(function () { if (!document.hidden) newsGo(); }, 12000); });
+  }
+  var widgetP = fetch(ROOT + 'widget.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (w) {
+    state.wd = w; var td = $('today'); if (td && !td.hidden && state.cat === 'All') td.innerHTML = todayHtml();
+    return w;
+  }).catch(function () { return null; });
   var picksP = fetch(ROOT + 'picks.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; });
   Promise.all([newsP, picksP])
     .then(function (res) {
