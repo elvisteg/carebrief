@@ -1,0 +1,377 @@
+{
+ "cdc_resp": {
+  "score": {
+   "performance": 72,
+   "accessibility": 95,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "fcp_s": 1.4,
+  "lcp_s": 5.03,
+  "tbt_ms": 286,
+  "cls": 0.077,
+  "si_s": 4.28,
+  "tti_s": 29.8,
+  "resources": {
+   "total": {
+    "kb": 5654,
+    "n": 75
+   },
+   "other": {
+    "kb": 4190,
+    "n": 25
+   },
+   "image": {
+    "kb": 661,
+    "n": 12
+   },
+   "script": {
+    "kb": 562,
+    "n": 23
+   },
+   "font": {
+    "kb": 152,
+    "n": 10
+   },
+   "stylesheet": {
+    "kb": 78,
+    "n": 4
+   },
+   "document": {
+    "kb": 12,
+    "n": 1
+   },
+   "media": {
+    "kb": 0,
+    "n": 0
+   },
+   "third-party": {
+    "kb": 168,
+    "n": 2
+   }
+  },
+  "opportunities": [
+   [
+    "offscreen-images",
+    "Est savings of 487\u00a0KiB"
+   ],
+   [
+    "uses-optimized-images",
+    "Est savings of 233\u00a0KiB"
+   ],
+   [
+    "uses-text-compression",
+    "Est savings of 2,304\u00a0KiB"
+   ],
+   [
+    "legacy-javascript",
+    ""
+   ]
+  ]
+ },
+ "foodsafety_recalls": {
+  "score": {
+   "performance": 59,
+   "accessibility": 100,
+   "best-practices": 54,
+   "seo": 100
+  },
+  "fcp_s": 1.38,
+  "lcp_s": 4.39,
+  "tbt_ms": 1435,
+  "cls": 0.007,
+  "si_s": 1.47,
+  "tti_s": 15.64,
+  "resources": {
+   "total": {
+    "kb": 1716,
+    "n": 84
+   },
+   "script": {
+    "kb": 1380,
+    "n": 28
+   },
+   "font": {
+    "kb": 132,
+    "n": 7
+   },
+   "stylesheet": {
+    "kb": 113,
+    "n": 4
+   },
+   "image": {
+    "kb": 57,
+    "n": 21
+   },
+   "other": {
+    "kb": 19,
+    "n": 22
+   },
+   "document": {
+    "kb": 15,
+    "n": 2
+   },
+   "media": {
+    "kb": 0,
+    "n": 0
+   },
+   "third-party": {
+    "kb": 1398,
+    "n": 50
+   }
+  },
+  "opportunities": [
+   [
+    "offscreen-images",
+    "Est savings of 14\u00a0KiB"
+   ],
+   [
+    "legacy-javascript",
+    "Est savings of 19\u00a0KiB"
+   ]
+  ]
+ },
+ "healthmap": {
+  "score": {
+   "performance": 32,
+   "accessibility": 91,
+   "best-practices": 71,
+   "seo": 100
+  },
+  "fcp_s": 4.77,
+  "lcp_s": 8.1,
+  "tbt_ms": 1343,
+  "cls": 0.0,
+  "si_s": 12.6,
+  "tti_s": 10.45,
+  "resources": {
+   "total": {
+    "kb": 1312,
+    "n": 57
+   },
+   "script": {
+    "kb": 838,
+    "n": 17
+   },
+   "other": {
+    "kb": 194,
+    "n": 8
+   },
+   "image": {
+    "kb": 180,
+    "n": 25
+   },
+   "font": {
+    "kb": 80,
+    "n": 2
+   },
+   "stylesheet": {
+    "kb": 10,
+    "n": 4
+   },
+   "document": {
+    "kb": 8,
+    "n": 1
+   },
+   "media": {
+    "kb": 0,
+    "n": 0
+   },
+   "third-party": {
+    "kb": 701,
+    "n": 30
+   }
+  },
+  "opportunities": [
+   [
+    "prioritize-lcp-image",
+    "Est savings of 0\u00a0ms"
+   ],
+   [
+    "uses-responsive-images",
+    "Est savings of 20\u00a0KiB"
+   ],
+   [
+    "legacy-javascript",
+    ""
+   ]
+  ]
+ },
+ "phapp": {
+  "score": {
+   "performance": 0,
+   "accessibility": 92,
+   "best-practices": 82,
+   "seo": 100
+  },
+  "fcp_s": 16.15,
+  "lcp_s": 0.0,
+  "tbt_ms": 0,
+  "cls": 0,
+  "si_s": 16.9,
+  "tti_s": 0.0,
+  "resources": {
+   "total": {
+    "kb": 5803,
+    "n": 120
+   },
+   "script": {
+    "kb": 2928,
+    "n": 5
+   },
+   "other": {
+    "kb": 2871,
+    "n": 114
+   },
+   "document": {
+    "kb": 4,
+    "n": 1
+   },
+   "stylesheet": {
+    "kb": 0,
+    "n": 0
+   },
+   "image": {
+    "kb": 0,
+    "n": 0
+   },
+   "media": {
+    "kb": 0,
+    "n": 0
+   },
+   "font": {
+    "kb": 0,
+    "n": 0
+   },
+   "third-party": {
+    "kb": 1979,
+    "n": 54
+   }
+  },
+  "opportunities": []
+ },
+ "sanivius": {
+  "score": {
+   "performance": 100,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "fcp_s": 1.41,
+  "lcp_s": 1.54,
+  "tbt_ms": 29,
+  "cls": 0.019,
+  "si_s": 2.12,
+  "tti_s": 1.68,
+  "resources": {
+   "total": {
+    "kb": 129,
+    "n": 8
+   },
+   "document": {
+    "kb": 124,
+    "n": 1
+   },
+   "other": {
+    "kb": 5,
+    "n": 6
+   },
+   "stylesheet": {
+    "kb": 0,
+    "n": 0
+   },
+   "image": {
+    "kb": 0,
+    "n": 1
+   },
+   "media": {
+    "kb": 0,
+    "n": 0
+   },
+   "font": {
+    "kb": 0,
+    "n": 0
+   },
+   "script": {
+    "kb": 0,
+    "n": 0
+   },
+   "third-party": {
+    "kb": 0,
+    "n": 0
+   }
+  },
+  "opportunities": [
+   [
+    "unused-css-rules",
+    "Est savings of 25\u00a0KiB"
+   ],
+   [
+    "uses-responsive-images",
+    "Est savings of 10\u00a0KiB"
+   ]
+  ]
+ },
+ "sickweather": {
+  "score": {
+   "performance": 45,
+   "accessibility": 81,
+   "best-practices": 93,
+   "seo": 92
+  },
+  "fcp_s": 4.77,
+  "lcp_s": 24.06,
+  "tbt_ms": 574,
+  "cls": 0.121,
+  "si_s": 4.77,
+  "tti_s": 25.51,
+  "resources": {
+   "total": {
+    "kb": 4509,
+    "n": 219
+   },
+   "image": {
+    "kb": 2199,
+    "n": 137
+   },
+   "script": {
+    "kb": 1301,
+    "n": 21
+   },
+   "font": {
+    "kb": 633,
+    "n": 29
+   },
+   "document": {
+    "kb": 155,
+    "n": 1
+   },
+   "stylesheet": {
+    "kb": 128,
+    "n": 17
+   },
+   "other": {
+    "kb": 94,
+    "n": 14
+   },
+   "media": {
+    "kb": 0,
+    "n": 0
+   },
+   "third-party": {
+    "kb": 2087,
+    "n": 159
+   }
+  },
+  "opportunities": [
+   [
+    "prioritize-lcp-image",
+    ""
+   ],
+   [
+    "offscreen-images",
+    "Est savings of 1,275\u00a0KiB"
+   ]
+  ]
+ }
+}
