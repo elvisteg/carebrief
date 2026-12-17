@@ -2316,7 +2316,8 @@ nav{background:var(--card)}
     if (on) return '<div class="pushbox on"><b>Phone notifications are on</b> for ' + esc(state.usState || 'the US') + (state.area && state.area.state === state.usState ? ', ' + esc(state.area.name) : '') + '. <button class="chip" data-pushoff="1">Turn off</button></div>';
     if (isIOS() && !isStandalone()) return '<div class="pushbox"><b>Get alerts on your iPhone, even when Sanivius is closed.</b> First install the app (Share → Add to Home Screen), then open it from your home screen and turn notifications on here. <button class="chip" data-install="1">How to install</button></div>';
     if (!pushSupported()) return '';
-    if (window.Notification && Notification.permission === 'denied') return '<div class="pushbox">Notifications are blocked for this site in your browser settings.</div>';
+    if (window.Notification && Notification.permission === 'denied') return '<div class="pushbox">Notifications are blocked for this site in your browser settings. To allow them, open your browser\'s site settings for sanivius.com. <button class="chip" data-nlopen="1">Get the daily email instead</button></div>';
+    if (state.pushErr) return '<div class="pushbox"><b>Phone alerts could not start on this device right now.</b> ' + (state.pushErr === 'setup' ? 'We are finishing the setup; please try again in a few days.' : 'Check your connection and try again.') + ' <button class="btn" data-pushon="1" style="margin-top:6px">Try again</button> <button class="chip" data-nlopen="1">Get the daily email instead</button></div>';
     return '<div class="pushbox"><b>Get alerts on this phone, even when Sanivius is closed.</b> Only important ones for ' + esc(state.usState || 'your state') + ': confirmed threats, high-risk alerts and anything in your county. A few a week at most. <button class="btn" data-pushon="1" style="margin-top:6px">Turn on notifications</button></div>';
   }
   var osLoading = null;
@@ -2348,7 +2349,7 @@ nav{background:var(--card)}
     oneSignal().then(function (OS) { OS.User.addTags(pushTags()); }).catch(function () {});
   }
   function pushOn() {
-    toast('Asking your phone for permission…');
+    state.pushErr = ''; toast('Asking your phone for permission…');
     oneSignal().then(function (OS) {
       return OS.Notifications.requestPermission().then(function () {
         if (Notification.permission !== 'granted') { toast('Notifications were not allowed.'); return; }
@@ -2356,7 +2357,12 @@ nav{background:var(--card)}
           save('sanivius.push', 'on'); toast('Notifications are on. We only send the important ones.'); renderBell(); if (!$('npanel').hidden) renderPanel();
         });
       });
-    }).catch(function (e) { try { console.warn('Sanivius push:', e && (e.message || e)); } catch (x) {} toast('Could not turn on notifications. Please try again.'); });
+    }).catch(function (e) {
+      var m = String(e && (e.message || e) || ''); try { console.warn('Sanivius push:', m); } catch (x) {}
+      state.pushErr = /not configured|app_id|appId/i.test(m) ? 'setup' : 'net';
+      toast(state.pushErr === 'setup' ? 'Phone alerts are not ready yet. The daily email works today.' : 'Could not turn on notifications. Please try again.');
+      if (!$('npanel').hidden) renderPanel();
+    });
   }
   function pushOff() {
     oneSignal().then(function (OS) { return OS.User.PushSubscription.optOut(); }).catch(function () {}).then(function () {
@@ -5085,7 +5091,7 @@ nav{background:var(--card)}
   }
   function openSignup() {
     var p = nlBuild(); if (!p) return;
-    closeInstall(); nlOpener = document.activeElement; p.hidden = false; document.body.classList.add('nlopen-body');
+    closeInstall(); if ($('npanel') && !$('npanel').hidden) $('npanel').hidden = true; nlOpener = document.activeElement; p.hidden = false; document.body.classList.add('nlopen-body');
     setTimeout(function () { var em = $('al-email'); if (em) em.focus({ preventScroll: true }); }, 60);
   }
   function closeSignup() {
