@@ -11,7 +11,7 @@ from pathlib import Path
 from signals import US_JURISDICTIONS
 
 SITE_URL = os.environ.get("SITE_URL", "https://sanivius.com/").rstrip("/") + "/"
-ROOT_LINKS = ("about.html#install", "about.html", "privacy.html", "terms.html", "methodology.html", "alerts.xml", "manifest.webmanifest",
+ROOT_LINKS = ("about.html#install", "about.html", "privacy.html", "terms.html", "methodology.html", "feeds.html", "partners.html", "alerts.xml", "manifest.webmanifest",
               "icons/favicon-32.png", "icons/apple-touch-icon.png", "./")
 
 
@@ -28,6 +28,9 @@ def state_page(template, state, root="../../"):
     extra = (f'<meta name="sanivius-state" content="{html.escape(state)}">\n<meta name="sanivius-root" content="{root}">\n'
              f'<link rel="canonical" href="{SITE_URL}states/{slug(state)}/">\n')
     out = out.replace("</title>", "</title>\n" + extra, 1)
+    out = out.replace('title="Sanivius: US health alerts" href="https://sanivius.com/feeds/us.xml"',
+                      f'title="Sanivius: {html.escape(state)} health alerts" href="{SITE_URL}feeds/{slug(state)}.xml"')
+    out = out.replace('href="feeds.html"', f'href="{root}feeds.html?state={slug(state)}"')
     for link in ROOT_LINKS:
         out = out.replace(f'href="{link}"', f'href="{root}{"" if link == "./" else link}"')
     out = out.replace('src="us-states.js"', f'src="{root}us-states.js"')
@@ -41,7 +44,7 @@ def write_state_pages(site):
         d = site / "states" / slug(st)
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(state_page(template, st))
-    urls = [SITE_URL, SITE_URL + "methodology.html", SITE_URL + "about.html", SITE_URL + "terms.html", SITE_URL + "partners.html"] + [f"{SITE_URL}states/{slug(s)}/" for s in US_JURISDICTIONS]
+    urls = [SITE_URL, SITE_URL + "methodology.html", SITE_URL + "about.html", SITE_URL + "terms.html", SITE_URL + "partners.html", SITE_URL + "feeds.html"] + [f"{SITE_URL}states/{slug(s)}/" for s in US_JURISDICTIONS]
     (site / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n")

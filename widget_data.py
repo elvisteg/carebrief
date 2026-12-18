@@ -24,12 +24,12 @@ def _published(i):
         return None
 
 
-def top_alert(i, now):
-    """Mirror of filtered() for Alerts > Top alerts (no kind chosen), last 24 hours."""
+def top_alert(i, now, hours=24):
+    """Mirror of filtered() for Alerts > Top alerts (no kind chosen), last 24 hours (or the hours given)."""
     if i.get("category") != "Alerts":
         return False
     p = _published(i)
-    if not p or p < now - timedelta(hours=24):
+    if not p or p < now - timedelta(hours=hours):
         return False
     k, risk, states = i.get("kind"), i.get("risk"), i.get("states") or []
     if k == "Social risk" and not i.get("health_link"):

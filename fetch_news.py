@@ -942,6 +942,12 @@ def main():
         print(f"Widget: {wd['us']['alerts']} US alerts in 24 h, {sum(1 for v in wd['states'].values() if v['alerts'])} states with alerts")
     except Exception as exc:  # noqa: BLE001
         print(f"[warn] widget: {exc}")
+    try:  # RSS feeds per state and topic, for Feedly and other news readers (rss_feeds.py)
+        import rss_feeds
+        fr = rss_feeds.write_feeds(json.loads(out.read_text()), out.parent, now)
+        print(f"Feeds: {fr['us']} US alerts in 7 days, {fr['states']} state feeds, {fr['topics']} topic feeds")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] feeds: {exc}")
     try:  # FDA warning letters, loaded by the site only when a quick check or a recall pop-up needs them
         import fda_warnings
         letters = fda_warnings.fetch(now)

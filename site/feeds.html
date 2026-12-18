@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow Sanivius in Feedly, Slack or any news reader (RSS)</title>
+<link rel="alternate" type="application/rss+xml" title="Sanivius: US health alerts" href="https://sanivius.com/feeds/us.xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sanivius">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<meta name="description" content="Free RSS feeds of Sanivius health alerts for every US state and for food recalls, medicine safety, outbreaks, scams and severe weather. Updated every 30 minutes.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F5F8FD;color:#14223D;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.6}
+a{color:#1F5FCC}
+:focus-visible{outline:2px solid #1F5FCC;outline-offset:2px}
+header{background:#fff;border-bottom:1px solid #D9E1EE}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+.logo{display:inline-flex;align-items:center;gap:8px;padding:16px 0;font:700 28px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.5px;color:#14223D;text-decoration:none}
+.logo i{width:14px;height:14px;background:#1F5FCC;border-radius:50%;box-shadow:0 0 0 4px rgba(11,107,105,.2);display:inline-block}
+main{padding:36px 24px 56px}
+h1{letter-spacing:-.02em;font:800 40px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;margin:0 0 8px}
+.lede{font-size:19px;color:#3b424d;margin:0 0 28px}
+h2{letter-spacing:-.02em;font:700 24px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;margin:32px 0 8px}
+p,li{font-size:16px;color:#2b313a}
+ul{padding-left:22px}
+footer{border-top:1px solid #D9E1EE;background:#fff;padding:20px 0;font-size:13px;color:#505E75}
+.srclist{columns:2;column-gap:28px;padding-left:18px}.srclist li{margin:2px 0;break-inside:avoid}@media(max-width:560px){.srclist{columns:1}}
+</style>
+<style>body{zoom:var(--zoom,1.15)}</style><script>try{var z=+JSON.parse(localStorage.getItem('sanivius.size'));document.documentElement.style.setProperty('--zoom',z>=1.3?1.35:z>=1.2?1.25:1.15)}catch(e){}</script>
+<style>/* Sanivius 2026 pages */body{-webkit-font-smoothing:antialiased;background:#F6F8FB}h1,h2,h3{letter-spacing:-.022em}[data-theme=dark] body{background:#0B1220}</style>
+<style>
+html,body{overflow-x:clip}
+.hero{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}.hero>*{min-width:0}.ctl select,textarea{width:100%;max-width:100%}.ctl select{min-width:0}
+@media(min-width:820px){.wrap.wide{max-width:1040px}.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}}
+.card{background:#fff;border:1px solid #E3E8EF;border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(14,26,43,.05),0 4px 16px rgba(14,26,43,.06)}
+.ctl{display:grid;gap:10px;margin:0 0 12px}
+.ctl label{font-size:14px;font-weight:700;color:#14223D;display:grid;gap:4px}
+.ctl select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #D9E1EE;border-radius:12px;background:#fff;color:#14223D;min-height:44px}
+.ctl .tog{display:flex;align-items:center;gap:8px;font-weight:600}
+.ctl .tog input{width:20px;height:20px}
+#pv{width:100%;height:330px;border:0;border-radius:20px;display:block}
+textarea{width:100%;min-height:96px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid #D9E1EE;border-radius:12px;resize:vertical;color:#14223D;background:#F6F8FB}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:0;border-radius:999px;background:#1F5FCC;color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;text-decoration:none}
+.btn.alt{background:#E8F0FD;color:#1F5FCC}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.who{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));padding:0;list-style:none}
+.who li{background:#fff;border:1px solid #E3E8EF;border-radius:14px;padding:12px 14px;margin:0}
+.who b{display:block;color:#14223D}
+.plans{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.plans h3{margin:0 0 4px;font-size:20px}.plans .price{font-weight:800;color:#1F5FCC;margin:0 0 6px}
+.plans ul{margin:6px 0 0}
+.note{font-size:14px;color:#505E75}
+#copied{font-size:14px;font-weight:700;color:#1E7A4C}
+</style>
+<style>
+.feedurl{width:100%;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border:1px solid #D9E1EE;border-radius:12px;background:#F6F8FB;color:#14223D;min-height:44px}
+.flist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));padding:0;list-style:none}
+.flist li{background:#fff;border:1px solid #E3E8EF;border-radius:14px;padding:12px 14px;margin:0}
+.flist a{font-weight:700}.flist span{display:block;font-size:14px;color:#505E75}
+.how{padding-left:20px}.how li{margin:6px 0}
+code{font:14px ui-monospace,Menlo,Consolas,monospace;background:#EEF3FA;border-radius:6px;padding:1px 5px}
+</style>
+</head>
+<body>
+<header><div class="wrap wide"><a class="logo" href="./"><i></i>Sanivius</a></div></header>
+<main class="wrap wide">
+<h1>Follow Sanivius in your news reader</h1>
+<p class="lede">Get Sanivius health alerts in Feedly, Inoreader, Outlook, Slack or any app that reads RSS. Free, no account, updated about every 30 minutes.</p>
+
+<section class="card" aria-labelledby="pick-h">
+  <h2 id="pick-h" style="margin-top:0">Pick a feed</h2>
+  <div class="ctl"><label>Feed<select id="fd"></select></label></div>
+  <label for="furl" style="font-weight:700;font-size:14px">Feed link</label>
+  <input id="furl" class="feedurl" readonly>
+  <div class="row"><button class="btn" type="button" id="copy">Copy link</button><a class="btn alt" id="feedly" target="_blank" rel="noopener">Open in Feedly</a><a class="btn alt" id="inor" target="_blank" rel="noopener">Open in Inoreader</a><span id="copied" role="status"></span></div>
+  <p class="note" id="fdesc"></p>
+</section>
+
+<h2>How to add it</h2>
+<ul class="how">
+  <li><b>Feedly, Inoreader or another reader:</b> use the buttons above, or paste the feed link where the app says "Add" or "Follow". You can also paste a state page, like <code>sanivius.com/states/texas/</code>, and the app finds its feed.</li>
+  <li><b>Slack:</b> once someone in your workspace adds Slack's RSS app, type <code>/feed subscribe</code> and the feed link in any channel.</li>
+  <li><b>Outlook on Windows:</b> right-click <b>RSS Subscriptions</b> in the folder list, choose <b>Add a new RSS feed</b> and paste the link.</li>
+</ul>
+
+<h2>Topic feeds</h2>
+<ul class="flist" id="topics"></ul>
+<p class="note">Every feed in one file for readers that import a list: <a href="feeds/sanivius.opml" download>sanivius.opml</a>.</p>
+
+<h2>What is in a feed</h2>
+<p>The same alerts as the site's Top alerts, from the last 7 days, with repeated stories from different outlets shown once. A state feed also includes official outbreak notices in that state and nationwide food and medicine recalls. Each entry says where it applies, how serious it is and whether it is official. It links to the alert on Sanivius, where you'll find what to do, and to the original source.</p>
+<p class="note">Sanivius gathers public information from official and news sources and labels how well each item is confirmed. It is not medical advice. In an emergency, call 911. See <a href="methodology.html">How it works</a> and <a href="terms.html">Terms</a>. Running a school, clinic or business? See <a href="partners.html">Sanivius for organizations</a>.</p>
+</main>
+<footer><div class="wrap wide">Sanivius · <a href="./">Home</a> · <a href="about.html">About</a> · <a href="partners.html">For organizations</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a></div></footer>
+<script>
+(function () {
+  var BASE = 'https://sanivius.com/feeds/';
+  var STATES = ['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','District of Columbia','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Puerto Rico','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming'];
+  var TOPICS = [['food-recalls', 'Food recalls', 'Food recalls and food safety alerts across the US'],
+    ['medicine-device-safety', 'Medicine and medical device safety', 'Recalls and safety warnings for medicines, supplements and medical devices'],
+    ['outbreaks', 'Outbreaks', 'Official disease outbreak notices from US health agencies'],
+    ['scams', 'Health scams and fraud', 'Health scams and fraud warnings'],
+    ['weather-hazards', 'Severe weather and hazards', 'High-risk weather and environmental hazards']];
+  function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  var fd = document.getElementById('fd'), furl = document.getElementById('furl');
+  function opt(parent, v, t) { var o = document.createElement('option'); o.value = v; o.textContent = t; parent.appendChild(o); }
+  opt(fd, 'us', 'All of the US: top alerts');
+  var g1 = document.createElement('optgroup'); g1.label = 'Topics (whole US)'; TOPICS.forEach(function (t) { opt(g1, t[0], t[1]); }); fd.appendChild(g1);
+  var g2 = document.createElement('optgroup'); g2.label = 'States'; STATES.forEach(function (s) { opt(g2, slug(s), s); }); fd.appendChild(g2);
+  var m = /[?&]state=([^&]+)/.exec(location.search); if (m) { var want = slug(decodeURIComponent(m[1])); if (STATES.some(function (s) { return slug(s) === want; })) fd.value = want; }
+  function update() {
+    var u = BASE + fd.value + '.xml', t = TOPICS.filter(function (x) { return x[0] === fd.value; })[0], st = STATES.filter(function (s) { return slug(s) === fd.value; })[0];
+    furl.value = u;
+    document.getElementById('feedly').href = 'https://feedly.com/i/subscription/feed%2F' + encodeURIComponent(u);
+    document.getElementById('inor').href = 'https://www.inoreader.com/?add_feed=' + encodeURIComponent(u);
+    document.getElementById('fdesc').textContent = t ? t[2] + '.' : st ? 'Health alerts and official outbreak notices in ' + st + ', plus nationwide food and medicine recalls.' : 'Top health alerts across the US.';
+  }
+  fd.addEventListener('change', update);
+  furl.addEventListener('focus', function () { furl.select(); });
+  document.getElementById('topics').innerHTML = TOPICS.map(function (t) { return '<li><a href="feeds/' + t[0] + '.xml">' + t[1] + '</a><span>' + t[2] + '</span></li>'; }).join('');
+  document.getElementById('copy').addEventListener('click', function () {
+    var done = function () { document.getElementById('copied').textContent = 'Copied'; setTimeout(function () { document.getElementById('copied').textContent = ''; }, 2500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(furl.value).then(done, function () { furl.select(); document.execCommand('copy'); done(); });
+    else { furl.select(); document.execCommand('copy'); done(); }
+  });
+  update();
+})();
+</script>
+</body>
+</html>

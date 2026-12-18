@@ -7,6 +7,7 @@
 <script>(function(){try{var z=+JSON.parse(localStorage.getItem("sanivius.size")||"0");z=z>=1.3?1.35:z>=1.2?1.25:1.15;var d=document.documentElement;d.style.setProperty("--zoom",z);d.setAttribute("data-textsize",z>1.3?"xl":z>1.2?"l":"m")}catch(e){}})()</script>
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="Sanivius: US health alerts" href="https://sanivius.com/feeds/us.xml">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -991,6 +992,18 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
 @media (max-width:430px){html[data-textsize=xl] header .wrap{padding-left:10px!important;padding-right:8px!important}html[data-textsize=xl] .hbtns .tool{width:32px!important;min-width:32px!important;padding:0!important}}
 @media (max-width:340px){html[data-textsize=xl] .ch-tabs,html[data-textsize=l] .ch-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:430px){html[data-textsize=l] .gh-gotd,html[data-textsize=xl] .gh-gotd{flex-wrap:wrap!important}html[data-textsize=l] .gh-gt,html[data-textsize=xl] .gh-gt{flex:1 1 calc(100% - 50px)}html[data-textsize=l] .gh-play,html[data-textsize=xl] .gh-play{margin-left:42px}}
+#mutebar{display:flex;justify-content:flex-end}#mutebar[hidden]{display:none}
+.mutebtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.mutebtn.on{background:var(--brand2);border-color:transparent;color:var(--brand)}
+html[data-theme=dark] .mutebtn.on{color:var(--ink)}
+.mutenote{margin:0 0 12px;padding:8px 12px;background:var(--soft);border-radius:12px;font-size:14px;color:var(--muted)}
+.mutenote .linkbtn{color:var(--brand);font-weight:700}html[data-theme=dark] .mutenote .linkbtn{color:var(--ink)}
+.mutegrid{display:flex;flex-wrap:wrap;gap:6px}.mutegrid .chip{min-height:40px;padding:6px 12px;font-size:14px}
+.mutenote .nw{white-space:nowrap}
+.mutewrow{display:flex;gap:8px;align-items:stretch}.mutewrow .nl-input{flex:1 1 0;width:auto;min-width:0;margin:0}.mutewrow .btn{flex:0 0 auto;width:auto;margin:0;padding:0 20px}
+.mutews{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.mutews li{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:999px;padding:2px 4px 2px 12px;font-size:14px;color:var(--ink)}
+.mutews button{border:0;background:none;color:var(--muted);min-width:32px;min-height:32px;border-radius:50%;cursor:pointer;font:inherit}
 /* Brand: interactive and selected states use the blue brand color */
 .tab[aria-pressed=true],.tab.on,.tab[aria-selected=true],.chip[aria-pressed=true],.chip.on,.seg button[aria-pressed=true],.btn,.listenbtn.on,.langgrid .chip.on,.sellist .chip.on,.dorig,
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)!important;border-color:var(--brand)}
@@ -1011,6 +1024,7 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
     <div id="ahead" hidden>
       <div class="chips" id="kindbar" hidden></div>
       <div class="chips" id="whenbar" hidden></div>
+      <div id="mutebar" hidden></div>
       <p id="alert-note" class="meta" hidden></p>
     </div>
     <section id="setup" class="setup" hidden aria-label="Get started"></section>
@@ -1056,7 +1070,7 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
       </form>
       <iframe name="al-frame" title="Sign-up" style="display:none"></iframe>
       <div id="al-msg" class="meta" role="status"></div>
-      <div class="meta">By signing up you agree to the <a href="terms.html">Terms</a>. Your email is kept by our email service, Brevo, only to send this briefing. <a href="privacy.html">Privacy</a> · <a href="alerts.xml">RSS feed</a></div></section>
+      <div class="meta">By signing up you agree to the <a href="terms.html">Terms</a>. Your email is kept by our email service, Brevo, only to send this briefing. <a href="privacy.html">Privacy</a> · <a href="feeds.html">RSS feeds</a></div></section>
     <section class="panel hide-m" id="watch" hidden><h2 class="label" style="margin-bottom:8px">My watchlist</h2>
       <p style="margin:0 0 10px;font-size:15px;line-height:1.5;color:#3b424d">Follow a disease, state, country or any keyword. Matches collect under My feed and matching events are starred. Saved only in this browser.</p>
       <form id="wf"><label for="wi" style="position:absolute;left:-9999px">Disease or country to follow</label>
@@ -1067,7 +1081,7 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
     <div id="trending" hidden></div>
   </aside>
 </main>
-<footer><div class="wrap"><p class="meta" style="margin:0 0 8px"><a href="#" data-foottheme="1" style="text-decoration:underline">Dark mode</a> · <button id="shareapp" class="linkbtn" type="button">Share Sanivius</button></p><p class="meta footacts" style="margin:0 0 10px"><button id="nlfoot" class="linkbtn" type="button" aria-haspopup="dialog">📬 Daily email briefing</button> · <button id="profoot" class="linkbtn" type="button" aria-haspopup="dialog">⭐ Sanivius Pro waitlist</button> · <a href="partners.html">🏫 For organizations</a><span id="installbtn" hidden> · <button class="linkbtn" type="button">📲 Install the app</button></span></p>Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="terms.html" style="text-decoration:underline">Terms and medical disclaimer</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius" style="text-decoration:underline">Report a problem</a> · Contact <a href="mailto:hello@sanivius.com" style="text-decoration:underline">hello@sanivius.com</a></div></footer>
+<footer><div class="wrap"><p class="meta" style="margin:0 0 8px"><a href="#" data-foottheme="1" style="text-decoration:underline">Dark mode</a> · <button id="shareapp" class="linkbtn" type="button">Share Sanivius</button></p><p class="meta footacts" style="margin:0 0 10px"><button id="nlfoot" class="linkbtn" type="button" aria-haspopup="dialog">📬 Daily email briefing</button> · <button id="profoot" class="linkbtn" type="button" aria-haspopup="dialog">⭐ Sanivius Pro waitlist</button> · <a href="partners.html">🏫 For organizations</a> · <a href="feeds.html">📡 Follow by RSS</a><span id="installbtn" hidden> · <button class="linkbtn" type="button">📲 Install the app</button></span></p>Headlines and short snippets only. Every story links to the original publisher, who owns the full article and its images. Not medical or legal advice. <a href="methodology.html" style="text-decoration:underline">How it works</a> · <a href="about.html" style="text-decoration:underline">About Sanivius</a> · <a href="terms.html" style="text-decoration:underline">Terms and medical disclaimer</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius" style="text-decoration:underline">Report a problem</a> · Contact <a href="mailto:hello@sanivius.com" style="text-decoration:underline">hello@sanivius.com</a></div></footer>
 
 <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">
 <script>
@@ -1235,8 +1249,45 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
     var n = state.picks && state.picks[item.url];
     return n ? '<div class="note"><b>Why it matters:</b> ' + esc(n) + '</div>' : '';
   }
+  // ---------- Hide topics (like a news reader's mute filter). Saved only on this device; never sent anywhere. ----------
+  var MUTE_TOPICS = [
+    ['guns', 'Guns and shootings', function (i) { return /^(Shootings and gun violence|Mass shootings)$/.test(i.topic); }],
+    ['crime', 'Crime and police', function (i) { return /^(Crime and gang violence|Police and security operations|Attacks)$/.test(i.topic); }],
+    ['unrest', 'Protests, strikes and war', function (i) { return /^(Protests and unrest|Conflict and war|Strikes)$/.test(i.topic); }],
+    ['events', 'Big events and crowds', function (i) { return i.kind === 'Major event'; }],
+    ['weather', 'Weather and disasters', function (i) { return i.kind === 'Natural hazard'; }],
+    ['cars', 'Car recalls', function (i) { return i.topic === 'Vehicles'; }],
+    ['scams', 'Scams and fraud', function (i) { return i.kind === 'Scam and fraud'; }],
+    ['insurance', 'Insurance and Medicare', function (i) { return /^(Insurance and Medicare|Coverage changes)$/.test(i.topic) || i.category === 'Insurance'; }],
+    ['hospitals', 'Hospital inspections', function (i) { return i.kind === 'Provider safety'; }],
+    ['covid', 'COVID-19', /\b(covid|sars-cov-2|coronavirus)/i],
+    ['vaping', 'Vaping and tobacco', /\b(vape|vapes|vaping|e-cig\w*|tobacco|nicotine|cigarettes?)\b/i],
+    ['overdose', 'Overdoses and opioids', /\b(overdoses?|opioids?|fentanyl|naloxone|narcan)\b/i]
+  ];
+  var muteCfg = null, muteShow = false;
+  function mute() {
+    if (muteCfg) return muteCfg;
+    var m = load('sanivius.mute') || {};
+    var t = (m.t || []).filter(function (k) { return MUTE_TOPICS.some(function (x) { return x[0] === k; }); }), w = (m.w || []).slice(0, 20);
+    var re = w.length ? new RegExp('(^|[^a-z0-9])(' + w.map(function (x) { return x.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')(?![a-z0-9])', 'i') : null;
+    return (muteCfg = { t: t, w: w, re: re });
+  }
+  function muteOn() { var m = mute(); return m.t.length + m.w.length; }
+  function muteHit(i) {
+    if (muteShow) return false;
+    var m = mute(); if (!m.t.length && !m.re) return false;
+    var txt = (i.title || '') + ' ' + (i.summary || '');
+    if (m.re && m.re.test(txt)) return true;
+    return MUTE_TOPICS.some(function (d) { return m.t.indexOf(d[0]) >= 0 && (typeof d[2] === 'function' ? d[2](i) : d[2].test(txt)); });
+  }
+  function muteNote(n, what) {
+    if (muteShow) return '<p class="mutenote" role="status">Showing hidden topics too. <button type="button" class="linkbtn" data-muteshow="0">Hide them again</button></p>';
+    if (!n) return '';
+    return '<p class="mutenote" role="status">' + n + ' ' + what + (n === 1 ? '' : 's') + ' hidden by your settings. <span class="nw"><button type="button" class="linkbtn" data-muteshow="1">Show</button> · <button type="button" class="linkbtn" data-muteopen="1">Change</button></span></p>';
+  }
   function filtered() {
     var q = state.q.trim().toLowerCase();
+    filtered.hidden = [];
     return state.items.filter(function (i) {
       if (state.cat === 'News') { if (i.category === 'Alerts') return false; }
       else if (state.cat !== 'All' && i.category !== state.cat) return false;
@@ -1263,8 +1314,9 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
           }
         }
       }
-      if (!q) return true;
-      return (i.title + ' ' + i.source + ' ' + i.summary).toLowerCase().indexOf(q) !== -1;
+      if (q && (i.title + ' ' + i.source + ' ' + i.summary).toLowerCase().indexOf(q) === -1) return false;
+      if (muteHit(i)) { filtered.hidden.push(i); return false; }
+      return true;
     });
   }
   // ---------- Detail pop-up: open an alert or a threat, then keep following related ones ----------
@@ -1504,6 +1556,8 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
     }).join('');
     var bar = $('kindbar');
     $('ahead').hidden = !(on || inNews());
+    var mb = $('mutebar'), mn = muteOn(); mb.hidden = !(on || inNews());
+    if (!mb.hidden) mb.innerHTML = '<button type="button" class="mutebtn' + (mn ? ' on' : '') + '" data-muteopen="1" aria-haspopup="dialog"><span aria-hidden="true">🔕</span> ' + (mn ? 'Hiding ' + mn + (mn === 1 ? ' topic' : ' topics') + ' · Change' : 'Hide topics') + '</button>';
     if (inNews()) {  // News: one chip per topic
       bar.hidden = false;
       bar.innerHTML = '<div class="gbar" role="group" aria-label="News topic">' + [['News', 'All news']].concat(NEWS_CATS.map(function (c) { return [c, c]; })).map(function (c) {
@@ -1762,7 +1816,7 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
       (evs.length > 3 ? '<button class="chip" data-ev="1" style="margin-top:10px">' + (state.evAll ? 'Show fewer events' : 'Show all ' + evs.length + ' events') + '</button>' : '') + '</section>';
   }
   function renderAlertList() {
-    var list = filtered();
+    var list = filtered(), hid = filtered.hidden;
     if (!state.kind) {  // Top alerts: one entry per story, even when several outlets covered it
       var shown = [], COURT = /\b(sentenced|indicted|pleads? guilty|pleaded guilty|convicts?|convicted|charged|arrested|jury|lawsuit|settles?|settlement)\b/i;
       var FRAUDNEWS = /\b(fraud|prison|pardon(ed)?|suspects?|tosses|indictment|prosecutors?|task force)\b/i, WARN = /\b(warn(s|ing)?|alert|beware|scam (call|text)s?|recall|outbreak|shortage)\b/i;
@@ -1774,6 +1828,7 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
     var outs = sectioned ? list.filter(isOutbreak) : [];
     var sigs = sectioned ? list.filter(isSignal) : [];
     var rest = sectioned ? list.filter(function (i) { return !isOutbreak(i) && !isSignal(i); }) : list;
+    var mnote = muteNote(hid.length ? oneEach(sectioned ? hid.filter(function (i) { return !isOutbreak(i) && !isSignal(i); }) : hid).length : 0, 'alert');
     function box(label, count, intro, rows, kind) {
       return '<section class="obox" aria-label="' + label + '"><div class="ohead"><h3>' + label + '</h3><span class="meta" style="margin:0">' +
         count + (count === 1 ? ' notice' : ' notices') + '</span></div>' +
@@ -1796,7 +1851,7 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
     $('latest-tools').textContent = WHEN_LABEL[alertWin()];
     $('latest-title').textContent = state.kind ? GROUP_NAME[state.kind] : 'Top alerts';
     if (!rest.length) {
-      $('grid').innerHTML = false ? '' : '<div class="empty">No alerts in the ' + WHEN_LABEL[alertWin()].toLowerCase() + (alertWin() === 'month' ? '' : ' <button class="chip" data-when="' + (alertWin() === 'day' ? 'week' : 'month') + '">See ' + (alertWin() === 'day' ? 'last 7 days' : 'last 30 days') + '</button>') + (state.q || state.kind ? ' match. Try another search or kind.' : '. Good news: nothing new to report.') + '</div>';
+      $('grid').innerHTML = false ? '' : '<div class="empty">No alerts in the ' + WHEN_LABEL[alertWin()].toLowerCase() + (alertWin() === 'month' ? '' : ' <button class="chip" data-when="' + (alertWin() === 'day' ? 'week' : 'month') + '">See ' + (alertWin() === 'day' ? 'last 7 days' : 'last 30 days') + '</button>') + (state.q || state.kind ? ' match. Try another search or kind.' : '. Good news: nothing new to report.') + '</div>' + mnote;
       $('more').hidden = true; return;
     }
     var html = '', last = '';
@@ -1805,7 +1860,7 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
       if (day !== last) { html += '<h3 class="day">' + esc(day) + '</h3>'; last = day; }
       html += alertRow(i);
     });
-    $('grid').innerHTML = html + '<p class="meta anote">Tap a notice for product details, lot numbers and what to do. For a medical emergency, call 911.</p>';
+    $('grid').innerHTML = mnote + html + '<p class="meta anote">Tap a notice for product details, lot numbers and what to do. For a medical emergency, call 911.</p>';
     $('more').hidden = rest.length <= state.shown;
   }
   function usLabel(e) {
@@ -2307,7 +2362,7 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
         meta: isNew ? (e.reports + (e.reports === 1 ? ' report' : ' reports')) : (ch[0] || 'updated') });
     });
     state.items.forEach(function (i) {
-      if (i.category !== 'Alerts' || i.social || Date.parse(i.published) < cut) return;
+      if (i.category !== 'Alerts' || i.social || Date.parse(i.published) < cut || muteHit(i)) return;
       var inState = st && (i.states || []).indexOf(st) >= 0;
       var inArea = areaKeys.length && (i.counties || []).some(function (k) { return areaKeys.indexOf(k) >= 0; });
       var us = !i.country || i.country === 'United States' || (i.countries || []).indexOf('United States') >= 0;
@@ -4920,6 +4975,7 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
     var browsing = state.cat === 'All' && !state.q;
     // One entry per story; recalls and outbreak notices have their own tab, the Threat watch and the sidebar.
     var list = filtered().filter(function (i) { return !i.dup_of && !(browsing && i.category === 'Alerts'); });
+    var nnote = muteNote(filtered.hidden.filter(function (i) { return !i.dup_of && i.category !== 'Alerts'; }).length, 'story');
     var ranked = list.map(function (i, n) { return { i: i, n: n }; }).sort(function (a, b) { return ((b.i.score || 0) - (a.i.score || 0)) || (a.n - b.n); }).map(function (o) { return o.i; });
     var hero = ranked[0];
     var side = ranked.slice(1, 5);
@@ -4934,11 +4990,11 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
       $('lead').innerHTML = ''; $('grid').innerHTML = ''; $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; return;
     }
     if (!hero) {
-      $('lead').innerHTML = '<div class="empty">No stories match. Try another search or category.</div>';
+      $('lead').innerHTML = '<div class="empty">No stories match. Try another search or category.</div>' + nnote;
       $('grid').innerHTML = ''; $('more').hidden = true; return;
     }
     var tone = TONES[hero.category] || '#DCE8F5';
-    $('lead').innerHTML =
+    $('lead').innerHTML = nnote +
       '<article class="hero' + (hero.image ? '' : ' noimg') + '"' + (hero.image ? '' : ' style="--tone:' + tone + '"') + '>' + (hero.image ? img(hero) : '') +
       '<div class="kicker">' + (state.cat === 'All' ? 'Top story · ' : '') + esc(label(hero)) + ' · ' + esc(hero.source) + ' · ' + ago(hero.published) + '</div>' +
       '<h1><a href="' + esc(safeUrl(hero.url)) + '" target="_blank" rel="noopener">' + esc(hero.title) + '</a></h1>' +
@@ -5080,7 +5136,8 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
   // ---------- Home: "Today" at a glance (alerts in your state + the 2-week illness outlook) ----------
   var todayOut = null;
   function todayAlerts() {
-    if (state.wd) {
+    if (muteOn() && !state.loaded) return null;
+    if (state.wd && !muteOn()) {
       var w = state.wd, s0 = state.usState ? (w.states[state.usState] || { alerts: 0, high: 0 }) : w.us;
       return { n: s0.alerts, hi: s0.high, all: w.us.alerts };
     }
@@ -5117,6 +5174,78 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
     var go = function () { loadOutlook().then(function (d) { todayOut = d || { national: null }; var td = $('today'); if (td && !td.hidden && state.cat === 'All') td.innerHTML = todayHtml(); }); };
     if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 600);
   }
+
+  // ---------- Hide topics pop-up ----------
+  var mutePop = null, muteOpener = null;
+  function muteApply() {
+    muteCfg = null; muteShow = false; renderKinds(); renderMain(); renderBell();
+    var td = $('today'); if (td && !td.hidden && state.cat === 'All') td.innerHTML = todayHtml();
+  }
+  function muteSave(t, w) { save('sanivius.mute', { t: t, w: w }); muteApply(); muteRender(); }
+  function muteRender(focusSel) {
+    var m = mute(), any = m.t.length + m.w.length, box = mutePop.firstChild;
+    box.innerHTML = '<button type="button" class="nlx" data-muteclose="1" aria-label="Close">✕</button>' +
+      '<h2 class="label" id="mutetitle"><span aria-hidden="true">🔕</span> Hide topics</h2>' +
+      '<p class="meta" style="font-size:15px;margin:4px 0 10px">Choose what you don’t want to see in Alerts, News and notifications. Saved only on this device.</p>' +
+      '<div class="mutegrid" role="group" aria-label="Topics to hide">' + MUTE_TOPICS.map(function (d) {
+        var on = m.t.indexOf(d[0]) >= 0;
+        return '<button type="button" class="chip" data-mutet="' + d[0] + '" aria-pressed="' + on + '">' + (on ? '<span aria-hidden="true">✓ </span>' : '') + esc(d[1]) + '</button>';
+      }).join('') + '</div>' +
+      '<label for="mutew" class="meta" style="display:block;margin:14px 0 4px;font-weight:700;color:var(--ink)">Hide stories that mention a word</label>' +
+      '<div class="mutewrow"><input id="mutew" class="nl-input" maxlength="30" autocomplete="off" placeholder="For example: measles"><button type="button" class="btn" data-muteadd="1">Add</button></div>' +
+      '<p id="mutemsg" class="meta" role="status" style="min-height:1.2em;margin:4px 0 0"></p>' +
+      (m.w.length ? '<ul class="mutews" aria-label="Hidden words">' + m.w.map(function (w, k) { return '<li>' + esc(w) + '<button type="button" data-mutedel="' + k + '" aria-label="Stop hiding ' + esc(w) + '">✕</button></li>'; }).join('') + '</ul>' : '') +
+      '<p class="meta" style="font-size:13px;margin:10px 0 0">Hidden items still count in Be aware and on maps, and you can show them anytime. For a medical emergency, call 911.</p>' +
+      '<div class="row" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-muteclose="1">Done</button>' + (any ? '<button type="button" class="chip" data-muteclear="1">Show everything</button>' : '') + '</div>';
+    if (focusSel) { var f = box.querySelector(focusSel); if (f) f.focus(); }
+  }
+  function muteOpen() {
+    if (!mutePop) {
+      mutePop = document.createElement('div'); mutePop.className = 'isheet nlpop'; mutePop.id = 'mutepop'; mutePop.hidden = true;
+      mutePop.innerHTML = '<div class="ibox" role="dialog" aria-modal="true" aria-labelledby="mutetitle"></div>';
+      document.body.appendChild(mutePop);
+      mutePop.addEventListener('click', function (e) {
+        var t = e.target.closest ? e.target : null; if (!t) return;
+        if (t === mutePop || t.closest('[data-muteclose]')) { muteClose(); return; }
+        var m = mute(), tt = m.t.slice(), ww = m.w.slice(), b;
+        if ((b = t.closest('[data-mutet]'))) { var k = b.dataset.mutet, j = tt.indexOf(k); if (j >= 0) tt.splice(j, 1); else tt.push(k); muteSave(tt, ww); muteRender('[data-mutet="' + k + '"]'); return; }
+        if ((b = t.closest('[data-mutedel]'))) { ww.splice(+b.dataset.mutedel, 1); muteSave(tt, ww); muteRender('#mutew'); return; }
+        if (t.closest('[data-muteclear]')) { muteSave([], []); muteRender('[data-mutet]'); return; }
+        if (t.closest('[data-muteadd]')) muteAdd();
+      });
+      mutePop.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target.id === 'mutew') { e.preventDefault(); muteAdd(); return; }
+        if (e.key === 'Escape') { e.preventDefault(); muteClose(); return; }
+        if (e.key !== 'Tab') return;
+        var f = Array.prototype.filter.call(mutePop.querySelectorAll('button,input'), function (x) { return !x.disabled && x.offsetParent !== null; });
+        if (!f.length) return; var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      });
+    }
+    muteOpener = document.activeElement; closeInstall(); muteRender(); mutePop.hidden = false; document.body.classList.add('nlopen-body');
+    setTimeout(function () { var f = mutePop.querySelector('[data-mutet]'); if (f) f.focus({ preventScroll: true }); }, 60);
+  }
+  function muteAdd() {
+    var inp = $('mutew'), v = (inp.value || '').trim().replace(/\s+/g, ' '), m = mute(), msg = $('mutemsg');
+    if (v.length < 3) { msg.textContent = 'Type at least 3 letters.'; inp.focus(); return; }
+    if (m.w.some(function (w) { return w.toLowerCase() === v.toLowerCase(); })) { msg.textContent = '“' + v + '” is already hidden.'; inp.value = ''; inp.focus(); return; }
+    if (m.w.length >= 20) { msg.textContent = 'You can hide up to 20 words.'; return; }
+    muteSave(m.t.slice(), m.w.concat([v])); muteRender('#mutew'); $('mutemsg').textContent = 'Hiding stories that mention “' + v + '”.';
+  }
+  function muteClose() {
+    if (!mutePop || mutePop.hidden) return; mutePop.hidden = true; document.body.classList.remove('nlopen-body');
+    var o = muteOpener; muteOpener = null;
+    if (o && document.contains(o)) try { o.focus({ preventScroll: true }); } catch (x) {}
+    else { var mb = document.querySelector('#mutebar .mutebtn'); if (mb && mb.offsetParent) mb.focus({ preventScroll: true }); }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-muteopen],[data-muteshow]');
+    if (!t || (mutePop && mutePop.contains(t))) return;
+    e.preventDefault();
+    if (t.hasAttribute('data-muteopen')) { muteOpen(); return; }
+    muteShow = t.dataset.muteshow === '1'; renderMain(); renderBell();
+    setTimeout(function () { var n = document.querySelector('.mutenote button'); if (n) n.focus({ preventScroll: true }); }, 0);
+  });
 
   // ---------- Sanivius Pro waitlist: same Brevo list, tagged "pro" (or "pro-only" = no daily email) ----------
   var proPop = null, proOpener = null;
@@ -5268,7 +5397,7 @@ html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
       fetch(ROOT + 'news.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(res, rej);
     };
   });
-  if ((location.hash && location.hash.length > 1) || typeof LOCAL_PRELOAD !== 'undefined') newsGo();
+  if ((location.hash && location.hash.length > 1) || typeof LOCAL_PRELOAD !== 'undefined' || muteOn()) newsGo();
   else {
     ['pointerdown', 'keydown', 'focusin'].forEach(function (t) { document.addEventListener(t, function () { newsGo(); }, { capture: true, once: true }); });
     setTimeout(function () { if (!document.hidden) newsGo(); }, 12000);
