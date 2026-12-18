@@ -2466,14 +2466,24 @@ html[data-theme=dark] .mutebtn.on{color:var(--ink)}
     oneSignal().then(function (OS) {
       return OS.Notifications.requestPermission().then(function () {
         if (Notification.permission !== 'granted') { toast('Notifications were not allowed.'); return; }
-        return OS.User.PushSubscription.optIn().then(function () { return OS.User.addTags(pushTags()); }).then(function () {
+        return OS.User.PushSubscription.optIn().then(function () {
+          // Only say "on" once the phone really has a subscription (private windows and blocked push services never get one).
+          return new Promise(function (ok, bad) {
+            var n = 0; (function wait() {
+              var sub = OS.User.PushSubscription;
+              if (sub && sub.token && sub.optedIn) return ok();
+              if (++n > 20) return bad(new Error('no push token'));
+              setTimeout(wait, 500);
+            })();
+          });
+        }).then(function () { return OS.User.addTags(pushTags()); }).then(function () {
           save('sanivius.push', 'on'); toast('Notifications are on. We only send the important ones.'); renderBell(); if (!$('npanel').hidden) renderPanel();
         });
       });
     }).catch(function (e) {
       var m = String(e && (e.message || e) || ''); try { console.warn('Sanivius push:', m); } catch (x) {}
       state.pushErr = /not configured|app_id|appId/i.test(m) ? 'setup' : 'net';
-      toast(state.pushErr === 'setup' ? 'Phone alerts are not ready yet. The daily email works today.' : 'Could not turn on notifications. Please try again.');
+      toast(state.pushErr === 'setup' ? 'Phone alerts are not ready yet. The daily email works today.' : /no push token/.test(m) ? 'This browser could not turn on alerts. Private or incognito windows can’t get them.' : 'Could not turn on notifications. Please try again.');
       if (!$('npanel').hidden) renderPanel();
     });
   }
