@@ -938,6 +938,59 @@ nav{background:var(--card)}
 @media (max-width:420px){.prorow{flex-wrap:wrap}.prog{width:100%}}
 .prol{margin:0 0 4px;padding-left:20px;font-size:14.5px;line-height:1.45}.prol li{margin:2px 0}
 .protog{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14.5px}.protog input{width:20px;height:20px}
+
+/* ---------- Games tab: tidy layout ---------- */
+.gm-head h2{font-size:26px;margin:0 0 2px}
+.gh{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--sh1);display:grid;gap:12px}
+.gh-top{display:flex;align-items:center;gap:12px}
+.gh-lv{flex:1 1 auto;min-width:0;display:grid}.gh-lv b{font-size:17px}
+.gh-streak{display:grid;justify-items:center;line-height:1.05;padding:6px 10px;border-radius:14px;background:var(--soft);min-width:64px}
+.gh-streak b{font-size:18px}.gh-streak small{font-size:11px;color:var(--muted);white-space:nowrap}
+.gh-snd{min-width:40px;min-height:40px;padding:0!important;justify-content:center}
+.gh-gotd{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px;width:100%;text-align:left;border:0;border-radius:16px;padding:12px;background:linear-gradient(135deg,#FFF4D6,#FFE3C7)!important;color:#3A2208;cursor:pointer;min-height:0!important;box-shadow:none}
+[data-theme=dark] .gh-gotd{background:linear-gradient(135deg,#3A2A12,#2E1E0E)!important;color:#FFE9C7}
+.gh-gi{font-size:30px;flex:0 0 auto}
+.gh-gt{flex:1 1 auto;display:grid;min-width:0}.gh-gt small{font-size:12px;font-weight:700;opacity:.85}.gh-gt b{font-size:17px}
+.gh-play{flex:0 0 auto;border-radius:999px;background:#1F5FCC;color:#fff;font-weight:800;font-size:14px;padding:8px 16px}
+.gh-mis{border:1px solid var(--line);border-radius:14px;padding:0 12px}
+.gh-mis summary{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer;font-weight:700;list-style:none}
+.gh-mis summary::-webkit-details-marker{display:none}
+.gh-mis summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 2px 0 0;transition:transform .2s}
+.gh-mis[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.gh-mbar{flex:1 1 auto;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.gh-mbar i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.gh-mnote{margin:0 0 6px!important;font-size:13px}
+.gh-mis .gh-ms{margin:0 0 12px}
+.gh-badges{margin:0}
+.ch-tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0 12px!important;padding:5px!important;border-radius:16px!important;background:var(--soft)!important;border:0!important;overflow:visible!important;width:auto!important}
+.ch-tabs button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:6px 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:var(--muted)!important;font-weight:700;font-size:12.5px!important;white-space:nowrap;box-shadow:none!important;min-width:0}
+.ch-tabs button .ctab-i{font-size:20px;line-height:1}
+.ch-tabs button[aria-pressed=true]{background:var(--card)!important;color:var(--ink)!important;box-shadow:var(--sh1)!important}
+.ch-list{display:grid;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--sh1)}
+.ch-list>*+*{border-top:1px solid var(--line)}
+.ch-row1{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.ch-row1 .ch-ic{flex:0 0 40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--soft);font-size:20px}
+.ch-row1 .ch-tx{flex:1 1 auto;min-width:0;display:grid;gap:1px}.ch-row1 .ch-tx b{font-size:15.5px}
+.ch-row1 .ch-tx .meta{margin:0;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ch-join2{flex:0 0 auto;border:0;border-radius:999px;background:var(--brand2);color:var(--brand);font-weight:800;font-size:14px;padding:9px 16px;min-height:40px;cursor:pointer}
+.ch-join2:hover{background:var(--brand);color:var(--onbrand)}
+.ch-shelf2{display:flex;gap:6px;flex-wrap:wrap;font-size:22px;margin:0 0 8px}
+.ch-feat{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px}
+.mf-h4{margin:18px 0 8px!important;font-size:15px!important;color:var(--muted)!important;font-weight:700!important}
+@media (max-width:430px){html[data-textsize=l] .ch-tabs button,html[data-textsize=xl] .ch-tabs button{font-size:11px!important}html[data-textsize=xl] .ch-tabs{gap:3px;padding:4px!important}}
+html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
+.gh{grid-template-columns:minmax(0,1fr)}.gh>*{min-width:0}.gh-top{flex-wrap:wrap;gap:10px}.gh-lv{flex:1 1 80px}.gh-lv .meta{font-size:13px}.gh-streak{min-width:58px;padding:5px 8px}
+.gh-gotd{flex-wrap:nowrap!important}.gh-gt{flex:1 1 auto}
+.gm-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bingo{grid-template-columns:repeat(3,minmax(0,1fr))!important}.bingo>*{min-width:0;overflow-wrap:anywhere;hyphens:auto}
+.gh-mis summary b{white-space:nowrap}
+@media (max-width:430px){html[data-textsize=l] .logo{font-size:22px!important}html[data-textsize=xl] .logo{font-size:20px!important}}
+@media (max-width:340px){.ch-tabs button{font-size:10.5px!important}.ch-tabs button .ctab-i{font-size:18px}}
+/* header on narrow phones and big text: everything fits on one line */
+@media (max-width:380px){header .wrap{padding-left:10px!important;padding-right:8px!important}.logo{font-size:20px!important;gap:5px!important}.hbtns{gap:0!important}.hbtns .updated{display:none!important}.hbtns .tool{width:34px!important;min-width:34px!important;height:40px;padding:0!important}}
+@media (max-width:380px){html[data-textsize=l] .logo{font-size:18px!important}html[data-textsize=xl] .logo{font-size:17px!important}html[data-textsize=xl] .hbtns .tool{width:32px!important;min-width:32px!important}}
+@media (max-width:430px){html[data-textsize=xl] header .wrap{padding-left:10px!important;padding-right:8px!important}html[data-textsize=xl] .hbtns .tool{width:32px!important;min-width:32px!important;padding:0!important}}
+@media (max-width:340px){html[data-textsize=xl] .ch-tabs,html[data-textsize=l] .ch-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:430px){html[data-textsize=l] .gh-gotd,html[data-textsize=xl] .gh-gotd{flex-wrap:wrap!important}html[data-textsize=l] .gh-gt,html[data-textsize=xl] .gh-gt{flex:1 1 calc(100% - 50px)}html[data-textsize=l] .gh-play,html[data-textsize=xl] .gh-play{margin-left:42px}}
 /* Brand: interactive and selected states use the blue brand color */
 .tab[aria-pressed=true],.tab.on,.tab[aria-selected=true],.chip[aria-pressed=true],.chip.on,.seg button[aria-pressed=true],.btn,.listenbtn.on,.langgrid .chip.on,.sellist .chip.on,.dorig,
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)!important;border-color:var(--brand)}
@@ -4321,7 +4374,8 @@ nav{background:var(--card)}
     var x = c[def.id], joined = !!x, done = chDone(def, x), today = dayKey();
     var h = '<article class="ch' + (done ? ' ch-done' : '') + (big ? ' ch-big' : '') + '" data-chid="' + def.id + '"><div class="ch-top"><span class="ch-ic" aria-hidden="true">' + def.ic + '</span><div class="ch-tx"><b>' + esc(def.name) + '</b>' +
       '<span class="meta" style="margin:0">' + esc(def.quest || def.what) + (def.quest ? '' : ' · ' + def.days + ' days') + '</span></div>' + (done ? '<span class="ch-badge" aria-label="Completed">🏅</span>' : '') + '</div>';
-    if (!joined) return h + '<p class="ch-why">' + esc(def.why) + '</p><button type="button" class="btn ch-join" data-chjoin="' + def.id + '">' + (def.quest ? 'Start' : 'Join the challenge') + '</button></article>';
+    if (!joined) return '<article class="ch-row1" data-chid="' + def.id + '"><span class="ch-ic" aria-hidden="true">' + def.ic + '</span><div class="ch-tx"><b>' + esc(def.name) + '</b><span class="meta">' + esc(def.quest ? def.why : def.what + ' · ' + def.days + ' days') + '</span></div>' +
+      '<button type="button" class="ch-join2" data-chjoin="' + def.id + '" aria-label="' + esc((def.quest ? 'Start: ' : 'Join: ') + def.name) + '">' + (def.quest ? 'Start' : 'Join') + '</button></article>';
     if (def.quest) {
       if (def.items) h += '<ul class="ch-items">' + def.items.map(function (it, k) { var on = (x.items || []).indexOf(k) >= 0; return '<li><label><input type="checkbox" data-chitem="' + def.id + ':' + k + '"' + (on ? ' checked' : '') + '> ' + esc(it) + '</label></li>'; }).join('') + '</ul>';
       if (!done) h += '<div class="ch-acts">' + (def.go ? '<button type="button" class="btn" data-detail="' + def.go + '">Do it now</button>' : '') +
@@ -4622,7 +4676,7 @@ nav{background:var(--card)}
     if (t.dataset.mmnew) { memoryNew(); gRender(); return; }
     if (t.dataset.mm) memoryPick(+t.dataset.mm);
   });
-  var chTab = 'challenges';
+  var chTab = 'arcade';
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-chtab],[data-fcdeck],[data-fcflip],[data-fcmove],[data-fcknow],[data-bsq]'); if (!t) return;
     if (t.dataset.chtab) { chTab = t.dataset.chtab; arcadeStop(); if (chTab === 'arcade') { arcadeGame = ''; arcadeResult = null; } clearTimeout(tvTimer); if (chTab === 'trivia' && tv && tv.i >= tv.qs.length) tv = null; gRender(); return; }
@@ -4653,9 +4707,10 @@ nav{background:var(--card)}
         show.map(function (d) { return chCard(d, c, false); }).join('') + '</section>';
     }
     var rest = CH.filter(function (d) { return !c[d.id]; });
-    return head + (feat && !c[feat.id] ? '<p class="ch-feat">💡 ' + esc(feat.why) + ' Try Clean hands week.</p>' : '') +
+    return (done.length ? '<div class="ch-shelf ch-shelf2" aria-label="Badges earned">' + done.map(function (d) { return '<span title="' + esc(d.name) + '">' + d.ic + '</span>'; }).join('') + '</div>' : '') +
+      (feat && !c[feat.id] ? '<p class="ch-feat">💡 ' + esc(feat.why) + ' Try Clean hands week.</p>' : '') +
       (active.length ? '<h4 class="mf-h4">In progress</h4><div class="mf-list">' + active.map(function (d) { return chCard(d, c, true); }).join('') + '</div>' : '') +
-      (rest.length ? '<h4 class="mf-h4">Pick a challenge</h4><div class="ch-grid">' + rest.map(function (d) { return chCard(d, c, false); }).join('') + '</div>' : '') +
+      (rest.length ? '<h4 class="mf-h4">Pick a challenge</h4><div class="ch-list">' + rest.map(function (d) { return chCard(d, c, false); }).join('') + '</div>' : '') +
       (done.length ? '<h4 class="mf-h4">Completed</h4><div class="ch-grid">' + done.map(function (d) { return chCard(d, c, false); }).join('') + '</div>' : '') +
       '<p class="meta mf-foot">Challenges are for fun and everyday habits, not medical advice. Your progress stays on this device.</p>';
   }
@@ -4771,6 +4826,8 @@ nav{background:var(--card)}
     var left = ARCADE.filter(function (x) { return x[0] !== after && played.indexOf(x[0]) < 0; });
     return (left.length ? left : ARCADE.filter(function (x) { return x[0] !== after; }))[dayHash(after + Date.now()) % (left.length || ARCADE.length - 1)][0];
   }
+  var gMisOpen = false;
+  document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('gh-mis')) gMisOpen = e.target.open; }, true);
   function gamesHeader() {
     var o = meta(), m = o.m, pts = chPoints(o.c), lv = chLevel(pts), st = gStreak(m), playedToday = m.days.indexOf(dayKey()) >= 0;
     var pct = lv.next ? Math.round(100 * (pts - lv.at) / (lv.next[0] - lv.at)) : 100, g = ARCADE.filter(function (x) { return x[0] === gameOfDay(); })[0];
@@ -4778,9 +4835,10 @@ nav{background:var(--card)}
       return '<li class="gh-m' + (x.done ? ' done' : '') + '"><span class="gh-mc" aria-hidden="true">' + (x.done ? '✓' : '') + '</span><span class="gh-mt">' + esc(def.t) + '</span><span class="gh-mp">' + p + '/' + def.n + '</span><i style="width:' + Math.round(100 * p / def.n) + '%"></i></li>'; }).join('');
     return '<div class="gh"><div class="gh-top"><div class="ch-ring" style="--p:' + pct + '"><span>' + pts + '</span></div><div class="gh-lv"><b>' + esc(lv.name) + '</b><span class="meta" style="margin:0">' + (lv.next ? (lv.next[0] - pts) + ' points to ' + esc(lv.next[1]) : 'Top level') + '</span></div>' +
       '<div class="gh-streak' + (playedToday ? ' on' : '') + '" title="Days in a row you played"><span aria-hidden="true">🔥</span><b>' + st + '</b><small>' + (playedToday ? 'day streak' : st ? 'play today!' : 'start a streak') + '</small></div>' +
-      '<button type="button" class="chip gh-snd" data-sound="1" aria-pressed="' + !!m.sound + '" aria-label="Sound ' + (m.sound ? 'on' : 'off') + '">' + (m.sound ? '🔊' : '🔇') + '</button></div>' +
-      '<div class="gh-cols"><div><div class="gh-h">Today’s missions' + (m.mis.all ? ' · all done 🎉' : ' · +20 each, +30 for all 3') + '</div><ul class="gh-ms">' + ms + '</ul></div>' +
-      '<button type="button" class="gh-gotd" data-gotd="' + g[0] + '"><small>Game of the day · 2× points</small><span class="gh-gi" aria-hidden="true">' + g[1] + '</span><b>' + esc(g[2]) + '</b><span class="mf-go" style="margin:0">Play now ›</span></button></div>' +
+      '</div>' +
+      '<button type="button" class="gh-gotd" data-gotd="' + g[0] + '"><span class="gh-gi" aria-hidden="true">' + g[1] + '</span><span class="gh-gt"><small>Game of the day · 2× points</small><b>' + esc(g[2]) + '</b></span><span class="gh-play">Play</span></button>' +
+      '<details class="gh-mis"' + (gMisOpen ? ' open' : '') + '><summary><span>Today’s missions</span><span class="gh-mbar" aria-hidden="true"><i style="width:' + Math.round(100 * m.mis.list.filter(function (x) { return x.done; }).length / m.mis.list.length) + '%"></i></span><b>' + m.mis.list.filter(function (x) { return x.done; }).length + '/' + m.mis.list.length + (m.mis.all ? ' 🎉' : '') + '</b></summary>' +
+      '<p class="meta gh-mnote">+20 points each, +30 for finishing all three.</p><ul class="gh-ms">' + ms + '</ul></details>' +
       (m.badges.length ? '<div class="gh-badges" aria-label="Badges">' + BADGES.map(function (b) { var on = m.badges.indexOf(b[0]) >= 0; return '<span class="' + (on ? 'on' : '') + '" title="' + esc(b[2]) + (on ? '' : ' (locked)') + '">' + b[1] + '</span>'; }).join('') + '</div>' : '') + '</div>';
   }
   document.addEventListener('click', function (e) {
@@ -4794,8 +4852,8 @@ nav{background:var(--card)}
   function gRender() { if (state.cat === 'Games') renderGames(); }
   function renderGames() {
     $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
-    $('lead').innerHTML = '<div class="mf" style="flex:1 1 100%;min-width:0"><div class="mf-head"><h2>Health games</h2><p class="meta" style="margin:0">Quick, fun ways to build healthy habits and learn what matters. Your progress stays on this device.</p></div>' + gamesHeader() +
-      '<section class="mf-sec"><div class="seg ch-tabs" role="group" aria-label="Games">' + [['challenges', '🏅 Challenges'], ['trivia', '🧠 Trivia'], ['arcade', '🎮 Arcade'], ['cards', '📇 Flash cards'], ['bingo', '🎯 Bingo']].map(function (x) { return '<button type="button" data-chtab="' + x[0] + '" aria-pressed="' + (chTab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+    $('lead').innerHTML = '<div class="mf" style="flex:1 1 100%;min-width:0"><div class="mf-head gm-head"><div class="gm-title"><h2>Health games</h2>' + (function () { var mm = meta().m; return '<button type="button" class="chip gh-snd" data-sound="1" aria-pressed="' + !!mm.sound + '" aria-label="Game sounds ' + (mm.sound ? 'on' : 'off') + '">' + (mm.sound ? '🔊' : '🔇') + '</button>'; })() + '</div><p class="meta" style="margin:0">Play, learn and build healthy habits. Progress stays on this device.</p></div>' + gamesHeader() +
+      '<section class="mf-sec"><div class="seg ch-tabs" role="group" aria-label="Games">' + [['arcade', '🎮', 'Arcade'], ['trivia', '🧠', 'Trivia'], ['challenges', '🏅', 'Habits'], ['cards', '📇', 'Cards'], ['bingo', '🎯', 'Bingo']].map(function (x) { return '<button type="button" data-chtab="' + x[0] + '" aria-pressed="' + (chTab === x[0]) + '"><span class="ctab-i" aria-hidden="true">' + x[1] + '</span><span class="ctab-l">' + x[2] + '</span></button>'; }).join('') + '</div>' +
       (chTab === 'cards' ? flashHtml() : chTab === 'bingo' ? bingoHtml() : chTab === 'trivia' ? triviaHtml() : chTab === 'arcade' ? arcadeHtml() : challengesHtml(false)) + '</section></div>';
   }
   function renderMine() {
