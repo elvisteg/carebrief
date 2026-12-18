@@ -43,3 +43,18 @@ def test_feeds(tmp_path):
     assert link.startswith("https://sanivius.com/?src=rss#item=")
     opml = ET.parse(f / "sanivius.opml").getroot()
     assert len(opml.findall(".//outline[@type='rss']")) == 1 + 5 + 52
+
+
+def test_state_page_section():
+    import pages
+    wd = {"updated": "2026-12-11T17:00:00+00:00", "us": {"alerts": 5, "high": 1, "resp": [{"virus": "Flu", "outlook": "rise"}]},
+          "states": {"Texas": {"alerts": 2, "high": 0, "resp": [{"virus": "RSV", "outlook": "may_rise"}]}}}
+    tpl = ('<html><head><title>Sanivius – X</title><link rel="canonical" href="https://sanivius.com/"><script type="application/ld+json">{}</script></head><body>'
+           '<h1 class="sr">Sanivius: health threats near you</h1><section id="seo"><!--SEO--><a href="states/texas/">Texas</a><!--/SEO--></section></body></html>')
+    sec = pages.seo_section("Texas", wd, [dict(NEWS["items"][1], published="2026-12-11T15:00:00+00:00")], "../../")
+    out = pages.state_page(tpl, "Texas", seo=sec)
+    assert '<h1 class="sr">Texas health threats today</h1>' in out
+    assert "2 health alerts in Texas in the last 24 hours. Next 2 weeks, from CDC data: RSV may rise." in out
+    assert 'href="#item=a2"' in out and 'href="../../states/ohio/"' in out and 'states/texas/">Texas<' not in out
+    assert out.count('rel="canonical"') == 1 and 'href="https://sanivius.com/states/texas/"' in out
+    assert "BreadcrumbList" in out

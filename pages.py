@@ -4,8 +4,10 @@ Each state page is a copy of site/index.html that opens on that state (meta sani
 from two folders up (meta sanivius-root), so it has its own address: /states/texas/.
 """
 import html
+import json
 import os
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 from signals import US_JURISDICTIONS
@@ -19,31 +21,117 @@ def slug(name):
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
-def state_page(template, state, root="../../"):
+OUTLOOK_WORD = {"rise": "rising", "may_rise": "may rise", "peak": "peaking", "steady": "steady", "ease": "easing"}
+SEO_RE = re.compile(r"<!--SEO-->.*?<!--/SEO-->", re.S)
+
+
+def _when(iso):
+    try:
+        from zoneinfo import ZoneInfo
+        d = datetime.fromisoformat(str(iso).replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York"))
+        return d.strftime("%b %-d, %Y, %-I:%M %p") + " ET"
+    except (ValueError, TypeError, ImportError):
+        return ""
+
+
+def seo_section(state, wd, items, root):
+    """Visible, crawlable summary for Home (state=None) or one state page: the same numbers as the Today card,
+    the 2-week outlook, the latest alerts and links to every state. Rebuilt with the data every 30 minutes."""
+    e = html.escape
+    place = state or "the US"
+    s0 = ((wd or {}).get("states") or {}).get(state) if state else (wd or {}).get("us")
+    if state and s0 is None and wd:
+        s0 = {"alerts": 0, "high": 0, "resp": (wd.get("us") or {}).get("resp", [])}
+    out = [f'<h2 id="seo-h">Health threats in {e(place)} today</h2>' if state else '<h2 id="seo-h">US health threats today</h2>']
+    if s0:
+        n, hi = s0.get("alerts", 0), s0.get("high", 0)
+        line = (f"{n} health {'alert' if n == 1 else 'alerts'} in {e(place)} in the last 24 hours"
+                + (f", {hi} of them high-risk." if hi else ".")) if n else f"No new health alerts in {e(place)} in the last 24 hours."
+        resp = [f"{e(v['virus'])} {OUTLOOK_WORD.get(v.get('outlook'), 'steady')}" for v in (s0.get("resp") or [])[:3] if v.get("virus")]
+        if resp:
+            line += " Next 2 weeks, from CDC data: " + ", ".join(resp) + "."
+        when = _when((wd or {}).get("updated"))
+        out.append(f'<p class="meta">{line}' + (f" Updated {e(when)}." if when else "") + "</p>")
+    else:
+        out.append('<p class="meta">Outbreaks, recalls, safety notices, severe weather and health scams, updated about every 30 minutes.</p>')
+    if items:
+        out.append(f"<h3>Latest alerts in {e(place)}</h3><ul class=\"seoalerts\">")
+        for i in items[:6]:
+            d = _when(i.get("published")).split(",")[0]
+            where = ", ".join((i.get("states") or [])[:2]) or "Nationwide"
+            out.append(f'<li><a href="#item={e(i["id"])}">{e(i.get("title") or "")}</a>'
+                       f'<span class="meta">{e(where)} · {e(i.get("source") or "")}{" · " + e(d) if d else ""}</span></li>')
+        out.append("</ul>")
+    feed = f"feeds.html?state={slug(state)}" if state else "feeds.html"
+    out.append(f'<p class="meta">Follow {e(place)} alerts: <a href="{root}{feed}">RSS feed</a> · <button type="button" class="linkbtn" data-nlopen="1">daily email</button></p>')
+    links = "".join(f'<li><a href="{root}states/{slug(x)}/">{e(x)}</a></li>' for x in US_JURISDICTIONS if x != state)
+    out.append(f'<details class="seost"><summary>{"Other states" if state else "Choose a state"}</summary><ul class="seostates">{links}</ul></details>')
+    return "<!--SEO-->" + "".join(out) + "<!--/SEO-->"
+
+
+def state_page(template, state, root="../../", seo=None):
     title = f"{state} health threats – Sanivius"
     desc = (f"Health threats in {state} right now: outbreaks, CDC wastewater and ER signals, recalls and health scams, "
             "each labeled by how well it is confirmed.")
+    url = f"{SITE_URL}states/{slug(state)}/"
     out = re.sub(r"<title>.*?</title>", f"<title>{html.escape(title)}</title>", template, count=1, flags=re.S)
     out = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{html.escape(desc)}">', out, count=1)
-    extra = (f'<meta name="sanivius-state" content="{html.escape(state)}">\n<meta name="sanivius-root" content="{root}">\n'
-             f'<link rel="canonical" href="{SITE_URL}states/{slug(state)}/">\n')
+    out = re.sub(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href="{url}">', out, count=1)
+    out = re.sub(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{url}">', out, count=1)
+    out = re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{html.escape(title)}">', out, count=1)
+    out = re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{html.escape(desc)}">', out, count=1)
+    crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Sanivius", "item": SITE_URL},
+        {"@type": "ListItem", "position": 2, "name": f"{state} health threats", "item": url}]}
+    out = re.sub(r'<script type="application/ld\+json">.*?</script>', lambda m: '<script type="application/ld+json">' + json.dumps(crumbs) + "</script>", out, count=1, flags=re.S)
+    out = out.replace('<h1 class="sr">Sanivius: health threats near you</h1>', f'<h1 class="sr">{html.escape(state)} health threats today</h1>', 1)
+    extra = (f'<meta name="sanivius-state" content="{html.escape(state)}">\n<meta name="sanivius-root" content="{root}">\n')
+    if 'rel="canonical"' not in out:
+        extra += f'<link rel="canonical" href="{url}">\n'
     out = out.replace("</title>", "</title>\n" + extra, 1)
     out = out.replace('title="Sanivius: US health alerts" href="https://sanivius.com/feeds/us.xml"',
                       f'title="Sanivius: {html.escape(state)} health alerts" href="{SITE_URL}feeds/{slug(state)}.xml"')
     out = out.replace('href="feeds.html"', f'href="{root}feeds.html?state={slug(state)}"')
+    if seo:
+        out = SEO_RE.sub(lambda m: seo, out, count=1)
+    else:
+        out = out.replace('href="states/', f'href="{root}states/')
     for link in ROOT_LINKS:
         out = out.replace(f'href="{link}"', f'href="{root}{"" if link == "./" else link}"')
     out = out.replace('src="us-states.js"', f'src="{root}us-states.js"')
     return out
 
 
+def _seo_data(site):
+    """Widget numbers and the latest alerts (same rules as the RSS feeds); empty if the data files are missing."""
+    try:
+        wd = json.loads((site / "widget.json").read_text())
+    except (OSError, ValueError):
+        wd = None
+    try:
+        import rss_feeds
+        news = json.loads((site / "news.json").read_text())
+        every = rss_feeds.pool(news)
+        top = [i for i in every if rss_feeds.in_top_list(i)]
+    except Exception:  # noqa: BLE001
+        every, top = [], []
+    return wd, every, top
+
+
 def write_state_pages(site):
     site = Path(site)
     template = (site / "index.html").read_text()
+    wd, every, top = _seo_data(site)
+    if wd or top:  # Home: the US summary, rebuilt in place (the build copy only; the repo keeps the plain template)
+        (site / "index.html").write_text(SEO_RE.sub(lambda m: seo_section(None, wd, top, ""), template, count=1))
     for st in US_JURISDICTIONS:
         d = site / "states" / slug(st)
         d.mkdir(parents=True, exist_ok=True)
-        (d / "index.html").write_text(state_page(template, st))
+        mine = [i for i in top if st in (i.get("states") or [])]
+        mine += [i for i in every if i.get("kind") == "Outbreak notice" and i.get("official") and st in (i.get("states") or []) and i not in mine]
+        mine.sort(key=lambda i: i.get("published") or "", reverse=True)
+        seo = seo_section(st, wd, mine, "../../") if (wd or top) else None
+        (d / "index.html").write_text(state_page(template, st, seo=seo))
     urls = [SITE_URL, SITE_URL + "methodology.html", SITE_URL + "about.html", SITE_URL + "terms.html", SITE_URL + "partners.html", SITE_URL + "feeds.html"] + [f"{SITE_URL}states/{slug(s)}/" for s in US_JURISDICTIONS]
     (site / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
