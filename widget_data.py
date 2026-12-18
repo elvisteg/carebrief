@@ -33,12 +33,17 @@ US_HINT = re.compile(r"\b(?:US|USA|United States|Americans?|Nationwide|nationwid
                      + "|".join(_US52) + r")\b|\bU\.S\.")
 
 
+US_AGENCY = re.compile(r"\b(FDA|CDC|MMWR|USDA|FSIS|CPSC|NHTSA|FTC|EPA|NIH|HHS|CMS|FEMA|NWS|National Weather Service|U\.S\.|US)\b")
+
+
 def us_ok(i):
     """Mirror of usOK() on the site: Sanivius covers the US only."""
     c, cs = i.get("country") or "", i.get("countries") or []
     if c and c != "United States" and "United States" not in cs:
         return False
-    if (i.get("states") or []) or i.get("official") or c == "United States":
+    if (i.get("states") or []) or c == "United States":
+        return True
+    if i.get("official") and US_AGENCY.search(i.get("source") or ""):  # FDA, CDC, NWS…; WHO and other world bodies are not enough
         return True
     return bool(US_HINT.search(i.get("title") or ""))
 

@@ -238,6 +238,10 @@ body{zoom:var(--zoom,1.15)}
 .nitem button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 14px 10px 26px;color:inherit;font:inherit;cursor:pointer;position:relative}
 .nitem button:hover{background:rgba(0,0,0,.03)}.nitem.unread button:before{content:"";position:absolute;left:10px;top:16px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .nitem .nk{font:600 11px Public Sans,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}.nitem .nt{display:block;font-size:14px;line-height:1.35;margin:2px 0}
+.nitem{display:flex;align-items:stretch}.nitem>button[data-nk]{flex:1;min-width:0}
+.nitem .nx{flex:0 0 44px;width:44px;padding:0;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--muted);font-size:17px;cursor:pointer;border-radius:10px;margin:4px 4px 4px 0}.nitem .nx:hover{background:var(--soft);color:var(--brand)}
+.nitem.isread{opacity:.6}.nshow{padding:6px 14px 0;margin:0;font-size:14px}.nshow .linkbtn{color:var(--brand);font-weight:700;min-height:36px}html[data-theme=dark] .nshow .linkbtn{color:var(--ink)}
+.nitem.unread .nx:before{display:none}
 .nitem.unread .nt{font-weight:600}.nitem .nm{font-size:12px;color:var(--muted)}.nempty{padding:18px 14px;font-size:14px;color:var(--muted)}.nfoot{padding:10px 14px;font-size:12px;color:var(--muted)}
 @media (max-width:640px){.npanel{left:8px;right:8px;width:auto;max-height:78vh}}
 .installbar{position:fixed;left:8px;right:8px;bottom:8px;z-index:55;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px;display:flex;gap:10px;align-items:center}
@@ -1206,10 +1210,12 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
   // Sanivius is US only. An alert counts if it names a US state, is tagged US or official, or its headline points to the US.
   // Same rule in widget_data.py (Today counts, the embeddable card, RSS feeds).
   var US_HINT = new RegExp('\\b(?:US|USA|United States|Americans?|Nationwide|nationwide|FDA|CDC|USDA|FSIS|CPSC|NHTSA|FTC|FBI|EPA|Medicare|Medicaid|SNAP|Social Security|' + US52.join('|') + ')\\b|\\bU\\.S\\.');
+  var US_AGENCY = /\b(FDA|CDC|MMWR|USDA|FSIS|CPSC|NHTSA|FTC|EPA|NIH|HHS|CMS|FEMA|NWS|National Weather Service|U\.S\.|US)\b/;
   function usOK(i) {
     var c = i.country || '', cs = i.countries || [];
     if (c && c !== 'United States' && cs.indexOf('United States') < 0) return false;
-    if ((i.states || []).length || i.official || c === 'United States') return true;
+    if ((i.states || []).length || c === 'United States') return true;
+    if (i.official && US_AGENCY.test(i.source || '')) return true;  // FDA, CDC, NWS…; WHO and other world bodies are not enough
     return US_HINT.test(i.title || '');
   }
   function usEvent(e) { return e.country === 'United States' || !!(e.states || []).length || e.scope === 'state'; }
@@ -2435,6 +2441,15 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
   }
   // ---- Notifications: new alerts since you last looked, for your state, county and followed topics ----
   function notifState() { var n = load('sanivius.notif'); return n && typeof n === 'object' ? n : {}; }
+  // Read notifications leave the list. Read = opened, ticked, or "Mark all read". Kept 5 days (the list covers 3).
+  function notifRead() { return notifState().read || {}; }
+  function notifSave(patch) {
+    var n = notifState(), now = Date.now(), r = n.read || {};
+    if (patch.read) patch.read.forEach(function (k) { r[k] = now; });
+    Object.keys(r).forEach(function (k) { if (now - r[k] > 5 * 864e5) delete r[k]; });
+    n.read = r; if (patch.seen) n.seen = patch.seen; save('sanivius.notif', n);
+  }
+  var nShowRead = false;
   function notifItems() {
     var st = state.usState, out = [], cut = Date.now() - 3 * 864e5;
     var area = state.area && state.area.state === st ? state.area : null;
@@ -2493,8 +2508,8 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
     return out.slice(0, 25);
   }
   function notifUnread(list) {
-    var seen = notifState().seen || (Date.now() - 864e5);
-    return list.filter(function (n) { return Date.parse(n.t) > seen; });
+    var seen = notifState().seen || (Date.now() - 864e5), read = notifRead();
+    return list.filter(function (n) { return Date.parse(n.t) > seen && !read[n.key]; });
   }
   function renderBell() {
     var list = notifItems(), unread = notifUnread(list).length, b = $('nbadge');
@@ -2506,14 +2521,27 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
     if (!$('npanel').hidden) renderPanel();
   }
   function renderPanel() {
+    // Keep keyboard focus where it was when the panel redraws (it redraws on every update).
+    var fa = document.activeElement, pn = $('npanel'), keep = null;
+    if (fa && pn && pn.contains(fa)) keep = fa.dataset.nx != null ? '[data-nx="' + fa.dataset.nx + '"]' : fa.dataset.nk != null ? '[data-nk="' + fa.dataset.nk + '"]' : fa.hasAttribute('data-nshow') ? '[data-nshow]' : fa.hasAttribute('data-nread') ? '[data-nread]' : fa.id ? '#' + fa.id : null;
+    renderPanel0();
+    if (keep) { var el = pn.querySelector(keep) || pn.querySelector('[data-nx]:last-of-type') || $('ntitle'); if (el) { if (el.id === 'ntitle') el.tabIndex = -1; el.focus({ preventScroll: true }); } }
+  }
+  function renderPanel0() {
     var list = notifItems(), seen = state.panelSeen || notifState().seen || (Date.now() - 864e5), st = state.usState;
     var area = state.area && state.area.state === st ? state.area.label : '';
     var scope = state.country ? 'For ' + esc(state.country) : st ? 'For ' + esc(st) + (area ? ' · ' + esc(area) : '') : 'For the whole US (pick a state on the map for local alerts)';
     if (state.watch.length) scope += ' · following ' + esc(state.watch.join(', '));
-    $('npanel').innerHTML = '<header><h2 id="ntitle">Notifications</h2>' + (list.length ? '<button class="chip" data-nread="1">Mark all read</button>' : '') + '<span class="nscope">' + scope + '</span></header>' + pushBox() +
+    var read = notifRead(), all = list, nRead = all.filter(function (n) { return read[n.key]; }).length;
+    list = nShowRead ? all : all.filter(function (n) { return !read[n.key]; });
+    var unreadN = all.length - nRead;
+    $('npanel').innerHTML = '<header><h2 id="ntitle">Notifications</h2>' + (unreadN ? '<button class="chip" data-nread="1">Mark all read</button>' : '') + '<span class="nscope">' + scope + '</span></header>' + pushBox() +
       (list.length ? '<ul class="nlist">' + list.map(function (n, k) {
-        return '<li class="nitem' + (Date.parse(n.t) > seen ? ' unread' : '') + '"><button data-nk="' + k + '"><span class="nk">' + esc(n.kind) + '</span><span class="nt">' + esc(n.title) + '</span><span class="nm">' + esc(n.meta) + ' · ' + ago(n.t) + '</span></button></li>';
-      }).join('') + '</ul>' : '<p class="nempty">Nothing new in the last 3 days for your area and topics.</p>') +
+        var isRead = !!read[n.key];
+        return '<li class="nitem' + (isRead ? ' isread' : Date.parse(n.t) > seen ? ' unread' : '') + '"><button data-nk="' + k + '"><span class="nk">' + esc(n.kind) + '</span><span class="nt">' + esc(n.title) + '</span><span class="nm">' + esc(n.meta) + ' · ' + ago(n.t) + '</span></button>' +
+          (isRead ? '' : '<button class="nx" data-nx="' + k + '" aria-label="Mark read: ' + esc(n.title) + '" title="Mark read"><span aria-hidden="true">✓</span></button>') + '</li>';
+      }).join('') + '</ul>' : '<p class="nempty">' + (all.length ? '<b>You’re all caught up.</b>' : 'Nothing new in the last 3 days for your area and topics.') + '</p>') +
+      (nRead ? '<p class="nshow"><button class="linkbtn" data-nshow="1">' + (nShowRead ? 'Hide read' : 'Show read (' + nRead + ')') + '</button></p>' : '') +
       '<p class="nfoot">This list is checked every 15 minutes while the page is open. Covers new and updated threats, official alerts, recalls, hazards for your state and county, and topics you follow.</p>';
     state.panelList = list;
   }
@@ -2616,20 +2644,34 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
       try { if (pushSupported() && load('sanivius.push') !== 'on' && !(isIOS() && !isStandalone()) && Notification.permission !== 'denied') oneSignal().catch(function (e) {
         state.pushErr = /not configured|app_id|appId/i.test(String(e && (e.message || e) || '')) ? 'setup' : 'net'; if (!$('npanel').hidden) renderPanel();
       }); } catch (x) {}
-      save('sanivius.notif', { seen: Date.now() }); renderBell();
+      notifSave({ seen: Date.now() }); renderBell();
       var f = p.querySelector('button'); if (f) f.focus();
     } else {
-      p.hidden = true; b.setAttribute('aria-expanded', 'false'); state.panelSeen = 0;
+      p.hidden = true; b.setAttribute('aria-expanded', 'false'); state.panelSeen = 0; nShowRead = false;
     }
   }
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('#bell');
     if (b) { openPanel($('npanel').hidden); return; }
     var p = $('npanel'); if (p.hidden) return;
-    if (ev.target.closest('[data-nread]')) { save('sanivius.notif', { seen: Date.now() }); state.panelSeen = Date.now(); renderPanel(); renderBell(); return; }
+    if (ev.target.closest('[data-nread]')) {
+      notifSave({ seen: Date.now(), read: (state.panelList || []).map(function (n) { return n.key; }) }); state.panelSeen = Date.now(); nShowRead = false; renderBell(); renderPanel();
+      toast('All caught up'); var h = $('ntitle'); if (h) { h.tabIndex = -1; h.focus(); } return;
+    }
+    if (ev.target.closest('[data-nshow]')) { nShowRead = !nShowRead; renderPanel(); var s2 = document.querySelector('[data-nshow]'); if (s2) s2.focus(); return; }
+    var x = ev.target.closest('[data-nx]');
+    if (x) {
+      var k = +x.dataset.nx, nx = (state.panelList || [])[k]; if (nx) notifSave({ read: [nx.key] });
+      renderBell(); if ($('npanel').hidden === false) renderPanel();
+      setTimeout(function () {
+        var rows = document.querySelectorAll('#npanel [data-nx]'), next = rows[Math.min(k, rows.length - 1)];
+        if (next) next.focus(); else { var hh = $('ntitle'); if (hh) { hh.tabIndex = -1; hh.focus(); } }
+      }, 0);
+      return;
+    }
     var it = ev.target.closest('[data-nk]');
     if (it) {
-      var n = (state.panelList || [])[+it.dataset.nk]; openPanel(false);
+      var n = (state.panelList || [])[+it.dataset.nk]; if (n) notifSave({ read: [n.key] }); openPanel(false); renderBell();
       if (n && n.ev && openDetail('e:' + n.ev)) return;
       if (n && n.key && n.key.charAt(0) === 'i' && openDetail('i:' + n.key.slice(1))) return;
       if (n && n.url) window.open(n.url, '_blank', 'noopener');
