@@ -2574,7 +2574,10 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
   var pushPre = { reg: null, key: null, busy: false, err: '' };
   function pushPrep() {
     if (pushPre.busy || !SITE.pushAppId || !('serviceWorker' in navigator)) return; pushPre.busy = true;
-    navigator.serviceWorker.ready.then(function (r) { pushPre.reg = r; }).catch(function () {});
+    navigator.serviceWorker.ready.then(function (r) {
+      pushPre.reg = r;
+      return r.pushManager.getSubscription().then(function (x) { pushPre.existing = x || null; });  // a subscription left by an earlier attempt
+    }).catch(function () {});
     fetch('https://api.onesignal.com/sync/' + SITE.pushAppId + '/web').then(function (r) { return r.json(); })
       .then(function (j) { pushPre.key = j && j.config && j.config.vapid_public_key || null; }).catch(function () {});
   }
@@ -2647,7 +2650,7 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
       if (perm === 'denied' || (window.Notification && Notification.permission === 'denied')) { var de = new Error('permission ' + (perm || Notification.permission)); de.denied = true; throw de; }
       if (pushPre.sub) {
         step('Signing this phone up…');
-        return osRegister(pushPre.sub).then(function () { return 'direct'; });
+        return Promise.race([osRegister(pushPre.sub), new Promise(function (ok, bad) { setTimeout(function () { bad(new Error('OneSignal did not answer in 20 s')); }, 20000); })]).then(function () { return 'direct'; });
       }
       step('Permission: ' + (window.Notification ? Notification.permission : 'unknown') + '. Starting the alert service…');
       return oneSignal();
@@ -2659,8 +2662,8 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
       }
       return (Notification.permission === 'granted' ? Promise.resolve() : OS.Notifications.requestPermission()).then(function () {
         if (Notification.permission !== 'granted') { var de = new Error('permission ' + Notification.permission + ' after asking'); de.denied = true; throw de; }
-        step('Signing this phone up…');
-        return OS.User.PushSubscription.optIn().then(function () {
+        step('Signing this phone up (OneSignal)…');
+        return Promise.race([OS.User.PushSubscription.optIn(), new Promise(function (ok, bad) { setTimeout(function () { bad(new Error('OneSignal sign-up timed out after 25 s')); }, 25000); })]).then(function () {
           step('Waiting for ' + (isIOS() ? 'Apple' : 'the browser') + ' to confirm…');
           // Only say "on" once the phone really has a subscription (private windows and blocked push services never get one).
           return new Promise(function (ok, bad) {
@@ -2702,10 +2705,15 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
     if (osFailed && !retried) { try { sessionStorage.setItem('sanivius.pushretry', '1'); sessionStorage.setItem('sanivius.openbell', '1'); } catch (x) {} location.reload(); return; }  // OneSignal can only start once per page
     var asked = null; pushPre.err = ''; pushPre.sub = null;
     try {
-      if (pushPre.reg && pushPre.key && Notification.permission !== 'denied') {
+      if (pushPre.existing && Notification.permission === 'granted') {
+        pushPre.sub = pushPre.existing; asked = 'granted';  // reuse it; iPhones refuse a second subscription
+      } else if (pushPre.reg && pushPre.key && Notification.permission !== 'denied') {
         // Still inside the tap: subscribe now (this also shows the phone's permission question).
         asked = pushPre.reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64key(pushPre.key) })
-          .then(function (sub) { pushPre.sub = sub; return 'granted'; }, function (er) { pushPre.err = 'subscribe: ' + String(er && (er.name || er.message) || er); return Notification.permission; });
+          .then(function (sub) { pushPre.sub = sub; return 'granted'; }, function (er) {
+            pushPre.err = 'subscribe: ' + String(er && (er.name || er.message) || er);
+            return pushPre.reg.pushManager.getSubscription().then(function (x) { if (x) { pushPre.sub = x; pushPre.err += ' (reused existing)'; } return Notification.permission; }, function () { return Notification.permission; });
+          });
       } else if (window.Notification && Notification.permission === 'default') {
         pushPre.err = 'not ready (' + (pushPre.reg ? '' : 'no worker ') + (pushPre.key ? '' : 'no key') + ')';
         asked = Notification.requestPermission();
@@ -2827,7 +2835,7 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v24';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v25';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
