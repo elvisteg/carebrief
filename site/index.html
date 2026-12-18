@@ -1019,6 +1019,22 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
 .seoalerts a{font-weight:650;color:var(--ink);text-decoration:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.seoalerts a:hover{text-decoration:underline}.seoalerts .meta{display:block;margin:2px 0 0;font-size:13px}
 .seost summary{cursor:pointer;font-weight:700;color:var(--brand);min-height:36px;display:flex;align-items:center}html[data-theme=dark] .seost summary{color:var(--ink)}
 .seostates{list-style:none;padding:0;margin:6px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}@media(min-width:700px){.seostates{grid-template-columns:repeat(4,minmax(0,1fr))}}.seoinfo .meta a{color:var(--brand);text-decoration:underline}html[data-theme=dark] .seoinfo .meta a{color:var(--ink)}.seostates a{display:inline-flex;align-items:center;min-height:32px;color:var(--brand)}html[data-theme=dark] .seostates a{color:var(--ink)}
+/* Alerts, 2026-12 */
+#scopebar[hidden]{display:none}.ascope{display:flex;width:100%}.ascope button{flex:1;min-height:40px;font-weight:700}
+.akrow{display:flex;align-items:center;gap:8px}.akrow .ascope{flex:1;min-width:0}.ascope button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.afil{display:flex;gap:8px}@media (min-width:900px){#scopebar .akrow,.afil{max-width:620px}}.afl{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.afl select{font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:6px 10px;width:100%;min-width:0}
+#lead:has(>.awmini:only-child){margin:0;padding:0;gap:0}#lead>.awmini{margin:0 0 4px}
+.amute{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:40px;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+.amute.on{background:var(--brand2);border-color:transparent}.amute b{font-size:13px;color:var(--brand)}html[data-theme=dark] .amute b{color:var(--ink)}
+#latest-tools .awin{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:36px;padding:4px 8px;max-width:100%}
+.asum{margin:0 0 10px;font-size:15px;color:var(--muted)}.asum b{color:var(--ink)}.asumhi{color:var(--hi);font-weight:700}html[data-theme=dark] .asumhi{color:#FF9A8F}
+.awmini{display:flex;width:100%;align-items:center;gap:10px;text-align:left;font:inherit;font-size:14.5px;color:var(--ink);background:var(--soft);border:0;border-radius:12px;padding:10px 14px;margin:0 0 12px;cursor:pointer;min-height:44px}
+.awmini>span:nth-child(2){flex:1;min-width:0}.awmini>span:last-child{font-size:20px;color:var(--brand)}html[data-theme=dark] .awmini>span:last-child{color:var(--ink)}
+.agd{margin:6px 0 0}.agd summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--brand);min-height:32px;display:flex;align-items:center}html[data-theme=dark] .agd summary{color:var(--ink)}
+.agd ul{list-style:none;padding:0;margin:4px 0 0}.agd li{padding:6px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:1px}
+.agd li a{color:var(--ink);font-weight:600;font-size:14.5px;text-decoration:none}.agd li a:hover{text-decoration:underline}.agd li .meta{margin:0;font-size:12.5px}
+.empty .erow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 /* Brand: interactive and selected states use the blue brand color */
 .tab[aria-pressed=true],.tab.on,.tab[aria-selected=true],.chip[aria-pressed=true],.chip.on,.seg button[aria-pressed=true],.btn,.listenbtn.on,.langgrid .chip.on,.sellist .chip.on,.dorig,
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)!important;border-color:var(--brand)}
@@ -1037,6 +1053,7 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
 <main class="wrap">
   <div class="col">
     <div id="ahead" hidden>
+      <div id="scopebar" hidden></div>
       <div class="chips" id="kindbar" hidden></div>
       <div class="chips" id="whenbar" hidden></div>
       <div id="mutebar" hidden></div>
@@ -1186,6 +1203,16 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
   var WHEN_MS = { day: 86400000, week: 7 * 86400000, month: 30 * 86400000 };
   var WHEN_LABEL = { day: 'Last 24 hours', week: 'Last 7 days', month: 'Last 30 days' };
   function alertWin() { return WHEN_MS[state.when] ? state.when : 'day'; }
+  // Sanivius is US only. An alert counts if it names a US state, is tagged US or official, or its headline points to the US.
+  // Same rule in widget_data.py (Today counts, the embeddable card, RSS feeds).
+  var US_HINT = new RegExp('\\b(?:US|USA|United States|Americans?|Nationwide|nationwide|FDA|CDC|USDA|FSIS|CPSC|NHTSA|FTC|FBI|EPA|Medicare|Medicaid|SNAP|Social Security|' + US52.join('|') + ')\\b|\\bU\\.S\\.');
+  function usOK(i) {
+    var c = i.country || '', cs = i.countries || [];
+    if (c && c !== 'United States' && cs.indexOf('United States') < 0) return false;
+    if ((i.states || []).length || i.official || c === 'United States') return true;
+    return US_HINT.test(i.title || '');
+  }
+  function usEvent(e) { return e.country === 'United States' || !!(e.states || []).length || e.scope === 'state'; }
   function inWindow(iso) { return !state.when || Date.parse(iso) >= Date.now() - WHEN_MS[state.when]; }
   // Share the whole site (not a post): the phone's share sheet when there is one, otherwise copy the link.
   function shareSite() {
@@ -1308,6 +1335,7 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
       if (state.cat === 'News') { if (i.category === 'Alerts') return false; }
       else if (state.cat !== 'All' && i.category !== state.cat) return false;
       if (state.cat === 'Alerts') {
+        if (!usOK(i)) return false;
         if (!(Date.parse(i.published) >= Date.now() - WHEN_MS[alertWin()])) return false;  // Alerts: 24 hours by default, or 7 or 30 days
         if (!state.kind) {  // Top alerts: the most important items of every kind
           if (i.kind === 'Social risk' && !i.health_link) return false;
@@ -1566,13 +1594,16 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
   function renderKinds() {
     var on = state.cat === 'Alerts';
     $('alert-note').hidden = !on;
-    var wb = $('whenbar'); wb.hidden = !on;
-    if (on) wb.innerHTML = [['day', 'Last 24 hours'], ['week', 'Last 7 days'], ['month', 'Last 30 days']].map(function (w) {
+    var wb = $('whenbar'); wb.hidden = true;
+    var sb = $('scopebar'), mn0 = muteOn(); sb.hidden = !on;
+    if (on) sb.innerHTML = '<div class="akrow">' + (state.usState && !state.country ? '<div class="seg ascope" role="group" aria-label="Which alerts"><button type="button" data-ascope="here" aria-pressed="' + (aScope() === 'here') + '"><span aria-hidden="true">📍</span> ' + esc(state.usState) + '</button><button type="button" data-ascope="us" aria-pressed="' + (aScope() === 'us') + '">All US</button></div>' : '<div class="ascope"></div>') +
+      '<button type="button" class="amute' + (mn0 ? ' on' : '') + '" data-muteopen="1" aria-haspopup="dialog" aria-label="' + (mn0 ? 'Hiding ' + mn0 + (mn0 === 1 ? ' topic' : ' topics') + '. Change' : 'Hide topics') + '" title="Hide topics"><span aria-hidden="true">🔕</span>' + (mn0 ? '<b>' + mn0 + '</b>' : '') + '</button></div>';
+    if (false) wb.innerHTML = [['day', 'Last 24 hours'], ['week', 'Last 7 days'], ['month', 'Last 30 days']].map(function (w) {
       return '<button class="chip" data-when="' + w[0] + '" aria-pressed="' + (w[0] === alertWin()) + '">' + w[1] + '</button>';
     }).join('');
     var bar = $('kindbar');
     $('ahead').hidden = !(on || inNews());
-    var mb = $('mutebar'), mn = muteOn(); mb.hidden = !(on || inNews());
+    var mb = $('mutebar'), mn = muteOn(); mb.hidden = !inNews();
     if (!mb.hidden) mb.innerHTML = '<button type="button" class="mutebtn' + (mn ? ' on' : '') + '" data-muteopen="1" aria-haspopup="dialog"><span aria-hidden="true">🔕</span> ' + (mn ? 'Hiding ' + mn + (mn === 1 ? ' topic' : ' topics') + ' · Change' : 'Hide topics') + '</button>';
     if (inNews()) {  // News: one chip per topic
       bar.hidden = false;
@@ -1589,9 +1620,10 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
       if (h[0] === 'High') return false;  // risk is a label on each alert, not a filter
       return !h[0] || h[0] === 'Drugs and medical devices' || state.items.some(function (i) { return i.kind === 'Recall' && i.topic === h[0]; });
     }) : sub && sub.opts;
-    bar.innerHTML = '<div class="gbar" role="group" aria-label="Type of alert">' + GROUPS.filter(function (g) { return !g[0] || have[g[0]]; }).map(function (g) {
-      return '<button class="chip" data-kind="' + g[0] + '" aria-pressed="' + (g[0] === state.kind) + '">' + esc(g[1]) + '</button>';
-    }).join('') + '</div>' + (subOpts ? '<div class="hzbar" role="group" aria-label="Filter ' + esc(GROUP_NAME[state.kind]) + '">' + subOpts.map(function (h) {
+    bar.innerHTML = '<div class="afil"><label class="afl"><span>Type</span><select id="akind">' + GROUPS.filter(function (g) { return !g[0] || have[g[0]] || g[0] === state.kind; }).map(function (g) {
+      return '<option value="' + g[0] + '"' + (g[0] === state.kind ? ' selected' : '') + '>' + esc(g[0] ? g[1] : 'All types') + '</option>';
+    }).join('') + '</select></label><label class="afl"><span>When</span><select id="awin">' + [['day', 'Last 24 hours'], ['week', 'Last 7 days'], ['month', 'Last 30 days']].map(function (w) {
+      return '<option value="' + w[0] + '"' + (w[0] === alertWin() ? ' selected' : '') + '>' + w[1] + '</option>'; }).join('') + '</select></label></div>' + (subOpts ? '<div class="hzbar" role="group" aria-label="Filter ' + esc(GROUP_NAME[state.kind]) + '">' + subOpts.map(function (h) {
       return '<button class="chip" data-hz="' + esc(h[0]) + '" aria-pressed="' + ((state.hz || '') === h[0]) + '">' + esc(h[1]) + '</button>';
     }).join('') + '</div>' : '') + (state.kind === 'access' && state.shortages && state.shortages.current ? '<p class="meta" style="margin:6px 0 0"><b>' + state.shortages.current + ' drugs are in shortage now</b>, according to the FDA. <a href="https://dps.fda.gov/drugshortages" target="_blank" rel="noopener">Check a medicine</a></p>' : '') + (sub && sub.note ? '<p class="meta" style="margin:6px 0 0">' + sub.note + '</p>' : '');
   }
@@ -1831,6 +1863,47 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
       }).join('') + '</div>' +
       (evs.length > 3 ? '<button class="chip" data-ev="1" style="margin-top:10px">' + (state.evAll ? 'Show fewer events' : 'Show all ' + evs.length + ' events') + '</button>' : '') + '</section>';
   }
+  function aScope() { return state.ascope || (state.ascope = load('sanivius.ascope') || 'here'); }
+  function inMyState(i) {  // the person's state, plus nationwide official notices (recalls, FDA and FTC warnings)
+    var st = state.usState, sts = i.states || [];
+    return sts.indexOf(st) >= 0 || (!sts.length && !!i.official);
+  }
+  // Weather services issue one warning per area. Several of the same warning on the same day become one card.
+  var WX_NAME = /^(.*?\b(?:Warning|Watch|Advisory|Statement))\b(?: in | for |:)/;
+  function groupAlerts(list) {
+    var units = [], byKey = {};
+    list.forEach(function (i) {
+      var m = i.kind === 'Natural hazard' && i.official && WX_NAME.exec(i.title || ''), key = m && dayLabel(i.published) + '|' + m[1];
+      if (key && byKey[key]) { byKey[key].items.push(i); return; }
+      var u = { lead: i, items: [i], name: m ? m[1] : '' };
+      if (key) byKey[key] = u;
+      units.push(u);
+    });
+    return units;
+  }
+  function alertGroup(u) {
+    var i = u.lead, places = {}, order = [];
+    u.items.forEach(function (x) { (x.states && x.states.length ? x.states : ['US']).forEach(function (s) { if (!places[s]) { places[s] = 0; order.push(s); } places[s]++; }); });
+    var where = order.slice(0, 4).map(function (s) { return s + (places[s] > 1 ? ' (' + places[s] + ')' : ''); }).join(', ') + (order.length > 4 ? ' and ' + (order.length - 4) + ' more' : '');
+    var tone = u.items.some(function (x) { return x.risk === 'High'; }) ? 'hi' : 'mid';
+    return '<article class="arow ac ac-' + tone + ' agrp"><span class="ac-ic" aria-hidden="true">' + alertIcon(i) + '</span><div class="ac-body">' +
+      '<div class="ac-top"><span class="ac-kind">' + esc(i.topic || 'Weather') + '</span>' + (tone === 'hi' ? '<span class="ac-tag">High risk</span>' : '') + '<span class="ac-ok">✓ Official</span></div>' +
+      '<h3>' + esc(u.name) + ' · ' + order.length + (order.length === 1 ? ' state' : ' states') + '</h3>' +
+      '<div class="ac-meta">' + esc(where) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</div>' +
+      '<details class="agd"><summary>Show all ' + u.items.length + '</summary><ul>' + u.items.map(function (x) {
+        return '<li><a href="' + esc(safeUrl(x.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(x.id) + '">' + esc(x.title) + '</a><span class="meta">' + ago(x.published) + '</span></li>';
+      }).join('') + '</ul></details></div></article>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ascope]'); if (!b) return;
+    state.ascope = b.dataset.ascope; save('sanivius.ascope', state.ascope); state.shown = 24; renderKinds(); renderMain();
+    var again = document.querySelector('[data-ascope="' + state.ascope + '"]'); if (again && again.offsetParent) again.focus({ preventScroll: true });
+  });
+  document.addEventListener('change', function (e) {
+    var id = e.target && e.target.id; if (id !== 'awin' && id !== 'akind') return;
+    if (id === 'awin') state.when = e.target.value; else { state.kind = e.target.value; state.hz = ''; }
+    state.shown = 24; renderKinds(); renderMain(); var a = $(id); if (a) a.focus();
+  });
   function renderAlertList() {
     var list = filtered(), hid = filtered.hidden;
     if (!state.kind) {  // Top alerts: one entry per story, even when several outlets covered it
@@ -1844,7 +1917,9 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
     var outs = sectioned ? list.filter(isOutbreak) : [];
     var sigs = sectioned ? list.filter(isSignal) : [];
     var rest = sectioned ? list.filter(function (i) { return !isOutbreak(i) && !isSignal(i); }) : list;
-    var mnote = muteNote(hid.length ? oneEach(sectioned ? hid.filter(function (i) { return !isOutbreak(i) && !isSignal(i); }) : hid).length : 0, 'alert');
+    var here = aScope() === 'here' && state.usState && !state.country, place = here ? state.usState : 'the US';
+    if (here) rest = rest.filter(inMyState);
+    var mnote = muteNote(hid.length ? oneEach((sectioned ? hid.filter(function (i) { return !isOutbreak(i) && !isSignal(i); }) : hid).filter(function (i) { return !here || inMyState(i); })).length : 0, 'alert');
     function box(label, count, intro, rows, kind) {
       return '<section class="obox" aria-label="' + label + '"><div class="ohead"><h3>' + label + '</h3><span class="meta" style="margin:0">' +
         count + (count === 1 ? ' notice' : ' notices') + '</span></div>' +
@@ -1860,24 +1935,29 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
         '</section>';
     }
     var nNew = (state.events || []).filter(function (e) { return (e.trend === 'New' || e.trend === 'Rising') && inScope(e); }).length;
-    var panel = sectioned && nNew ? '<button type="button" class="awlink" data-cat="Aware" data-awjump="aw-new"><span><b>Outbreaks that are new or rising</b><span class="meta" style="display:block;margin:2px 0 0">Tracked with the 2-week outlook in Be aware</span></span><span aria-hidden="true">›</span></button>' : '';
+    var panel = sectioned && nNew ? '<button type="button" class="awmini" data-cat="Aware" data-awjump="aw-new"><span aria-hidden="true">🦠</span><span><b>' + nNew + (nNew === 1 ? ' outbreak is' : ' outbreaks are') + ' new or rising</b> · see Be aware</span><span aria-hidden="true">›</span></button>' : '';
     if (false) panel += box('Medical outbreaks', outs.length, 'From US health agencies. Symptoms or exposure? Contact your doctor or local health department.', outs, 'disease|outbreak');
     if (false) panel += box('Early signals', sigs.length, '<b>Unverified</b> leads from local media and blogs, often before an official notice. Check official sources.', sigs, 'disease|signal');
     $('lead').innerHTML = panel;
-    $('latest-tools').textContent = WHEN_LABEL[alertWin()];
-    $('latest-title').textContent = state.kind ? GROUP_NAME[state.kind] : 'Top alerts';
+    $('latest-tools').textContent = '';
+    $('latest-title').textContent = (state.kind ? GROUP_NAME[state.kind] : 'Top alerts') + (here ? ' for ' + state.usState : state.usState && !state.country ? ' across the US' : '');
     if (!rest.length) {
-      $('grid').innerHTML = false ? '' : '<div class="empty">No alerts in the ' + WHEN_LABEL[alertWin()].toLowerCase() + (alertWin() === 'month' ? '' : ' <button class="chip" data-when="' + (alertWin() === 'day' ? 'week' : 'month') + '">See ' + (alertWin() === 'day' ? 'last 7 days' : 'last 30 days') + '</button>') + (state.q || state.kind ? ' match. Try another search or kind.' : '. Good news: nothing new to report.') + '</div>' + mnote;
+      var wider = alertWin() === 'month' ? '' : '<button class="chip" data-when="' + (alertWin() === 'day' ? 'week' : 'month') + '">See ' + (alertWin() === 'day' ? 'last 7 days' : 'last 30 days') + '</button>';
+      $('grid').innerHTML = '<div class="empty"><b>No ' + (state.kind ? GROUP_NAME[state.kind].toLowerCase() : 'alerts') + ' for ' + esc(place) + ' in the ' + WHEN_LABEL[alertWin()].toLowerCase() + '.</b> ' +
+        (state.q ? 'Try another search. ' : 'Good news: nothing new to report. ') + '<span class="erow">' + (here ? '<button class="chip" data-ascope="us">See all of the US</button>' : '') + wider + '</span></div>' + mnote;
       $('more').hidden = true; return;
     }
-    var html = '', last = '';
-    rest.slice(0, state.shown).forEach(function (i) {
-      var day = dayLabel(i.published);
+    var nHi = rest.filter(function (i) { return i.risk === 'High' || i.advisory; }).length;
+    var sum = '<p class="asum"><b>' + rest.length + (rest.length === 1 ? ' alert' : ' alerts') + '</b>' + (nHi ? ' · <span class="asumhi">' + nHi + ' high risk</span>' : '') +
+      (here ? ' · ' + esc(state.usState) + ' and nationwide' : '') + '</p>';
+    var units = groupAlerts(rest), html = '', last = '';
+    units.slice(0, state.shown).forEach(function (u) {
+      var day = dayLabel(u.lead.published);
       if (day !== last) { html += '<h3 class="day">' + esc(day) + '</h3>'; last = day; }
-      html += alertRow(i);
+      html += u.items.length > 1 ? alertGroup(u) : alertRow(u.lead);
     });
-    $('grid').innerHTML = mnote + html + '<p class="meta anote">Tap a notice for product details, lot numbers and what to do. For a medical emergency, call 911.</p>';
-    $('more').hidden = rest.length <= state.shown;
+    $('grid').innerHTML = sum + mnote + html + '<p class="meta anote">Tap an alert for details, lot numbers and what to do. For a medical emergency, call 911.</p>';
+    $('more').hidden = units.length <= state.shown;
   }
   function usLabel(e) {
     var st = e.states || [];
@@ -2378,7 +2458,7 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
         meta: isNew ? (e.reports + (e.reports === 1 ? ' report' : ' reports')) : (ch[0] || 'updated') });
     });
     state.items.forEach(function (i) {
-      if (i.category !== 'Alerts' || i.social || Date.parse(i.published) < cut || muteHit(i)) return;
+      if (i.category !== 'Alerts' || i.social || Date.parse(i.published) < cut || muteHit(i) || !usOK(i)) return;
       var inState = st && (i.states || []).indexOf(st) >= 0;
       var inArea = areaKeys.length && (i.counties || []).some(function (k) { return areaKeys.indexOf(k) >= 0; });
       var us = !i.country || i.country === 'United States' || (i.countries || []).indexOf('United States') >= 0;
@@ -2547,7 +2627,7 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
     if (document.hidden || typeof LOCAL_PRELOAD !== 'undefined') return;
     fetch(ROOT + 'news.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.items) return;
-      state.items = d.items; state.events = d.events || state.events; renderBell();
+      state.items = d.items; state.events = (d.events || state.events || []).filter(usEvent); renderBell();
     }).catch(function () {});
   }, 15 * 60 * 1000);
   // ---- Install as an app (progressive web app) and offline support ----
@@ -4319,10 +4399,10 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
       }).join('') + '<h4 class="awh4">' + (nrActive ? 'All active' : 'New or growing') + '</h4>' : '') +
       '<p class="meta" style="margin:2px 0 6px">' + (nrActive ? 'Every outbreak reported in the last 21 days. Labels show how well supported a report is, not how risky it is for you.' : 'First seen in the last 48 hours, or with more reports in the last 3 days than before.') + '</p>' +
       shown.map(function (e) {
-        var w = e.scope === 'state' ? e.state : e.country || 'United States';
+        var w = e.scope === 'state' ? e.state : (e.states || []).length ? '' : 'Nationwide';
         return '<article class="ac' + (near(e) ? ' ac-hi' : e.level === 'Confirmed' ? ' ac-mid' : '') + '"><span class="ac-ic" aria-hidden="true">🦠</span><div class="ac-body"><div class="ac-top"><span class="ac-kind">' + esc(TREND_WORD[e.trend] || e.trend) + '</span>' +
           (near(e) ? '<span class="ac-tag">In your state</span>' : '') + (e.level === 'Confirmed' ? '<span class="ac-ok">✓ Confirmed</span>' : '<span class="ac-un">' + esc(LEVEL_WORD[e.level] || e.level) + '</span>') + '</div>' +
-          '<h3><a href="#" data-detail="e:' + esc(e.id) + '">' + esc(dname(e.disease)) + '</a></h3><div class="ac-meta">' + esc(w) + ' · ' + esc(evShort(e)) + '</div></div></article>';
+          '<h3><a href="#" data-detail="e:' + esc(e.id) + '">' + esc(dname(e.disease)) + '</a></h3><div class="ac-meta">' + (w ? esc(w) + ' · ' : '') + esc(evShort(e)) + '</div></div></article>';
       }).join('') +
       (evs.length > 5 ? '<button class="chip" data-nrall="1" style="margin-top:8px">' + (nrAll ? 'Show fewer' : 'Show all ' + evs.length) + '</button>' : '') + '</section>';
   }
@@ -5474,7 +5554,7 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
       var vis = load('sanivius.visit') || {}, nowMs = Date.now();
       if (!vis.touch || nowMs - vis.touch > 30 * 60 * 1000) vis = { since: vis.touch || 0, touch: nowMs }; else vis.touch = nowMs;
       save('sanivius.visit', vis); state.since = vis.since || 0;
-      state.events = d.events || []; state.ww = d.wastewater || null; state.clinical = d.clinical || null; state.socialByState = {}; state.hzByState = {}; state.eventsByState = {}; state.safetyByState = {}; state.accessByState = {}; state.shortages = d.shortages || {};
+      state.events = (d.events || []).filter(usEvent); state.ww = d.wastewater || null; state.clinical = d.clinical || null; state.socialByState = {}; state.hzByState = {}; state.eventsByState = {}; state.safetyByState = {}; state.accessByState = {}; state.shortages = d.shortages || {};
       (d.items || []).forEach(function (i) { if (i.kind === 'Natural hazard' && i.official && i.status !== 'Unconfirmed') (i.states || []).forEach(function (st) { (state.hzByState[st] = state.hzByState[st] || []).push(i); }); });
       (d.items || []).forEach(function (i) { if (i.kind === 'Public safety' && withinDays(i.published, 7)) (i.states || []).forEach(function (st) { (state.safetyByState[st] = state.safetyByState[st] || []).push({ title: i.title, risk: i.risk, id: i.id }); }); });
       (d.items || []).forEach(function (i) { if (i.kind === 'Care access' && withinDays(i.published, 7)) (i.states || []).forEach(function (st) { (state.accessByState[st] = state.accessByState[st] || []).push({ title: i.title, risk: i.risk, id: i.id }); }); });

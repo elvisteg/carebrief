@@ -24,9 +24,28 @@ def _published(i):
         return None
 
 
+_US52 = ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'District of Columbia', 'Florida',
+         'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts',
+         'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico',
+         'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania', 'Puerto Rico', 'Rhode Island',
+         'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming']
+US_HINT = re.compile(r"\b(?:US|USA|United States|Americans?|Nationwide|nationwide|FDA|CDC|USDA|FSIS|CPSC|NHTSA|FTC|FBI|EPA|Medicare|Medicaid|SNAP|Social Security|"
+                     + "|".join(_US52) + r")\b|\bU\.S\.")
+
+
+def us_ok(i):
+    """Mirror of usOK() on the site: Sanivius covers the US only."""
+    c, cs = i.get("country") or "", i.get("countries") or []
+    if c and c != "United States" and "United States" not in cs:
+        return False
+    if (i.get("states") or []) or i.get("official") or c == "United States":
+        return True
+    return bool(US_HINT.search(i.get("title") or ""))
+
+
 def top_alert(i, now, hours=24):
     """Mirror of filtered() for Alerts > Top alerts (no kind chosen), last 24 hours (or the hours given)."""
-    if i.get("category") != "Alerts":
+    if i.get("category") != "Alerts" or not us_ok(i):
         return False
     p = _published(i)
     if not p or p < now - timedelta(hours=hours):
