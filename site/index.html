@@ -2576,6 +2576,31 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
     fetch('https://api.onesignal.com/sync/' + SITE.pushAppId + '/web').then(function (r) { return r.json(); })
       .then(function (j) { pushPre.key = j && j.config && j.config.vapid_public_key || null; }).catch(function () {});
   }
+  // Register the phone's subscription with OneSignal directly (the same request OneSignal's page code makes),
+  // so sign-up doesn't depend on OneSignal's page code finishing its start-up, which stalls on some iPhones.
+  var PUSH_SUB = 'sanivius.pushsub';
+  function subType() {
+    var ua = navigator.userAgent;
+    if (/Firefox\//.test(ua)) return 'FirefoxPush';
+    if (isIOS() || (/Safari\//.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/.test(ua))) return 'SafariPush';
+    return 'ChromePush';
+  }
+  function b64buf(b) { return b ? btoa(String.fromCharCode.apply(null, new Uint8Array(b))) : ''; }
+  function osApi(method, path, body) {
+    return fetch('https://api.onesignal.com/apps/' + SITE.pushAppId + path, { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.text().then(function (t) { var j = {}; try { j = JSON.parse(t); } catch (x) {} if (!r.ok) throw new Error('OneSignal ' + r.status + ' ' + t.slice(0, 120)); return j; }); });
+  }
+  function osRegister(sub) {
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (x) {}
+    return osApi('POST', '/users', { identity: {}, refresh_device_metadata: true,
+      properties: { timezone_id: tz, language: (navigator.language || 'en').slice(0, 2), tags: pushTags() },
+      subscriptions: [{ type: subType(), token: sub.endpoint, web_auth: b64buf(sub.getKey('auth')), web_p256: b64buf(sub.getKey('p256dh')), enabled: true, notification_types: 1, sdk: '160000' }] })
+      .then(function (j) {
+        var ss = j.subscriptions || [], mine = ss.filter(function (x) { return x.token === sub.endpoint; })[0] || ss[0] || {};
+        if (!(j.identity && j.identity.onesignal_id)) throw new Error('OneSignal gave no id');
+        save(PUSH_SUB, { oid: j.identity.onesignal_id, sid: mine.id || '' });
+      });
+  }
   function b64key(k) {
     var b = atob((k + '==='.slice((k.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length);
     for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
@@ -2606,6 +2631,8 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
   }
   function pushSync() {  // keep the phone's state and area up to date after the person changes them
     if (load('sanivius.push') !== 'on' || !SITE.pushAppId) return;
+    var ps = load(PUSH_SUB);
+    if (ps && ps.oid) { osApi('PATCH', '/users/by/onesignal_id/' + ps.oid, { properties: { tags: pushTags() } }).catch(function () {}); return; }
     oneSignal().then(function (OS) { OS.User.addTags(pushTags()); }).catch(function () {});
   }
   function pushOn(asked) {
@@ -2616,9 +2643,18 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
     state.pushErr = ''; state.pushDetail = ''; step(asked ? 'Waiting for your answer to the phone’s question…' : 'Asking your phone for permission…');
     Promise.resolve(asked).then(function (perm) {
       if (perm === 'denied' || (window.Notification && Notification.permission === 'denied')) { var de = new Error('permission ' + (perm || Notification.permission)); de.denied = true; throw de; }
+      if (pushPre.sub) {
+        step('Signing this phone up…');
+        return osRegister(pushPre.sub).then(function () { return 'direct'; });
+      }
       step('Permission: ' + (window.Notification ? Notification.permission : 'unknown') + '. Starting the alert service…');
       return oneSignal();
     }).then(function (OS) {
+      if (OS === 'direct') {
+        state.pushStep = ''; save('sanivius.push', 'on'); try { sessionStorage.removeItem('sanivius.pushretry'); } catch (x) {}
+        toast('Notifications are on. We only send the important ones.'); renderBell(); if (!$('npanel').hidden) renderPanel();
+        return;
+      }
       return (Notification.permission === 'granted' ? Promise.resolve() : OS.Notifications.requestPermission()).then(function () {
         if (Notification.permission !== 'granted') { var de = new Error('permission ' + Notification.permission + ' after asking'); de.denied = true; throw de; }
         step('Signing this phone up…');
@@ -2647,7 +2683,10 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
     });
   }
   function pushOff() {
-    oneSignal().then(function (OS) { return OS.User.PushSubscription.optOut(); }).catch(function () {}).then(function () {
+    var ps = load(PUSH_SUB);
+    var done = ps && ps.sid ? osApi('PATCH', '/subscriptions/' + ps.sid, { subscription: { enabled: false, notification_types: -2 } }).then(function () { save(PUSH_SUB, null); })
+      : oneSignal().then(function (OS) { return OS.User.PushSubscription.optOut(); });
+    done.catch(function () {}).then(function () {
       save('sanivius.push', 'off'); toast('Notifications are off.'); if (!$('npanel').hidden) renderPanel();
     });
   }
@@ -2659,12 +2698,12 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
     if (!t.dataset.pushon) { pushOff(); return; }
     var retried = false; try { retried = sessionStorage.getItem('sanivius.pushretry') === '1'; } catch (x) {}
     if (osFailed && !retried) { try { sessionStorage.setItem('sanivius.pushretry', '1'); sessionStorage.setItem('sanivius.openbell', '1'); } catch (x) {} location.reload(); return; }  // OneSignal can only start once per page
-    var asked = null; pushPre.err = '';
+    var asked = null; pushPre.err = ''; pushPre.sub = null;
     try {
       if (pushPre.reg && pushPre.key && Notification.permission !== 'denied') {
         // Still inside the tap: subscribe now (this also shows the phone's permission question).
         asked = pushPre.reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64key(pushPre.key) })
-          .then(function () { return 'granted'; }, function (er) { pushPre.err = 'subscribe: ' + String(er && (er.name || er.message) || er); return Notification.permission; });
+          .then(function (sub) { pushPre.sub = sub; return 'granted'; }, function (er) { pushPre.err = 'subscribe: ' + String(er && (er.name || er.message) || er); return Notification.permission; });
       } else if (window.Notification && Notification.permission === 'default') {
         pushPre.err = 'not ready (' + (pushPre.reg ? '' : 'no worker ') + (pushPre.key ? '' : 'no key') + ')';
         asked = Notification.requestPermission();
@@ -2679,7 +2718,7 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
       state.panelSeen = notifState().seen || (Date.now() - 864e5);
       renderPanel(); p.hidden = false; b.setAttribute('aria-expanded', 'true');
       // Get OneSignal ready while the person reads, so "Turn on" works right away.
-      try { if (pushSupported() && load('sanivius.push') !== 'on' && !(isIOS() && !isStandalone()) && Notification.permission !== 'denied') { pushPrep(); oneSignal().catch(function (e) {
+      try { if (pushSupported() && load('sanivius.push') !== 'on' && !(isIOS() && !isStandalone()) && Notification.permission !== 'denied') { pushPrep(); if (!isIOS()) oneSignal().catch(function (e) {
         state.pushErr = /not configured|app_id|appId/i.test(String(e && (e.message || e) || '')) ? 'setup' : 'net'; if (!$('npanel').hidden) renderPanel();
       }); } } catch (x) {}
       notifSave({ seen: Date.now() }); renderBell();
@@ -2786,7 +2825,7 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v22';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v23';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
