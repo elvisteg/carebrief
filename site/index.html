@@ -2526,10 +2526,10 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
     if (isIOS() && !isStandalone()) return '<div class="pushbox"><b>Get alerts on your iPhone, even when Sanivius is closed.</b> First install the app (Share → Add to Home Screen), then open it from your home screen and turn notifications on here. <button class="chip" data-install="1">How to install</button></div>';
     if (!pushSupported()) return '';
     if (window.Notification && Notification.permission === 'denied') return '<div class="pushbox">Notifications are blocked for this site in your browser settings. To allow them, open your browser\'s site settings for sanivius.com. <button class="chip" data-nlopen="1">Get the daily email instead</button></div>';
-    if (state.pushErr) return '<div class="pushbox"><b>Phone alerts could not start on this device right now.</b> ' + (state.pushErr === 'setup' ? 'We are finishing the setup; please try again in a few days.' : 'Check your connection and try again.') + ' <button class="btn" data-pushon="1" style="margin-top:6px">Try again</button> <button class="chip" data-nlopen="1">Get the daily email instead</button></div>';
+    if (state.pushErr) return '<div class="pushbox"><b>Phone alerts could not start on this device right now.</b> ' + (state.pushErr === 'setup' ? 'Please try again later.' : 'Check your connection and try again.') + ' <button class="btn" data-pushon="1" style="margin-top:6px">Try again</button> <button class="chip" data-nlopen="1">Get the daily email instead</button></div>';
     return '<div class="pushbox"><b>Get alerts on this phone, even when Sanivius is closed.</b> Only important ones for ' + esc(state.usState || 'your state') + ': confirmed threats, high-risk alerts and anything in your county. A few a week at most. <button class="btn" data-pushon="1" style="margin-top:6px">Turn on notifications</button></div>';
   }
-  var osLoading = null;
+  var osLoading = null, osFailed = false;
   function oneSignal() {
     if (osLoading) return osLoading;
     osLoading = new Promise(function (resolve, reject) {
@@ -2539,7 +2539,7 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
       document.head.appendChild(sc);
       window.OneSignalDeferred.push(function (OS) {
         return OS.init({ appId: SITE.pushAppId, serviceWorkerPath: 'sw.js', serviceWorkerParam: { scope: '/' }, notifyButton: { enable: false }, autoResubscribe: true })
-          .then(function () { resolve(OS); }, reject);
+          .then(function () { resolve(OS); }, function (e) { osFailed = true; reject(e); });
       });
     });
     return osLoading;
@@ -2557,10 +2557,15 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
     if (load('sanivius.push') !== 'on' || !SITE.pushAppId) return;
     oneSignal().then(function (OS) { OS.User.addTags(pushTags()); }).catch(function () {});
   }
-  function pushOn() {
-    state.pushErr = ''; toast('Asking your phone for permission…');
-    oneSignal().then(function (OS) {
-      return OS.Notifications.requestPermission().then(function () {
+  function pushOn(asked) {
+    // Phones (iPhones above all) only show the permission prompt during the tap itself, so the click handler asks
+    // first (see below) and passes the answer here; OneSignal then only has to subscribe.
+    state.pushErr = ''; toast(asked ? 'Turning on notifications…' : 'Asking your phone for permission…');
+    Promise.resolve(asked).then(function (perm) {
+      if (perm === 'denied' || (window.Notification && Notification.permission === 'denied')) { toast('Notifications were not allowed.'); if (!$('npanel').hidden) renderPanel(); throw null; }
+      return oneSignal();
+    }).then(function (OS) {
+      return (Notification.permission === 'granted' ? Promise.resolve() : OS.Notifications.requestPermission()).then(function () {
         if (Notification.permission !== 'granted') { toast('Notifications were not allowed.'); return; }
         return OS.User.PushSubscription.optIn().then(function () {
           // Only say "on" once the phone really has a subscription (private windows and blocked push services never get one).
@@ -2573,10 +2578,11 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
             })();
           });
         }).then(function () { return OS.User.addTags(pushTags()); }).then(function () {
-          save('sanivius.push', 'on'); toast('Notifications are on. We only send the important ones.'); renderBell(); if (!$('npanel').hidden) renderPanel();
+          save('sanivius.push', 'on'); try { sessionStorage.removeItem('sanivius.pushretry'); } catch (x) {} toast('Notifications are on. We only send the important ones.'); renderBell(); if (!$('npanel').hidden) renderPanel();
         });
       });
     }).catch(function (e) {
+      if (e === null) return;  // the person said no; already handled
       var m = String(e && (e.message || e) || ''); try { console.warn('Sanivius push:', m); } catch (x) {}
       state.pushErr = /not configured|app_id|appId/i.test(m) ? 'setup' : 'net';
       toast(state.pushErr === 'setup' ? 'Phone alerts are not ready yet. The daily email works today.' : /no push token/.test(m) ? 'This browser could not turn on alerts. Private or incognito windows can’t get them.' : 'Could not turn on notifications. Please try again.');
@@ -2588,10 +2594,17 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
       save('sanivius.push', 'off'); toast('Notifications are off.'); if (!$('npanel').hidden) renderPanel();
     });
   }
+  try { if (sessionStorage.getItem('sanivius.openbell') === '1') { sessionStorage.removeItem('sanivius.openbell'); setTimeout(function () { openPanel(true); }, 600); } } catch (x) {}
   document.addEventListener('click', function (ev) {
     var t = ev.target.closest && ev.target.closest('[data-pushon],[data-pushoff]');
     if (!t) return;
-    ev.preventDefault(); if (t.dataset.pushon) pushOn(); else pushOff();
+    ev.preventDefault();
+    if (!t.dataset.pushon) { pushOff(); return; }
+    var retried = false; try { retried = sessionStorage.getItem('sanivius.pushretry') === '1'; } catch (x) {}
+    if (osFailed && !retried) { try { sessionStorage.setItem('sanivius.pushretry', '1'); sessionStorage.setItem('sanivius.openbell', '1'); } catch (x) {} location.reload(); return; }  // OneSignal can only start once per page
+    var asked = null;
+    try { if (window.Notification && Notification.permission === 'default') asked = Notification.requestPermission(); } catch (x) {}  // still inside the tap
+    pushOn(asked);
   });
   function openPanel(open) {
     var p = $('npanel'), b = $('bell');
@@ -2599,6 +2612,10 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
       p.style.top = (document.querySelector('header').getBoundingClientRect().bottom + 6) + 'px';
       state.panelSeen = notifState().seen || (Date.now() - 864e5);
       renderPanel(); p.hidden = false; b.setAttribute('aria-expanded', 'true');
+      // Get OneSignal ready while the person reads, so "Turn on" works right away.
+      try { if (pushSupported() && load('sanivius.push') !== 'on' && !(isIOS() && !isStandalone()) && Notification.permission !== 'denied') oneSignal().catch(function (e) {
+        state.pushErr = /not configured|app_id|appId/i.test(String(e && (e.message || e) || '')) ? 'setup' : 'net'; if (!$('npanel').hidden) renderPanel();
+      }); } catch (x) {}
       save('sanivius.notif', { seen: Date.now() }); renderBell();
       var f = p.querySelector('button'); if (f) f.focus();
     } else {
