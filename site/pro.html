@@ -66,6 +66,7 @@ h1{font-size:clamp(32px,5.2vw,46px);line-height:1.1;margin:0 0 12px}
 .card{background:#fff;border:1px solid #E3E8EF;border-radius:18px;padding:18px}
 .card .ic{font-size:26px;line-height:1}.card h3{margin:10px 0 6px;font-size:18px}.card p{margin:0 0 8px;font-size:15.5px}
 .card .eg{margin:0;font-size:14px;color:#505E75;border-left:3px solid #C9D9F5;padding-left:10px}
+@media(min-width:680px){.card.wide{grid-column:1/-1}}
 .card.big{grid-column:1/-1;display:grid;gap:6px 22px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:760px){.card.big{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:start}.card.big h3{margin-top:0}}
 .card.big ul{margin:0;padding-left:20px;font-size:15px}.card.big li{margin:3px 0;font-size:15px}
@@ -93,7 +94,7 @@ summary{cursor:pointer;font-weight:700;padding:12px 0;font-size:16px}details p{m
   <div>
     <span class="kick">⭐ Sanivius Pro · coming in 2027</span>
     <h1 id="pro-h">Your neighborhood’s health and safety, in depth</h1>
-    <p class="lede">Sanivius stays free for everyone. Pro adds a personal layer: a living profile of the health and safety threats where you live, alerts for the exact products, foods and medicines your family uses, and AI answers that explain what it all means for you.</p>
+    <p class="lede">Sanivius stays free for everyone. Pro adds a personal layer: a living profile of the health and safety threats where you live, alerts for the exact products, foods and medicines your family uses, more news from more sources, and AI answers that explain what it all means for you.</p>
     <div class="ctas"><a class="btn" href="./#pro">Join the Pro waitlist</a><a class="btn alt" href="#compare">Compare Free and Pro</a></div>
     <p class="note">Free to join the waitlist. We email you once when Pro opens.</p>
   </div>
@@ -120,11 +121,12 @@ summary{cursor:pointer;font-weight:700;padding:12px 0;font-size:16px}details p{m
     <ul><li>Outbreaks and illness trends nearby, including wastewater signals</li><li>Air, water and weather risks, with boil-water and smoke advisories</li><li>ERs, urgent care and pharmacies near you, with hours and closures</li><li>Safety incidents, road closures and big events that affect getting care</li></ul>
   </article>
   <article class="card"><span class="ic" aria-hidden="true">📰</span><h3>Your own feed</h3><p>Everything filtered to your places, topics and the things you use, in one calm list. Nothing you don’t need.</p><p class="eg">Example: only food and medicine recalls, plus outbreaks in your county and your parents’ county.</p></article>
+  <article class="card"><span class="ic" aria-hidden="true">🗞️</span><h3>More news, from more sources</h3><p>Hundreds more sources: local TV and newspapers, county health departments, medical journals and trade news, sorted by topic and place. Search back a full year, and get your own private RSS feeds.</p><p class="eg">Example: every story about measles in your county this year, in one feed.</p></article>
   <article class="card"><span class="ic" aria-hidden="true">🔔</span><h3>A watch list with instant alerts</h3><p>Add products, foods, allergens, medicines and your car. The moment a recall, shortage or warning matches, you get a phone or email alert.</p><p class="eg">Example: “Your blood pressure medicine is in shortage. Ask for your refill a few days early.”</p></article>
   <article class="card"><span class="ic" aria-hidden="true">💬</span><h3>Ask Sanivius, with AI</h3><p>In-depth answers in plain words from a more capable AI model: what an alert means, how it compares, whether it’s getting better or worse, and a what-to-do checklist. In your language.</p><p class="eg">Example: “Is it safe to visit my grandmother’s nursing home this week?”</p></article>
   <article class="card"><span class="ic" aria-hidden="true">👨‍👩‍👧</span><h3>Family profiles</h3><p>Keep an eye on the people and places you care about: your kids’ school, parents in another state, a trip coming up. Each with its own alerts.</p><p class="eg">Example: up to 6 people or places on one account.</p></article>
   <article class="card"><span class="ic" aria-hidden="true">📈</span><h3>County forecasts</h3><p>The 2-week flu, COVID-19 and RSV outlook for your county, not just your state, so you can plan visits, travel and school days.</p><p class="eg">Example: “RSV may rise in your county in the next 2 weeks.”</p></article>
-  <article class="card"><span class="ic" aria-hidden="true">🗓️</span><h3>A weekly personal report</h3><p>One page every week with what changed for your neighborhood, your watch list and your family, ready to share with a caregiver or doctor.</p><p class="eg">Example: a Sunday email, also as a PDF.</p></article>
+  <article class="card wide"><span class="ic" aria-hidden="true">🗓️</span><h3>A weekly personal report</h3><p>One page every week with what changed for your neighborhood, your watch list and your family, ready to share with a caregiver or doctor.</p><p class="eg">Example: a Sunday email, also as a PDF.</p></article>
 </div>
 
 <h2 id="compare">Free and Pro</h2>
@@ -136,6 +138,7 @@ summary{cursor:pointer;font-weight:700;padding:12px 0;font-size:16px}details p{m
     <tr><th scope="row">Quick check: recalls, nearest ER, pharmacies, community safety</th><td class="c"><span class="y">✓</span><span class="sr"> Included</span></td><td class="c"><span class="y">✓</span><span class="sr"> Included</span></td></tr>
     <tr><th scope="row">Daily email briefing and phone notifications</th><td class="c"><span class="y">✓</span><span class="sr"> Included</span></td><td class="c"><span class="y">✓</span><span class="sr"> Included</span></td></tr>
     <tr><th scope="row">2-week flu, COVID-19 and RSV outlook</th><td class="c">State</td><td class="c">State and county</td></tr>
+    <tr><th scope="row">Health news</th><td class="c">Top national and state stories</td><td class="c">Hundreds more sources, local news, 1-year search</td></tr>
     <tr><th scope="row">Ask Sanivius</th><td class="c">Instant answers</td><td class="c">AI, in depth</td></tr>
     <tr><th scope="row">Neighborhood health and safety profile</th><td class="c"><span class="n" aria-hidden="true">–</span><span class="sr">Not included</span></td><td class="c"><span class="y">✓</span><span class="sr"> Included</span></td></tr>
     <tr><th scope="row">Your own feed and watch list with instant alerts</th><td class="c"><span class="n" aria-hidden="true">–</span><span class="sr">Not included</span></td><td class="c"><span class="y">✓</span><span class="sr"> Included</span></td></tr>
