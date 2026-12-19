@@ -1023,6 +1023,15 @@ html[data-theme=dark] .mutebtn.on{color:var(--ink)}
 .seoacts{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;margin:6px 0 4px}.seoacts .meta{margin:0}
 .seoall{border:0;border-radius:999px;background:var(--brand);color:var(--onbrand);font:inherit;font-weight:700;font-size:14px;min-height:40px;padding:8px 16px;cursor:pointer}
 html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 4px;font-size:15px}.seoinfo>p{margin:0 0 6px}
+.rcard{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:2px 0 16px;background:var(--card)}
+.rctop{display:flex;gap:12px;align-items:center;margin:0}.rctop>span{display:flex;flex-direction:column;min-width:0}.rctop>span>b{font-size:17px;line-height:1.3}
+.rcg{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:10px;font-weight:800;font-size:16px}
+.rcg.rcbig{width:54px;height:54px;font-size:29px;border-radius:15px}
+.rcA{background:#E3F5EA;color:#14612F}.rcB{background:#E8F1FD;color:#1B4FA8}.rcC{background:#FFF4D6;color:#7A4F00}.rcD{background:#FFE7D6;color:#8F3A06}.rcF{background:#FDE2E1;color:#9B1C14}.rcna{background:#EEF1F6;color:#586577}
+html[data-theme=dark] .rcA{background:#173D29;color:#9BE3B5}html[data-theme=dark] .rcB{background:#1A3157;color:#AFCBFA}html[data-theme=dark] .rcC{background:#4A3A10;color:#F6D78A}html[data-theme=dark] .rcD{background:#4F2A12;color:#F8BE92}html[data-theme=dark] .rcF{background:#561D1B;color:#F6AAA5}html[data-theme=dark] .rcna{background:#243044;color:#B7C2D3}
+.rclist{list-style:none;padding:0;margin:6px 0 0}.rclist li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.rclist li>span{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.rcmore summary{cursor:pointer;color:var(--brand);font-weight:700;min-height:40px;display:flex;align-items:center;margin-top:4px}html[data-theme=dark] .rcmore summary{color:var(--ink)}
+.rcnote{margin:0 0 12px}
 .seoalerts{list-style:none;padding:0;margin:4px 0 6px}.seoalerts li{padding:8px 0;border-top:1px solid var(--line)}.seoalerts li:first-child{border-top:0}
 .seoalerts a{font-weight:650;color:var(--ink);text-decoration:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.seoalerts a:hover{text-decoration:underline}.seoalerts .meta{display:block;margin:2px 0 0;font-size:13px}
 .seost summary{cursor:pointer;font-weight:700;color:var(--brand);min-height:36px;display:flex;align-items:center}html[data-theme=dark] .seost summary{color:var(--ink)}
@@ -2868,7 +2877,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v35';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v36';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3050,6 +3059,29 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
     });
     return l.sort(function (a, b) { return Date.parse(b.published) - Date.parse(a.published); });
   }
+  // ---------- Health threat report card for the person's state (grades.json, from report_card.py) ----------
+  var GR = null, grTried = false;
+  var RC_WORD = { A: 'Calm', B: 'Low', C: 'Moderate', D: 'High', F: 'Very high' };
+  var RC_NAMES = { resp: 'Flu, COVID-19 and RSV', outbreaks: 'Outbreaks', alerts: 'Health alerts (7 days)', weather: 'Severe weather', outlook: 'Next 2 weeks' };
+  function loadGrades() {
+    if (grTried) return; grTried = true;
+    fetch(ROOT + 'grades.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && d.states) { GR = d; renderHomeSeo(); } }).catch(function () {});
+  }
+  function gradeHtml() {
+    loadGrades();
+    var st = state.usState, how = ROOT + 'methodology.html#grades';
+    if (!GR || !st) return '';
+    var v = GR.states[st]; if (!v) return '';
+    if (!v.grade) return '<p class="meta rcnote">' + esc(st) + ' isn’t graded: CDC doesn’t publish flu, COVID-19 and RSV data there yet.</p>';
+    var rows = Object.keys(RC_NAMES).map(function (k) {
+      var x = v.subjects[k] || {}, g = x.grade || '';
+      return '<li><b class="rcg rc' + (g || 'na') + '" aria-hidden="true">' + (g || '–') + '</b><span><b>' + RC_NAMES[k] + '<span class="sr">: ' + (g ? 'grade ' + g : 'no data') + '</span></b><span class="meta">' + esc(x.detail || '') + '</span></span></li>';
+    }).join('');
+    return '<div class="rcard"><div class="rctop"><b class="rcg rcbig rc' + v.grade + '" aria-hidden="true">' + v.grade + '</b><span><b>' + esc(st) + ' health threat grade: ' + v.grade + ' (' + RC_WORD[v.grade].toLowerCase() + ')</b>' +
+      '<span class="meta">Right now, from CDC, FDA and NWS data · <a href="' + how + '">How grades work</a></span></span></div>' +
+      '<details class="rcmore"><summary>Why ' + v.grade + '?</summary><ul class="rclist">' + rows + '</ul><p class="meta" style="margin:8px 0 0">A means calm, F means many active threats. It is not a grade of the state’s overall health or health care.</p></details></div>';
+  }
   function homeSeoHtml() {
     var st = state.usState, place = st || 'the US', list = homeAlerts(), n = list.length;
     var rows = list.slice(0, 5).map(function (i) {
@@ -3058,7 +3090,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
         (i.risk === 'High' ? '<b class="seohi">High risk</b> · ' : '') + esc(where) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</span></li>';
     }).join('');
     var others = US52.filter(function (x) { return x !== st; }).map(function (x) { return '<li><a href="' + esc(ROOT + 'states/' + slugOf(x) + '/') + '">' + esc(x) + '</a></li>'; }).join('');
-    return '<div class="seohead"><h2 id="seo-h">Latest alerts ' + (st ? 'for ' : 'in ') + esc(place) + '</h2><span class="meta">Last 7 days</span></div>' +
+    return gradeHtml() + '<div class="seohead"><h2 id="seo-h">Latest alerts ' + (st ? 'for ' : 'in ') + esc(place) + '</h2><span class="meta">Last 7 days</span></div>' +
       (n ? '<ul class="seoalerts">' + rows + '</ul>' : '<p class="meta">No alerts in ' + esc(place) + ' in the last 7 days.' + (st ? ' Nationwide food and medicine recalls show here too.' : '') + '</p>') +
       '<div class="seoacts"><button type="button" class="seoall" data-cat="Alerts">' + (n > 5 ? 'See all ' + n + ' alerts' : 'See all alerts') + '</button>' +
       '<span class="meta">Follow: <a href="' + esc(ROOT + 'feeds.html' + (st ? '?state=' + slugOf(st) : '')) + '">RSS</a> · <button type="button" class="linkbtn" data-nlopen="1">daily email</button></span></div>' +
@@ -3067,7 +3099,8 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   function renderHomeSeo() {
     var el = $('seo'); if (!el || !state.loaded || state.country) return;
     var open = !!el.querySelector('details[open]');
-    el.innerHTML = homeSeoHtml(); if (open) el.querySelector('details').open = true;
+    var why = !!el.querySelector('.rcmore[open]');
+    el.innerHTML = homeSeoHtml(); if (open) el.querySelector('details.seost').open = true; if (why && el.querySelector('.rcmore')) el.querySelector('.rcmore').open = true;
   }
   function renderStrip() {
     var su = $('setup'); if (su) su.hidden = true;  // 'Make Sanivius yours' lives in My feed

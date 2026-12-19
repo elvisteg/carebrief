@@ -187,6 +187,16 @@ table{border-collapse:collapse;width:100%;margin:8px 0 4px}th,td{text-align:left
 <li><b>Where they appear:</b> items that name a direct health effect (hospitals, patients, injuries, deaths, water, air, toxins) and all pollution and disaster alerts appear in the main alerts list. The full set is under "Social and environmental", and on the map's Social risks layer.</li>
 </ul>
 
+<h2 id="grades">Health threat report card</h2>
+<p>Each state gets a letter grade for how many active health threats it has right now: <b>A</b> means calm, <b>F</b> means many. It is not a grade of the state’s overall health, its people or its health care, and Sanivius does not rank states against each other. Grades update with the data, about every 30 minutes.</p>
+<ul>
+<li><b>Flu, COVID-19 and RSV</b> (30%): CDC emergency-room visit levels and wastewater levels for each virus, scored lower if ER visits are rising.</li>
+<li><b>Outbreaks</b> (25%): outbreaks reaching the state that an official agency confirmed or several sources corroborated. Unconfirmed reports don’t count.</li>
+<li><b>Health alerts</b> (15%): alerts for the state in the last 7 days, the same list as on Sanivius and the state’s RSS feed. Nationwide recalls affect every state equally, so they don’t count.</li>
+<li><b>Severe weather</b> (15%): official National Weather Service and hazard warnings in the last 3 days; high-risk warnings count 3 times.</li>
+<li><b>Next 2 weeks</b> (15%): the Sanivius forecast for flu, COVID-19 and RSV in the state.</li>
+</ul>
+<p>Each subject is scored from 4 (calm) to 0 (many threats), and the overall grade is the weighted average: A at 3.5 or more, B at 2.75, C at 2, D at 1.25, F below that. A subject with no data is left out. States without CDC flu, COVID-19 and RSV data are not graded, because a blank would look calm. The grades for every state are free to reuse, with credit, at <a href="grades.json">grades.json</a>.</p>
 <h2>9. "What to do" guidance</h2>
 <p>Confirmed and corroborated threats can carry short prevention and treatment notes summarized from CDC pages, with links to those pages. The notes have not yet been reviewed by a clinician, and each section says so. They are not medical advice.</p>
 

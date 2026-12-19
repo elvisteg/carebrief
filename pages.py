@@ -34,7 +34,7 @@ def _when(iso):
         return ""
 
 
-def seo_section(state, wd, items, root):
+def seo_section(state, wd, items, root, grades=None):
     """Visible, crawlable summary for Home (state=None) or one state page: the same numbers as the Today card,
     the 2-week outlook, the latest alerts and links to every state. Rebuilt with the data every 30 minutes."""
     e = html.escape
@@ -54,6 +54,9 @@ def seo_section(state, wd, items, root):
         out.append(f'<p class="meta">{line}' + (f" Updated {e(when)}." if when else "") + "</p>")
     else:
         out.append('<p class="meta">Outbreaks, recalls, safety notices, severe weather and health scams, updated about every 30 minutes.</p>')
+    if state and grades:
+        import report_card
+        out.append(report_card.card_html(state, grades, root))
     if items:
         out.append(f"<h3>Latest alerts in {e(place)}</h3><ul class=\"seoalerts\">")
         for i in items[:6]:
@@ -118,19 +121,27 @@ def _seo_data(site):
     return wd, every, top
 
 
+def _grades(site):
+    try:
+        return json.loads((site / "grades.json").read_text())
+    except (OSError, ValueError):
+        return None
+
+
 def write_state_pages(site):
     site = Path(site)
     template = (site / "index.html").read_text()
     wd, every, top = _seo_data(site)
+    grades = _grades(site)
     if wd or top:  # Home: the US summary, rebuilt in place (the build copy only; the repo keeps the plain template)
-        (site / "index.html").write_text(SEO_RE.sub(lambda m: seo_section(None, wd, top, ""), template, count=1))
+        (site / "index.html").write_text(SEO_RE.sub(lambda m: seo_section(None, wd, top, "", grades), template, count=1))
     for st in US_JURISDICTIONS:
         d = site / "states" / slug(st)
         d.mkdir(parents=True, exist_ok=True)
         mine = [i for i in top if st in (i.get("states") or [])]
         mine += [i for i in every if i.get("kind") == "Outbreak notice" and i.get("official") and st in (i.get("states") or []) and i not in mine]
         mine.sort(key=lambda i: i.get("published") or "", reverse=True)
-        seo = seo_section(st, wd, mine, "../../") if (wd or top) else None
+        seo = seo_section(st, wd, mine, "../../", grades) if (wd or top) else None
         (d / "index.html").write_text(state_page(template, st, seo=seo))
     urls = [SITE_URL, SITE_URL + "methodology.html", SITE_URL + "about.html", SITE_URL + "terms.html", SITE_URL + "partners.html", SITE_URL + "pro.html", SITE_URL + "feeds.html"] + [f"{SITE_URL}states/{slug(s)}/" for s in US_JURISDICTIONS]
     (site / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

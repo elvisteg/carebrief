@@ -963,6 +963,15 @@ def main():
         print(f"Widget: {wd['us']['alerts']} US alerts in 24 h, {sum(1 for v in wd['states'].values() if v['alerts'])} states with alerts")
     except Exception as exc:  # noqa: BLE001
         print(f"[warn] widget: {exc}")
+    try:  # Health threat report card for each state (report_card.py)
+        import report_card
+        ol_now = json.loads((out.parent / "outlook.json").read_text()) if (out.parent / "outlook.json").exists() else {}
+        grades = report_card.build(json.loads(out.read_text()), ol_now, now)
+        (out.parent / "grades.json").write_text(json.dumps(grades, ensure_ascii=False, separators=(",", ":")))
+        import collections
+        print("Report cards: " + ", ".join(f"{k or 'not graded'} {n}" for k, n in sorted(collections.Counter(v["grade"] for v in grades["states"].values()).items())))
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] report cards: {exc}")
     try:  # RSS feeds per state and topic, for Feedly and other news readers (rss_feeds.py)
         import rss_feeds
         fr = rss_feeds.write_feeds(json.loads(out.read_text()), out.parent, now)
