@@ -184,6 +184,9 @@ def disease_of(text):
     return ""
 
 
+NATIONWIDE_RE = re.compile(r"\b(nationwide|nationally|national (total|count)|across the (u\.?s\.?|us|country|nation)|in the (u\.?s\.?|us|united states) (this|so far)|u\.?s\.? total)\b", re.I)
+
+
 def figures_of(text):
     """Largest 'deaths' and 'cases' numbers stated in a report, e.g. {'deaths': 12, 'cases': 150}."""
     out = {}
@@ -240,7 +243,10 @@ def _make_event(disease, country, rows, now, state=""):
     for r in sorted(rows, key=lambda r: (not r.get("official"), -datetime.fromisoformat(r["published"]).timestamp())):
         if r.get("social"):
             continue  # a number from a personal blog or social post is never shown as a case count
-        f = figures_of(r["title"] + " " + (r["summary"] or ""))
+        text = r["title"] + " " + (r["summary"] or "")
+        if state and not r.get("official") and NATIONWIDE_RE.search(text):
+            continue  # a state card must not show a national total from a local story
+        f = figures_of(text)
         if f:
             figs = {**f, "source": r["source"], "official": bool(r.get("official"))}
             break
@@ -410,12 +416,19 @@ def parse_cdc_measles(html):
 
 
 def apply_official_counts(events, counts):
-    """Put an agency's own count on the national US card for that disease, replacing any figure picked from a news report."""
+    """Put an agency's own count on the national US card for that disease, replacing any figure picked from a news report.
+    A count picked from a news report for one state is dropped when it is 20% or more of the official national count:
+    local stories usually quote the national total ("1,864 cases nationwide"), and it would read as the state's."""
     for e in events:
         if e.get("scope") == "national" and e["country"] == "United States":
             c = counts.get(e["disease"])
             if c:
                 e["figures"] = {"cases": c["cases"], "source": c["source"], "official": True, "as_of": c["as_of"], "url": c["url"]}
+    for e in events:
+        f, c = e.get("figures") or {}, counts.get(e.get("disease"))
+        if e.get("scope") == "state" and f and not f.get("official") and c and f.get("cases") and f["cases"] >= 0.2 * c["cases"]:
+            f.pop("cases")
+            e["figures"] = f if f.get("deaths") else None
 
 
 def published_guidance(guidance):

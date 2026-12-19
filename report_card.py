@@ -59,7 +59,11 @@ def _resp(st, news):
         parts.append(f"{name} {LEVEL_WORD[round(b)]}" + (" and rising" if rising else ""))
     if not burdens:
         return None, "No CDC data for this state"
-    return _clip(4 - 1.1 * sum(burdens) / len(burdens)), ", ".join(parts)
+    ho = (((news.get("clinical") or {}).get("states") or {}).get(st) or {}).get("hosp") or {}
+    adm = [f"{name.lower() if name == 'Flu' else name} {ho[key]['admissions']:,}" for key, name in VIRUSES
+           if isinstance((ho.get(key) or {}).get("admissions"), int)]
+    detail = ", ".join(parts) + (". Hospitalized last week: " + ", ".join(adm) if adm else "")
+    return _clip(4 - 1.1 * sum(burdens) / len(burdens)), detail
 
 
 def _outbreaks(st, news):

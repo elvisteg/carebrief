@@ -1032,6 +1032,13 @@ html[data-theme=dark] .rcA{background:#173D29;color:#9BE3B5}html[data-theme=dark
 .rclist{list-style:none;padding:0;margin:6px 0 0}.rclist li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.rclist li>span{display:flex;flex-direction:column;min-width:0;line-height:1.35}
 .rcmore summary{cursor:pointer;color:var(--brand);font-weight:700;min-height:40px;display:flex;align-items:center;margin-top:4px}html[data-theme=dark] .rcmore summary{color:var(--ink)}
 .rcnote{margin:0 0 12px}
+.hstrip{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.hshead{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.hshead b{font-size:15.5px}.hshead .meta{margin:0;font-size:13px}
+.hstrip ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hstrip li{background:var(--bg);border-radius:12px;padding:8px 8px 8px 10px;white-space:nowrap;display:flex;flex-direction:column;min-width:0}
+.hstrip .hsv{overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--muted);font-weight:600}.hstrip li>b{font-size:clamp(16px,5.2vw,22px);line-height:1.2;letter-spacing:-.02em}
+.hsc{font-size:13px;font-weight:700;color:var(--muted)}.hsc.up{color:#B3261E}.hsc.down{color:#1E7A45}
+@media(max-width:380px){.hstrip ul{grid-template-columns:1fr;gap:6px}.hstrip li{flex-direction:row;align-items:baseline;gap:10px;padding:6px 10px}.hstrip .hsv{flex:1}.hstrip li>b{font-size:19px}}html[data-theme=dark] .hsc.up{color:#F6AAA5}html[data-theme=dark] .hsc.down{color:#9BE3B5}
 .seoalerts{list-style:none;padding:0;margin:4px 0 6px}.seoalerts li{padding:8px 0;border-top:1px solid var(--line)}.seoalerts li:first-child{border-top:0}
 .seoalerts a{font-weight:650;color:var(--ink);text-decoration:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.seoalerts a:hover{text-decoration:underline}.seoalerts .meta{display:block;margin:2px 0 0;font-size:13px}
 .seost summary{cursor:pointer;font-weight:700;color:var(--brand);min-height:36px;display:flex;align-items:center}html[data-theme=dark] .seost summary{color:var(--ink)}
@@ -1813,10 +1820,24 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
       }).join('') + '</table>' +
       '<p class="meta" style="margin:6px 0 0"><a href="' + esc(safeUrl(cl.url || 'https://www.cdc.gov/respiratory-viruses/data/index.html')) + '" target="_blank" rel="noopener">CDC respiratory data</a> · ↑ rising, ↓ falling</p></div>';
   }
+  // People admitted to the hospital last week with flu, COVID-19 and RSV (CDC NHSN, lab-confirmed), for the person's state or the US
+  function fmtChg(p) { return p == null ? '' : p > 0 ? '↑ ' + p + '%' : p < 0 ? '↓ ' + (-p) + '%' : 'no change'; }
+  function hospStrip(here) {
+    var cl = state.clinical; if (!cl) return '';
+    var st = here && state.usState, src = st ? (cl.states || {})[st] : cl.national, ho = src && src.hosp;
+    if (!ho) return '';
+    var wk = '', HL = { Influenza: 'Flu', 'COVID-19': 'COVID-19', RSV: 'RSV' }, cells = ['Influenza', 'COVID-19', 'RSV'].filter(function (k) { return ho[k] && ho[k].admissions != null; }).map(function (k) {
+      var h = ho[k]; if (h.week_end > wk) wk = h.week_end;
+      var cls = h.change_pct > 10 ? ' up' : h.change_pct < -10 ? ' down' : '';
+      return '<li><span class="hsv">' + HL[k] + '</span><b>' + h.admissions.toLocaleString() + '</b><span class="hsc' + cls + '">' + fmtChg(h.change_pct) + (h.change_pct != null ? '<span class="sr"> vs the week before</span>' : '') + '</span></li>';
+    });
+    if (!cells.length) return '';
+    return '<section class="hstrip" aria-label="Hospital admissions last week"><p class="hshead"><b>🏥 Hospitalized last week ' + (st ? 'in ' + esc(st) : 'in the US') + '</b><span class="meta">Lab-confirmed, CDC · week ending ' + dayFmt(wk) + '</span></p><ul>' + cells.join('') + '</ul></section>';
+  }
   function clinSentence(e) {
     var c = e.clinical, parts = [];
     if (c.er) parts.push('ER visits ' + c.er.level.toLowerCase() + (c.er.trend ? ' and ' + c.er.trend : '') + (c.er.pct != null ? ' (' + c.er.pct + '% of visits)' : ''));
-    if (c.hosp) parts.push('hospital admissions ' + c.hosp.level.toLowerCase() + (c.hosp.rate != null ? ', ' + c.hosp.rate + ' per 100,000' : '') + (c.hosp.change_pct != null ? ' (' + (c.hosp.change_pct > 0 ? '+' : '') + c.hosp.change_pct + '% vs week before)' : ''));
+    if (c.hosp) parts.push((c.hosp.admissions != null ? c.hosp.admissions.toLocaleString() + ' people admitted to the hospital, ' : 'hospital admissions ') + c.hosp.level.toLowerCase() + (c.hosp.rate != null ? ' (' + c.hosp.rate + ' per 100,000)' : '') + (c.hosp.change_pct != null ? ', ' + (c.hosp.change_pct > 0 ? 'up ' + c.hosp.change_pct + '%' : c.hosp.change_pct < 0 ? 'down ' + (-c.hosp.change_pct) + '%' : 'unchanged') + ' from the week before' : ''));
     return parts.join('; ') + ', week ending ' + dayFmt((c.er || c.hosp).week_end) + '.';
   }
   function stateSummary(mine) {
@@ -1853,9 +1874,16 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
     }).join(' · ') + '</p>';
     return out;
   }
+  function figText(e) {  // "6,943 confirmed cases (CDC)" or "about 74 cases in news reports, not confirmed"
+    var h = e.clinical && e.clinical.hosp;
+    if (h && h.admissions != null) return h.admissions.toLocaleString() + ' hospitalized ' + (e.scope === 'state' ? 'in ' + e.state + ' ' : 'in the US ') + 'last week' + (h.change_pct != null ? ' (' + fmtChg(h.change_pct) + ')' : '') + ', CDC';
+    var g = e.figures; if (!g || !(g.cases || g.deaths)) return '';
+    var n = [g.cases ? g.cases.toLocaleString() + (g.official ? ' confirmed cases' : ' cases') : '', g.deaths ? g.deaths.toLocaleString() + ' deaths' : ''].filter(Boolean).join(', ');
+    return g.official ? n + ' (' + g.source + ')' : 'about ' + n + ' in news reports, not confirmed';
+  }
   function evShort(e) {  // one line: the latest change, or the size of it
     var c = (e.since_yesterday || [])[0];
-    var f = e.figures && (e.figures.cases || e.figures.deaths) ? [e.figures.cases ? e.figures.cases.toLocaleString() + ' cases' : '', e.figures.deaths ? e.figures.deaths.toLocaleString() + ' deaths' : ''].filter(Boolean).join(', ') : '';
+    var f = figText(e);
     var where = e.scope !== 'state' && e.states && e.states.length ? (e.states.length > 3 ? e.states.length + ' states' : e.states.join(', ')) : '';
     return [where, f, c ? c.charAt(0).toUpperCase() + c.slice(1) : 'Updated ' + ago(e.last_seen)].filter(Boolean).join(' · ');
   }
@@ -1901,7 +1929,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
           '<details class="evdet"' + (e.id === state.focus ? ' open' : '') + '><summary>Details and what to do</summary>' +
           (e.scope !== 'state' && e.states && e.states.length ? '<p class="meta" style="margin:6px 0 0">States: ' + esc(e.states.join(', ')) + '</p>' : '') +
           '<p class="meta" style="margin:6px 0 0">' + esc(e.why) + '</p>' +
-          (e.figures ? '<p class="meta" style="margin:4px 0 0"><b>Figures reported:</b> ' + [e.figures.deaths ? e.figures.deaths.toLocaleString() + ' deaths' : '', e.figures.cases ? e.figures.cases.toLocaleString() + ' cases' : ''].filter(Boolean).join(', ') + ' (' + (e.figures.url ? '<a href="' + esc(safeUrl(e.figures.url)) + '" target="_blank" rel="noopener">' + esc(e.figures.source) + '</a>' : esc(e.figures.source)) + (e.figures.as_of ? ', as of ' + esc(new Date(e.figures.as_of + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) : '') + (e.figures.official ? '' : ', unverified') + ')</p>' : '') +
+          (e.figures ? '<p class="meta" style="margin:4px 0 0"><b>' + (e.figures.official ? 'Official count:' : 'Figures in news reports (not confirmed):') + '</b> ' + [e.figures.deaths ? e.figures.deaths.toLocaleString() + ' deaths' : '', e.figures.cases ? e.figures.cases.toLocaleString() + ' cases' : ''].filter(Boolean).join(', ') + ' (' + (e.figures.url ? '<a href="' + esc(safeUrl(e.figures.url)) + '" target="_blank" rel="noopener">' + esc(e.figures.source) + '</a>' : esc(e.figures.source)) + (e.figures.as_of ? ', as of ' + esc(new Date(e.figures.as_of + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })) : '') + (e.figures.official ? '' : ', unverified') + ')</p>' : '') +
           '<p class="meta" style="margin:4px 0 0">' + e.reports + (e.reports === 1 ? ' report' : ' reports') + ' · ' + e.sources + (e.sources === 1 ? ' source' : ' sources') + ' · updated ' + ago(e.last_seen) + '</p>' +
           sinceHtml(e) + extraLines(e) + (e.related ? '<p class="meta" style="margin:6px 0 0"><b>Related official notice:</b> <a href="' + esc(safeUrl(e.related.url)) + '" target="_blank" rel="noopener">' + esc(e.related.title) + '</a> (' + esc(e.related.source) + ')</p>' : '') +
           '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="chip" data-share="' + esc(e.id) + '">Share</button><button class="chip" data-next="e:' + esc(e.id) + '">Next ›</button>' + (PRO_FEED ? '<button class="chip" data-watch=""' + esc(e.disease) + '" aria-pressed="' + state.watch.some(function (w) { return w.toLowerCase() === e.disease.toLowerCase(); }) + '">★ Follow ' + esc(e.disease) + '</button>' : '') + '<a class="rlink" style="align-self:center" href="' + esc(reportLink('a threat', e.disease + (e.states && e.states.length ? ' in ' + e.states.slice(0, 3).join(', ') : ''), '')) + '">Report a problem</a></div>' +
@@ -1987,6 +2015,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
     var panel = sectioned && nNew ? '<button type="button" class="awmini" data-cat="Aware" data-awjump="aw-new"><span aria-hidden="true">🦠</span><span><b>' + nNew + (nNew === 1 ? ' outbreak is' : ' outbreaks are') + ' new or rising</b> · see Be aware</span><span aria-hidden="true">›</span></button>' : '';
     if (false) panel += box('Medical outbreaks', outs.length, 'From US health agencies. Symptoms or exposure? Contact your doctor or local health department.', outs, 'disease|outbreak');
     if (false) panel += box('Early signals', sigs.length, '<b>Unverified</b> leads from local media and blogs, often before an official notice. Check official sources.', sigs, 'disease|signal');
+    if (!state.kind || state.kind === 'Disease') panel = hospStrip(here) + panel;
     $('lead').innerHTML = panel;
     $('latest-tools').textContent = '';
     $('latest-title').textContent = (state.kind ? GROUP_NAME[state.kind] : 'Top alerts') + (here ? ' for ' + state.usState : state.usState && !state.country ? ' across the US' : '');
@@ -2877,7 +2906,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v38';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v39';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
