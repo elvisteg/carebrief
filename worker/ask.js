@@ -3,7 +3,7 @@
 // - The AI key lives only here, as a Worker secret (ANTHROPIC_API_KEY). It never reaches the website.
 // - The relay loads Sanivius's own data itself (news.json, widget.json), so answers come from what Sanivius
 //   publishes, not from anything a visitor sends.
-// - Each visitor gets DAILY questions a day (counted per hashed IP address in KV; the address itself is not stored).
+// - AI answers are for Sanivius Pro (access codes); free answers are made in the browser. Daily counts per code in KV.
 // - Strict rules: health-safety questions about the US only, no diagnosis or dosing, 911 / 988 for emergencies.
 //
 // Bindings: ASK_KV (KV namespace), secrets ANTHROPIC_API_KEY and SALT. Deployed by .github/workflows/ask-deploy.yml.
@@ -149,6 +149,8 @@ export default {
     const lang = LANGS[body.lang] ? body.lang : 'en';
     const tier = tierFor(body.pro, env), T = TIERS[tier];
     if (body.pro && tier !== 'pro') return json({ error: 'pro_code' }, 403, cors);
+    // AI answers are a Pro feature; free answers are made in the browser at no cost. FREE_AI=1 would open them to everyone.
+    if (tier !== 'pro' && env.FREE_AI !== '1') return json({ error: 'pro_only' }, 403, cors);
     const model = (tier === 'pro' ? env.PRO_MODEL : env.MODEL) || T.model;
     const state = findState(q, String(body.state || ''));
     const history = (Array.isArray(body.history) ? body.history : []).slice(-6)

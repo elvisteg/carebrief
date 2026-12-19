@@ -24,7 +24,7 @@ assert.ok(SYSTEM.includes('911') && SYSTEM.includes('988'));
 
 // the whole relay with stand-ins
 const kv = new Map();
-const env = { ANTHROPIC_API_KEY: 'test', SALT: 's', PRO_CODES: 'SANI-PRO-7Q4K, other-code-99', ASK_KV: { get: async k => kv.get(k) ?? null, put: async (k, v) => kv.set(k, v) } };
+const env = { ANTHROPIC_API_KEY: 'test', SALT: 's', FREE_AI: '1', PRO_CODES: 'SANI-PRO-7Q4K, other-code-99', ASK_KV: { get: async k => kv.get(k) ?? null, put: async (k, v) => kv.set(k, v) } };
 let lastAI = null;
 globalThis.fetch = async (url, opts) => {
   url = String(url);
@@ -74,4 +74,8 @@ assert.equal(j.left, 48, 'Pro count follows the code, not the device');
 const env2 = { ...env, PRO_MODEL: 'claude-opus-5-5' };
 await worker.fetch(new Request('https://ask.example/ask', { method: 'POST', headers: { Origin: 'https://sanivius.com', 'CF-Connecting-IP': '7.7.7.7' }, body: JSON.stringify({ q: 'storm?', pro: 'SANI-PRO-7Q4K' }) }), env2);
 assert.equal(lastAI.model, 'claude-opus-5-5', 'Pro model can be switched with one setting');
+// by default (no FREE_AI) the relay answers Pro only, so free use never costs anything
+const envPro = { ...env, FREE_AI: undefined };
+r = await worker.fetch(new Request('https://ask.example/ask', { method: 'POST', headers: { Origin: 'https://sanivius.com', 'CF-Connecting-IP': '8.8.8.8' }, body: JSON.stringify({ q: 'storm?' }) }), envPro);
+assert.equal(r.status, 403); assert.equal((await r.json()).error, 'pro_only');
 console.log('all relay tests passed');

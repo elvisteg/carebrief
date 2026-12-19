@@ -1062,7 +1062,7 @@ body.hasask main{padding-bottom:64px}
 .askm.ai{background:var(--soft);color:var(--ink);border-bottom-left-radius:6px}.askm.err{background:transparent;border:1px solid var(--line)}
 .askref{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;margin:0 1px;border-radius:6px;background:var(--brand2);color:var(--brand);font-size:12px;font-weight:700;text-decoration:none;vertical-align:1px}
 html[data-theme=dark] .askref{color:var(--ink)}
-.asksrc{margin:8px 0 0;padding-left:20px;font-size:13.5px}.asksrc li{margin:4px 0}.asksrc a{color:var(--ink);font-weight:600}.asksrc .meta{display:block;font-size:12px;margin:0}
+.asksrc{margin:8px 0 0;padding-left:20px;font-size:13.5px}.askafter{margin-top:8px}.askres a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.asksrc li{margin:4px 0}.asksrc a{color:var(--ink);font-weight:600}.asksrc .meta{display:block;font-size:12px;margin:0}
 .askform{display:flex;gap:8px}.askform .nl-input{flex:1 1 0;width:auto;min-width:0;margin:0}.askform .btn{flex:0 0 auto;width:auto;margin:0;padding:0 18px}
 .askfoot{margin:8px 0 0;font-size:12.5px}.askcode{margin:4px 0 0;font-size:13px}.askcode .linkbtn{color:var(--brand);font-weight:700;min-height:32px}html[data-theme=dark] .askcode .linkbtn{color:var(--ink)}
 .askcoderow{display:flex;gap:8px;margin-top:4px}.askcoderow .nl-input{flex:1 1 0;width:auto;min-width:0;margin:0;min-height:40px}.askcoderow .btn{flex:0 0 auto;width:auto;margin:0;padding:0 14px;min-height:40px}
@@ -2866,7 +2866,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v30';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v31';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5618,11 +5618,14 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   var askPop = null, askOpener = null, askHist = [], askBusy = false;
   function askCode() { return load('sanivius.procode') || ''; }
   function askTier() { return askCode() ? 'pro' : 'free'; }
-  function askLeft() { var a = load('sanivius.askleft'), t = askTier(); return a && a.day === new Date().toISOString().slice(0, 10) && (a.tier || 'free') === t ? a.left : (t === 'pro' ? 50 : 5); }
+  function askLeft() {  // free answers are unlimited; Pro AI answers have a daily count
+    if (askTier() !== 'pro') return Infinity;
+    var a = load('sanivius.askleft'); return a && a.day === new Date().toISOString().slice(0, 10) && a.tier === 'pro' ? a.left : 50;
+  }
   var askCodeOpen = false;
   function askCodeHtml() {
-    if (askCode()) return '<span class="askpro">⭐ Pro: in-depth answers</span> <button type="button" class="linkbtn" data-askcode="remove">Remove code</button>';
-    if (!askCodeOpen) return '<button type="button" class="linkbtn" data-askcode="open">Have a Pro code?</button>';
+    if (askCode()) return '<span class="askpro">⭐ Pro: AI answers</span> <button type="button" class="linkbtn" data-askcode="remove">Remove code</button>';
+    if (!askCodeOpen) return '⭐ Pro adds AI answers with trends and checklists. <button type="button" class="linkbtn" data-proopen="1">Join the waitlist</button> · <button type="button" class="linkbtn" data-askcode="open">Have a code?</button>';
     return '<span class="askcoderow"><label for="askcodein" class="sr">Pro code</label><input id="askcodein" class="nl-input" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Pro code"><button type="button" class="btn" data-askcode="save">Use code</button></span>';
   }
   function askSuggest() {
@@ -5633,39 +5636,144 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
     var h = esc(t).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
     h = h.replace(/\[(\d{1,2})\]/g, function (m, n) {
       var s0 = (srcs || []).filter(function (x) { return x.n === +n; })[0];
-      return s0 ? '<a class="askref" href="#item=' + esc(s0.id) + '" data-askitem="' + esc(s0.id) + '" aria-label="Source ' + n + '">' + n + '</a>' : '';
+      return s0 ? '<a class="askref" href="#item=' + esc(s0.id) + '" data-askitem="i:' + esc(s0.id) + '" aria-label="Source ' + n + '">' + n + '</a>' : '';
     });
     return '<p>' + h + '</p>';
   }
   function askMsgHtml(m) {
     if (m.role === 'user') return '<div class="askm me"><p>' + esc(m.text) + '</p></div>';
-    var src = (m.sources || []).length ? '<ol class="asksrc" aria-label="Sources">' + m.sources.map(function (s0) {
-      return '<li value="' + s0.n + '"><a href="#item=' + esc(s0.id) + '" data-askitem="' + esc(s0.id) + '">' + esc(s0.title) + '</a><span class="meta">' + esc(s0.source || '') + (s0.date ? ' · ' + esc(s0.date) : '') + '</span></li>';
-    }).join('') + '</ol>' : '';
-    return '<div class="askm ai' + (m.err ? ' err' : '') + '">' + (m.err ? '<p>' + m.err + '</p>' : askText(m.text, m.sources)) + src + '</div>';
+    var src = (m.sources || []).length ? (m.local ? '<ul class="asksrc askres" aria-label="Matching alerts">' : '<ol class="asksrc" aria-label="Sources">') + m.sources.map(function (s0) {
+      var ref = s0.ref || 'i:' + s0.id;
+      return '<li' + (s0.n ? ' value="' + s0.n + '"' : '') + '><a href="#' + (ref.charAt(0) === 'e' ? 'event=' : 'item=') + esc(ref.slice(2)) + '" data-askitem="' + esc(ref) + '">' + esc(s0.title) + '</a><span class="meta">' + esc(s0.meta || ((s0.source || '') + (s0.date ? ' · ' + s0.date : ''))) + '</span></li>';
+    }).join('') + (m.local ? '</ul>' : '</ol>') : '';
+    return '<div class="askm ai' + (m.err ? ' err' : '') + '">' + (m.err ? '<p>' + m.err + '</p>' : m.html ? m.html : askText(m.text, m.sources)) + src + (m.after ? '<div class="askafter">' + m.after + '</div>' : '') + '</div>';
   }
   function askRender(focusInput) {
     var log = $('asklog'); if (!log) return;
     var left = askLeft();
     log.innerHTML = askHist.length ? askHist.map(askMsgHtml).join('') + (askBusy ? '<div class="askm ai busy" role="status"><p><span class="askdots" aria-hidden="true"><i></i><i></i><i></i></span> Looking through Sanivius alerts…</p></div>' : '')
-      : '<div class="askintro"><p>Ask about outbreaks, recalls, scams, weather and the flu, COVID-19 and RSV outlook' + (state.usState ? ' in ' + esc(state.usState) : '') + '. Answers come from Sanivius alerts, with sources.' +
-        (askTier() === 'pro' ? ' <b>Pro:</b> fuller answers with trends, comparisons and a what-to-do checklist.' : ' Free: quick answers, 5 a day.') + '</p><div class="asksug">' +
+      : '<div class="askintro"><p>' + (askTier() === 'pro' ? '' : 'Free and instant: ') + 'Ask about outbreaks, recalls, scams, weather and the flu, COVID-19 and RSV outlook' + (state.usState ? ' in ' + esc(state.usState) : '') + '. Answers come from Sanivius alerts, with sources.' +
+        (askTier() === 'pro' ? ' <b>Pro:</b> AI answers in plain words, with trends, comparisons and a what-to-do checklist.' : '') + '</p><div class="asksug">' +
         askSuggest().map(function (q) { return '<button type="button" class="chip" data-askq="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div></div>';
-    $('askleft').textContent = left > 0 ? left + (left === 1 ? ' question' : ' questions') + ' left today' : 'No questions left today';
-    $('asktier').textContent = askTier() === 'pro' ? '⭐ Pro' : 'Free'; $('asktier').className = 'asktier' + (askTier() === 'pro' ? ' pro' : '');
+    $('askleft').textContent = left === Infinity ? 'Free, instant answers from Sanivius alerts' : left > 0 ? left + (left === 1 ? ' Pro question' : ' Pro questions') + ' left today' : 'No Pro questions left today';
+    $('asktier').textContent = askTier() === 'pro' ? '⭐ Pro AI' : 'Free'; $('asktier').className = 'asktier' + (askTier() === 'pro' ? ' pro' : '');
     $('askcode').innerHTML = askCodeHtml();
     $('askin').disabled = $('asksend').disabled = askBusy || left <= 0;
-    log.scrollTop = log.scrollHeight;
+    var lastAi = log.querySelector('.askm.ai:last-child'), lastMe = log.querySelectorAll('.askm.me');
+    if (lastAi && !askBusy && lastMe.length) log.scrollTop = lastMe[lastMe.length - 1].offsetTop - log.offsetTop - 4;  // start of the newest answer
+    else log.scrollTop = log.scrollHeight;
     if (focusInput && !askBusy && left > 0) $('askin').focus({ preventScroll: true });
   }
-  function askLimitMsg() {
-    return askTier() === 'pro' ? 'You’ve used today’s 50 Pro questions. You can ask again tomorrow.'
-      : 'You’ve used today’s 5 free questions. You can ask again tomorrow. <button type="button" class="linkbtn" data-proopen="1">Sanivius Pro</button> gives in-depth answers and 50 questions a day.';
+  function askLimitMsg() { return 'You’ve used today’s 50 Pro questions. You can ask again tomorrow, and free answers still work now. <button type="button" class="linkbtn" data-askcode="remove">Use free answers</button>'; }
+  // Free answers: search Sanivius's own alerts, outbreaks and outlook in the browser. No AI, no cost, no limit.
+  var ASK_STOP = ' a an and are any as at be been but by can could did do does for from get got had has have how i if in into is it its just me my near of on or our so some than that the their them then there these they this to up us was we were what when where which who why will with would you your today now right new latest recent please tell show know about anything going around happening safe this week month there there\'s whats what\'s is there are there much many should take taking need want give make does will also still ';
+  var ASK_SYN = { formula: ['infant', 'baby'], baby: ['infant', 'formula'], flu: ['influenza'], covid: ['covid-19', 'coronavirus'], car: ['vehicle', 'vehicles'], cars: ['vehicle', 'vehicles'],
+    medicine: ['drug', 'drugs', 'medication'], meds: ['drug', 'drugs', 'medication'], scam: ['fraud', 'scams'], scams: ['fraud', 'scam'], storm: ['warning', 'weather'], food: ['food'], bird: ['h5n1', 'avian'] };
+  function askWords(q, plain) {  // plain: the person's own words, without added synonyms (for wording the answer)
+    var out = [];
+    (String(q).toLowerCase().match(/[a-z0-9][a-z0-9-]{2,}/g) || []).forEach(function (w) {
+      if (ASK_STOP.indexOf(' ' + w + ' ') >= 0) return;
+      if (US52.some(function (s0) { return s0.toLowerCase().split(' ').indexOf(w) >= 0; })) return;  // state names pick the place, not the topic
+      out.push(w); if (!plain) (ASK_SYN[w] || []).forEach(function (x) { out.push(x); });
+    });
+    return out.filter(function (w, k) { return out.indexOf(w) === k; });
+  }
+  function askPlace(q) {
+    var t = ' ' + String(q).toLowerCase().replace(/[?.,!]/g, ' ') + ' ', best = '';
+    US52.forEach(function (s0) { if (t.indexOf(' ' + s0.toLowerCase() + ' ') >= 0 && s0.length > best.length) best = s0; });
+    if (best) return best;
+    if (/\b(us|u\.s\.|usa|nationwide|the country|america)\b/i.test(q)) return '';
+    return state.usState || '';
+  }
+  function localAnswer(q) {
+    var st = askPlace(q), ql = q.toLowerCase(), now = Date.now(), lines = [], tips = [], srcs = [], safety = false;
+    var EMERG = /\b(can'?t breathe|trouble breathing|chest pain|stroke|unconscious|seizure|overdos\w*|poison\w*|severe bleeding)\b/i, HARM = /\b(kill myself|suicid\w*|end my life|hurt myself|self[- ]harm)\b/i;
+    if (HARM.test(q)) { safety = true; lines.push('<b>If you’re thinking about hurting yourself, please call or text 988</b> (Suicide & Crisis Lifeline), any time. You don’t have to go through this alone.'); }
+    if (EMERG.test(q)) { safety = true; lines.push('<b>If this is an emergency, call 911 now.</b> For a poisoning, call Poison Control at 1-800-222-1222.'); }
+    if (/\b(should i take|dose|dosage|how much\b.*\btake|do i have|am i sick|is it safe to take|mix\b.*\bwith)\b/i.test(q)) { safety = true; lines.push('I can’t give medical advice. For questions about your health or a medicine, ask a doctor, nurse line or pharmacist.'); }
+
+    // What is the question about? An intent picks the kind of alert; the remaining words must match the alert.
+    var intent = /\brecall/.test(ql) ? 'recall' : /\b(scam|scams|fraud|phishing)\b/.test(ql) ? 'scam'
+      : /\b(weather|storm|storms|snow|ice|heat|cold|flood|flooding|fire|wildfire|smoke|hurricane|tornado|wind|air quality)\b/.test(ql) ? 'weather'
+      : /\b(outbreak|outbreaks|cases|disease|measles|bird flu|h5n1|salmonella|listeria|e\.? ?coli|norovirus|whooping|pertussis|mpox|tuberculosis|hepatitis)\b/.test(ql) ? 'outbreak' : '';
+    var GENERIC = ' recall recalls recalled alert alerts warning warnings advisory news health issue issues problem problems outbreak outbreaks case cases scam scams fraud weather storm storms going happening around any ';
+    var W = askWords(q).filter(function (w) { return GENERIC.indexOf(' ' + w + ' ') < 0; });
+    if (intent === 'weather') W = W.filter(function (w) { return !/^(weather|storm|storms|warning)$/.test(w); });
+    var COURT = /\b(sentenced|indicted|pleads? guilty|pleaded guilty|convicts?|convicted|charged|arrested|jury|lawsuit|settles?|settlement|prison|prosecutors?)\b/i, WARN = /\b(warn(s|ing)?|alert|beware|scam (call|text)s?|recall|outbreak|shortage)\b/i;
+
+    // 2-week outlook (flu, COVID-19, RSV)
+    var vir = /\b(flu|influenza)\b/i.test(q) && !/bird flu|avian/i.test(q) ? 'Flu' : /\b(covid|coronavirus)\b/i.test(q) ? 'COVID-19' : /\brsv\b/i.test(q) ? 'RSV' : '';
+    var answered = false;
+    if ((vir || /\b(outlook|forecast|going up|rising|getting worse|next (two|2) weeks|sick season)\b/i.test(q)) && state.wd) {
+      var sw = st && state.wd.states && state.wd.states[st], s0 = sw || state.wd.us, WORD = { rise: 'is rising', may_rise: 'may rise', peak: 'is peaking', steady: 'is steady', ease: 'is easing' };
+      var rs = (s0 && s0.resp || []).filter(function (v) { return !vir || v.virus === vir; });
+      if (rs.length) { answered = true; lines.push('Next 2 weeks in ' + esc(sw ? st : 'the US') + ', from CDC data: ' + rs.map(function (v) { return esc(v.virus) + ' ' + (WORD[v.outlook] || 'is steady'); }).join(', ') + '. See <button type="button" class="linkbtn" data-cat="Aware" data-askclose="1">Be aware</button> for the chart.'); }
+      if (vir) W = W.filter(function (w) { return !/^(flu|influenza|covid|covid-19|coronavirus|rsv)$/.test(w); });
+    }
+
+    // Outbreaks Sanivius is tracking (Be aware)
+    if (intent === 'outbreak' || (vir && W.length)) {
+      var evMatch = function (e) { var d = e.disease.toLowerCase(); return !W.length || W.some(function (w) { return d.indexOf(w) >= 0; }); };
+      var here = (state.events || []).filter(function (e) { return evMatch(e) && st && ((e.states || []).indexOf(st) >= 0 || e.state === st); });
+      var all = (state.events || []).filter(evMatch);
+      var evs = (here.length ? here : all).slice(0, 4);
+      if (evs.length) {
+        answered = true;
+        lines.push(here.length ? 'Outbreaks Sanivius is tracking in ' + esc(st) + ':' : (st ? 'Nothing like that is being tracked in ' + esc(st) + ' right now. Across the US:' : 'Outbreaks Sanivius is tracking across the US:'));
+        evs.forEach(function (e) { srcs.push({ ref: 'e:' + e.id, title: e.disease + ' in ' + evPlace(e), meta: [e.trend, e.level, evShort(e)].filter(Boolean).join(' · ') }); });
+      }
+    }
+
+    // Alerts from the last 30 days
+    var KIND = { recall: /^(Recall|Drug and device safety)$/, scam: /^Scam and fraud$/, weather: /^Natural hazard$/, outbreak: /^(Outbreak notice|Early signal)$/ };
+    var general = !intent && !W.length && /\b(happening|going on|alerts?|news|top|this week|today|near me|around)\b/.test(ql);
+    var scored = [];
+    if ((intent && intent !== 'outbreak') || W.length || general) (state.items || []).forEach(function (i) {
+      if (i.category !== 'Alerts' || i.social || !usOK(i) || muteHit(i)) return;
+      var t = Date.parse(i.published); if (!(t > now - 30 * 864e5)) return;
+      if (intent && KIND[intent] && !KIND[intent].test(i.kind)) return;
+      if (COURT.test(i.title || '') && !WARN.test(i.title || '') && i.risk !== 'High') return;  // court news is not an alert
+      var sts = i.states || [], national = !sts.length;
+      if (st && !national && sts.indexOf(st) < 0 && intent !== 'recall') return;      // another state's alert (recalls reach everywhere)
+      if (st && national && !i.official && intent !== 'recall') return;               // untagged news is not "in your state"
+      var title = (i.title || '').toLowerCase(), rest = ((i.summary || '') + ' ' + (i.topic || '')).toLowerCase(), hit = 0;
+      W.forEach(function (w) { if (title.indexOf(w) >= 0) hit += 3; else if (rest.indexOf(w) >= 0) hit += 1; });
+      if (W.length && !hit) return;                                                  // topic words must match
+      var sc = hit + (st && sts.indexOf(st) >= 0 ? 2 : 0) + (i.official ? 1 : 0) + (i.risk === 'High' ? 1 : 0) + Math.max(0, 2 - (now - t) / (7 * 864e5));
+      scored.push([sc, i]);
+    });
+    scored.sort(function (a, b) { return b[0] - a[0]; });
+    var found = oneEach(scored.map(function (x) { return x[1]; })).slice(0, 5);
+    var NAME = { recall: 'recalls', scam: 'scam warnings', weather: 'weather and hazard alerts', outbreak: 'outbreak alerts' };
+    var said = askWords(q, true).filter(function (w) { return GENERIC.indexOf(' ' + w + ' ') < 0 && W.indexOf(w) >= 0; }).slice(0, 4);
+    var what = said.length ? 'about ' + esc(said.join(' ')) + ' ' : '';
+    if (found.length) {
+      answered = true;
+      lines.push((NAME[intent] ? 'Recent ' + NAME[intent] + ' ' : 'Recent alerts ') + what + (st && intent !== 'recall' ? 'for ' + esc(st) + ' ' : '') + '(last 30 days):');
+      found.forEach(function (i) { srcs.push({ ref: 'i:' + i.id, title: i.title, meta: ((i.states || []).slice(0, 2).join(', ') || 'Nationwide') + ' · ' + i.source + ' · ' + ago(i.published) + (i.risk === 'High' ? ' · High risk' : '') }); });
+      if (found.some(function (i) { return i.kind === 'Recall'; })) tips.push('If you have a recalled item, stop using it and check the lot number in the alert. Then return it or contact the company.');
+      if (intent === 'scam') tips.push('Never give personal or payment details to someone who contacts you out of the blue. Hang up and call the official number yourself.');
+    }
+    if (!answered && !safety) {
+      lines.push('Sanivius has no ' + (NAME[intent] || 'alerts') + ' ' + what + (st && intent !== 'recall' ? 'in ' + esc(st) + ' ' : '') + 'from the last 30 days. ' +
+        'Try other words, or browse <button type="button" class="linkbtn" data-cat="Alerts" data-askclose="1">Alerts</button>. Your state or local health department is the best source for anything else.');
+    }
+    var P = function (l) { return '<p>' + l + '</p>'; };
+    return { html: lines.map(P).join(''), after: tips.map(P).join(''), sources: srcs, local: true };
   }
   function askSend(q) {
-    q = String(q || '').trim(); if (!q || askBusy || !SITE.askUrl) return;
+    q = String(q || '').trim(); if (!q || askBusy) return;
+    if (askTier() !== 'pro' || !SITE.askUrl) {
+      askHist.push({ role: 'user', text: q }); askBusy = true; $('askin').value = ''; askRender();
+      newsGo(); newsP.then(function () {}, function () {}).then(function () {
+        var a = state.loaded ? localAnswer(q) : { html: '<p>Couldn’t load Sanivius alerts. Check your connection and try again.</p>', sources: [] };
+        if (askTier() === 'pro' && !SITE.askUrl) a.html += '<p class="meta">Pro AI answers are coming soon. This is the free answer.</p>';
+        askHist.push({ role: 'ai', html: a.html, after: a.after || '', sources: a.sources, local: true }); askBusy = false; askRender(true);
+      });
+      return;
+    }
     if (askLeft() <= 0) { askHist.push({ role: 'ai', err: askLimitMsg() }); askRender(); return; }
-    var hist = askHist.filter(function (m) { return !m.err; }).slice(-6).map(function (m) { return { role: m.role === 'user' ? 'user' : 'assistant', text: m.text }; });
+    var hist = askHist.filter(function (m) { return !m.err && !m.local && m.text; }).slice(-6).map(function (m) { return { role: m.role === 'user' ? 'user' : 'assistant', text: m.text }; });
     askHist.push({ role: 'user', text: q }); askBusy = true; $('askin').value = ''; askRender();
     var ctrl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
     fetch(SITE.askUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q, state: state.usState || '', lang: LANG, history: hist, pro: askCode() || undefined }), signal: ctrl ? ctrl.signal : undefined })
@@ -5681,7 +5789,6 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
       .then(function () { clearTimeout(tm); askBusy = false; askRender(true); });
   }
   function askOpen() {
-    if (!SITE.askUrl) return;
     if (!askPop) {
       askPop = document.createElement('div'); askPop.className = 'isheet nlpop askpop'; askPop.id = 'askpop'; askPop.hidden = true;
       askPop.innerHTML = '<div class="ibox" role="dialog" aria-modal="true" aria-labelledby="asktitle"><button type="button" class="nlx" data-askclose="1" aria-label="Close">✕</button>' +
@@ -5703,7 +5810,8 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
           return;
         }
         var it = t.closest && t.closest('[data-askitem]');
-        if (it) { e.preventDefault(); var id = it.dataset.askitem; askClose(true); newsGo(); newsP.then(function () { openDetail('i:' + id); }); }
+        if (it) { e.preventDefault(); var rf = it.dataset.askitem; askClose(true); newsGo(); newsP.then(function () { openDetail(rf.indexOf(':') > 0 ? rf : 'i:' + rf); }); return; }
+        if (t.closest && t.closest('[data-askclose]')) askClose(true);  // links like 'Alerts' / 'Be aware' also close the chat
       });
       $('askform').addEventListener('submit', function (e) { e.preventDefault(); askSend($('askin').value); });
       askPop.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'askcodein') { e.preventDefault(); var sv = askPop.querySelector('[data-askcode="save"]'); if (sv) sv.click(); } });
@@ -5723,7 +5831,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
     if (!askPop || askPop.hidden) return; askPop.hidden = true; document.body.classList.remove('nlopen-body');
     var o = askOpener; askOpener = null; if (!keepFocusAway && o && document.contains(o)) try { o.focus({ preventScroll: true }); } catch (x) {}
   }
-  if (SITE.askUrl) {
+  if (true) {  // free answers need no relay; Pro AI answers use SITE.askUrl when it is set
     var askFab = document.createElement('button'); askFab.type = 'button'; askFab.className = 'askfab'; askFab.setAttribute('data-askopen', '1');
     askFab.setAttribute('aria-haspopup', 'dialog'); askFab.innerHTML = '<span aria-hidden="true">💬</span><span class="askfl">Ask</span>'; askFab.setAttribute('aria-label', 'Ask Sanivius a question');
     document.body.appendChild(askFab); document.body.classList.add('hasask');
