@@ -10,6 +10,12 @@ with sync_playwright() as p:
     pg.goto("https://sanivius-com.translate.goog/tt-probe.html" + Q, wait_until="networkidle", timeout=60000); pg.wait_for_timeout(6000)
     pg.evaluate("document.documentElement.lang = 'es'"); pg.wait_for_timeout(500); pg.evaluate(ADD); pg.wait_for_timeout(6000)
     print("probe after lang=es, added:", pg.evaluate("document.getElementById('zz').innerText"))
+    for nm in ("tt-mid.html", "tt-big.html"):
+        pg.goto("https://sanivius-com.translate.goog/" + nm + Q, wait_until="networkidle", timeout=60000); pg.wait_for_timeout(12000)
+        print(nm, "first line:", pg.evaluate("document.getElementById('a').innerText"), "| added later:", pg.evaluate("(document.getElementById('zz')||{}).innerText"))
+    # page text size of the live site
+    pg.goto("https://sanivius.com/", wait_until="networkidle", timeout=60000); pg.wait_for_timeout(3000)
+    print("live site text chars:", pg.evaluate("document.body.textContent.length"), "| visible:", pg.evaluate("document.body.innerText.length"))
     # 2. live site, unminified state page
     pg.goto("https://sanivius-com.translate.goog/states/texas/" + Q, wait_until="networkidle", timeout=60000); pg.wait_for_timeout(8000)
     print("texas page tabs:", pg.locator("#mnav").inner_text()[:60].replace("\n", "/"), "| lang", pg.evaluate("document.documentElement.lang"))
