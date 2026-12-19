@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Translation probe</title></head>
+<body>
+<p id="a">Good morning, how are you today?</p>
+<p id="b"></p>
+<p id="c"><span>The weather is nice.</span></p>
+<script>
+setTimeout(function () { document.getElementById('b').textContent = 'Wash your hands before you eat dinner.'; }, 2000);
+setTimeout(function () { document.getElementById('c').innerHTML = '<span>Drink water and rest at home.</span>'; }, 3000);
+setTimeout(function () { var d = document.createElement('div'); d.id = 'd'; d.textContent = 'Call your doctor if the fever lasts.'; document.body.appendChild(d); }, 4000);
+</script>
+</body></html>
