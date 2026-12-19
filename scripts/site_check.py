@@ -109,16 +109,19 @@ def run(pw, name, vp, mobile):
             log(f"[{name}] quick check {value!r} failed: {str(e)[:120]}")
     # translated site through Google's translation proxy
     if name == "phone":
-        cons = []
+        cons = []; bad = []
         pg.on("console", lambda m: cons.append(m.type + ": " + m.text[:160]))
+        pg.on("response", lambda r: bad.append(f"{r.status} {r.url[:140]}") if r.status >= 400 else None)
         try:
             pg.goto("https://sanivius-com.translate.goog/?_x_tr_sl=en&_x_tr_tl=es&_x_tr_hl=es&_x_tr_pto=wapp#sv=%7B%22sanivius.state%22%3A%22Texas%22%7D", wait_until="networkidle", timeout=60000)
             for k in range(6):
                 pg.wait_for_timeout(3000)
                 tabs = pg.locator('#mnav').inner_text()[:40].replace("\n", "/")
                 log(f"[{name}] Spanish t+{3*(k+1)}s: tabs {tabs!r}")
-                if "Hoy" in tabs: break
-            log(f"[{name}] Spanish: summary {(pg.locator('.tsum').first.inner_text() if pg.locator('.tsum').count() else '')[:120]!r}; cards {pg.locator('.tnrow,.card,.evmini').count()}")
+                if "Inicio" in tabs or "Alertas" in tabs: break
+            log(f"[{name}] Spanish page: lang {pg.evaluate('document.documentElement.lang')!r}; classes {pg.evaluate('document.documentElement.className')!r}")
+            log(f"[{name}] Spanish text: {pg.evaluate('document.body.innerText').strip()[:400]!r}")
+            log(f"[{name}] Spanish failed loads: {bad[:10]}")
             pg.screenshot(path=f"shots/{name}-8-spanish.png")
             for sel, opener in (("#q", "#sbtn"), ("#tfoodin", "[data-detail='t:food']")):
                 try:
@@ -192,7 +195,8 @@ def run(pw, name, vp, mobile):
         for tool, img in (("med", fx / "scan_upc_ozempic.png"), ("med", fx / "scan_gs1_ozempic.png"), ("food", fx / "scan_ean_food.png"), ("med", pathlib.Path("/tmp/label.png"))):
             try:
                 pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
-                pg.evaluate("t => document.querySelector('[data-detail=\"t:' + t + '\"]').click()", tool); pg.wait_for_timeout(400)
+                # The medicine check is no longer a Quick check tile; open any tool the way the site does (a data-detail button).
+                pg.evaluate("t => { const b = document.createElement('button'); b.dataset.detail = 't:' + t; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); }", tool); pg.wait_for_timeout(400)
                 pg.click(f"[data-scan={tool}]"); pg.wait_for_timeout(1500)  # live camera; the test browser has none, so use the photo option
                 with pg.expect_file_chooser() as fc:
                     pg.locator("[data-camphoto]").first.click()

@@ -245,6 +245,23 @@ def prefetch(feeds, budget=FEED_BUDGET):
     return results
 
 
+NOTICE_SCAM = re.compile(r"\b(phishing|scams?|fraud\w*|spoof\w*|impersonat\w*|fake (?:calls?|texts?|emails?))\b", re.I)
+NOTICE_HEALTH = re.compile(r"\b(outbreaks?|cases?|infect\w*|virus\w*|viral|disease\w*|measles|flu|influenza|covid\w*|rsv|salmonella|listeria|e\.? ?coli|"
+                           r"hepatitis|tuberculosis|tb|pertussis|whooping|mpox|rabies|west nile|legionnaires|legionella|norovirus|botulism|vaccin\w*|"
+                           r"exposures?|illness\w*|sick|h5n1|avian|bird flu|dengue|malaria|lead|poisoning|contamina\w*|advisory|warning|alert|"
+                           r"surveillance|cluster|deaths?|hospitali\w*|mosquito\w*|ticks?|candida|auris|strep\w*|mening\w*|cholera|polio|ebola|marburg)\b", re.I)
+
+
+def relabel_notice(title, kind, category):
+    """Health-department feeds label every post an outbreak notice. A scam warning is a scam warning; a post with no
+    disease or exposure words at all (a report, a job, an event) is news, not an outbreak."""
+    if NOTICE_SCAM.search(title or ""):
+        return "Scam and fraud", "Alerts"
+    if not NOTICE_HEALTH.search(title or ""):
+        return "", "News"
+    return kind, category
+
+
 def classify(title, default):
     for name, rx in RULES:
         if rx.search(title):
@@ -695,6 +712,10 @@ def main():
         i["image"] = https(i["image"])
         if i["category"] != "Alerts" and OUTBREAK_RE.search(i["title"]) and is_event_text(i["title"], i["source"]):
             i["category"], i["kind"] = "Alerts", "Outbreak notice"
+        if i["kind"] in ("Outbreak notice", "Early signal"):  # health-department feeds label everything an outbreak notice
+            k2, c2 = relabel_notice(i["title"], i["kind"], i["category"])
+            if k2 == "Scam and fraud" or i.get("official"):
+                i["kind"], i["category"] = k2, c2
         if i["category"] == "Alerts" and not i["kind"]:
             i["kind"] = "Recall"  # recall stories from news outlets sit with the official recalls
         if i["kind"] == "Recall" and not i.get("topic"):

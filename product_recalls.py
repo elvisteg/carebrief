@@ -42,8 +42,9 @@ def product_topic(text):
 
 def food_drug_topic(text):
     """Topic for FDA and CDC recall items."""
-    if re.search(r"\b(tablets?|capsules?|injection|drug|medication|pharmac\w+|syringes?|devices?|catheters?|implant\w*|pumps?|monitors?|"
-                 r"test kits?|ventilators?|insulin|eye drops|ointment|cream|sanitizer|supplement\w*|vapes?|e-cig\w*|tobacco)\b", text, re.I):
+    if re.search(r"\b(tablets?|capsules?|injections?|injectables?|infusions?|intravenous|vials?|drug|medication|pharmac\w+|syringes?|devices?|"
+                 r"catheters?|implant\w*|pumps?|monitors?|test kits?|ventilators?|insulin|eye drops|ophthalmic|ointment|cream|sanitizer|"
+                 r"supplement\w*|vapes?|e-cig\w*|tobacco|inhalers?|nasal spray|oral (?:solution|suspension)|USP|prescription|sterile)\b", text, re.I):
         return "Drugs and medical devices"
     if re.search(r"\b(cosmetic\w*|shampoo|lotion|sunscreen|toothpaste|makeup)\b", text, re.I):
         return "Cosmetics and personal care"
