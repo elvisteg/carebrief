@@ -78,6 +78,11 @@ jobs:
           ASK="$(echo "${ASK_URL_VAR}" | tr -d '[:space:]')"
           if [[ "$ASK" =~ ^https://[A-Za-z0-9.-]+(/[A-Za-z0-9._/-]*)?$ ]]; then grep -rl "askUrl: ''" site | xargs -r sed -i "s#askUrl: ''#askUrl: '$ASK'#"; echo "ask: on"; else echo "ask: off (no ASK_URL variable)"; fi
           ONESIGNAL_APP_ID="$APP" ONESIGNAL_API_KEY="$KEY" python push.py
+      - name: Confirm unsubscribes by email
+        continue-on-error: true
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+        run: python unsub_confirm.py
       - name: Shrink code for faster loading
         continue-on-error: true
         run: python scripts/minify_site.py site
