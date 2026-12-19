@@ -197,7 +197,7 @@ def run(pw, name, vp, mobile):
             try:
                 pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
                 # The medicine check is no longer a Quick check tile; open any tool the way the site does (a data-detail button).
-                pg.evaluate("t => { const b = document.createElement('button'); b.dataset.detail = 't:' + t; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); }", tool); pg.wait_for_timeout(400)
+                pg.evaluate("t => { const b = document.createElement('button'); b.dataset.detail = 't:' + (t === 'any' ? 'recall' : t); b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); }", tool); pg.wait_for_timeout(400)
                 pg.click(f"[data-scan={tool}]"); pg.wait_for_timeout(1500)  # live camera; the test browser has none, so use the photo option
                 with pg.expect_file_chooser() as fc:
                     pg.locator("[data-camphoto]").first.click()
