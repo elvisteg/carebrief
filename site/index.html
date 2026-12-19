@@ -1064,7 +1064,11 @@ body.hasask main{padding-bottom:64px}
 html[data-theme=dark] .askref{color:var(--ink)}
 .asksrc{margin:8px 0 0;padding-left:20px;font-size:13.5px}.asksrc li{margin:4px 0}.asksrc a{color:var(--ink);font-weight:600}.asksrc .meta{display:block;font-size:12px;margin:0}
 .askform{display:flex;gap:8px}.askform .nl-input{flex:1 1 0;width:auto;min-width:0;margin:0}.askform .btn{flex:0 0 auto;width:auto;margin:0;padding:0 18px}
-.askfoot{margin:8px 0 0;font-size:12.5px}
+.askfoot{margin:8px 0 0;font-size:12.5px}.askcode{margin:4px 0 0;font-size:13px}.askcode .linkbtn{color:var(--brand);font-weight:700;min-height:32px}html[data-theme=dark] .askcode .linkbtn{color:var(--ink)}
+.askcoderow{display:flex;gap:8px;margin-top:4px}.askcoderow .nl-input{flex:1 1 0;width:auto;min-width:0;margin:0;min-height:40px}.askcoderow .btn{flex:0 0 auto;width:auto;margin:0;padding:0 14px;min-height:40px}
+.asktier{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:12.5px;font-weight:700}
+.asktier.pro,.askpro{color:#8A5A00;background:#FFF4D6}.askpro{padding:2px 9px;border-radius:999px;font-weight:700}
+html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;background:#3A2E12}
 .askdots{display:inline-flex;gap:3px;margin-right:6px;vertical-align:middle}.askdots i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:askd 1s infinite}.askdots i:nth-child(2){animation-delay:.15s}.askdots i:nth-child(3){animation-delay:.3s}
 @keyframes askd{0%,80%,100%{opacity:.25}40%{opacity:1}}@media (prefers-reduced-motion:reduce){.askdots i{animation:none}}
 /* Brand: interactive and selected states use the blue brand color */
@@ -2862,7 +2866,7 @@ html[data-theme=dark] .askref{color:var(--ink)}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v29';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v30';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5612,7 +5616,15 @@ html[data-theme=dark] .askref{color:var(--ink)}
 
   // ---------- Ask Sanivius: chat answered by the relay (worker/ask.js) from Sanivius's own alerts ----------
   var askPop = null, askOpener = null, askHist = [], askBusy = false;
-  function askLeft() { var a = load('sanivius.askleft'); return a && a.day === new Date().toISOString().slice(0, 10) ? a.left : 5; }
+  function askCode() { return load('sanivius.procode') || ''; }
+  function askTier() { return askCode() ? 'pro' : 'free'; }
+  function askLeft() { var a = load('sanivius.askleft'), t = askTier(); return a && a.day === new Date().toISOString().slice(0, 10) && (a.tier || 'free') === t ? a.left : (t === 'pro' ? 50 : 5); }
+  var askCodeOpen = false;
+  function askCodeHtml() {
+    if (askCode()) return '<span class="askpro">⭐ Pro: in-depth answers</span> <button type="button" class="linkbtn" data-askcode="remove">Remove code</button>';
+    if (!askCodeOpen) return '<button type="button" class="linkbtn" data-askcode="open">Have a Pro code?</button>';
+    return '<span class="askcoderow"><label for="askcodein" class="sr">Pro code</label><input id="askcodein" class="nl-input" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Pro code"><button type="button" class="btn" data-askcode="save">Use code</button></span>';
+  }
   function askSuggest() {
     var st = state.usState || '';
     return ['Any recalls on baby formula?', st ? 'Is flu going up in ' + st + '?' : 'Is flu going up?', st ? 'What should I know in ' + st + ' this week?' : 'What are the top alerts this week?', 'Any health scams going around?'];
@@ -5636,26 +5648,34 @@ html[data-theme=dark] .askref{color:var(--ink)}
     var log = $('asklog'); if (!log) return;
     var left = askLeft();
     log.innerHTML = askHist.length ? askHist.map(askMsgHtml).join('') + (askBusy ? '<div class="askm ai busy" role="status"><p><span class="askdots" aria-hidden="true"><i></i><i></i><i></i></span> Looking through Sanivius alerts…</p></div>' : '')
-      : '<div class="askintro"><p>Ask about outbreaks, recalls, scams, weather and the flu, COVID-19 and RSV outlook' + (state.usState ? ' in ' + esc(state.usState) : '') + '. Answers come from Sanivius alerts, with sources.</p><div class="asksug">' +
+      : '<div class="askintro"><p>Ask about outbreaks, recalls, scams, weather and the flu, COVID-19 and RSV outlook' + (state.usState ? ' in ' + esc(state.usState) : '') + '. Answers come from Sanivius alerts, with sources.' +
+        (askTier() === 'pro' ? ' <b>Pro:</b> fuller answers with trends, comparisons and a what-to-do checklist.' : ' Free: quick answers, 5 a day.') + '</p><div class="asksug">' +
         askSuggest().map(function (q) { return '<button type="button" class="chip" data-askq="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div></div>';
     $('askleft').textContent = left > 0 ? left + (left === 1 ? ' question' : ' questions') + ' left today' : 'No questions left today';
+    $('asktier').textContent = askTier() === 'pro' ? '⭐ Pro' : 'Free'; $('asktier').className = 'asktier' + (askTier() === 'pro' ? ' pro' : '');
+    $('askcode').innerHTML = askCodeHtml();
     $('askin').disabled = $('asksend').disabled = askBusy || left <= 0;
     log.scrollTop = log.scrollHeight;
     if (focusInput && !askBusy && left > 0) $('askin').focus({ preventScroll: true });
   }
+  function askLimitMsg() {
+    return askTier() === 'pro' ? 'You’ve used today’s 50 Pro questions. You can ask again tomorrow.'
+      : 'You’ve used today’s 5 free questions. You can ask again tomorrow. <button type="button" class="linkbtn" data-proopen="1">Sanivius Pro</button> gives in-depth answers and 50 questions a day.';
+  }
   function askSend(q) {
     q = String(q || '').trim(); if (!q || askBusy || !SITE.askUrl) return;
-    if (askLeft() <= 0) { askHist.push({ role: 'ai', err: 'You’ve used today’s 5 questions. You can ask again tomorrow. <button type="button" class="linkbtn" data-proopen="1">Sanivius Pro</button> will have more.' }); askRender(); return; }
+    if (askLeft() <= 0) { askHist.push({ role: 'ai', err: askLimitMsg() }); askRender(); return; }
     var hist = askHist.filter(function (m) { return !m.err; }).slice(-6).map(function (m) { return { role: m.role === 'user' ? 'user' : 'assistant', text: m.text }; });
     askHist.push({ role: 'user', text: q }); askBusy = true; $('askin').value = ''; askRender();
     var ctrl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
-    fetch(SITE.askUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q, state: state.usState || '', lang: LANG, history: hist }), signal: ctrl ? ctrl.signal : undefined })
+    fetch(SITE.askUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q, state: state.usState || '', lang: LANG, history: hist, pro: askCode() || undefined }), signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
       .then(function (res) {
         var j = res.j || {};
-        if (typeof j.left === 'number') save('sanivius.askleft', { day: new Date().toISOString().slice(0, 10), left: j.left });
+        if (typeof j.left === 'number') save('sanivius.askleft', { day: new Date().toISOString().slice(0, 10), left: j.left, tier: j.tier || askTier() });
         if (res.ok && j.answer) askHist.push({ role: 'ai', text: j.answer, sources: j.sources || [] });
-        else if (j.error === 'limit') askHist.push({ role: 'ai', err: 'You’ve used today’s 5 questions. You can ask again tomorrow. <button type="button" class="linkbtn" data-proopen="1">Sanivius Pro</button> will have more.' });
+        else if (j.error === 'limit') askHist.push({ role: 'ai', err: askLimitMsg() });
+        else if (j.error === 'pro_code') askHist.push({ role: 'ai', err: 'That Pro code didn’t work. Check it, or remove it to keep asking free questions. <button type="button" class="linkbtn" data-askcode="remove">Remove code</button>' });
         else askHist.push({ role: 'ai', err: esc(j.error || 'Something went wrong. Please try again.') });
       }, function () { askHist.push({ role: 'ai', err: 'Couldn’t reach Ask Sanivius. Check your connection and try again.' }); })
       .then(function () { clearTimeout(tm); askBusy = false; askRender(true); });
@@ -5665,19 +5685,28 @@ html[data-theme=dark] .askref{color:var(--ink)}
     if (!askPop) {
       askPop = document.createElement('div'); askPop.className = 'isheet nlpop askpop'; askPop.id = 'askpop'; askPop.hidden = true;
       askPop.innerHTML = '<div class="ibox" role="dialog" aria-modal="true" aria-labelledby="asktitle"><button type="button" class="nlx" data-askclose="1" aria-label="Close">✕</button>' +
-        '<h2 class="label" id="asktitle"><span aria-hidden="true">💬</span> Ask Sanivius</h2>' +
+        '<h2 class="label" id="asktitle"><span aria-hidden="true">💬</span> Ask Sanivius <span id="asktier" class="asktier">Free</span></h2>' +
         '<div id="asklog" class="asklog" role="log" aria-live="polite" aria-label="Conversation"></div>' +
         '<form id="askform" class="askform" autocomplete="off"><label for="askin" class="sr">Your question</label><input id="askin" class="nl-input" maxlength="500" placeholder="Ask about alerts, recalls, outbreaks…"><button id="asksend" class="btn" type="submit" aria-label="Send">Ask</button></form>' +
-        '<p class="meta askfoot"><span id="askleft"></span> · Not medical advice. Emergency: call 911.</p></div>';
+        '<p class="meta askfoot"><span id="askleft"></span> · Not medical advice. Emergency: call 911.</p><p class="meta askcode" id="askcode"></p></div>';
       document.body.appendChild(askPop);
       askPop.addEventListener('click', function (e) {
         var t = e.target;
         if (t === askPop || (t.closest && t.closest('[data-askclose]'))) { askClose(); return; }
         var b = t.closest && t.closest('[data-askq]'); if (b) { askSend(b.dataset.askq); return; }
+        var cb = t.closest && t.closest('[data-askcode]');
+        if (cb) {
+          var a2 = cb.dataset.askcode;
+          if (a2 === 'open') { askCodeOpen = true; askRender(); var ci = $('askcodein'); if (ci) ci.focus(); }
+          else if (a2 === 'remove') { save('sanivius.procode', ''); askCodeOpen = false; askRender(); $('askin').focus(); }
+          else if (a2 === 'save') { var v = ($('askcodein').value || '').trim().toUpperCase(); if (v.length < 6) { $('askcodein').focus(); return; } save('sanivius.procode', v); askCodeOpen = false; askRender(true); }
+          return;
+        }
         var it = t.closest && t.closest('[data-askitem]');
         if (it) { e.preventDefault(); var id = it.dataset.askitem; askClose(true); newsGo(); newsP.then(function () { openDetail('i:' + id); }); }
       });
       $('askform').addEventListener('submit', function (e) { e.preventDefault(); askSend($('askin').value); });
+      askPop.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'askcodein') { e.preventDefault(); var sv = askPop.querySelector('[data-askcode="save"]'); if (sv) sv.click(); } });
       askPop.addEventListener('keydown', function (e) {
         if ($('isheet')) return;
         if (e.key === 'Escape') { e.preventDefault(); askClose(); return; }
