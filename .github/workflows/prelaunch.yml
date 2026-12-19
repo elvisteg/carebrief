@@ -1,0 +1,16 @@
+name: Prelaunch audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && python -m playwright install --with-deps chromium && npm install --no-save axe-core@4
+      - run: python scripts/prelaunch.py node_modules/axe-core/axe.min.js
