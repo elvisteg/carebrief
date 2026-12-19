@@ -232,7 +232,9 @@ body{zoom:var(--zoom,1.15)}
 .hzbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.hzbar .chip{min-height:32px;padding:4px 12px;font-size:13px}
 .tool{position:relative}.nbadge{position:absolute;top:3px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#B4421A;color:#fff;font:700 11px/18px Public Sans,system-ui,sans-serif;padding:0 4px;text-align:center}
 .npanel{position:fixed;right:16px;width:400px;max-height:72vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:60}
-.npanel header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.npanel header{position:sticky;top:0;z-index:1;background:var(--card);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.npanel header .nclose{margin-left:auto;flex:0 0 40px;width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);font-size:16px;cursor:pointer}
+.npanel header .nscope{flex-basis:100%}
 .npanel h2{margin:0;font:700 16px Public Sans,system-ui,sans-serif;flex:1}.npanel .nscope{flex-basis:100%;font-size:12px;color:var(--muted)}
 .nlist{list-style:none;margin:0;padding:0}.nitem{border-bottom:1px solid var(--line)}
 .nitem button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 14px 10px 26px;color:inherit;font:inherit;cursor:pointer;position:relative}
@@ -2561,7 +2563,7 @@ html[data-theme=dark] .askref{color:var(--ink)}
     var read = notifRead(), all = list, nRead = all.filter(function (n) { return read[n.key]; }).length;
     list = nShowRead ? all : all.filter(function (n) { return !read[n.key]; });
     var unreadN = all.length - nRead;
-    $('npanel').innerHTML = '<header><h2 id="ntitle">Notifications</h2>' + (unreadN ? '<button class="chip" data-nread="1">Mark all read</button>' : '') + '<span class="nscope">' + scope + '</span></header>' + pushBox() +
+    $('npanel').innerHTML = '<header><h2 id="ntitle">Notifications</h2>' + (unreadN ? '<button class="chip" data-nread="1">Mark all read</button>' : '') + '<button type="button" class="nclose" data-nclose="1" aria-label="Close notifications">✕</button><span class="nscope">' + scope + '</span></header>' + pushBox() +
       (list.length ? '<ul class="nlist">' + list.map(function (n, k) {
         var isRead = !!read[n.key];
         return '<li class="nitem' + (isRead ? ' isread' : Date.parse(n.t) > seen ? ' unread' : '') + '"><button data-nk="' + k + '"><span class="nk">' + esc(n.kind) + '</span><span class="nt">' + esc(n.title) + '</span><span class="nm">' + esc(n.meta) + ' · ' + ago(n.t) + '</span></button>' +
@@ -2753,7 +2755,9 @@ html[data-theme=dark] .askref{color:var(--ink)}
       notifSave({ seen: Date.now() }); renderBell();
       var f = p.querySelector('button'); if (f) f.focus();
     } else {
+      var hadFocus = p.contains(document.activeElement);
       p.hidden = true; b.setAttribute('aria-expanded', 'false'); state.panelSeen = 0; nShowRead = false;
+      if (hadFocus) b.focus({ preventScroll: true });
     }
   }
   document.addEventListener('click', function (ev) {
@@ -2761,14 +2765,18 @@ html[data-theme=dark] .askref{color:var(--ink)}
     if (b) { openPanel($('npanel').hidden); return; }
     var p = $('npanel'); if (p.hidden) return;
     if (ev.target.closest('[data-nread]')) {
-      notifSave({ seen: Date.now(), read: (state.panelList || []).map(function (n) { return n.key; }) }); state.panelSeen = Date.now(); nShowRead = false; renderBell(); renderPanel();
-      toast('All caught up'); var h = $('ntitle'); if (h) { h.tabIndex = -1; h.focus(); } return;
+      notifSave({ seen: Date.now(), read: (state.panelList || []).map(function (n) { return n.key; }) }); state.panelSeen = Date.now(); nShowRead = false; renderBell();
+      openPanel(false); toast('All caught up'); return;  // done with notifications: get out of the way
     }
+    if (ev.target.closest('[data-nclose]')) { openPanel(false); return; }
     if (ev.target.closest('[data-nshow]')) { nShowRead = !nShowRead; renderPanel(); var s2 = document.querySelector('[data-nshow]'); if (s2) s2.focus(); return; }
     var x = ev.target.closest('[data-nx]');
     if (x) {
       var k = +x.dataset.nx, nx = (state.panelList || [])[k]; if (nx) notifSave({ read: [nx.key] });
-      renderBell(); if ($('npanel').hidden === false) renderPanel();
+      renderBell();
+      var rd = notifRead(), anyLeft = (state.panelList || []).some(function (n) { return !rd[n.key]; });
+      if (!anyLeft && !nShowRead) { openPanel(false); toast('All caught up'); return; }
+      if ($('npanel').hidden === false) renderPanel();
       setTimeout(function () {
         var rows = document.querySelectorAll('#npanel [data-nx]'), next = rows[Math.min(k, rows.length - 1)];
         if (next) next.focus(); else { var hh = $('ntitle'); if (hh) { hh.tabIndex = -1; hh.focus(); } }
@@ -2854,7 +2862,7 @@ html[data-theme=dark] .askref{color:var(--ink)}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v26';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v27';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
