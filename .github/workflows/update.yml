@@ -65,6 +65,7 @@ jobs:
           S3: ${{ secrets.ONE_SIGNAL_API_KEY }}
           S4: ${{ secrets.ONESIGNAL_KEY }}
           S5: ${{ secrets.ONESIGNAL_APP_ID }}
+          ASK_URL_VAR: ${{ vars.ASK_URL }}
         run: |
           # Only a public App ID (a 36-character UUID from a repository VARIABLE) ever goes into the pages.
           uuid='^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
@@ -73,6 +74,9 @@ jobs:
           KEY=""; for v in "$S1" "$S2" "$S3" "$S4" "$S5"; do v="$(echo "$v" | tr -d '[:space:]')"; [[ ${#v} -gt 40 ]] && KEY="$v" && break; done
           echo "app id: $([ -n "$APP" ] && echo found || echo missing) | key: $([ -n "$KEY" ] && echo found || echo missing)"
           if [ -n "$APP" ]; then grep -rl "pushAppId: ''" site | xargs -r sed -i "s/pushAppId: ''/pushAppId: '$APP'/"; fi
+          # Ask Sanivius relay: a public https address (repository VARIABLE ASK_URL), never a key.
+          ASK="$(echo "${ASK_URL_VAR}" | tr -d '[:space:]')"
+          if [[ "$ASK" =~ ^https://[A-Za-z0-9.-]+(/[A-Za-z0-9._/-]*)?$ ]]; then grep -rl "askUrl: ''" site | xargs -r sed -i "s#askUrl: ''#askUrl: '$ASK'#"; echo "ask: on"; else echo "ask: off (no ASK_URL variable)"; fi
           ONESIGNAL_APP_ID="$APP" ONESIGNAL_API_KEY="$KEY" python push.py
       - name: Shrink code for faster loading
         continue-on-error: true

@@ -1046,6 +1046,25 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
 .updx{flex:none;border:0;background:none;color:inherit;opacity:.75;min-width:40px;min-height:40px;border-radius:50%;font:inherit;font-size:16px;cursor:pointer}
 @media (max-width:640px){.updbar{bottom:calc(84px + env(safe-area-inset-bottom))}}
 .ptr{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translate(-50%,0);z-index:1200;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;box-shadow:var(--sh2);opacity:0;pointer-events:none;transition:opacity .15s}
+/* Ask Sanivius */
+.askfab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:55;display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 18px 0 14px;border:0;border-radius:999px;background:#1F5FCC!important;color:#fff!important;font:inherit;font-size:15px;font-weight:700;box-shadow:0 6px 20px rgba(14,26,43,.28);cursor:pointer}
+.askfab span:first-child{font-size:19px}
+@media (max-width:640px){.askfab{bottom:calc(84px + env(safe-area-inset-bottom));right:12px}}
+body.nlopen-body .askfab,html.ongames .askfab{display:none}
+body.hasask main{padding-bottom:64px}
+.askpop .ibox{display:flex;flex-direction:column;max-width:560px;height:min(86vh,720px);padding-bottom:12px}
+.askpop .asklog{flex:1;min-height:0;overflow:auto;margin:8px -4px 8px;padding:4px}
+.askintro p{margin:4px 0 10px;color:var(--muted);font-size:15px}.asksug{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.asksug .chip{text-align:left;white-space:normal}
+.askm{margin:0 0 10px;max-width:88%;border-radius:16px;padding:10px 14px;font-size:15.5px;line-height:1.45}.askm p{margin:0 0 6px}.askm p:last-child{margin:0}
+.askm.me{margin-left:auto;background:#1F5FCC;color:#fff;border-bottom-right-radius:6px}
+.askm.ai{background:var(--soft);color:var(--ink);border-bottom-left-radius:6px}.askm.err{background:transparent;border:1px solid var(--line)}
+.askref{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;margin:0 1px;border-radius:6px;background:var(--brand2);color:var(--brand);font-size:12px;font-weight:700;text-decoration:none;vertical-align:1px}
+html[data-theme=dark] .askref{color:var(--ink)}
+.asksrc{margin:8px 0 0;padding-left:20px;font-size:13.5px}.asksrc li{margin:4px 0}.asksrc a{color:var(--ink);font-weight:600}.asksrc .meta{display:block;font-size:12px;margin:0}
+.askform{display:flex;gap:8px}.askform .nl-input{flex:1 1 0;width:auto;min-width:0;margin:0}.askform .btn{flex:0 0 auto;width:auto;margin:0;padding:0 18px}
+.askfoot{margin:8px 0 0;font-size:12.5px}
+.askdots{display:inline-flex;gap:3px;margin-right:6px;vertical-align:middle}.askdots i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:askd 1s infinite}.askdots i:nth-child(2){animation-delay:.15s}.askdots i:nth-child(3){animation-delay:.3s}
+@keyframes askd{0%,80%,100%{opacity:.25}40%{opacity:1}}@media (prefers-reduced-motion:reduce){.askdots i{animation:none}}
 /* Brand: interactive and selected states use the blue brand color */
 .tab[aria-pressed=true],.tab.on,.tab[aria-selected=true],.chip[aria-pressed=true],.chip.on,.seg button[aria-pressed=true],.btn,.listenbtn.on,.langgrid .chip.on,.sellist .chip.on,.dorig,
 [data-theme=dark] .tab[aria-pressed=true],[data-theme=dark] .chip[aria-pressed=true],[data-theme=dark] .btn,[data-theme=dark] .seg button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)!important;border-color:var(--brand)}
@@ -1269,7 +1288,7 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
     save('sanivius.watch', state.watch); renderWatch();
   }
   var $ = function (id) { return document.getElementById(id); };
-  var SITE = { name: 'Sanivius', newsletterUrl: '', alertsUrl: 'https://1455584c.sibforms.com/serve/MUIFACVxjXG45_91WR2JXLPOoMBMpkuaxxsrr41_E27s9yA_nkxA2EJNw4brin33v4hQFt7XimU8eZ9drN3M3Mvh0BB3QYdFZcFbgZcL-UglYnAA-NY-jZV9aM6psmX15AhFrMXmkZ2AXD8NLri-EGJxeHG9P737vXpuzy1mIIPoWrIegdl1n193u0ZHnFopnvQkcSEn9W5ipFSxTw==', contact: 'hello@sanivius.com', pushAppId: '' };  // pushAppId: OneSignal app ID (public)
+  var SITE = { name: 'Sanivius', newsletterUrl: '', alertsUrl: 'https://1455584c.sibforms.com/serve/MUIFACVxjXG45_91WR2JXLPOoMBMpkuaxxsrr41_E27s9yA_nkxA2EJNw4brin33v4hQFt7XimU8eZ9drN3M3Mvh0BB3QYdFZcFbgZcL-UglYnAA-NY-jZV9aM6psmX15AhFrMXmkZ2AXD8NLri-EGJxeHG9P737vXpuzy1mIIPoWrIegdl1n193u0ZHnFopnvQkcSEn9W5ipFSxTw==', contact: 'hello@sanivius.com', pushAppId: '', askUrl: '' };  // pushAppId: OneSignal app ID (public); askUrl: the Ask Sanivius relay (public address)
   function reportLink(what, title, url) {
     return 'mailto:' + SITE.contact + '?subject=' + encodeURIComponent('Problem with ' + what + ': ' + (title || '').slice(0, 90)) +
       '&body=' + encodeURIComponent((url ? 'Link: ' + url + '\n' : '') + 'Page: ' + location.href + '\n\nWhat is wrong (wrong place, wrong label, not a real threat, broken link...):\n');
@@ -2835,7 +2854,7 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v25';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v26';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5292,6 +5311,7 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
   }
   function renderMain() {
     document.documentElement.classList.toggle('onhome', state.cat === 'All' && !state.q);
+    document.documentElement.classList.toggle('ongames', state.cat === 'Games');
     if (!state.loaded && state.cat !== 'All' && state.cat !== 'Games') {  // the news file is still on its way
       if (typeof newsGo === 'function') newsGo();
       renderStrip(); try { renderKinds(); } catch (x) {}
@@ -5581,6 +5601,98 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
     muteShow = t.dataset.muteshow === '1'; renderMain(); renderBell();
     setTimeout(function () { var n = document.querySelector('.mutenote button'); if (n) n.focus({ preventScroll: true }); }, 0);
   });
+
+  // ---------- Ask Sanivius: chat answered by the relay (worker/ask.js) from Sanivius's own alerts ----------
+  var askPop = null, askOpener = null, askHist = [], askBusy = false;
+  function askLeft() { var a = load('sanivius.askleft'); return a && a.day === new Date().toISOString().slice(0, 10) ? a.left : 5; }
+  function askSuggest() {
+    var st = state.usState || '';
+    return ['Any recalls on baby formula?', st ? 'Is flu going up in ' + st + '?' : 'Is flu going up?', st ? 'What should I know in ' + st + ' this week?' : 'What are the top alerts this week?', 'Any health scams going around?'];
+  }
+  function askText(t, srcs) {  // plain text; [n] becomes a link to that source
+    var h = esc(t).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
+    h = h.replace(/\[(\d{1,2})\]/g, function (m, n) {
+      var s0 = (srcs || []).filter(function (x) { return x.n === +n; })[0];
+      return s0 ? '<a class="askref" href="#item=' + esc(s0.id) + '" data-askitem="' + esc(s0.id) + '" aria-label="Source ' + n + '">' + n + '</a>' : '';
+    });
+    return '<p>' + h + '</p>';
+  }
+  function askMsgHtml(m) {
+    if (m.role === 'user') return '<div class="askm me"><p>' + esc(m.text) + '</p></div>';
+    var src = (m.sources || []).length ? '<ol class="asksrc" aria-label="Sources">' + m.sources.map(function (s0) {
+      return '<li value="' + s0.n + '"><a href="#item=' + esc(s0.id) + '" data-askitem="' + esc(s0.id) + '">' + esc(s0.title) + '</a><span class="meta">' + esc(s0.source || '') + (s0.date ? ' · ' + esc(s0.date) : '') + '</span></li>';
+    }).join('') + '</ol>' : '';
+    return '<div class="askm ai' + (m.err ? ' err' : '') + '">' + (m.err ? '<p>' + m.err + '</p>' : askText(m.text, m.sources)) + src + '</div>';
+  }
+  function askRender(focusInput) {
+    var log = $('asklog'); if (!log) return;
+    var left = askLeft();
+    log.innerHTML = askHist.length ? askHist.map(askMsgHtml).join('') + (askBusy ? '<div class="askm ai busy" role="status"><p><span class="askdots" aria-hidden="true"><i></i><i></i><i></i></span> Looking through Sanivius alerts…</p></div>' : '')
+      : '<div class="askintro"><p>Ask about outbreaks, recalls, scams, weather and the flu, COVID-19 and RSV outlook' + (state.usState ? ' in ' + esc(state.usState) : '') + '. Answers come from Sanivius alerts, with sources.</p><div class="asksug">' +
+        askSuggest().map(function (q) { return '<button type="button" class="chip" data-askq="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div></div>';
+    $('askleft').textContent = left > 0 ? left + (left === 1 ? ' question' : ' questions') + ' left today' : 'No questions left today';
+    $('askin').disabled = $('asksend').disabled = askBusy || left <= 0;
+    log.scrollTop = log.scrollHeight;
+    if (focusInput && !askBusy && left > 0) $('askin').focus({ preventScroll: true });
+  }
+  function askSend(q) {
+    q = String(q || '').trim(); if (!q || askBusy || !SITE.askUrl) return;
+    if (askLeft() <= 0) { askHist.push({ role: 'ai', err: 'You’ve used today’s 5 questions. You can ask again tomorrow. <button type="button" class="linkbtn" data-proopen="1">Sanivius Pro</button> will have more.' }); askRender(); return; }
+    var hist = askHist.filter(function (m) { return !m.err; }).slice(-6).map(function (m) { return { role: m.role === 'user' ? 'user' : 'assistant', text: m.text }; });
+    askHist.push({ role: 'user', text: q }); askBusy = true; $('askin').value = ''; askRender();
+    var ctrl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
+    fetch(SITE.askUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q, state: state.usState || '', lang: LANG, history: hist }), signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+      .then(function (res) {
+        var j = res.j || {};
+        if (typeof j.left === 'number') save('sanivius.askleft', { day: new Date().toISOString().slice(0, 10), left: j.left });
+        if (res.ok && j.answer) askHist.push({ role: 'ai', text: j.answer, sources: j.sources || [] });
+        else if (j.error === 'limit') askHist.push({ role: 'ai', err: 'You’ve used today’s 5 questions. You can ask again tomorrow. <button type="button" class="linkbtn" data-proopen="1">Sanivius Pro</button> will have more.' });
+        else askHist.push({ role: 'ai', err: esc(j.error || 'Something went wrong. Please try again.') });
+      }, function () { askHist.push({ role: 'ai', err: 'Couldn’t reach Ask Sanivius. Check your connection and try again.' }); })
+      .then(function () { clearTimeout(tm); askBusy = false; askRender(true); });
+  }
+  function askOpen() {
+    if (!SITE.askUrl) return;
+    if (!askPop) {
+      askPop = document.createElement('div'); askPop.className = 'isheet nlpop askpop'; askPop.id = 'askpop'; askPop.hidden = true;
+      askPop.innerHTML = '<div class="ibox" role="dialog" aria-modal="true" aria-labelledby="asktitle"><button type="button" class="nlx" data-askclose="1" aria-label="Close">✕</button>' +
+        '<h2 class="label" id="asktitle"><span aria-hidden="true">💬</span> Ask Sanivius</h2>' +
+        '<div id="asklog" class="asklog" role="log" aria-live="polite" aria-label="Conversation"></div>' +
+        '<form id="askform" class="askform" autocomplete="off"><label for="askin" class="sr">Your question</label><input id="askin" class="nl-input" maxlength="500" placeholder="Ask about alerts, recalls, outbreaks…"><button id="asksend" class="btn" type="submit" aria-label="Send">Ask</button></form>' +
+        '<p class="meta askfoot"><span id="askleft"></span> · Not medical advice. Emergency: call 911.</p></div>';
+      document.body.appendChild(askPop);
+      askPop.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t === askPop || (t.closest && t.closest('[data-askclose]'))) { askClose(); return; }
+        var b = t.closest && t.closest('[data-askq]'); if (b) { askSend(b.dataset.askq); return; }
+        var it = t.closest && t.closest('[data-askitem]');
+        if (it) { e.preventDefault(); var id = it.dataset.askitem; askClose(true); newsGo(); newsP.then(function () { openDetail('i:' + id); }); }
+      });
+      $('askform').addEventListener('submit', function (e) { e.preventDefault(); askSend($('askin').value); });
+      askPop.addEventListener('keydown', function (e) {
+        if ($('isheet')) return;
+        if (e.key === 'Escape') { e.preventDefault(); askClose(); return; }
+        if (e.key !== 'Tab') return;
+        var f = Array.prototype.filter.call(askPop.querySelectorAll('button,input,a[href]'), function (x) { return !x.disabled && x.offsetParent !== null; });
+        if (!f.length) return; var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      });
+    }
+    closeInstall(); askOpener = document.activeElement; askPop.hidden = false; document.body.classList.add('nlopen-body');
+    askRender(); setTimeout(function () { var i = $('askin'); if (i && !i.disabled) i.focus({ preventScroll: true }); }, 60);
+  }
+  function askClose(keepFocusAway) {
+    if (!askPop || askPop.hidden) return; askPop.hidden = true; document.body.classList.remove('nlopen-body');
+    var o = askOpener; askOpener = null; if (!keepFocusAway && o && document.contains(o)) try { o.focus({ preventScroll: true }); } catch (x) {}
+  }
+  if (SITE.askUrl) {
+    var askFab = document.createElement('button'); askFab.type = 'button'; askFab.className = 'askfab'; askFab.setAttribute('data-askopen', '1');
+    askFab.setAttribute('aria-haspopup', 'dialog'); askFab.innerHTML = '<span aria-hidden="true">💬</span><span class="askfl">Ask</span>'; askFab.setAttribute('aria-label', 'Ask Sanivius a question');
+    document.body.appendChild(askFab); document.body.classList.add('hasask');
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-askopen]')) { e.preventDefault(); askOpen(); } });
+    if (location.hash === '#ask') setTimeout(askOpen, 400);
+  }
 
   // ---------- Sanivius Pro waitlist: same Brevo list, tagged "pro" (or "pro-only" = no daily email) ----------
   var proPop = null, proOpener = null;

@@ -1,0 +1,9 @@
+# Ask Sanivius relay. Deployed by .github/workflows/ask-deploy.yml (the KV id is filled in there).
+name = "sanivius-ask"
+main = "ask.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "ASK_KV"
+id = "KV_ID"

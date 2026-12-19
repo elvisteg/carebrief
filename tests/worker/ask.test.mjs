@@ -1,0 +1,63 @@
+// Run: node tests/worker/ask.test.mjs  (no network: data, AI and KV are stand-ins)
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import worker, { pickItems, findState, words, buildData, SYSTEM } from '../../worker/ask.js';
+
+const news = JSON.parse(fs.readFileSync(process.env.NEWS || '/tmp/fc/news.json', 'utf8'));
+const NOW = Date.parse(news.generated_at);
+const widget = { updated: news.generated_at, us: { alerts: 80, high: 27, resp: [{ virus: 'Flu', outlook: 'may_rise' }] }, states: { Texas: { alerts: 1, high: 1, resp: [{ virus: 'Flu', outlook: 'rise' }] } } };
+
+// retrieval
+assert.equal(findState('any recalls in new york?', ''), 'New York');
+assert.equal(findState('flu near me', 'Texas'), 'Texas');
+assert.ok(words('Any recall on baby formula?').includes('infant'));
+const wx = pickItems(news, 'winter storm warnings', 'Washington', NOW);
+console.log('storm ->', wx.slice(0, 3).map(i => i.title.slice(0, 60)));
+assert.ok(wx.length && /storm|winter/i.test(wx[0].title));
+const food = pickItems(news, 'food recalls this week', '', NOW);
+console.log('food  ->', food.slice(0, 3).map(i => i.title.slice(0, 60)));
+assert.ok(food.every(i => i.category === 'Alerts'));
+assert.ok(!pickItems(news, 'Singapore flood', '', NOW).some(i => /Singapore/.test(i.title)), 'non-US items stay out');
+const d = buildData(wx.slice(0, 2), widget, 'Texas');
+assert.ok(d.includes('[1]') && d.includes('Texas: 1 alerts') && d.includes('Flu rising'));
+assert.ok(SYSTEM.includes('911') && SYSTEM.includes('988'));
+
+// the whole relay with stand-ins
+const kv = new Map();
+const env = { ANTHROPIC_API_KEY: 'test', SALT: 's', ASK_KV: { get: async k => kv.get(k) ?? null, put: async (k, v) => kv.set(k, v) } };
+let lastAI = null;
+globalThis.fetch = async (url, opts) => {
+  url = String(url);
+  if (url.endsWith('/news.json')) return new Response(JSON.stringify({ ...news, items: news.items.map(i => ({ ...i, published: new Date(Date.parse(i.published) + (Date.now() - NOW)).toISOString() })) }));
+  if (url.endsWith('/widget.json')) return new Response(JSON.stringify(widget));
+  if (url.startsWith('https://api.anthropic.com/')) { lastAI = JSON.parse(opts.body); return new Response(JSON.stringify({ content: [{ type: 'text', text: 'Winter storm warnings are out in Washington and Oregon [1][2]. Stay off the roads. Not real [99].' }] })); }
+  throw new Error('unexpected fetch ' + url);
+};
+const ask = (body, origin = 'https://sanivius.com', ip = '1.2.3.4') => worker.fetch(new Request('https://ask.example/ask', { method: 'POST', headers: { Origin: origin, 'CF-Connecting-IP': ip, 'content-type': 'application/json' }, body: JSON.stringify(body) }), env);
+
+let r = await ask({ q: 'Are there winter storm warnings?', state: 'Washington', lang: 'es' });
+let j = await r.json();
+console.log('status', r.status, '| left', j.left, '| sources', j.sources.map(s => s.n + ':' + s.title.slice(0, 40)));
+assert.equal(r.status, 200); assert.equal(j.left, 4); assert.equal(j.sources.length, 2, 'unknown [99] is dropped');
+assert.equal(r.headers.get('access-control-allow-origin'), 'https://sanivius.com');
+assert.ok(lastAI.system.includes('Answer in Spanish'));
+assert.ok(lastAI.messages.at(-1).content.includes('QUESTION:\nAre there winter storm warnings?'));
+assert.ok(lastAI.messages.at(-1).content.includes("the person's state: Washington"));
+
+// follow-up with history
+r = await ask({ q: 'what should I do?', state: 'Washington', history: [{ role: 'user', text: 'winter storm warnings?' }, { role: 'assistant', text: 'Yes [1].' }] });
+assert.equal(r.status, 200); assert.equal(lastAI.messages.length, 3);
+
+// limit
+for (let k = 0; k < 3; k++) await ask({ q: 'storm?' });
+r = await ask({ q: 'storm?' }); j = await r.json();
+assert.equal(r.status, 429); assert.equal(j.error, 'limit');
+r = await ask({ q: 'storm?' }, 'https://sanivius.com', '9.9.9.9'); assert.equal(r.status, 200, 'another visitor has their own limit');
+assert.ok([...kv.keys()].every(k => !k.includes('1.2.3.4')), 'addresses are not stored');
+
+// other websites and bad requests
+r = await ask({ q: 'storm?' }, 'https://evil.example'); assert.equal(r.status, 403);
+r = await ask({ q: '' }); assert.equal(r.status, 400);
+r = await worker.fetch(new Request('https://ask.example/ask', { method: 'OPTIONS', headers: { Origin: 'https://sanivius-com.translate.goog' } }), env);
+assert.equal(r.status, 204); assert.equal(r.headers.get('access-control-allow-origin'), 'https://sanivius-com.translate.goog');
+console.log('all relay tests passed');
