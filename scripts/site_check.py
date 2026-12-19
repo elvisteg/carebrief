@@ -192,7 +192,8 @@ def run(pw, name, vp, mobile):
         label = pg.context.new_page(); label.set_viewport_size({"width": 700, "height": 360})
         label.set_content('<div style="font:bold 64px Arial;padding:30px;background:#fff">LIPITOR<br><span style="font-size:40px">atorvastatin calcium 20 mg</span><br><span style="font-size:36px">LOT AB1234</span></div>')
         label.screenshot(path="/tmp/label.png"); label.close()
-        for tool, img in (("med", fx / "scan_upc_ozempic.png"), ("med", fx / "scan_gs1_ozempic.png"), ("food", fx / "scan_ean_food.png"), ("med", pathlib.Path("/tmp/label.png"))):
+        for tool, img in (("med", fx / "scan_upc_ozempic.png"), ("med", fx / "scan_gs1_ozempic.png"), ("food", fx / "scan_ean_food.png"), ("med", pathlib.Path("/tmp/label.png")),
+                          ("any", fx / "scan_ean_food.png"), ("any", fx / "scan_upc_ozempic.png")):
             try:
                 pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
                 # The medicine check is no longer a Quick check tile; open any tool the way the site does (a data-detail button).
@@ -203,7 +204,8 @@ def run(pw, name, vp, mobile):
                 fc.value.set_files(str(img))
                 pg.wait_for_function("() => { const t = document.getElementById('tres'); return t && !/Reading|Looking up|Checking/.test(t.innerText) && t.innerText.length > 20; }", timeout=60000)
                 pg.wait_for_timeout(1500)
-                log(f"[{name}] scan {img.name}: " + " | ".join(l.strip() for l in pg.locator('#tres').inner_text().split("\n") if l.strip())[:300])
+                head = pg.evaluate("(document.querySelector('.dbody h2') || {}).innerText || ''")
+                log(f"[{name}] scan {tool}/{img.name} -> {head}: " + " | ".join(l.strip() for l in pg.locator('#tres').inner_text().split("\n") if l.strip())[:300])
                 pg.locator(".dbody").screenshot(path=f"shots/{name}-9-scan-{img.stem}.png")
             except Exception as e:
                 log(f"[{name}] scan {img.name} failed: {str(e)[:150]}")
