@@ -2918,7 +2918,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v40';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v41';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3428,10 +3428,12 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
       });
     }).then(function (hs) {
       var seen = {};
-      p.hosp = hs.filter(function (h) { if (seen[h.name]) return false; seen[h.name] = 1; return !/\b(veterinar|animal|rehab|psychiatric|behavioral)/i.test(h.name); })
-        .map(function (h) { h.m = meters(ll, h.ll); return h; }).sort(function (a, b) { return a.m - b.m; }).slice(0, 3);
+      p.hosp = hs.filter(function (h) { if (seen[h.name]) return false; seen[h.name] = 1; return !/\b(veterinar|animal|rehab|psychiatric|behavioral)/i.test(h.name) && !/\b(Drive|Dr|Street|St|Road|Rd|Avenue|Ave|Lane|Way|Boulevard|Blvd|Parking|Garage)$/i.test(h.name); })
+        .map(function (h) { h.m = meters(ll, h.ll); return h; }).sort(function (a, b) { return a.m - b.m; }).slice(0, 4);
     }).catch(function () { p.hosp = null; }).then(function () {
-      return overpass('(nwr[amenity=pharmacy](around:4828,' + c + ');nwr[healthcare=pharmacy](around:4828,' + c + '););out center tags;').then(function (d) {
+      return overpass('(nwr[amenity=pharmacy](around:4828,' + c + ');nwr[healthcare=pharmacy](around:4828,' + c + '););out center tags;')
+        .catch(function () { return nominatimNear('pharmacy', ll, 0.05, 40).then(function (rs) { return { elements: rs.filter(function (x) { return /pharmacy|chemist/.test(x.type || ''); }).map(function (x) { return { lat: +x.lat, lon: +x.lon, tags: { name: x.name || String(x.display_name).split(',')[0] } }; }) }; }); })
+        .then(function (d) {
         var seen = {};
         p.ph = (d.elements || []).map(function (e) { var t = e.tags || {}, q = ptOf(e); return { name: t.name || t.brand || 'Pharmacy', m: meters(ll, q), k: Math.round(q[0] * 2000) + ',' + Math.round(q[1] * 2000) }; })
           .filter(function (x) { if (seen[x.k]) return false; seen[x.k] = 1; return true; }).sort(function (a, b) { return a.m - b.m; });
@@ -3471,7 +3473,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   function placeHtml(p) {
     var rows = [], g = GR && GR.states[p.state];
     var h = p.hosp, er = h && (h.filter(function (x) { return x.er; })[0] || h[0]);
-    rows.push(plRow('🏥', 'Nearest hospital ER', h == null ? 'Map service busy; try again.' : er ? esc(er.name) + ', ' + mi(er.m) + ' away' + (h.length > 1 ? '. Next: ' + h.filter(function (x) { return x !== er; }).slice(0, 2).map(function (x) { return esc(x.name) + ' (' + mi(x.m) + ')'; }).join(', ') : '') : 'No hospital mapped within 15 miles.',
+    rows.push(plRow('🏥', 'Nearest hospital ER', h == null ? 'Map service busy; try again.' : er ? esc(er.name) + ', ' + mi(er.m) + ' away' + (er.er ? '' : ' (check that it has an ER)') + (h.length > 1 ? '. Other hospitals: ' + h.filter(function (x) { return x !== er; }).slice(0, 2).map(function (x) { return esc(x.name) + ' (' + mi(x.m) + ')'; }).join(', ') : '') : 'No hospital mapped within 15 miles.',
       er ? mi(er.m) : h ? 'None near' : '', er ? (er.m > 16093 ? 'watch' : 'ok') : 'watch'));
     var ph = p.ph;
     rows.push(plRow('⚕️', 'Pharmacies within 3 miles', ph == null ? 'Map service busy; try again.' : ph.length ? ph.length + ' mapped. Nearest: ' + esc(ph[0].name) + ', ' + mi(ph[0].m) : 'None mapped within 3 miles.', ph ? String(ph.length) : '', ph && ph.length ? 'ok' : 'watch'));
