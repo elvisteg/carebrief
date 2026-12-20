@@ -30,12 +30,14 @@ h2{letter-spacing:-.02em;font:700 24px -apple-system,BlinkMacSystemFont,"Segoe U
 p,li{font-size:16px;color:#2b313a}
 ul{padding-left:22px}
 footer{border-top:1px solid #D9E1EE;background:#fff;padding:20px 0;font-size:13px;color:#505E75}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}.homebtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #C9D3E1;background:#fff;color:#14223D;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}.homebtn:hover{background:#EEF3FA}.backhome{display:block;margin:28px 0 0;font-weight:700;font-size:16px}
+@media(max-width:420px){header .logo{font-size:21px!important;gap:6px}.homebtn{padding:0 12px;font-size:14px;min-height:38px}}
 </style>
 <style>body{zoom:var(--zoom,1.15)}</style><script>try{var z=+JSON.parse(localStorage.getItem('sanivius.size'));document.documentElement.style.setProperty('--zoom',z>=1.3?1.35:z>=1.2?1.25:1.15)}catch(e){}</script>
 <style>/* Sanivius 2026 pages */body{-webkit-font-smoothing:antialiased;background:#F6F8FB}h1,h2,h3{letter-spacing:-.022em}[data-theme=dark] body{background:#0B1220}</style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="./"><i></i>Sanivius</a></div></header>
+<header><div class="wrap"><a class="logo" href="./"><i></i>Sanivius</a><a class="homebtn" href="./">🏠 Home</a></div></header>
 <main class="wrap">
 <h1>Privacy</h1>
 <p class="lede">What Sanivius collects, and what it does not.</p>
@@ -70,6 +72,7 @@ footer{border-top:1px solid #D9E1EE;background:#fff;padding:20px 0;font-size:13p
 
 <h2>Changes</h2>
 <p>If this page changes in a meaningful way, we will update the date below. Last updated: [DATE].</p>
+<a class="backhome" href="./">← Back to Sanivius Home</a>
 </main>
 <footer><div class="wrap"><a href="./">Back to Threat watch</a> · <a href="about.html">About</a> · <a href="terms.html">Terms</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius">Report a problem</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a></div></footer>
 </body>

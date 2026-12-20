@@ -29,7 +29,7 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card)
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
 .logo{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:23px;letter-spacing:-.5px;color:var(--ink);text-decoration:none}
 .logo i{width:12px;height:12px;background:#1F5FCC;border-radius:50%;box-shadow:0 0 0 4px rgba(31,95,204,.2)}
-.hnav{display:flex;align-items:center;gap:6px}.hnav a.back{font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;padding:8px 10px}
+.hnav{display:flex;align-items:center;gap:6px}.hnav a.back{display:inline-flex;align-items:center;min-height:38px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;background:#1F5FCC;color:#fff;font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer}
 .btn.sm{min-height:38px;padding:0 14px;font-size:14px}
 .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
@@ -93,11 +93,12 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
 /* phone: sticky waitlist bar */
 .sticky{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:none}
 .sticky .btn{width:100%}
-@media(max-width:700px){.hnav a.back{display:none}.plan.pro{order:-1}body.hasbar .hnav .btn{visibility:hidden}.sticky.on{display:block}body.hasbar footer{padding-bottom:90px}}
+@media(max-width:700px){.plan.pro{order:-1}body.hasbar .hnav .btn{visibility:hidden}.sticky.on{display:block}body.hasbar footer{padding-bottom:90px}}
+@media(max-width:420px){.logo{font-size:20px}.hnav .btn.sm{display:none}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="./"><i></i>Sanivius</a><nav class="hnav" aria-label="Pro page"><a class="back" href="./">← Back to Sanivius</a><a class="btn sm" href="./#pro">Join the waitlist</a></nav></div></header>
+<header><div class="wrap"><a class="logo" href="./"><i></i>Sanivius</a><nav class="hnav" aria-label="Pro page"><a class="back" href="./">🏠 Home</a><a class="btn sm" href="./#pro">Join the waitlist</a></nav></div></header>
 <main class="wrap">
 <section class="hero" aria-labelledby="pro-h">
   <div>
