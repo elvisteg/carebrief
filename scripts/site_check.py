@@ -209,9 +209,24 @@ def run(pw, name, vp, mobile):
                 pg.locator(".dbody").screenshot(path=f"shots/{name}-9-scan-{img.stem}.png")
             except Exception as e:
                 log(f"[{name}] scan {img.name} failed: {str(e)[:150]}")
+    if name == "phone":  # Check a place against the live map, weather and CDC data
+        for q in ("Austin, TX", "University of Michigan", "98101"):
+            try:
+                pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
+                pg.locator('#checks [data-detail="t:place"]').click(); pg.wait_for_timeout(400)
+                pg.fill("#tplacein", q); pg.locator("#tplace button[type=submit]").click()
+                pg.wait_for_selector(".plcard, #tres p.meta:not(:has(.spin))", timeout=60000); pg.wait_for_timeout(500)
+                log(f"[{name}] place {q}: " + " | ".join(l.strip() for l in pg.locator("#tres").inner_text().split("\n") if l.strip())[:420])
+                if q == "Austin, TX":
+                    pg.fill("#tplacein2", "Denver, CO"); pg.locator("#tplace2 button").click()
+                    pg.wait_for_selector(".plcmp", timeout=60000)
+                    log(f"[{name}] compare: " + pg.locator(".plcmp").inner_text().replace("\n", " | ").replace("\t", " / ")[:400])
+                    pg.locator(".dbody").screenshot(path=f"shots/{name}-10-place.png")
+            except Exception as e:
+                log(f"[{name}] place {q} failed: {str(e)[:150]}")
     if name == "phone":
         try:
-            n = pg.evaluate("fetch('warnings.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>d.letters.length)")
+            n = pg.evaluate("fetch('warnings.json'',{cache:'no-cache'}).then(r=>r.json()).then(d=>d.letters.length)")
             log(f"[{name}] FDA warning letters loaded: {n}")
         except Exception as e:
             log(f"[{name}] FDA warning letters failed: {str(e)[:100]}")

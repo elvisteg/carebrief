@@ -1032,6 +1032,18 @@ html[data-theme=dark] .rcA{background:#173D29;color:#9BE3B5}html[data-theme=dark
 .rclist{list-style:none;padding:0;margin:6px 0 0}.rclist li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.rclist li>span{display:flex;flex-direction:column;min-width:0;line-height:1.35}
 .rcmore summary{cursor:pointer;color:var(--brand);font-weight:700;min-height:40px;display:flex;align-items:center;margin-top:4px}html[data-theme=dark] .rcmore summary{color:var(--ink)}
 .rcnote{margin:0 0 12px}
+.plcard{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);margin:10px 0 0}
+.plhead h3{margin:0;font-size:18px;line-height:1.3}.plhead .meta{margin:2px 0 6px}
+.pllist{list-style:none;padding:0;margin:0}.pllist li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.pllist .i{flex:0 0 24px;font-size:18px;line-height:1.35}.pllist .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4}.pllist .t .meta{margin:1px 0 0}
+.pltag{flex:none;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;margin-top:2px;background:var(--bg);color:var(--muted)}
+.pltag.ok{background:#E7F6EE;color:#17663A}.pltag.watch{background:#FFF4D6;color:#7A4F00}.pltag.up{background:#FDECEC;color:#A3261C}
+html[data-theme=dark] .pltag.ok{background:#173D29;color:#9BE3B5}html[data-theme=dark] .pltag.watch{background:#4A3A10;color:#F6D78A}html[data-theme=dark] .pltag.up{background:#561D1B;color:#F6AAA5}
+.pldet{border-top:1px solid var(--line);padding:2px 0}.pldet summary{cursor:pointer;font-weight:700;color:var(--brand);min-height:42px;display:flex;align-items:center}html[data-theme=dark] .pldet summary{color:var(--ink)}
+.plcmpf{margin-top:14px;flex-wrap:wrap}.plcmpf .pll{flex-basis:100%;font-weight:700;margin:0 0 4px}
+.plcmp{margin:10px 0 0;overflow-x:auto}.plcmp h3{margin:0 0 6px;font-size:17px}.plcmp table{width:100%;border-collapse:collapse;font-size:14.5px}
+.plcmp th,.plcmp td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}.plcmp thead th{border-top:0;font-size:13.5px}.plcmp tbody th{font-weight:600;color:var(--muted)}
+.plpro{margin:14px 0 0;font-size:14.5px}
 .hstrip{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;margin:0 0 12px}
 .hshead{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.hshead b{font-size:15.5px}.hshead .meta{margin:0;font-size:13px}
 .hstrip ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1115,7 +1127,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
     </div>
     <section id="setup" class="setup" hidden aria-label="Get started"></section>
     <section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="tdsel" style="display:inline-block">Your area</span></span></div><h2 id="today-h" class="tdline"><i class="tddot wait" aria-hidden="true"></i>Checking the latest health alerts…</h2><div class="tdrow"><span class="tdnote">Next 2 weeks:</span></div><div class="tdstats"><span class="tdst sk"><span class="tdv">Flu</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">COVID-19</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">RSV</span><b class="tdo muted">…</b></span></div><p class="tdfoot">Outlook from CDC data</p></section>
-    <section id="checks" class="checks" aria-labelledby="checks-h"><div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Is it recalled? What’s happening nearby? Where’s the closest ER or pharmacy? Type it, say it 🎤 or scan it 📷.</p></div><div class="cgrid"><button type="button" class="ctile cwide" data-detail="t:recall"><span class="cic" aria-hidden="true">🔎</span><span class="ctx"><b>Is it recalled?</b><span class="chint">Food, products, medicines and cars. Type or scan 📷</span></span></button><button type="button" class="ctile" data-cat="Alerts"><span class="cic" aria-hidden="true">🚨</span><span class="ctx"><b>Alerts</b><span class="chint">Top alerts for your state</span></span></button><button type="button" class="ctile" data-detail="t:community"><span class="cic" aria-hidden="true">🛡️</span><span class="ctx"><b>Community safety</b><span class="chint">Incidents, closures and crowds near you</span></span></button><button type="button" class="ctile" data-detail="t:er"><span class="cic" aria-hidden="true">🏥</span><span class="ctx"><b>Nearest ER</b><span class="chint">Closest ERs and parking</span></span></button><button type="button" class="ctile" data-detail="t:pharmacy"><span class="cic" aria-hidden="true">⚕️</span><span class="ctx"><b>Pharmacy</b><span class="chint">Open now, 24-hour and nearby</span></span></button><button type="button" class="ctile" data-cat="News"><span class="cic" aria-hidden="true">📰</span><span class="ctx"><b>Health news</b><span class="chint">Top stories today</span></span></button><button type="button" class="ctile" data-cat="Games"><span class="cic" aria-hidden="true">🎮</span><span class="ctx"><b>Health games</b><span class="chint">Trivia, bingo and more</span></span></button></div></section>
+    <section id="checks" class="checks" aria-labelledby="checks-h"><div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Is it recalled? What’s happening nearby? Where’s the closest ER or pharmacy? Type it, say it 🎤 or scan it 📷.</p></div><div class="cgrid"><button type="button" class="ctile cwide" data-detail="t:recall"><span class="cic" aria-hidden="true">🔎</span><span class="ctx"><b>Is it recalled?</b><span class="chint">Food, products, medicines and cars. Type or scan 📷</span></span></button><button type="button" class="ctile cwide" data-detail="t:place"><span class="cic" aria-hidden="true">📍</span><span class="ctx"><b>Check a place</b><span class="chint">Moving, renting or choosing a college? Nearest ER, pharmacies, alerts</span></span></button><button type="button" class="ctile" data-cat="Alerts"><span class="cic" aria-hidden="true">🚨</span><span class="ctx"><b>Alerts</b><span class="chint">Top alerts for your state</span></span></button><button type="button" class="ctile" data-detail="t:community"><span class="cic" aria-hidden="true">🛡️</span><span class="ctx"><b>Community safety</b><span class="chint">Incidents, closures and crowds near you</span></span></button><button type="button" class="ctile" data-detail="t:er"><span class="cic" aria-hidden="true">🏥</span><span class="ctx"><b>Nearest ER</b><span class="chint">Closest ERs and parking</span></span></button><button type="button" class="ctile" data-detail="t:pharmacy"><span class="cic" aria-hidden="true">⚕️</span><span class="ctx"><b>Pharmacy</b><span class="chint">Open now, 24-hour and nearby</span></span></button><button type="button" class="ctile" data-cat="News"><span class="cic" aria-hidden="true">📰</span><span class="ctx"><b>Health news</b><span class="chint">Top stories today</span></span></button><button type="button" class="ctile" data-cat="Games"><span class="cic" aria-hidden="true">🎮</span><span class="ctx"><b>Health games</b><span class="chint">Trivia, bingo and more</span></span></button></div></section>
     <section id="seo" class="seoinfo" aria-labelledby="seo-h"><!--SEO--><h2 id="seo-h">Health threats by state</h2><p class="meta">Outbreaks, recalls, safety notices, severe weather and health scams for every US state, updated about every 30 minutes.</p><details class="seost"><summary>Choose a state</summary><ul class="seostates"><li><a href="states/alabama/">Alabama</a></li><li><a href="states/alaska/">Alaska</a></li><li><a href="states/arizona/">Arizona</a></li><li><a href="states/arkansas/">Arkansas</a></li><li><a href="states/california/">California</a></li><li><a href="states/colorado/">Colorado</a></li><li><a href="states/connecticut/">Connecticut</a></li><li><a href="states/delaware/">Delaware</a></li><li><a href="states/district-of-columbia/">District of Columbia</a></li><li><a href="states/florida/">Florida</a></li><li><a href="states/georgia/">Georgia</a></li><li><a href="states/hawaii/">Hawaii</a></li><li><a href="states/idaho/">Idaho</a></li><li><a href="states/illinois/">Illinois</a></li><li><a href="states/indiana/">Indiana</a></li><li><a href="states/iowa/">Iowa</a></li><li><a href="states/kansas/">Kansas</a></li><li><a href="states/kentucky/">Kentucky</a></li><li><a href="states/louisiana/">Louisiana</a></li><li><a href="states/maine/">Maine</a></li><li><a href="states/maryland/">Maryland</a></li><li><a href="states/massachusetts/">Massachusetts</a></li><li><a href="states/michigan/">Michigan</a></li><li><a href="states/minnesota/">Minnesota</a></li><li><a href="states/mississippi/">Mississippi</a></li><li><a href="states/missouri/">Missouri</a></li><li><a href="states/montana/">Montana</a></li><li><a href="states/nebraska/">Nebraska</a></li><li><a href="states/nevada/">Nevada</a></li><li><a href="states/new-hampshire/">New Hampshire</a></li><li><a href="states/new-jersey/">New Jersey</a></li><li><a href="states/new-mexico/">New Mexico</a></li><li><a href="states/new-york/">New York</a></li><li><a href="states/north-carolina/">North Carolina</a></li><li><a href="states/north-dakota/">North Dakota</a></li><li><a href="states/ohio/">Ohio</a></li><li><a href="states/oklahoma/">Oklahoma</a></li><li><a href="states/oregon/">Oregon</a></li><li><a href="states/pennsylvania/">Pennsylvania</a></li><li><a href="states/puerto-rico/">Puerto Rico</a></li><li><a href="states/rhode-island/">Rhode Island</a></li><li><a href="states/south-carolina/">South Carolina</a></li><li><a href="states/south-dakota/">South Dakota</a></li><li><a href="states/tennessee/">Tennessee</a></li><li><a href="states/texas/">Texas</a></li><li><a href="states/utah/">Utah</a></li><li><a href="states/vermont/">Vermont</a></li><li><a href="states/virginia/">Virginia</a></li><li><a href="states/washington/">Washington</a></li><li><a href="states/west-virginia/">West Virginia</a></li><li><a href="states/wisconsin/">Wisconsin</a></li><li><a href="states/wyoming/">Wyoming</a></li></ul></details><!--/SEO--></section>
     <section id="prorow" class="prorow" aria-label="Sanivius Pro"><a class="prob" href="pro.html" aria-hidden="true" tabindex="-1">⭐</a><span class="prot"><a class="protl" href="pro.html"><b>Sanivius Pro is coming</b></a><span>Your neighborhood in depth, more news and AI answers.</span><a class="prolink" href="pro.html">See what Pro adds&nbsp;›</a></span><button type="button" class="prog" data-proopen="1">Join the waitlist</button></section>
     <script>if(location.hash.length<2)document.documentElement.classList.add("onhome");if(location.hash.length>1){document.getElementById("today").hidden=document.getElementById("checks").hidden=document.getElementById("prorow").hidden=document.getElementById("seo").hidden=true}</script>
@@ -2906,7 +2918,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v39';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v40';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3337,6 +3349,14 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
         '<li><b>Swallowed something or took too much?</b> Call Poison Control at <a href="tel:18002221222">1-800-222-1222</a>, free and open 24 hours. In an emergency, call 911.</li></ul></div>' +
         '<p class="meta">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Hours are shown when mapped and can be out of date, especially on holidays: call to confirm.</p>';
     },
+    place: function () {
+      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Check a place</h2>' +
+        '<p style="margin:0 0 10px">Moving, renting or choosing a college? See the health and safety facts for any US address, city, ZIP code or campus: the nearest ER, pharmacies, weather alerts, illness and outbreaks.</p>' +
+        '<form id="tplace" class="mine-add"><label class="sr" for="tplacein">Address, city, ZIP code or college</label><input id="tplacein" class="nl-input" autocomplete="off" placeholder="Address, city, ZIP or college">' + micBtn('tplacein') + '<button class="btn" type="submit">Check</button></form>' +
+        '<div class="chips recex" aria-label="Examples">' + PL_EX.map(function (x) { return '<button type="button" class="chip" data-plex="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+        '<div id="tres" aria-live="polite"></div>' +
+        '<p class="meta">Facts about health care and hazards from the CDC, National Weather Service, FEMA, CMS and OpenStreetMap. Sanivius doesn’t rate neighborhoods as safe or unsafe. General information, <a href="terms.html#medical">not medical advice</a>.</p>';
+    },
     er: function () {
       var st = state.usState, a = state.area && state.area.state === st ? state.area : null, d = st ? state.localData[POSTAL[st]] : null;
       var keys = a && d ? areaCounties(a, d).map(function (c) { return POSTAL[st] + '|' + c; }) : [];
@@ -3356,8 +3376,174 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
           : '<p class="meta">Choose your state in Be aware to see ER closures, diversions and hospital outages near you.</p>');
     }
   };
+  // ---------- Check a place (moving, renting, choosing a college) ----------
+  // Facts tied to health care and hazards only, never crime or "safe neighborhood" labels (US fair housing rules).
+  var PL_EX = ['Austin, TX', 'Denver, CO', 'University of Michigan', '98101'];
+  var PL_LV = { 'Very Low': 0, Minimal: 0, Low: 1, Moderate: 2, High: 3, 'Very High': 4 };
+  var plA = null, plSeq = 0;
+  function waitLoaded() {
+    newsGo();
+    return new Promise(function (res) { var n = 0; (function poll() { if (state.loaded || ++n > 80) return res(); setTimeout(poll, 150); })(); });
+  }
+  function localP(st) {
+    var code = POSTAL[st];
+    return new Promise(function (res) {
+      if (!code) return res(null);
+      localFor(st, res); var n = 0;
+      (function poll() { var v = state.localData[code]; if (v || v === null) return res(v); if (++n > 60) return res(null); setTimeout(poll, 150); })();
+    });
+  }
+  function placeOf(r, q) {
+    var parts = String(r.display_name || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    var st = parts.filter(function (x) { return US52.indexOf(x) >= 0; })[0] || '';
+    var ci = -1; parts.forEach(function (x, k) { if (ci < 0 && /\b(County|Parish|Borough|Census Area|Municipio|Municipality)$/.test(x)) ci = k; });
+    var name = r.name || parts[0] || q, town = ci > 1 ? parts[ci - 1] : '';
+    if (/\d|\b(Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Boulevard|Blvd|Way|Lane|Ln|Highway|Hwy|Place|Court|Parkway)\b/.test(town) || town === name) town = '';
+    if (/^\d{5}$/.test(name)) name = 'ZIP ' + name + (town ? ' (' + town + ')' : ''), town = '';
+    return { q: q, name: name, label: [name, town, POSTAL[st] || st].filter(Boolean).join(', '), ll: [+r.lat, +r.lon], state: st, countyName: ci >= 0 ? parts[ci] : '' };
+  }
+  function plCounty(p, d) {
+    if (!d) return '';
+    if (p.countyName && d.counties[p.countyName]) return p.countyName;
+    var best = '', bm = 1e12;
+    Object.keys(d.counties).forEach(function (c) { var ll = d.counties[c].ll; if (!ll) return; var m = meters(p.ll, ll); if (m < bm) { bm = m; best = c; } });
+    p.countyApprox = !!best; return best;
+  }
+  function mi(m) { var x = m / 1609.34; return (x < 10 ? x.toFixed(1) : Math.round(x)) + ' mi'; }
+  function plWeather(p) {
+    var ctl = window.AbortController ? new AbortController() : null; if (ctl) setTimeout(function () { ctl.abort(); }, 10000);
+    return fetch('https://api.weather.gov/alerts/active?point=' + p.ll[0].toFixed(4) + ',' + p.ll[1].toFixed(4), { headers: { Accept: 'application/geo+json' }, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { var seen = {}; p.wx = (j.features || []).map(function (f) { return f.properties || {}; }).filter(function (x) { if (!x.event || seen[x.event]) return false; seen[x.event] = 1; return true; }); })
+      .catch(function () { p.wx = null; });
+  }
+  function plCare(p) {
+    var ll = p.ll, c = ll[0] + ',' + ll[1];
+    return nominatimNear('hospital', ll, 0.25, 30).then(function (rs) {
+      var els = rs.filter(function (r) { return r.type === 'hospital' || r.category === 'healthcare' || /hospital/i.test(r.type || ''); })
+        .map(function (r) { return { name: r.name || String(r.display_name).split(',')[0], ll: [+r.lat, +r.lon], er: (r.extratags || {}).emergency === 'yes' }; });
+      if (els.length) return els;
+      return overpass('(nwr[amenity=hospital](around:25000,' + c + '););out center tags;').then(function (d) {
+        return (d.elements || []).filter(function (e) { return (e.tags || {}).name; }).map(function (e) { return { name: e.tags.name, ll: ptOf(e), er: e.tags.emergency === 'yes' }; });
+      });
+    }).then(function (hs) {
+      var seen = {};
+      p.hosp = hs.filter(function (h) { if (seen[h.name]) return false; seen[h.name] = 1; return !/\b(veterinar|animal|rehab|psychiatric|behavioral)/i.test(h.name); })
+        .map(function (h) { h.m = meters(ll, h.ll); return h; }).sort(function (a, b) { return a.m - b.m; }).slice(0, 3);
+    }).catch(function () { p.hosp = null; }).then(function () {
+      return overpass('(nwr[amenity=pharmacy](around:4828,' + c + ');nwr[healthcare=pharmacy](around:4828,' + c + '););out center tags;').then(function (d) {
+        var seen = {};
+        p.ph = (d.elements || []).map(function (e) { var t = e.tags || {}, q = ptOf(e); return { name: t.name || t.brand || 'Pharmacy', m: meters(ll, q), k: Math.round(q[0] * 2000) + ',' + Math.round(q[1] * 2000) }; })
+          .filter(function (x) { if (seen[x.k]) return false; seen[x.k] = 1; return true; }).sort(function (a, b) { return a.m - b.m; });
+      }).catch(function () { p.ph = null; });
+    });
+  }
+  function placeData(q) {
+    return waitLoaded().then(function () { return geocode(q); }).then(function (rs) {
+      var r0 = rs && rs[0]; if (!r0) return { q: q, err: 'notfound' };
+      var p = placeOf(r0, q); if (!p.state) return { q: q, err: 'notus' };
+      loadGrades();
+      return localP(p.state).then(function (d) {
+        var code = POSTAL[p.state], cl = ((state.clinical || {}).states || {})[p.state] || {};
+        p.county = plCounty(p, d); var c0 = d && d.counties[p.county] || {};
+        p.er = c0.er || null; p.stEr = cl.er || null; p.hospWk = cl.hosp || null; p.weekEnd = d && d.week_end;
+        p.outbreaks = (state.events || []).filter(function (e) { return (e.level === 'Confirmed' || e.level === 'Corroborated') && e.trend !== 'Quiet' && (e.state === p.state || (e.states || []).indexOf(p.state) >= 0); });
+        var key = code + '|' + p.county;
+        p.reports = p.county ? state.items.filter(function (i) { return withinDays(i.published, 21) && (i.counties || []).indexOf(key) >= 0; }) : [];
+        p.facs = c0.facilities || [];
+        return Promise.all([plWeather(p), plCare(p)]).then(function () { return p; });
+      });
+    }).catch(function () { return { q: q, err: 'busy' }; });
+  }
+  function plErr(p) {
+    return p.err === 'notfound' ? 'Could not find "' + esc(p.q) + '". Try a city and state, a ZIP code or a full college name.' :
+      p.err === 'notus' ? 'Sanivius covers places in the United States only.' : 'The map service is busy. Try again in a minute.';
+  }
+  function plResp(p) {  // [worst level 0-4 or -1, text]
+    var er = p.er || p.stEr, ks = CL_ORDER.filter(function (k) { return er && er[k] && er[k].level; });
+    if (!ks.length) return [-1, 'No CDC data for this area'];
+    var w = Math.max.apply(null, ks.map(function (k) { return PL_LV[er[k].level] || 0; }));
+    return [w, ks.map(function (k) { return dname(k) + ' ' + er[k].level.toLowerCase() + (er[k].trend === 'rising' ? ' and rising' : ''); }).join(', ')];
+  }
+  function plRow(icon, title, body, tag, cls) {
+    return '<li><span class="i" aria-hidden="true">' + icon + '</span><span class="t"><b>' + title + '</b><span class="meta">' + body + '</span></span>' + (tag ? '<span class="pltag ' + (cls || '') + '">' + tag + '</span>' : '') + '</li>';
+  }
+  function placeHtml(p) {
+    var rows = [], g = GR && GR.states[p.state];
+    var h = p.hosp, er = h && (h.filter(function (x) { return x.er; })[0] || h[0]);
+    rows.push(plRow('🏥', 'Nearest hospital ER', h == null ? 'Map service busy; try again.' : er ? esc(er.name) + ', ' + mi(er.m) + ' away' + (h.length > 1 ? '. Next: ' + h.filter(function (x) { return x !== er; }).slice(0, 2).map(function (x) { return esc(x.name) + ' (' + mi(x.m) + ')'; }).join(', ') : '') : 'No hospital mapped within 15 miles.',
+      er ? mi(er.m) : h ? 'None near' : '', er ? (er.m > 16093 ? 'watch' : 'ok') : 'watch'));
+    var ph = p.ph;
+    rows.push(plRow('⚕️', 'Pharmacies within 3 miles', ph == null ? 'Map service busy; try again.' : ph.length ? ph.length + ' mapped. Nearest: ' + esc(ph[0].name) + ', ' + mi(ph[0].m) : 'None mapped within 3 miles.', ph ? String(ph.length) : '', ph && ph.length ? 'ok' : 'watch'));
+    rows.push(plRow('⛈️', 'Weather and hazard alerts here now', p.wx == null ? 'National Weather Service didn’t answer; try again.' : p.wx.length ? p.wx.slice(0, 4).map(function (x) { return esc(x.event); }).join(', ') : 'No active alerts.', p.wx ? (p.wx.length ? String(p.wx.length) : 'None') : '', p.wx && p.wx.length ? 'up' : 'ok'));
+    var rs = plResp(p);
+    rows.push(plRow('🦠', 'Flu, COVID-19 and RSV' + (p.er ? ' in ' + esc(p.county) : p.stEr ? ' in ' + esc(p.state) : ''), esc(rs[1]) + (p.er || p.stEr ? ' (ER visits, CDC)' : ''), rs[0] < 0 ? '' : ['Very low', 'Low', 'Moderate', 'High', 'Very high'][rs[0]], rs[0] >= 3 ? 'up' : rs[0] === 2 ? 'watch' : 'ok'));
+    var ob = p.outbreaks.map(function (e) { return dname(e.disease); }).filter(function (x, k, a) { return a.indexOf(x) === k; });
+    rows.push(plRow('🧫', 'Outbreaks in ' + esc(p.state), ob.length ? esc(ob.slice(0, 4).join(', ')) + (ob.length > 4 ? ' and ' + (ob.length - 4) + ' more' : '') : 'None confirmed right now.', ob.length ? String(ob.length) : 'None', ob.length ? 'watch' : 'ok'));
+    if (p.county) rows.push(plRow('📰', 'Local health and safety news', p.reports.length ? p.reports.length + ' report' + (p.reports.length === 1 ? '' : 's') + ' about ' + esc(p.county) + ' in the last 3 weeks' : 'No reports about ' + esc(p.county) + ' in the last 3 weeks.', '', ''));
+    if (p.facs.length) rows.push(plRow('🏘️', 'Nursing homes with federal penalties', p.facs.length + ' in ' + esc(p.county) + ' in the last 6 months (CMS)', String(p.facs.length), 'watch'));
+    if (g && g.grade) rows.push(plRow('📊', esc(p.state) + ' health threat grade', 'A means calm, F means many active threats. <a href="methodology.html#grades">How grades work</a>', g.grade + ' · ' + RC_WORD[g.grade].toLowerCase(), 'g rc' + g.grade));
+    var flood = 'https://msc.fema.gov/portal/search?AddressQuery=' + encodeURIComponent(p.q);
+    return '<div class="plcard"><div class="plhead"><h3>📍 ' + esc(p.label) + '</h3><p class="meta">' + (p.county ? (p.countyApprox ? 'Near ' : '') + esc(p.county) + ', ' : '') + esc(p.state) + '</p></div>' +
+      '<ul class="pllist">' + rows.join('') + '</ul>' +
+      (p.reports.length ? '<details class="pldet"><summary>Local reports</summary><ul class="medlist">' + p.reports.slice(0, 5).map(linkRow).join('') + '</ul></details>' : '') +
+      '<details class="pldet"><summary>7-day forecast</summary>' + forecastHtml(p.ll) + '</details>' +
+      '<details class="pldet"><summary>Long-term risks: flooding, wildfire, heat</summary><p class="meta" style="margin:0 0 6px">These come from FEMA, the federal emergency agency, and are worth checking before you sign a lease or buy.</p><ul class="medlist">' +
+        '<li><a href="' + flood + '" target="_blank" rel="noopener">FEMA flood map for this address</a></li>' +
+        '<li><a href="https://hazards.fema.gov/nri/map" target="_blank" rel="noopener">FEMA National Risk Index</a>: wildfire, heat, hurricanes, tornadoes and more by county</li>' +
+        '<li><a href="https://www.airnow.gov/" target="_blank" rel="noopener">AirNow</a>: air quality today</li></ul></details>' +
+      '</div>';
+  }
+  function plCmpVal(p, k) {
+    if (p.err) return '–';
+    var h = p.hosp, er = h && (h.filter(function (x) { return x.er; })[0] || h[0]);
+    if (k === 'er') return er ? mi(er.m) : h ? 'none near' : '–';
+    if (k === 'ph') return p.ph ? String(p.ph.length) : '–';
+    if (k === 'wx') return p.wx ? (p.wx.length ? p.wx.length + ' active' : 'none') : '–';
+    if (k === 'resp') { var r0 = plResp(p)[0]; return r0 < 0 ? 'no data' : ['very low', 'low', 'moderate', 'high', 'very high'][r0]; }
+    if (k === 'ob') return String(p.outbreaks.length);
+    if (k === 'news') return p.county ? String(p.reports.length) : '–';
+    if (k === 'grade') { var g = GR && GR.states[p.state]; return g && g.grade ? g.grade : '–'; }
+    return '';
+  }
+  function compareHtml(a, b) {
+    var ks = [['er', 'Nearest hospital ER'], ['ph', 'Pharmacies within 3 miles'], ['wx', 'Weather alerts now'], ['resp', 'Flu, COVID-19 and RSV'], ['ob', 'Outbreaks in the state'], ['news', 'Local reports, 3 weeks'], ['grade', 'State health threat grade']];
+    return '<div class="plcmp"><h3>Side by side</h3><table><thead><tr><th scope="col"><span class="sr">Fact</span></th><th scope="col">' + esc(a.label || a.q) + '</th><th scope="col">' + esc(b.label || b.q) + '</th></tr></thead><tbody>' +
+      ks.map(function (k) { return '<tr><th scope="row">' + k[1] + '</th><td>' + esc(plCmpVal(a, k[0])) + '</td><td>' + esc(plCmpVal(b, k[0])) + '</td></tr>'; }).join('') + '</tbody></table>' +
+      (b.err ? '<p class="meta">' + plErr(b) + '</p>' : '') + '</div>';
+  }
+  function plActions(p) {
+    var mine = myArea();
+    return '<form id="tplace2" class="mine-add plcmpf"><label for="tplacein2" class="pll">Compare with another place</label><input id="tplacein2" class="nl-input" autocomplete="off" placeholder="Where you live now, or another option" value="' + (mine ? esc(mine.label) : '') + '"><button class="btn alt" type="submit">Compare</button></form>' +
+      '<div id="plcmpout" aria-live="polite"></div>' +
+      '<p class="plpro">⭐ <a href="pro.html">Follow this place with Sanivius Pro</a>: alerts for a new home, a campus or a parent’s town.</p>';
+  }
+  function placeFind(v, out) {
+    if (!v) { out.innerHTML = '<p class="meta">Type an address, city, ZIP code or college.</p>'; return; }
+    var my = ++plSeq;
+    out.innerHTML = '<p class="meta"><span class="spin"></span> Checking ' + esc(v) + '… This takes a few seconds.</p>';
+    placeData(v).then(function (p) {
+      if (my !== plSeq || !$('tres')) return;
+      plA = p;
+      if (p.err) { out.innerHTML = '<p class="meta">' + plErr(p) + '</p>'; return; }
+      out.innerHTML = placeHtml(p) + plActions(p);
+      questDone && questDone('place');
+    });
+  }
+  function placeCompare() {
+    var inp = $('tplacein2'), box = $('plcmpout'); if (!inp || !box || !plA || plA.err) return;
+    var v = inp.value.trim(); if (!v) return;
+    box.innerHTML = '<p class="meta"><span class="spin"></span> Checking ' + esc(v) + '…</p>';
+    placeData(v).then(function (b) { if ($('plcmpout')) $('plcmpout').innerHTML = compareHtml(plA, b); });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-plex]'); if (!t) return;
+    var inp = $('tplacein'); if (!inp) return; inp.value = t.dataset.plex; toolResult('place');
+  });
   function toolResult(id) {
     var out = $('tres'); if (!out) return;
+    if (id === 'place') { placeFind($('tplacein').value.trim(), out); return; }
+    if (id === 'place2') { placeCompare(); return; }
     if (id === 'med') { medCheck($('tmedin').value.trim(), out); return; }
     if (id === 'device') { deviceCheck($('tdevin').value.trim(), out); return; }
     if (id === 'food') { foodCheck($('tfoodin').value.trim(), out); return; }
@@ -3380,7 +3566,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
     }
   }
   document.addEventListener('submit', function (ev) {
-    var id = { tpharm: 'pharmacy', tpark: 'parking', tmed: 'med', tdev: 'device', tfood: 'food', tprod: 'product', tvin: 'vin', tmake: 'make' }[ev.target.id];
+    var id = { tplace: 'place', tplace2: 'place2', tpharm: 'pharmacy', tpark: 'parking', tmed: 'med', tdev: 'device', tfood: 'food', tprod: 'product', tvin: 'vin', tmake: 'make' }[ev.target.id];
     if (id) { ev.preventDefault(); toolResult(id); }
   });
   document.addEventListener('change', function (ev) { if (ev.target.id === 'tmakein') toolResult('make'); });
