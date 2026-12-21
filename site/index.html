@@ -1824,6 +1824,19 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
     var sc = document.createElement('script'); sc.src = 'https://translate.google.com/translate_a/element.js?cb=gtInit'; sc.async = true;
     sc.onerror = function () { toast('Translation is unavailable right now'); };
     document.head.appendChild(sc);
+    // Content the app draws later (tabs, panels, chat answers) is sent to Google again: re-select the language in
+    // Google's own (hidden) language menu, at most every 1.5 seconds, shortly after the person taps or the data arrives.
+    var last = 0, timer = 0;
+    window.gtRefresh = function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        var c = document.querySelector('#gtel select.goog-te-combo'); if (!c || Date.now() - last < 1500) return;
+        last = Date.now(); c.value = LANG; c.dispatchEvent(new Event('change'));
+      }, 700);
+    };
+    document.addEventListener('click', function () { window.gtRefresh(); }, true);
+    document.addEventListener('submit', function () { setTimeout(window.gtRefresh, 1500); }, true);
+    window.addEventListener('hashchange', function () { window.gtRefresh(); });
   }
   var SPEECH_LANG = LANG === 'en' ? (navigator.language || 'en-US') : LANG;
   function langUrl(code) {
@@ -2951,7 +2964,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v47';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v48';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -4674,8 +4687,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   });
   (function langInit() {
     if (LANG !== 'en') {
-      if (!PROXY) loadGT();
-      document.documentElement.lang = LANG;
+      if (!PROXY) loadGT(); else document.documentElement.lang = LANG;
       var c = $('langcode'); if (c) { c.textContent = LANG.slice(0, 2).toUpperCase(); c.hidden = false; }
       document.documentElement.classList.add('translated');
       return;
@@ -6364,7 +6376,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   Promise.all([newsP, picksP])
     .then(function (res) {
       var d = res[0]; state.picks = res[1] || {};
-      state.watch = load('sanivius.watch') || []; state.usState = PAGE_STATE || hashState() || load('sanivius.state') || ''; state.country = PAGE_STATE ? '' : (load('sanivius.country') || ''); if (COUNTRIES.indexOf(state.country) < 0) state.country = ''; if (state.country) state.usState = ''; state.saved = load('sanivius.saved') || []; state.loaded = true;
+      state.watch = load('sanivius.watch') || []; state.usState = PAGE_STATE || hashState() || load('sanivius.state') || ''; state.country = PAGE_STATE ? '' : (load('sanivius.country') || ''); if (COUNTRIES.indexOf(state.country) < 0) state.country = ''; if (state.country) state.usState = ''; state.saved = load('sanivius.saved') || []; state.loaded = true; if (window.gtRefresh) setTimeout(window.gtRefresh, 300);
       var vis = load('sanivius.visit') || {}, nowMs = Date.now();
       if (!vis.touch || nowMs - vis.touch > 30 * 60 * 1000) vis = { since: vis.touch || 0, touch: nowMs }; else vis.touch = nowMs;
       save('sanivius.visit', vis); state.since = vis.since || 0;
