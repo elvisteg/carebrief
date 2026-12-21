@@ -56,6 +56,7 @@ def seo_section(state, wd, items, root, grades=None):
         out.append('<p class="meta">Outbreaks, recalls, safety notices, severe weather and health scams, updated about every 30 minutes.</p>')
     if state and grades:
         import report_card
+        out.append(summary_html(state, grades))
         out.append(report_card.card_html(state, grades, root))
     if items:
         out.append(f"<h3>Latest alerts in {e(place)}</h3><ul class=\"seoalerts\">")
@@ -72,7 +73,85 @@ def seo_section(state, wd, items, root, grades=None):
     return "<!--SEO-->" + "".join(out) + "<!--/SEO-->"
 
 
-def state_page(template, state, root="../../", seo=None):
+TODAY_RE = re.compile(r'<section id="today" class="today"[^>]*>.*?</section>', re.S)
+OUT_WORD = {"rise": ("Rising", " hi"), "may_rise": ("May rise", " hi"), "peak": ("Peaking", " hi"), "steady": ("Steady", ""), "ease": ("Easing", " lo")}
+
+
+def today_html(state, wd, grades=None):
+    """The Today card as plain HTML with the current numbers, same markup and classes as todayHtml() in the app."""
+    e = html.escape
+    s0 = ((wd or {}).get("states") or {}).get(state) if state else (wd or {}).get("us")
+    if not s0:
+        return None
+    place = state or "the US"
+    n, hi = s0.get("alerts", 0), s0.get("high", 0)
+    if hi:
+        dot, line = "alert", f"{hi} high-risk health {'alert' if hi == 1 else 'alerts'} in {place} in the last 24 hours"
+    elif n:
+        dot, line = "watch", f"{n} new health {'alert' if n == 1 else 'alerts'} in {place} in the last 24 hours"
+    else:
+        dot, line = "", f"No new health alerts in {place} in the last 24 hours"
+    resp = {v.get("virus"): v.get("outlook") for v in (s0.get("resp") or (wd or {}).get("us", {}).get("resp") or [])}
+    stats = "".join(f'<span class="tdst"><span class="tdv">{name}</span><b class="tdo{OUT_WORD.get(resp.get(k), ("Steady", ""))[1]}">{OUT_WORD.get(resp.get(k), ("Steady", ""))[0]}</b></span>'
+                    for k, name in (("Influenza", "Flu"), ("Flu", "Flu"), ("COVID-19", "COVID-19"), ("RSV", "RSV")) if k in resp)
+    g = ((grades or {}).get("states") or {}).get(state) if state else None
+    grade = (f'<span class="tdgrade"><b class="rcg rc{g["grade"]}" aria-hidden="true">{g["grade"]}</b>Health grade</span>' if g and g.get("grade") else "")
+    when = _when((wd or {}).get("updated"))
+    return ('<section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk">'
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
+            f'<span class="tdsel" style="display:inline-block">{e(state or "United States")}</span></span></div>'
+            f'<h2 id="today-h" class="tdline"><i class="tddot {dot}" aria-hidden="true"></i>{e(line)}</h2>'
+            f'<div class="tdrow">{grade}<span class="tdnote">Next 2 weeks:</span></div><div class="tdstats">{stats}</div>'
+            f'<p class="tdfoot">Outlook from CDC data{" · updated " + e(when) if when else ""}</p></section>')
+
+
+def summary_html(state, grades):
+    """One plain paragraph per state built from its report card: different numbers and wording on every state page."""
+    e = html.escape
+    g = ((grades or {}).get("states") or {}).get(state) if state else None
+    if not g or not g.get("grade"):
+        return ""
+    import report_card
+    sj = g.get("subjects") or {}
+    d = lambda k: (sj.get(k) or {}).get("detail") or ""
+    parts = [f"<b>{e(state)} right now:</b> health threat grade {g['grade']} ({report_card.WORD[g['grade']].lower()} threat level)."]
+    if d("resp") and "No CDC" not in d("resp"):
+        parts.append(f"Flu, COVID-19 and RSV: {e(d('resp'))}.")
+    parts.append("Outbreaks reaching the state: " + (e(d("outbreaks")) if d("outbreaks") != "None confirmed" else "none confirmed") + ".")
+    parts.append(f"Health alerts: {e(d('alerts'))[:1].lower() + e(d('alerts'))[1:]}. Severe weather: {e(d('weather'))[:1].lower() + e(d('weather'))[1:]}.")
+    if d("outlook") and d("outlook") != "No forecast":
+        parts.append(f"Next 2 weeks: {e(d('outlook'))}.")
+    return '<p class="seosum">' + " ".join(parts) + "</p>"
+
+
+def stamp(html_text, updated):
+    """Header date chip: the data's update time instead of "Loading…" (the app replaces it on load)."""
+    w = _when(updated)
+    return html_text.replace('<span id="updated">Loading…</span>', f'<span id="updated">Updated {html.escape(w)}</span>', 1) if w else html_text
+
+
+def page_ld(state, url, updated):
+    """Structured data: who publishes the site, what the page is about and when it last changed."""
+    org = {"@type": "Organization", "@id": SITE_URL + "#org", "name": "Sanivius", "url": SITE_URL, "logo": SITE_URL + "icons/icon-512.png", "email": "hello@sanivius.com"}
+    site = {"@type": "WebSite", "@id": SITE_URL + "#site", "name": "Sanivius", "url": SITE_URL, "inLanguage": "en-US", "publisher": {"@id": SITE_URL + "#org"},
+            "description": "Free US health threat alerts by state: outbreaks, recalls, safety notices, weather and health scams, each labeled by how well it is confirmed."}
+    page = {"@type": "WebPage", "@id": url + "#page", "url": url, "isPartOf": {"@id": SITE_URL + "#site"}, "publisher": {"@id": SITE_URL + "#org"},
+            "inLanguage": "en-US", "name": f"{state} health threats today" if state else "US health threats today",
+            "about": {"@type": "State", "name": state, "containedInPlace": {"@type": "Country", "name": "United States"}} if state else {"@type": "Country", "name": "United States"}}
+    if updated:
+        page["dateModified"] = updated
+    graph = [org, site, page]
+    if state:
+        graph.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Sanivius", "item": SITE_URL},
+            {"@type": "ListItem", "position": 2, "name": f"{state} health threats", "item": url}]})
+    return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}) + "</script>"
+
+
+_UPDATED = {}
+
+
+def state_page(template, state, root="../../", seo=None, today=None):
     title = f"{state} health threats – Sanivius"
     desc = (f"Health threats in {state} right now: outbreaks, CDC wastewater and ER signals, recalls and health scams, "
             "each labeled by how well it is confirmed.")
@@ -83,10 +162,7 @@ def state_page(template, state, root="../../", seo=None):
     out = re.sub(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{url}">', out, count=1)
     out = re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{html.escape(title)}">', out, count=1)
     out = re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{html.escape(desc)}">', out, count=1)
-    crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Sanivius", "item": SITE_URL},
-        {"@type": "ListItem", "position": 2, "name": f"{state} health threats", "item": url}]}
-    out = re.sub(r'<script type="application/ld\+json">.*?</script>', lambda m: '<script type="application/ld+json">' + json.dumps(crumbs) + "</script>", out, count=1, flags=re.S)
+    out = re.sub(r'<script type="application/ld\+json">.*?</script>', lambda m: page_ld(state, url, _UPDATED.get("t")), out, count=1, flags=re.S)
     out = out.replace('<h1 class="sr">Sanivius: health threats near you</h1>', f'<h1 class="sr">{html.escape(state)} health threats today</h1>', 1)
     extra = (f'<meta name="sanivius-state" content="{html.escape(state)}">\n<meta name="sanivius-root" content="{root}">\n')
     if 'rel="canonical"' not in out:
@@ -95,6 +171,9 @@ def state_page(template, state, root="../../", seo=None):
     out = out.replace('title="Sanivius: US health alerts" href="https://sanivius.com/feeds/us.xml"',
                       f'title="Sanivius: {html.escape(state)} health alerts" href="{SITE_URL}feeds/{slug(state)}.xml"')
     out = out.replace('href="feeds.html"', f'href="{root}feeds.html?state={slug(state)}"')
+    if today:
+        out = TODAY_RE.sub(lambda m: today, out, count=1)
+    out = stamp(out, _UPDATED.get("t"))
     if seo:
         out = SEO_RE.sub(lambda m: seo, out, count=1)
     else:
@@ -139,8 +218,14 @@ def write_state_pages(site):
     template = (site / "index.html").read_text()
     wd, every, top = _seo_data(site)
     grades = _grades(site)
+    _UPDATED["t"] = (wd or {}).get("updated")
     if wd or top:  # Home: the US summary, rebuilt in place (the build copy only; the repo keeps the plain template)
-        (site / "index.html").write_text(SEO_RE.sub(lambda m: seo_section(None, wd, top, "", grades), template, count=1))
+        home = SEO_RE.sub(lambda m: seo_section(None, wd, top, "", grades), template, count=1)
+        th = today_html(None, wd, grades)
+        if th:
+            home = TODAY_RE.sub(lambda m: th, home, count=1)
+        home = re.sub(r'<script type="application/ld\+json">.*?</script>', lambda m: page_ld(None, SITE_URL, _UPDATED.get("t")), home, count=1, flags=re.S)
+        (site / "index.html").write_text(stamp(home, _UPDATED.get("t")))
     for st in US_JURISDICTIONS:
         d = site / "states" / slug(st)
         d.mkdir(parents=True, exist_ok=True)
@@ -148,7 +233,7 @@ def write_state_pages(site):
         mine += [i for i in every if i.get("kind") == "Outbreak notice" and i.get("official") and st in (i.get("states") or []) and i not in mine]
         mine.sort(key=lambda i: i.get("published") or "", reverse=True)
         seo = seo_section(st, wd, mine, "../../", grades) if (wd or top) else None
-        (d / "index.html").write_text(state_page(template, st, seo=seo))
+        (d / "index.html").write_text(state_page(template, st, seo=seo, today=today_html(st, wd, grades)))
     urls = [SITE_URL, SITE_URL + "methodology.html", SITE_URL + "about.html", SITE_URL + "terms.html", SITE_URL + "partners.html", SITE_URL + "pro.html", SITE_URL + "feeds.html"] + [f"{SITE_URL}states/{slug(s)}/" for s in US_JURISDICTIONS]
     (site / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{u}</loc>" + (f"<lastmod>{_today()}</lastmod>" if (u == SITE_URL or "/states/" in u) else "") + "</url>\n" for u in urls) + "</urlset>\n")

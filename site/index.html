@@ -1032,7 +1032,7 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
 html[data-theme=dark] .rcA{background:#173D29;color:#9BE3B5}html[data-theme=dark] .rcB{background:#1A3157;color:#AFCBFA}html[data-theme=dark] .rcC{background:#4A3A10;color:#F6D78A}html[data-theme=dark] .rcD{background:#4F2A12;color:#F8BE92}html[data-theme=dark] .rcF{background:#561D1B;color:#F6AAA5}html[data-theme=dark] .rcna{background:#243044;color:#B7C2D3}
 .rclist{list-style:none;padding:0;margin:6px 0 0}.rclist li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.rclist li>span{display:flex;flex-direction:column;min-width:0;line-height:1.35}
 .rcmore summary{cursor:pointer;color:var(--brand);font-weight:700;min-height:40px;display:flex;align-items:center;margin-top:4px}html[data-theme=dark] .rcmore summary{color:var(--ink)}
-.rcnote{margin:0 0 12px}
+.rcnote{margin:0 0 12px}.seosum{margin:0 0 12px;font-size:15.5px;line-height:1.55}
 .footlinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;font-size:14.5px}.footlinks a,.footlinks .linkbtn{color:var(--ink);text-decoration:none;font-weight:600;min-height:32px;display:inline-flex;align-items:center}.footlinks a:hover,.footlinks .linkbtn:hover{text-decoration:underline}footer .meta a{text-decoration:underline}
 .tdgrade{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 4px;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;font:700 14.5px Public Sans,system-ui,sans-serif;cursor:pointer}
 .tdgrade .rcg{width:32px;height:32px;font-size:16px;border-radius:999px}.tdgrade:hover{background:rgba(255,255,255,.28)}
@@ -2934,7 +2934,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v45';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v46';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
