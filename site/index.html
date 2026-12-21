@@ -3030,7 +3030,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v65';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v66';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3247,8 +3247,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     return '<div class="seohead"><h2 id="seo-h">Latest alerts ' + (st ? 'for ' : 'in ') + esc(place) + '</h2>' + (tick ? '' : '<span class="meta">Last 7 days</span>') +
       (tick ? '<button type="button" class="seopause" data-tickpause="1" aria-pressed="' + tickPaused + '" aria-label="' + (tickPaused ? 'Play' : 'Pause') + ' scrolling alerts">' + (tickPaused ? '▶' : '❚❚') + '</button>' : '') + '</div>' +
       (n ? (n > 3 ? '<div class="seotick" id="seotick" tabindex="0" role="region" aria-label="Latest alerts. Scroll for more.">' : '') + '<ul class="seoalerts">' + rows + '</ul>' + (n > 3 ? '</div>' : '') : '<p class="meta">No alerts in ' + esc(place) + ' in the last 7 days.' + (st ? ' Nationwide food and medicine recalls show here too.' : '') + '</p>') +
-      '<div class="seoacts"><button type="button" class="seoall" data-cat="Alerts">' + (n > 3 ? 'See all ' + n + ' alerts' : 'See all alerts') + '</button></div>' +
-      '<details class="seost"><summary>' + (st ? 'Other states' : 'Browse by state') + '</summary><ul class="seostates">' + others + '</ul></details>';
+      '<div class="seoacts"><button type="button" class="seoall" data-cat="Alerts">' + (n > 3 ? 'See all ' + n + ' alerts' : 'See all alerts') + '</button></div>';
   }
   function stayHtml() {
     var on = load('sanivius.push') === 'on' && window.Notification && Notification.permission === 'granted';
@@ -3293,7 +3292,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     var open = !!el.querySelector('details[open]');
     var why = !!el.querySelector('.rcmore[open]');
     var bx = $('seotick'), keepTop = bx ? bx.scrollTop : 0;
-    el.innerHTML = homeSeoHtml(); tickSize(); if ($('seotick')) $('seotick').scrollTop = keepTop; if (open) el.querySelector('details.seost').open = true; if (why && el.querySelector('.rcmore')) el.querySelector('.rcmore').open = true;
+    el.innerHTML = homeSeoHtml(); tickSize(); if ($('seotick')) $('seotick').scrollTop = keepTop; if (why && el.querySelector('.rcmore')) el.querySelector('.rcmore').open = true;
   }
   function renderStrip() {
     var su = $('setup'); if (su) su.hidden = true;  // 'Make Sanivius yours' lives in My feed

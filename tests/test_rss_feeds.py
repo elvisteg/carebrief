@@ -55,6 +55,6 @@ def test_state_page_section():
     out = pages.state_page(tpl, "Texas", seo=sec)
     assert '<h1 class="sr">Texas health threats today</h1>' in out
     assert "2 health alerts in Texas in the last 24 hours. Next 2 weeks, from CDC data: RSV may rise." in out
-    assert 'href="#item=a2"' in out and 'href="../../states/ohio/"' in out and 'states/texas/">Texas<' not in out
+    assert 'href="#item=a2"' in out and 'states/texas/">Texas<' not in out
     assert out.count('rel="canonical"') == 1 and 'href="https://sanivius.com/states/texas/"' in out
     assert "BreadcrumbList" in out

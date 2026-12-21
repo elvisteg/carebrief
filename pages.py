@@ -68,8 +68,6 @@ def seo_section(state, wd, items, root, grades=None):
         out.append("</ul>")
     feed = f"feeds.html?state={slug(state)}" if state else "feeds.html"
     out.append(f'<p class="meta">Follow {e(place)} alerts: <a href="{root}{feed}">RSS feed</a> · <button type="button" class="linkbtn" data-nlopen="1">daily email</button></p>')
-    links = "".join(f'<li><a href="{root}states/{slug(x)}/">{e(x)}</a></li>' for x in US_JURISDICTIONS if x != state)
-    out.append(f'<details class="seost"><summary>{"Other states" if state else "Choose a state"}</summary><ul class="seostates">{links}</ul></details>')
     return "<!--SEO-->" + "".join(out) + "<!--/SEO-->"
 
 
