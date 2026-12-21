@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Sanivius – US Health Threat Intelligence",
+  "name": "Sanivius – Free health alerts for where you live",
   "short_name": "Sanivius",
-  "description": "US health threats as they emerge: outbreaks, wastewater and ER signals, weather hazards, recalls and scams, by state and county.",
+  "description": "Outbreaks, recalls, severe weather and health scams for your state, in plain words. Free, no ads, no sign-up.",
   "start_url": "./?source=app",
   "scope": "./",
   "display": "standalone",

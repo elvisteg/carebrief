@@ -102,7 +102,7 @@ def today_html(state, wd, grades=None):
                 '<h2 id="today-h" class="tdline tdhead">Health alerts for where you live</h2>'
                 '<p class="tdsub">Outbreaks, recalls, severe weather and health scams, in plain words. Free, no ads, no sign-up.</p>'
                 '<p class="tdpl">Choose your state to start</p><span class="tdsel tdbig" style="display:flex;align-items:center">Select your state</span>'
-                '<p class="tdus"><a class="tdlink" href="#alerts">Or see alerts across the US&nbsp;›</a></p></section>')
+                '</section>')
     return ('<section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk">'
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
             f'<span class="tdsel" style="display:inline-block">{e(state or "United States")}</span></span></div>'

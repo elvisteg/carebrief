@@ -41,36 +41,28 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 <header><div class="wrap"><a class="logo" href="./"><i></i>Sanivius</a><a class="homebtn" href="./">🏠 Home</a></div></header>
 <main class="wrap">
 <h1>About Sanivius</h1>
-<p class="lede">US health threat intelligence: outbreaks, recalls and scams, checked against official sources.</p>
+<p class="lede">Free health alerts for where you live: outbreaks, recalls, severe weather and health scams, in plain words.</p>
 
 <h2>What it is</h2>
-<p>Sanivius watches for health threats across the United States and tells you how well each one is confirmed. It is built for people who need to know early and need to know what to trust: clinicians, public health and hospital staff, insurers, journalists, and anyone keeping an eye on their own state.</p>
+<p>Sanivius gathers health alerts from official agencies and trusted news every 30 minutes and puts them in one place, sorted by state. It’s free, has no ads and needs no account.</p>
 <ul>
-<li><b>Threat watch</b> groups reports about the same disease and place into one event, for the whole country and for each of the 52 states and territories. Every event carries a label: <b>Confirmed</b> (an official agency reported it), <b>Corroborated</b> (two or more independent sources) or <b>Unconfirmed</b>. The label shows how well supported a report is, not how risky it is for you.</li>
-<li><b>Wastewater signals</b> come from CDC's national sewage testing: activity levels for COVID-19, flu and RSV, and detections of measles, mpox and H5 bird flu, nationally and by state. Sewage testing can show spread before people see a doctor.</li>
-<li><b>Recalls, safety notices and scams</b> come from the FDA, CDC, NHTSA (cars and car seats), CPSC (electronics, appliances and other products), FTC, the Justice Department and others, including health insurance, Medicare, medical, drug and food scams. Food recalls are linked to the outbreaks they belong to.</li>
-<li><b>What to do</b> sections on confirmed and corroborated threats summarize CDC prevention and treatment guidance, with links to the original pages.</li>
-<li><b>Health news</b> from agencies and trade outlets gives the context around each threat, sorted into Policy, Hospitals, Health Tech, Insurance, Drugs and Voices.</li>
+<li><b>Alerts:</b> outbreaks, recalls, severe weather, scams and other threats for your state, each labeled <b>Official</b>, <b>Corroborated</b> (two or more independent sources) or <b>Unconfirmed</b>.</li>
+<li><b>Trends:</b> where flu, COVID-19 and RSV are likely to head in the next two weeks, hospital admissions, and outbreaks to watch, from CDC data.</li>
+<li><b>Quick check:</b> look up a recall, the nearest ER or pharmacy, or what a place is like before you move or visit.</li>
+<li><b>News:</b> health news from agencies and trade outlets, always linking to the original story.</li>
 </ul>
-<p>Sanivius covers the United States. Early signals from local media and blogs are included. Treat them as leads, not confirmed facts.</p>
-
-<h2>Beyond disease</h2>
-<p>Health threats are not only germs. Conflict, unrest, strikes, outages, crime, shootings and security operations, pollution, disasters and major events that close roads or draw big crowds are social and environmental determinants of health, so Sanivius tracks them too, each with a note on how it affects health and access to care.</p>
+<p>Health threats aren’t only germs, so Sanivius also covers things like outages, pollution, disasters and major events that affect health and access to care.</p>
 
 <h2 id="install">Install Sanivius on your phone</h2>
 <p>Sanivius works like an app, with its own icon, full screen, and the last data you loaded available offline.</p>
 <ul>
-<li><b>iPhone or iPad:</b> open sanivius.com in Safari and tap <b>Install app</b> at the top; arrows show you where to tap (Share, or ⋯ then Share on newer iPhones, then <b>Add to Home Screen</b>). If you opened the link inside Instagram, Facebook or Gmail, open it in Safari first.</li>
-<li><b>Android (Chrome):</b> tap <b>Install</b> when Sanivius offers it, or open the menu (⋮) and tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
+<li><b>iPhone or iPad:</b> open sanivius.com in Safari, tap <b>Share</b> (or ⋯ then Share), then <b>Add to Home Screen</b>. If you opened the link inside Instagram, Facebook or Gmail, open it in Safari first.</li>
+<li><b>Android (Chrome):</b> tap <b>Install</b> when Sanivius offers it, or open the menu (⋮) and tap <b>Install app</b>.</li>
 <li><b>Computer (Chrome or Edge):</b> click the install icon at the right end of the address bar.</li>
 </ul>
 
 <h2>How it works</h2>
-<ul>
-<li>A script reads public news feeds every 30 minutes.</li>
-<li>It removes duplicates and sorts stories into tabs using keywords in the headline. Sorting is automatic, so a story can land in the wrong tab.</li>
-<li>Each card shows the headline, a short snippet, the source and the time. Selecting it takes you to the original article.</li>
-</ul>
+<p>A script reads public sources every 30 minutes, removes duplicates and sorts reports automatically, so now and then something lands in the wrong place. Each item shows its source and time and links to the original. The rules behind every label, number and forecast are on the <a href="methodology.html">How it works page</a>.</p>
 
 <h2 id="sources">Sources and credit</h2>
 <p>Every story belongs to its publisher. Sanivius shows only a headline and a short excerpt and always links back. These are the sources we follow right now.</p>
@@ -87,17 +79,14 @@ fetch('news.json').then(function (r) { return r.json(); }).then(function (d) {
 }).catch(function () { document.getElementById('srcs').innerHTML = '<li>The list is not available right now.</li>'; });
 </script>
 
-<h2>How it works</h2>
-<p>The rules behind every label, number and signal are on the <a href="methodology.html">methodology page</a>.</p>
-
 <h2>"Why it matters" notes</h2>
 <p>On some stories you will see a short note written by the Sanivius editor. These notes are the site's own commentary and are marked as such. Stories without a note are listed as the source published them.</p>
 
 <h2>Not medical or legal advice</h2>
-<p>Sanivius is a news directory. It does not give medical, legal, financial or insurance advice, and nothing here replaces advice from a qualified professional.</p>
+<p>Sanivius shares public information. It does not give medical, legal, financial or insurance advice, and nothing here replaces advice from a qualified professional.</p>
 
 <h2>Corrections and contact</h2>
-<p>If a headline is sorted into the wrong tab, a link is broken, or you are a publisher who wants a source changed or removed, write to <a href="mailto:hello@sanivius.com"><strong>hello@sanivius.com</strong></a>.</p>
+<p>If something is in the wrong place, a link is broken, or you are a publisher who wants a source changed or removed, write to <a href="mailto:hello@sanivius.com"><strong>hello@sanivius.com</strong></a>.</p>
 
 <h2>About the name</h2>
 <p>Sanivius is built on the Latin root <em>sanus</em>, meaning healthy.</p>
