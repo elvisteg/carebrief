@@ -935,7 +935,9 @@ nav{background:var(--card)}
 @media (max-width:640px){.hero h1,.hero.noimg h1{font-size:25px!important;line-height:1.2!important}.hero p{font-size:15.5px}}
 @media (max-width:640px){
   html .cgrid,html[data-textsize] .cgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  nav .mnav{box-sizing:border-box;width:100%}.bnav{width:100%;box-sizing:border-box;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  nav .mnav{box-sizing:border-box;width:100%}.bnav{width:100%;box-sizing:border-box;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .bnav .bnl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  @media (max-width:360px){.bnav .bnl{font-size:11px}.bnav .lfull{display:none}.bnav .lshort{display:inline}}
 }
 @media (max-width:389px){.ctile{flex-direction:column!important;justify-content:center!important;text-align:center!important;gap:6px!important;min-height:92px}.ctile .ctx{align-items:center!important}}
 .tdv,.tdo{white-space:nowrap}@media (max-width:389px){.tdst{padding:9px 8px}.tdo{font-size:13px}.tdv{font-size:12px}}
@@ -1159,6 +1161,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
 .seopause{flex:none;margin-left:auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:11px;letter-spacing:-1px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .seopause:hover{border-color:#1F5FCC}
 .chktab{flex:1 1 100%;min-width:0}
+.lshort{display:none}
 </style>
 </head>
 <body>
@@ -1710,11 +1713,12 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     News: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 9h10M7 12.5h10M7 16h6"/>',
     Games: '<rect x="2.5" y="7.5" width="19" height="10" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/>',
     Check: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/><path d="M7.8 10.6l2 2 3.6-4"/>',
+    Card: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.5 1.7-2.2 3-2.2s2.4.7 3 2.2M14 10h4.5M14 13.5h3"/>',
     Mine: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
   };
   function renderTabs() {
     var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine', news = inNews(), today = state.cat === 'All';
-    var top = [['All', 'Home', today], ['Aware', 'Trends', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['News', 'News', news], ['Check', 'Check', state.cat === 'Check']].concat(state.cat === 'Games' ? [['Games', 'Games', true]] : []).concat(PRO_FEED ? [['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]] : []);
+    var top = [['All', 'Home', today], ['Aware', 'Trends', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['News', 'News', news], ['Check', 'Check', state.cat === 'Check'], ['Card', '<span class="lfull">My card</span><span class="lshort">Card</span>', false]].concat(state.cat === 'Games' ? [['Games', 'Games', true]] : []).concat(PRO_FEED ? [['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]] : []);
     $('tabs').innerHTML = top.map(function (t) { return '<button class="tab" data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>'; }).join('');
     $('mnav').innerHTML = '<div class="seg seg4 seg5 bnav" role="group" aria-label="Section">' + top.map(function (t) {
       return '<button data-cat="' + t[0] + '" aria-pressed="' + t[2] + '"' + (t[2] ? ' aria-current="page"' : '') + '><svg class="bni" viewBox="0 0 24 24" aria-hidden="true">' + (TAB_ICONS[t[0]] || '') + '</svg><span class="bnl">' + t[1] + '</span></button>';
@@ -3026,7 +3030,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v64';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v65';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3539,7 +3543,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
   function hcardLink() {
     var has = false; try { has = localStorage.getItem('sanivius.hcard.has') === '1'; } catch (e) {}
     return has ? '<a class="btn hclink" href="' + ROOT + 'card.html">🪪 Show my emergency health card</a>'
-      : '';  // the health card is part of Pro
+      : '<p class="meta hcnudge">🪪 <a href="' + ROOT + 'card.html">Set up your emergency health card</a>: allergies, medicines and conditions to show ER staff. It stays only on this phone.</p>';
   }
   // ---------- Check a place (moving, renting, choosing a college) ----------
   // Facts tied to health care and hazards only, never crime or "safe neighborhood" labels (US fair housing rules).
@@ -4823,6 +4827,11 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
   function checksHtml() {
     return "<div class=\"checkshead\"><h2 id=\"checks-h\">Quick check<\/h2><p class=\"meta\">Type it, say it 🎤 or scan it 📷<\/p><\/div><div class=\"cgrid\"><button type=\"button\" class=\"ctile\" data-detail=\"t:recall\"><span class=\"cic\" aria-hidden=\"true\">🔎<\/span><span class=\"ctx\"><b>Is it recalled?<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:er\"><span class=\"cic\" aria-hidden=\"true\">🏥<\/span><span class=\"ctx\"><b>Nearest ER<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:pharmacy\"><span class=\"cic\" aria-hidden=\"true\">⚕️<\/span><span class=\"ctx\"><b>Pharmacy<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:community\"><span class=\"cic\" aria-hidden=\"true\">🛡️<\/span><span class=\"ctx\"><b>Community safety<\/b><\/span><\/button><\/div>";
   }
+  // "My card" opens the locked-down card page (it loads no outside code and can't send data anywhere).
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('[data-cat="Card"]'); if (!t) return;
+    ev.preventDefault(); ev.stopImmediatePropagation(); location.href = ROOT + 'card.html';
+  }, true);
   function renderCheck() {
     $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
     $('lead').innerHTML = '<section class="checks chktab" aria-labelledby="checks-h">' + checksHtml() + '</section>';

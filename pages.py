@@ -240,7 +240,7 @@ def write_state_pages(site):
         mine.sort(key=lambda i: i.get("published") or "", reverse=True)
         seo = seo_section(st, wd, mine, "../../", grades) if (wd or top) else None
         (d / "index.html").write_text(state_page(template, st, seo=seo, today=today_html(st, wd, grades)))
-    urls = [SITE_URL, SITE_URL + "methodology.html", SITE_URL + "about.html", SITE_URL + "terms.html", SITE_URL + "partners.html", SITE_URL + "pro.html", SITE_URL + "display.html", SITE_URL + "feeds.html"] + [f"{SITE_URL}states/{slug(s)}/" for s in US_JURISDICTIONS]
+    urls = [SITE_URL, SITE_URL + "methodology.html", SITE_URL + "about.html", SITE_URL + "terms.html", SITE_URL + "partners.html", SITE_URL + "pro.html", SITE_URL + "card.html", SITE_URL + "display.html", SITE_URL + "feeds.html"] + [f"{SITE_URL}states/{slug(s)}/" for s in US_JURISDICTIONS]
     (site / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{u}</loc>" + (f"<lastmod>{_today()}</lastmod>" if (u == SITE_URL or "/states/" in u) else "") + "</url>\n" for u in urls) + "</urlset>\n")
     (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n")

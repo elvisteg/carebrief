@@ -43,7 +43,7 @@
       : '<input id="f_' + id + '" maxlength="200" autocomplete="off" placeholder="' + esc(ph) + '" value="' + esc(c[id] || '') + '">') + '</label>';
   }
   function form(c) {
-    return '<h1>My emergency health card</h1><p class="lede">The facts ER staff need if you can’t speak for yourself. Fill in only what you’re comfortable with.</p><p class="meta">⭐ The health card is moving to Sanivius Pro, where it will be saved to your account. A card you make here stays only on this device.</p>' +
+    return '<h1>My emergency health card</h1><p class="lede">The facts ER staff need if you can’t speak for yourself. Fill in only what you’re comfortable with.</p><p class="meta">🔒 Your card is saved only on this phone. It’s never sent to Sanivius or anyone else, and there’s no account.</p>' +
       '<p class="lock">🔒 Saved only on this device. This page can’t send anything over the internet, and there’s no name or date of birth on it.</p>' +
       '<form id="form" class="form" novalidate>' +
       '<label class="f"><span>Blood type</span><select id="f_blood">' + BLOOD.map(function (b) { return '<option value="' + esc(b) + '"' + (b === (c.blood || '') ? ' selected' : '') + '>' + (b || 'Choose (optional)') + '</option>'; }).join('') + '</select></label>' +
