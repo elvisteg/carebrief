@@ -213,11 +213,11 @@ def run(pw, name, vp, mobile):
         try:
             ctx.add_cookies([{"name": "googtrans", "value": "/en/es", "domain": "sanivius.com", "path": "/"}])
             pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(6000)
-            head = pg.evaluate("(document.getElementById('checks-h')||{}).innerText")
+            head = pg.evaluate("(document.getElementById('seo-h')||{}).innerText")
             line = pg.evaluate("(document.querySelector('#today .tdline')||{}).innerText")
             pg.evaluate("document.querySelector('#tabs [data-cat=Alerts]').click()"); pg.wait_for_timeout(12000)
             alert = pg.evaluate("(document.querySelector('#latest-title')||{}).innerText")
-            log(f"[{name}] translate es: lang={pg.evaluate('document.documentElement.lang')} | Quick check -> {head} | today -> {(line or '')[:80]} | Alerts tab -> {(alert or '')[:80]}")
+            log(f"[{name}] translate es: lang={pg.evaluate('document.documentElement.lang')} | Latest alerts -> {head} | today -> {(line or '')[:80]} | Alerts tab -> {(alert or '')[:80]}")
             pg.screenshot(path=f"shots/{name}-11-spanish.png")
             ctx.clear_cookies()
         except Exception as e:

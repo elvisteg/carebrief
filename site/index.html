@@ -1139,9 +1139,9 @@ html.onhome main .col>#today{margin-bottom:0!important}
 html.onhome main .col>#seo,html.onhome main .col>#checks,html.onhome main .col>#stay{margin:0!important}
 html.onhome main .col{gap:24px!important}
 html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
-html.onhome .cgrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
-html.onhome .cgrid .ctile{min-height:64px}
-@media (min-width:900px){html.onhome .cgrid{grid-template-columns:repeat(4,1fr)!important}}
+.chktab .cgrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+.chktab .cgrid .ctile{min-height:64px}
+@media (min-width:900px){.chktab .cgrid{grid-template-columns:repeat(4,1fr)!important}}
 .checkshead{margin-bottom:10px}
 .cmore{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 2px 0}
 .tdlink2{background:none;border:0;padding:8px 0;color:#1F5FCC;font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
@@ -1158,6 +1158,7 @@ html.onhome .cgrid .ctile{min-height:64px}
 .seohead{align-items:center;justify-content:flex-start!important}.seohead .meta{margin-left:auto!important}
 .seopause{flex:none;margin-left:auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:11px;letter-spacing:-1px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .seopause:hover{border-color:#1F5FCC}
+.chktab{flex:1 1 100%;min-width:0}
 </style>
 </head>
 <body>
@@ -1181,10 +1182,9 @@ html.onhome .cgrid .ctile{min-height:64px}
     <section id="setup" class="setup" hidden aria-label="Get started"></section>
     <section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="tdsel" style="display:inline-block">Your area</span></span></div><h2 id="today-h" class="tdline"><i class="tddot wait" aria-hidden="true"></i>Checking the latest health alerts…</h2><div class="tdrow"><span class="tdnote">Next 2 weeks:</span></div><div class="tdstats"><span class="tdst sk"><span class="tdv">Flu</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">COVID-19</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">RSV</span><b class="tdo muted">…</b></span></div><p class="tdfoot">Outlook from CDC data</p></section>
     <section id="seo" class="seoinfo" aria-labelledby="seo-h"><!--SEO--><h2 id="seo-h">Health threats by state</h2><p class="meta">Outbreaks, recalls, safety notices, severe weather and health scams for every US state, updated about every 30 minutes.</p><details class="seost"><summary>Choose a state</summary><ul class="seostates"><li><a href="states/alabama/">Alabama</a></li><li><a href="states/alaska/">Alaska</a></li><li><a href="states/arizona/">Arizona</a></li><li><a href="states/arkansas/">Arkansas</a></li><li><a href="states/california/">California</a></li><li><a href="states/colorado/">Colorado</a></li><li><a href="states/connecticut/">Connecticut</a></li><li><a href="states/delaware/">Delaware</a></li><li><a href="states/district-of-columbia/">District of Columbia</a></li><li><a href="states/florida/">Florida</a></li><li><a href="states/georgia/">Georgia</a></li><li><a href="states/hawaii/">Hawaii</a></li><li><a href="states/idaho/">Idaho</a></li><li><a href="states/illinois/">Illinois</a></li><li><a href="states/indiana/">Indiana</a></li><li><a href="states/iowa/">Iowa</a></li><li><a href="states/kansas/">Kansas</a></li><li><a href="states/kentucky/">Kentucky</a></li><li><a href="states/louisiana/">Louisiana</a></li><li><a href="states/maine/">Maine</a></li><li><a href="states/maryland/">Maryland</a></li><li><a href="states/massachusetts/">Massachusetts</a></li><li><a href="states/michigan/">Michigan</a></li><li><a href="states/minnesota/">Minnesota</a></li><li><a href="states/mississippi/">Mississippi</a></li><li><a href="states/missouri/">Missouri</a></li><li><a href="states/montana/">Montana</a></li><li><a href="states/nebraska/">Nebraska</a></li><li><a href="states/nevada/">Nevada</a></li><li><a href="states/new-hampshire/">New Hampshire</a></li><li><a href="states/new-jersey/">New Jersey</a></li><li><a href="states/new-mexico/">New Mexico</a></li><li><a href="states/new-york/">New York</a></li><li><a href="states/north-carolina/">North Carolina</a></li><li><a href="states/north-dakota/">North Dakota</a></li><li><a href="states/ohio/">Ohio</a></li><li><a href="states/oklahoma/">Oklahoma</a></li><li><a href="states/oregon/">Oregon</a></li><li><a href="states/pennsylvania/">Pennsylvania</a></li><li><a href="states/puerto-rico/">Puerto Rico</a></li><li><a href="states/rhode-island/">Rhode Island</a></li><li><a href="states/south-carolina/">South Carolina</a></li><li><a href="states/south-dakota/">South Dakota</a></li><li><a href="states/tennessee/">Tennessee</a></li><li><a href="states/texas/">Texas</a></li><li><a href="states/utah/">Utah</a></li><li><a href="states/vermont/">Vermont</a></li><li><a href="states/virginia/">Virginia</a></li><li><a href="states/washington/">Washington</a></li><li><a href="states/west-virginia/">West Virginia</a></li><li><a href="states/wisconsin/">Wisconsin</a></li><li><a href="states/wyoming/">Wyoming</a></li></ul></details><!--/SEO--></section>
-    <section id="checks" class="checks" aria-labelledby="checks-h"><div class="checkshead"><h2 id="checks-h">Quick check</h2></div><div class="cgrid"><button type="button" class="ctile" data-detail="t:recall"><span class="cic" aria-hidden="true">🔎</span><span class="ctx"><b>Is it recalled?</b></span></button><button type="button" class="ctile" data-detail="t:er"><span class="cic" aria-hidden="true">🏥</span><span class="ctx"><b>Nearest ER</b></span></button><button type="button" class="ctile" data-detail="t:pharmacy"><span class="cic" aria-hidden="true">⚕️</span><span class="ctx"><b>Pharmacy</b></span></button><button type="button" class="ctile" data-detail="t:community"><span class="cic" aria-hidden="true">🛡️</span><span class="ctx"><b>Community safety</b></span></button></div><p class="cmore"><a class="tdlink2" href="card.html"><span aria-hidden="true">🪪 </span>My health card</a></p></section>
     <section id="stay" class="stay" aria-labelledby="stay-h" hidden></section>
     <section id="prorow" class="prorow" aria-label="Sanivius Pro"><a class="prob" href="pro.html" aria-hidden="true" tabindex="-1">⭐</a><span class="prot"><a class="protl" href="pro.html"><b>Sanivius Pro is coming</b></a><span>Your neighborhood in depth, more news and AI answers.</span><a class="prolink" href="pro.html">See what Pro adds&nbsp;›</a></span><button type="button" class="prog" data-proopen="1">Join the waitlist</button></section>
-    <script>if(location.hash.length<2)document.documentElement.classList.add("onhome");if(location.hash.length>1){document.getElementById("today").hidden=document.getElementById("checks").hidden=document.getElementById("prorow").hidden=document.getElementById("seo").hidden=document.getElementById("stay").hidden=true}</script>
+    <script>if(location.hash.length<2)document.documentElement.classList.add("onhome");if(location.hash.length>1){document.getElementById("today").hidden=document.getElementById("prorow").hidden=document.getElementById("seo").hidden=document.getElementById("stay").hidden=true}</script>
     <section id="strip" class="evboard" hidden aria-label="Threat watch summary"></section>
     <section class="lead" id="lead" aria-label="Top stories"><div class="skel" aria-hidden="true"><div class="sk sk-hero"></div><div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line s"></div></div></div></section>
     <section id="latestsec" aria-label="Latest">
@@ -1359,6 +1359,7 @@ html.onhome .cgrid .ctile{min-height:64px}
   }
   function applyHash() {
     if (/^#games\b/.test(location.hash || '')) { state.cat = 'Games'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
+    if (/^#check\b/.test(location.hash || '')) { state.cat = 'Check'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     if (/^#alerts\b/.test(location.hash || '')) { state.cat = 'Alerts'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     if (/^#aware\b/.test(location.hash || '')) { state.cat = 'Aware'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     var it = /item=([A-Za-z0-9]+)/.exec(location.hash || '');
@@ -1708,11 +1709,12 @@ html.onhome .cgrid .ctile{min-height:64px}
     Alerts: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5"/><path d="M12 17.2v.3"/>',
     News: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 9h10M7 12.5h10M7 16h6"/>',
     Games: '<rect x="2.5" y="7.5" width="19" height="10" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/>',
+    Check: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/><path d="M7.8 10.6l2 2 3.6-4"/>',
     Mine: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
   };
   function renderTabs() {
     var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine', news = inNews(), today = state.cat === 'All';
-    var top = [['All', 'Home', today], ['Aware', 'Trends', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['News', 'News', news]].concat(state.cat === 'Games' ? [['Games', 'Games', true]] : []).concat(PRO_FEED ? [['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]] : []);
+    var top = [['All', 'Home', today], ['Aware', 'Trends', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['News', 'News', news], ['Check', 'Check', state.cat === 'Check']].concat(state.cat === 'Games' ? [['Games', 'Games', true]] : []).concat(PRO_FEED ? [['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]] : []);
     $('tabs').innerHTML = top.map(function (t) { return '<button class="tab" data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>'; }).join('');
     $('mnav').innerHTML = '<div class="seg seg4 seg5 bnav" role="group" aria-label="Section">' + top.map(function (t) {
       return '<button data-cat="' + t[0] + '" aria-pressed="' + t[2] + '"' + (t[2] ? ' aria-current="page"' : '') + '><svg class="bni" viewBox="0 0 24 24" aria-hidden="true">' + (TAB_ICONS[t[0]] || '') + '</svg><span class="bnl">' + t[1] + '</span></button>';
@@ -3024,7 +3026,7 @@ html.onhome .cgrid .ctile{min-height:64px}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v63';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v64';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3299,7 +3301,6 @@ html.onhome .cgrid .ctile{min-height:64px}
     if (td) { td.hidden = !!state.country; if (!state.country) { td.innerHTML = todayHtml(); fillToday(); } }
     if ($('prorow')) $('prorow').hidden = false;
     if ($('seo')) { $('seo').hidden = false; renderHomeSeo(); }
-    if (ck) { ck.hidden = !!state.country; if (!state.country && !ck.innerHTML) ck.innerHTML = checksHtml(); }
     if (!state.country) { el.hidden = true; el.innerHTML = ''; return; }  // the US summary and map were folded into Be aware
     var us = state.events.filter(function (e) { return e.country === 'United States'; });
     var mine = hasStateCards()
@@ -3538,7 +3539,7 @@ html.onhome .cgrid .ctile{min-height:64px}
   function hcardLink() {
     var has = false; try { has = localStorage.getItem('sanivius.hcard.has') === '1'; } catch (e) {}
     return has ? '<a class="btn hclink" href="' + ROOT + 'card.html">🪪 Show my emergency health card</a>'
-      : '<p class="meta hcnudge">🪪 <a href="' + ROOT + 'card.html">Set up your emergency health card</a>: allergies, medicines and conditions to show ER staff. It stays on this phone.</p>';
+      : '';  // the health card is part of Pro
   }
   // ---------- Check a place (moving, renting, choosing a college) ----------
   // Facts tied to health care and hazards only, never crime or "safe neighborhood" labels (US fair housing rules).
@@ -4820,7 +4821,11 @@ html.onhome .cgrid .ctile{min-height:64px}
   var CHECKS = [['community', '🛡️', 'Community safety', 'Incidents, closures and crowds near you'], ['food', '🥫', 'Food', 'Recalls and outbreaks'], ['car', '🚗', 'My car', 'Recalls by VIN'],
     ['product', '🧴', 'Products', 'Electronics, toys, appliances'], ['er', '🏥', 'Nearest ER', 'Closest ERs and parking'], ['pharmacy', '⚕️', 'Pharmacy', 'Open now, 24-hour and nearby']];  // Medicines and medical devices live in My feed; Hospital parking opens from Nearest ER
   function checksHtml() {
-    return "<div class=\"checkshead\"><h2 id=\"checks-h\">Quick check<\/h2><\/div><div class=\"cgrid\"><button type=\"button\" class=\"ctile\" data-detail=\"t:recall\"><span class=\"cic\" aria-hidden=\"true\">🔎<\/span><span class=\"ctx\"><b>Is it recalled?<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:er\"><span class=\"cic\" aria-hidden=\"true\">🏥<\/span><span class=\"ctx\"><b>Nearest ER<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:pharmacy\"><span class=\"cic\" aria-hidden=\"true\">⚕️<\/span><span class=\"ctx\"><b>Pharmacy<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:community\"><span class=\"cic\" aria-hidden=\"true\">🛡️<\/span><span class=\"ctx\"><b>Community safety<\/b><\/span><\/button><\/div><p class=\"cmore\"><a class=\"tdlink2\" href=\"card.html\"><span aria-hidden=\"true\">🪪 <\/span>My health card<\/a><\/p>";
+    return "<div class=\"checkshead\"><h2 id=\"checks-h\">Quick check<\/h2><p class=\"meta\">Type it, say it 🎤 or scan it 📷<\/p><\/div><div class=\"cgrid\"><button type=\"button\" class=\"ctile\" data-detail=\"t:recall\"><span class=\"cic\" aria-hidden=\"true\">🔎<\/span><span class=\"ctx\"><b>Is it recalled?<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:er\"><span class=\"cic\" aria-hidden=\"true\">🏥<\/span><span class=\"ctx\"><b>Nearest ER<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:pharmacy\"><span class=\"cic\" aria-hidden=\"true\">⚕️<\/span><span class=\"ctx\"><b>Pharmacy<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:community\"><span class=\"cic\" aria-hidden=\"true\">🛡️<\/span><span class=\"ctx\"><b>Community safety<\/b><\/span><\/button><\/div>";
+  }
+  function renderCheck() {
+    $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
+    $('lead').innerHTML = '<section class="checks chktab" aria-labelledby="checks-h">' + checksHtml() + '</section>';
   }
   function quickBar() {
     return '<div class="qbar" role="group" aria-label="Quick checks"><span class="qlab">Quick checks</span>' +
@@ -5801,13 +5806,14 @@ html.onhome .cgrid .ctile{min-height:64px}
   function renderMain() {
     document.documentElement.classList.toggle('onhome', state.cat === 'All' && !state.q);
     document.documentElement.classList.toggle('ongames', state.cat === 'Games');
-    if (!state.loaded && state.cat !== 'All' && state.cat !== 'Games') {  // the news file is still on its way
+    if (!state.loaded && state.cat !== 'All' && state.cat !== 'Games' && state.cat !== 'Check') {  // the news file is still on its way
       if (typeof newsGo === 'function') newsGo();
       renderStrip(); try { renderKinds(); } catch (x) {}
       $('lead').innerHTML = '<div class="empty" role="status">Loading the latest data…</div>'; if ($('grid')) $('grid').innerHTML = ''; if ($('more')) $('more').hidden = true;
       return;
     }
     renderStrip();
+    if (state.cat === 'Check') { renderKinds(); renderCheck(); return; }
     if (state.cat === 'Mine') { renderKinds(); renderMine(); return; }
     if (state.cat === 'Aware') { renderKinds(); renderAware(); return; }
     if (state.cat === 'Mine' && !PRO_FEED) { state.cat = 'All'; renderTabs(); }
