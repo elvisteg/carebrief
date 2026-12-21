@@ -209,6 +209,18 @@ def run(pw, name, vp, mobile):
                 pg.locator(".dbody").screenshot(path=f"shots/{name}-9-scan-{img.stem}.png")
             except Exception as e:
                 log(f"[{name}] scan {img.name} failed: {str(e)[:150]}")
+    if name == "phone":  # Ask Sanivius Pro relay on Cloudflare: reachable from the site, keys loaded, wrong code refused
+        try:
+            pg.goto(BASE, wait_until="domcontentloaded")
+            r = pg.evaluate("""fetch('https://sanivius-ask.elvisteg.workers.dev', {method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({q:'Any flu outbreaks in Texas?', state:'Texas', lang:'en', history:[], pro:'SANI-TEST-0000'})})
+                .then(r => r.text().then(t => r.status + ' ' + t.slice(0,160))).catch(e => 'ERR ' + e)""")
+            r2 = pg.evaluate("""fetch('https://sanivius-ask.elvisteg.workers.dev', {method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({q:'Any flu outbreaks in Texas?', state:'Texas', lang:'en', history:[]})})
+                .then(r => r.text().then(t => r.status + ' ' + t.slice(0,160))).catch(e => 'ERR ' + e)""")
+            log(f"[{name}] ask relay: wrong code -> {r} | free -> {r2}")
+        except Exception as e:
+            log(f"[{name}] ask relay failed: {str(e)[:150]}")
     if name == "phone":  # Check a place against the live map, weather and CDC data
         for q in ("Austin, TX", "University of Michigan", "98101"):
             try:
