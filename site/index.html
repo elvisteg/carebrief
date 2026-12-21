@@ -1034,7 +1034,22 @@ html.onhome #lead,html.onhome #latestsec{display:none}.seoinfo h3{margin:12px 0 
 html[data-theme=dark] .rcA{background:#173D29;color:#9BE3B5}html[data-theme=dark] .rcB{background:#1A3157;color:#AFCBFA}html[data-theme=dark] .rcC{background:#4A3A10;color:#F6D78A}html[data-theme=dark] .rcD{background:#4F2A12;color:#F8BE92}html[data-theme=dark] .rcF{background:#561D1B;color:#F6AAA5}html[data-theme=dark] .rcna{background:#243044;color:#B7C2D3}
 .rclist{list-style:none;padding:0;margin:6px 0 0}.rclist li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.rclist li>span{display:flex;flex-direction:column;min-width:0;line-height:1.35}
 .rcmore summary{cursor:pointer;color:var(--brand);font-weight:700;min-height:40px;display:flex;align-items:center;margin-top:4px}html[data-theme=dark] .rcmore summary{color:var(--ink)}
-.rcnote{margin:0 0 12px}.seosum{margin:0 0 12px;font-size:15.5px;line-height:1.55}
+.rcnote{margin:0 0 12px}
+.hclink{width:100%;margin:4px 0 12px}.hcnudge{margin:4px 0 12px}
+.hcview{border:2px solid #B3261E;border-radius:18px;padding:16px 18px;background:#fff;color:#111827;margin:6px 0 14px}
+.hckick{margin:0;font-weight:800;font-size:13px;letter-spacing:.06em;color:#B3261E}
+.hcname{margin:4px 0 2px;font-size:26px;line-height:1.2;color:#111827}.hcbasic{margin:0 0 10px;font-size:16px;color:#374151}
+.hcsec{border-top:1px solid #E5E7EB;padding:10px 0 4px}.hcsec h3{margin:0 0 4px;font-size:16px;color:#111827}
+.hcsec ul{margin:0;padding-left:20px}.hcsec li,.hcsec p{font-size:17px;line-height:1.45;margin:2px 0;color:#111827}.hcsec a{color:#1F5FCC;font-weight:700}
+.hcallergy{background:#FEF2F2;border-radius:12px;padding:10px 12px;border-top:0}.hcallergy li{font-weight:700;color:#7F1D1D}
+.hcnone{color:#6B7280!important;font-size:15px!important}.hcupd{margin:10px 0 0;font-size:13px;color:#6B7280}
+.hcacts{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.btn.alt{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}.btn.alt.hcdel{color:#B3261E!important}html[data-theme=dark] .btn.alt{color:#EAF0FA!important}html[data-theme=dark] .btn.alt.hcdel{color:#F6AAA5!important}
+.hcform{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.hcf{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:15px}
+.hcf input,.hcf textarea,.hcf select{font:inherit;font-weight:400;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:46px}
+.hcset{border:1px solid var(--line);border-radius:14px;padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px;margin:0}.hcset legend{font-weight:800;padding:0 4px}
+.hcpriv{margin:0 0 4px}
+@media print{html.printcard body *{visibility:hidden!important}html.printcard .hcview,html.printcard .hcview *{visibility:visible!important}html.printcard .hcview{position:absolute;left:0;top:0;width:100%;border-width:2px}html.printcard #dsheet{position:static!important}}.seosum{margin:0 0 12px;font-size:15.5px;line-height:1.55}
 .footlinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;font-size:14.5px}.footlinks a,.footlinks .linkbtn{color:var(--ink);text-decoration:none;font-weight:600;min-height:32px;display:inline-flex;align-items:center}.footlinks a:hover,.footlinks .linkbtn:hover{text-decoration:underline}footer .meta a{text-decoration:underline}
 .tdgrade{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 4px;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;font:700 14.5px Public Sans,system-ui,sans-serif;cursor:pointer}
 .tdgrade .rcg{width:32px;height:32px;font-size:16px;border-radius:999px}.tdgrade:hover{background:rgba(255,255,255,.28)}
@@ -1133,7 +1148,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
     </div>
     <section id="setup" class="setup" hidden aria-label="Get started"></section>
     <section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="tdsel" style="display:inline-block">Your area</span></span></div><h2 id="today-h" class="tdline"><i class="tddot wait" aria-hidden="true"></i>Checking the latest health alerts…</h2><div class="tdrow"><span class="tdnote">Next 2 weeks:</span></div><div class="tdstats"><span class="tdst sk"><span class="tdv">Flu</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">COVID-19</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">RSV</span><b class="tdo muted">…</b></span></div><p class="tdfoot">Outlook from CDC data</p></section>
-    <section id="checks" class="checks" aria-labelledby="checks-h"><div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Type it, say it 🎤 or scan it 📷</p></div><div class="cgrid"><button type="button" class="ctile cwide" data-detail="t:recall"><span class="cic" aria-hidden="true">🔎</span><span class="ctx"><b>Is it recalled?</b><span class="chint">Food, products, medicines and cars</span></span></button><button type="button" class="ctile" data-detail="t:place"><span class="cic" aria-hidden="true">📍</span><span class="ctx"><b>Check a place</b><span class="chint">Moving or choosing a college</span></span></button><button type="button" class="ctile" data-detail="t:er"><span class="cic" aria-hidden="true">🏥</span><span class="ctx"><b>Nearest ER</b><span class="chint">Closest emergency room</span></span></button><button type="button" class="ctile" data-detail="t:pharmacy"><span class="cic" aria-hidden="true">⚕️</span><span class="ctx"><b>Pharmacy</b><span class="chint">Open now nearby</span></span></button><button type="button" class="ctile" data-detail="t:community"><span class="cic" aria-hidden="true">🛡️</span><span class="ctx"><b>Community safety</b><span class="chint">Incidents and closures nearby</span></span></button></div></section>
+    <section id="checks" class="checks" aria-labelledby="checks-h"><div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Type it, say it 🎤 or scan it 📷</p></div><div class="cgrid"><button type="button" class="ctile cwide" data-detail="t:recall"><span class="cic" aria-hidden="true">🔎</span><span class="ctx"><b>Is it recalled?</b><span class="chint">Food, products, medicines and cars</span></span></button><button type="button" class="ctile" data-detail="t:place"><span class="cic" aria-hidden="true">📍</span><span class="ctx"><b>Check a place</b><span class="chint">Moving or choosing a college</span></span></button><button type="button" class="ctile" data-detail="t:er"><span class="cic" aria-hidden="true">🏥</span><span class="ctx"><b>Nearest ER</b><span class="chint">Closest emergency room</span></span></button><button type="button" class="ctile" data-detail="t:pharmacy"><span class="cic" aria-hidden="true">⚕️</span><span class="ctx"><b>Pharmacy</b><span class="chint">Open now nearby</span></span></button><button type="button" class="ctile" data-detail="t:community"><span class="cic" aria-hidden="true">🛡️</span><span class="ctx"><b>Community safety</b><span class="chint">Incidents and closures nearby</span></span></button><button type="button" class="ctile cwide" data-detail="t:card"><span class="cic" aria-hidden="true">🪪</span><span class="ctx"><b>My health card</b><span class="chint">Medicines, allergies and contacts for the ER. Stays on your phone</span></span></button></div></section>
     <section id="seo" class="seoinfo" aria-labelledby="seo-h"><!--SEO--><h2 id="seo-h">Health threats by state</h2><p class="meta">Outbreaks, recalls, safety notices, severe weather and health scams for every US state, updated about every 30 minutes.</p><details class="seost"><summary>Choose a state</summary><ul class="seostates"><li><a href="states/alabama/">Alabama</a></li><li><a href="states/alaska/">Alaska</a></li><li><a href="states/arizona/">Arizona</a></li><li><a href="states/arkansas/">Arkansas</a></li><li><a href="states/california/">California</a></li><li><a href="states/colorado/">Colorado</a></li><li><a href="states/connecticut/">Connecticut</a></li><li><a href="states/delaware/">Delaware</a></li><li><a href="states/district-of-columbia/">District of Columbia</a></li><li><a href="states/florida/">Florida</a></li><li><a href="states/georgia/">Georgia</a></li><li><a href="states/hawaii/">Hawaii</a></li><li><a href="states/idaho/">Idaho</a></li><li><a href="states/illinois/">Illinois</a></li><li><a href="states/indiana/">Indiana</a></li><li><a href="states/iowa/">Iowa</a></li><li><a href="states/kansas/">Kansas</a></li><li><a href="states/kentucky/">Kentucky</a></li><li><a href="states/louisiana/">Louisiana</a></li><li><a href="states/maine/">Maine</a></li><li><a href="states/maryland/">Maryland</a></li><li><a href="states/massachusetts/">Massachusetts</a></li><li><a href="states/michigan/">Michigan</a></li><li><a href="states/minnesota/">Minnesota</a></li><li><a href="states/mississippi/">Mississippi</a></li><li><a href="states/missouri/">Missouri</a></li><li><a href="states/montana/">Montana</a></li><li><a href="states/nebraska/">Nebraska</a></li><li><a href="states/nevada/">Nevada</a></li><li><a href="states/new-hampshire/">New Hampshire</a></li><li><a href="states/new-jersey/">New Jersey</a></li><li><a href="states/new-mexico/">New Mexico</a></li><li><a href="states/new-york/">New York</a></li><li><a href="states/north-carolina/">North Carolina</a></li><li><a href="states/north-dakota/">North Dakota</a></li><li><a href="states/ohio/">Ohio</a></li><li><a href="states/oklahoma/">Oklahoma</a></li><li><a href="states/oregon/">Oregon</a></li><li><a href="states/pennsylvania/">Pennsylvania</a></li><li><a href="states/puerto-rico/">Puerto Rico</a></li><li><a href="states/rhode-island/">Rhode Island</a></li><li><a href="states/south-carolina/">South Carolina</a></li><li><a href="states/south-dakota/">South Dakota</a></li><li><a href="states/tennessee/">Tennessee</a></li><li><a href="states/texas/">Texas</a></li><li><a href="states/utah/">Utah</a></li><li><a href="states/vermont/">Vermont</a></li><li><a href="states/virginia/">Virginia</a></li><li><a href="states/washington/">Washington</a></li><li><a href="states/west-virginia/">West Virginia</a></li><li><a href="states/wisconsin/">Wisconsin</a></li><li><a href="states/wyoming/">Wyoming</a></li></ul></details><!--/SEO--></section>
     <section id="prorow" class="prorow" aria-label="Sanivius Pro"><a class="prob" href="pro.html" aria-hidden="true" tabindex="-1">⭐</a><span class="prot"><a class="protl" href="pro.html"><b>Sanivius Pro is coming</b></a><span>Your neighborhood in depth, more news and AI answers.</span><a class="prolink" href="pro.html">See what Pro adds&nbsp;›</a></span><button type="button" class="prog" data-proopen="1">Join the waitlist</button></section>
     <script>if(location.hash.length<2)document.documentElement.classList.add("onhome");if(location.hash.length>1){document.getElementById("today").hidden=document.getElementById("checks").hidden=document.getElementById("prorow").hidden=document.getElementById("seo").hidden=true}</script>
@@ -2965,7 +2980,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v49';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v50';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3406,6 +3421,10 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
         '<div class="rctop" style="margin:4px 0 10px"><b class="rcg rcbig rc' + v.grade + '" aria-hidden="true">' + v.grade + '</b><span><b>' + v.grade + ': ' + RC_WORD[v.grade].toLowerCase() + ' threat level right now</b><span class="meta">From CDC, FDA and National Weather Service data, updated every 30 minutes.</span></span></div>' +
         '<ul class="rclist">' + rows + '</ul><p class="meta" style="margin:10px 0 0">A means calm, F means many active threats. It is not a grade of the state’s overall health or health care. <a href="methodology.html#grades">How grades work</a></p>';
     },
+    card: function () {
+      var c = hcLoad();
+      return '<div class="ameta"><span class="abadge">Quick check</span></div>' + (c && !hcEditing ? hcView(c) : hcForm(c || {}));
+    },
     place: function () {
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Check a place</h2>' +
         '<p style="margin:0 0 10px">Moving, renting or choosing a college? See the health and safety facts for any US address, city, ZIP code or campus: the nearest ER, pharmacies, weather alerts, illness and outbreaks.</p>' +
@@ -3423,7 +3442,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
       var er = st ? (((state.clinical || {}).states || {})[st] || {}).er || {} : {};
       var apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
       var q = encodeURIComponent('emergency room' + (a ? ' near ' + a.name + ', ' + POSTAL[st] : ''));
-      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Nearest open emergency room</h2>' +
+      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Nearest open emergency room</h2>' + hcardLink() +
         '<p class="ernote"><b>In an emergency, call 911.</b> Do not drive yourself if you have chest pain, trouble breathing, stroke signs or heavy bleeding.</p>' +
         '<p><a class="dorig" href="' + (apple ? 'https://maps.apple.com/?q=' + q : 'https://www.google.com/maps/search/' + q) + '" target="_blank" rel="noopener">Find ERs near ' + (a ? esc(a.name) : 'me') + ' ↗</a></p>' +
         '<p><button type="button" class="chip" data-detail="t:parking">🅿️ Parking near hospitals</button></p>' +
@@ -3433,6 +3452,73 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
           : '<p class="meta">Choose your state in Be aware to see ER closures, diversions and hospital outages near you.</p>');
     }
   };
+  // ---------- My emergency health card: kept only in this browser (localStorage), never sent anywhere ----------
+  var HC_KEY = 'sanivius.hcard', hcEditing = false;
+  var HC_BLOOD = ['', 'A+', 'A−', 'B+', 'B−', 'AB+', 'AB−', 'O+', 'O−', 'Not sure'];
+  function hcLoad() { var c = load(HC_KEY); return c && typeof c === 'object' && (c.name || c.allergies || c.meds || c.conditions || c.c1n) ? c : null; }
+  function hcardLink() {
+    return hcLoad() ? '<button type="button" class="btn hclink" data-detail="t:card">🪪 Show my emergency health card</button>'
+      : '<p class="meta hcnudge">🪪 <button type="button" class="linkbtn" data-detail="t:card">Set up your emergency health card</button>: medicines, allergies and contacts to show ER staff. It stays on this phone.</p>';
+  }
+  function hcLines(t) { return String(t || '').split(/\n|;/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function hcList(t) { var l = hcLines(t); return l.length ? '<ul>' + l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="hcnone">None listed</p>'; }
+  function hcTel(n) { var d = String(n || '').replace(/[^\d+]/g, ''); return d ? '<a href="tel:' + esc(d) + '">' + esc(n) + '</a>' : ''; }
+  function hcView(c) {
+    var contacts = [[c.c1n, c.c1r, c.c1p], [c.c2n, c.c2r, c.c2p]].filter(function (x) { return x[0] || x[2]; });
+    return '<div class="hcview" translate="no" lang="en">' +
+      '<p class="hckick">EMERGENCY HEALTH INFORMATION</p>' +
+      '<h2 class="hcname">' + esc(c.name || 'Name not entered') + '</h2>' +
+      '<p class="hcbasic">' + [c.dob ? 'Born ' + esc(c.dob) : '', c.blood ? 'Blood type <b>' + esc(c.blood) + '</b>' : '', c.lang ? 'Speaks ' + esc(c.lang) : ''].filter(Boolean).join(' · ') + '</p>' +
+      '<section class="hcsec hcallergy"><h3>⚠️ Allergies</h3>' + hcList(c.allergies) + '</section>' +
+      '<section class="hcsec"><h3>💊 Medicines</h3>' + hcList(c.meds) + '</section>' +
+      '<section class="hcsec"><h3>🩺 Conditions</h3>' + hcList(c.conditions) + '</section>' +
+      (c.devices ? '<section class="hcsec"><h3>🔋 Implants and devices</h3>' + hcList(c.devices) + '</section>' : '') +
+      '<section class="hcsec"><h3>📞 Emergency contacts</h3>' + (contacts.length ? '<ul>' + contacts.map(function (x) { return '<li><b>' + esc(x[0] || '') + '</b>' + (x[1] ? ' (' + esc(x[1]) + ')' : '') + ' ' + hcTel(x[2]) + '</li>'; }).join('') + '</ul>' : '<p class="hcnone">None listed</p>') + '</section>' +
+      (c.docn || c.docp ? '<section class="hcsec"><h3>👩‍⚕️ Doctor</h3><p>' + esc(c.docn || '') + ' ' + hcTel(c.docp) + '</p></section>' : '') +
+      (c.notes ? '<section class="hcsec"><h3>📝 Notes</h3><p>' + esc(c.notes) + '</p></section>' : '') +
+      '<p class="hcupd">Entered by the patient on ' + esc(c.updated || '') + '. Not verified by a doctor.</p></div>' +
+      '<div class="hcacts"><button type="button" class="btn" data-hcedit="1">Edit</button><button type="button" class="btn alt" data-hcprint="1">Print or save as PDF</button><button type="button" class="btn alt hcdel" data-hcdel="1">Delete card</button></div>' +
+      '<p class="meta">🔒 Your card is saved only on this device. Sanivius never sees it. It isn’t backed up, so print a copy for your wallet.</p>' +
+      '<p class="meta">Also set up your phone’s own emergency card so responders can see it on the lock screen: iPhone <b>Health → Medical ID</b>; Android <b>Settings → Safety and emergency → Medical information</b>.</p>';
+  }
+  function hcForm(c) {
+    function f(id, label, ph, area) {
+      return '<label class="hcf"><span>' + label + '</span>' + (area ? '<textarea id="hc_' + id + '" rows="3" placeholder="' + esc(ph) + '">' + esc(c[id] || '') + '</textarea>' : '<input id="hc_' + id + '" autocomplete="off" placeholder="' + esc(ph) + '" value="' + esc(c[id] || '') + '">') + '</label>';
+    }
+    return '<h2>My emergency health card</h2><p style="margin:0 0 6px">The facts ER staff need if you can’t speak for yourself. Fill in only what you’re comfortable with.</p>' +
+      '<p class="meta hcpriv">🔒 Saved only on this device. Sanivius never receives it.</p>' +
+      '<form id="hcform" class="hcform">' +
+      f('name', 'Full name', 'Maria Lopez') + f('dob', 'Date of birth', 'March 4, 1961') +
+      '<label class="hcf"><span>Blood type</span><select id="hc_blood">' + HC_BLOOD.map(function (b) { return '<option' + (b === (c.blood || '') ? ' selected' : '') + ' value="' + esc(b) + '">' + (b || 'Choose') + '</option>'; }).join('') + '</select></label>' +
+      f('allergies', '⚠️ Allergies (one per line)', 'Penicillin: hives\nPeanuts: severe', true) +
+      f('meds', '💊 Medicines and dose (one per line)', 'Metformin 500 mg twice a day\nLisinopril 10 mg', true) +
+      f('conditions', '🩺 Conditions (one per line)', 'Type 2 diabetes\nHigh blood pressure', true) +
+      f('devices', '🔋 Implants or devices', 'Pacemaker, insulin pump') +
+      '<fieldset class="hcset"><legend>📞 Emergency contact 1</legend>' + f('c1n', 'Name', 'Ana Lopez') + f('c1r', 'Relationship', 'Daughter') + f('c1p', 'Phone', '(555) 123-4567') + '</fieldset>' +
+      '<fieldset class="hcset"><legend>📞 Emergency contact 2</legend>' + f('c2n', 'Name', '') + f('c2r', 'Relationship', '') + f('c2p', 'Phone', '') + '</fieldset>' +
+      f('docn', '👩‍⚕️ Doctor', 'Dr. Patel') + f('docp', 'Doctor’s phone', '') + f('lang', 'Language you speak', 'Spanish') +
+      f('notes', '📝 Other notes for ER staff', 'Uses a hearing aid. Has a living will.', true) +
+      '<div class="hcacts"><button class="btn" type="submit">Save my card</button>' + (hcLoad() ? '<button type="button" class="btn alt" data-hccancel="1">Cancel</button>' : '') + '</div></form>' +
+      '<p class="meta">Don’t include insurance, Social Security or bank numbers. This card is for health facts only.</p>';
+  }
+  function hcRefresh() { var b = document.querySelector('#dsheet .dbody'); if (b) { b.innerHTML = TOOLS.card(); b.scrollTop = 0; } }
+  document.addEventListener('submit', function (e) {
+    if (!e.target || e.target.id !== 'hcform') return;
+    e.preventDefault();
+    var c = {}; ['name', 'dob', 'blood', 'allergies', 'meds', 'conditions', 'devices', 'c1n', 'c1r', 'c1p', 'c2n', 'c2r', 'c2p', 'docn', 'docp', 'lang', 'notes'].forEach(function (k) { var el = $('hc_' + k); c[k] = el ? el.value.trim().slice(0, 1200) : ''; });
+    c.updated = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    save(HC_KEY, c); hcEditing = false; hcRefresh(); toast('Health card saved on this device');
+  }, true);
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-hcedit],[data-hccancel],[data-hcprint],[data-hcdel]'); if (!t) return;
+    if (t.dataset.hcedit) { hcEditing = true; hcRefresh(); }
+    else if (t.dataset.hccancel) { hcEditing = false; hcRefresh(); }
+    else if (t.dataset.hcprint) { document.documentElement.classList.add('printcard'); setTimeout(function () { window.print(); setTimeout(function () { document.documentElement.classList.remove('printcard'); }, 500); }, 50); }
+    else if (t.dataset.hcdel) {
+      if (t.dataset.sure) { try { localStorage.removeItem(HC_KEY); } catch (x) {} save(HC_KEY, null); hcEditing = false; hcRefresh(); toast('Health card deleted'); }
+      else { t.dataset.sure = '1'; t.textContent = 'Tap again to delete'; }
+    }
+  });
   // ---------- Check a place (moving, renting, choosing a college) ----------
   // Facts tied to health care and hazards only, never crime or "safe neighborhood" labels (US fair housing rules).
   var PL_EX = ['Austin, TX', 'Denver, CO', 'University of Michigan', '98101'];
@@ -4713,7 +4799,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   var CHECKS = [['community', '🛡️', 'Community safety', 'Incidents, closures and crowds near you'], ['food', '🥫', 'Food', 'Recalls and outbreaks'], ['car', '🚗', 'My car', 'Recalls by VIN'],
     ['product', '🧴', 'Products', 'Electronics, toys, appliances'], ['er', '🏥', 'Nearest ER', 'Closest ERs and parking'], ['pharmacy', '⚕️', 'Pharmacy', 'Open now, 24-hour and nearby']];  // Medicines and medical devices live in My feed; Hospital parking opens from Nearest ER
   function checksHtml() {
-    return '<div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Type it, say it 🎤 or scan it 📷</p></div><div class="cgrid"><button type="button" class="ctile cwide" data-detail="t:recall"><span class="cic" aria-hidden="true">🔎</span><span class="ctx"><b>Is it recalled?</b><span class="chint">Food, products, medicines and cars</span></span></button><button type="button" class="ctile" data-detail="t:place"><span class="cic" aria-hidden="true">📍</span><span class="ctx"><b>Check a place</b><span class="chint">Moving or choosing a college</span></span></button><button type="button" class="ctile" data-detail="t:er"><span class="cic" aria-hidden="true">🏥</span><span class="ctx"><b>Nearest ER</b><span class="chint">Closest emergency room</span></span></button><button type="button" class="ctile" data-detail="t:pharmacy"><span class="cic" aria-hidden="true">⚕️</span><span class="ctx"><b>Pharmacy</b><span class="chint">Open now nearby</span></span></button><button type="button" class="ctile" data-detail="t:community"><span class="cic" aria-hidden="true">🛡️</span><span class="ctx"><b>Community safety</b><span class="chint">Incidents and closures nearby</span></span></button></div>';
+    return '<div class="checkshead"><h2 id="checks-h">Quick check</h2><p class="meta">Type it, say it 🎤 or scan it 📷</p></div><div class="cgrid"><button type="button" class="ctile cwide" data-detail="t:recall"><span class="cic" aria-hidden="true">🔎</span><span class="ctx"><b>Is it recalled?</b><span class="chint">Food, products, medicines and cars</span></span></button><button type="button" class="ctile" data-detail="t:place"><span class="cic" aria-hidden="true">📍</span><span class="ctx"><b>Check a place</b><span class="chint">Moving or choosing a college</span></span></button><button type="button" class="ctile" data-detail="t:er"><span class="cic" aria-hidden="true">🏥</span><span class="ctx"><b>Nearest ER</b><span class="chint">Closest emergency room</span></span></button><button type="button" class="ctile" data-detail="t:pharmacy"><span class="cic" aria-hidden="true">⚕️</span><span class="ctx"><b>Pharmacy</b><span class="chint">Open now nearby</span></span></button><button type="button" class="ctile" data-detail="t:community"><span class="cic" aria-hidden="true">🛡️</span><span class="ctx"><b>Community safety</b><span class="chint">Incidents and closures nearby</span></span></button><button type="button" class="ctile cwide" data-detail="t:card"><span class="cic" aria-hidden="true">🪪</span><span class="ctx"><b>My health card</b><span class="chint">Medicines, allergies and contacts for the ER. Stays on your phone</span></span></button></div>';
   }
   function quickBar() {
     return '<div class="qbar" role="group" aria-label="Quick checks"><span class="qlab">Quick checks</span>' +
