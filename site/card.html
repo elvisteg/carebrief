@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Emergency health card – Sanivius</title>
+<link rel="canonical" href="https://sanivius.com/card.html">
+<meta name="description" content="A free emergency health card for ER staff: allergies, medicines, conditions and emergency contacts. Saved only on your phone, never sent anywhere, with no name or date of birth.">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--bg:#F6F8FB;--card:#fff;--ink:#14223D;--muted:#505E75;--line:#D9E1EE;--brand:#1F5FCC}
+[data-theme=dark]{--bg:#0B1220;--card:#131C2E;--ink:#EAF0FA;--muted:#A9B6C9;--line:#26324A;--brand:#8FB4FF}
+*{box-sizing:border-box}html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;zoom:var(--zoom,1.15)}
+a{color:var(--brand)}:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px}
+.logo{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:22px;color:var(--ink);text-decoration:none}
+.logo i{width:12px;height:12px;background:#1F5FCC;border-radius:50%;box-shadow:0 0 0 4px rgba(31,95,204,.2)}
+.homebtn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+main{padding:22px 0 40px}
+h1{font-size:26px;line-height:1.2;margin:0 0 8px}
+.lede{margin:0 0 8px;font-size:17px}.lock{margin:0 0 14px;font-size:15px;color:var(--muted)}
+.meta{font-size:14px;color:var(--muted)}
+.form{display:flex;flex-direction:column;gap:12px}
+.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:15px}
+.f input,.f textarea,.f select{font:inherit;font-weight:400;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:46px;width:100%}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px;margin:0}legend{font-weight:800;padding:0 4px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;border:0;background:#1F5FCC;color:#fff;font:700 16px inherit;font-family:inherit;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.del{color:#B3261E}[data-theme=dark] .btn.del{color:#F6AAA5}
+.card{border:3px solid #B3261E;border-radius:18px;padding:16px 18px;background:#fff;color:#111827;margin:0 0 14px}
+.card .kick{margin:0;font-weight:800;font-size:13px;letter-spacing:.06em;color:#B3261E}
+.card h1{margin:4px 0 4px;font-size:25px;color:#111827}.basics{margin:0 0 10px;font-size:17px;color:#374151}
+.sec{border-top:1px solid #E5E7EB;padding:10px 0 4px}.sec h2{margin:0 0 4px;font-size:16px;color:#111827}
+.sec ul{margin:0;padding-left:20px}.sec li,.sec p{font-size:17px;line-height:1.45;margin:2px 0;color:#111827}.sec a{color:#1F5FCC;font-weight:700}
+.allergy{background:#FEF2F2;border-radius:12px;padding:10px 12px;border-top:0}.allergy li{font-weight:700;color:#7F1D1D}
+.none{color:#6B7280!important;font-size:15px!important}.upd{margin:10px 0 0;font-size:13px;color:#6B7280}
+.priv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px;font-size:15px}.priv p{margin:10px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0E1A2B;color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;z-index:10}
+@media print{header,.noprint,.toast{display:none!important}body{background:#fff;zoom:1}main{padding:0}.card{border-width:2px}}
+@media(max-width:420px){.logo{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="./"><i></i>Sanivius</a><a class="homebtn" href="./">🏠 Home</a></div></header>
+<main class="wrap" id="main"><noscript><p>This card needs JavaScript to save on your device.</p></noscript></main>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="card.js"></script>
+</body>
+</html>
