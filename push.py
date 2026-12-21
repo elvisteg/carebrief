@@ -137,7 +137,7 @@ def plan_outlook(path, now, postal, log):
                 if key in weekly:
                     continue
                 p = ((r.get("model") or {}).get("p") or {}).get("rise")
-                out.append({"key": key, "scope": "state", "target": {"state": postal[st]}, "title": f"Be aware · {st}",
+                out.append({"key": key, "scope": "state", "target": {"state": postal[st]}, "title": f"Next 2 weeks · {st}",
                             "body": short(f"{r['virus']} is likely to rise over the next 2 weeks" + (f" ({round(100 * p)}% chance)" if p else "") + ". " + r.get("action", "").split(". ")[0].rstrip(".") + "."),
                             "url": SITE + "?from=push#aware", "high": False, "weekly": True})
     return out

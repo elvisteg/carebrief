@@ -145,7 +145,7 @@ def aware_section(outlook, state):
             rows.append((f"{x['disease']}: {'in your state now' if x['chance'] == 'Here now' else 'elevated chance of reaching you'}", SITE + "#aware", x.get("why", ""), x.get("action", "").split(". ")[0].rstrip(".") + "."))
     if not rows:
         return None
-    return ("Be aware: the next 2 weeks", rows[:4], "Forecasts from CDC wastewater and ER data; estimates, not certainties.")
+    return ("Next 2 weeks", rows[:4], "Forecasts from CDC wastewater and ER data; estimates, not certainties.")
 
 
 def build(news, state, area_label, county_keys, city_keys, topics, local, now, hours=26):
