@@ -69,3 +69,23 @@ jobs:
           head -c 32 /dev/urandom | base64 | tr -d '\n' | npx -y wrangler@4 secret put SALT >/dev/null && echo "salt stored"
           if [ -n "$PRO_CODES" ]; then printf '%s' "$PRO_CODES" | npx -y wrangler@4 secret put PRO_CODES >/dev/null && echo "Pro codes stored ($(echo "$PRO_CODES" | tr ', ' '\n\n' | grep -c .) codes)"; else echo "no Pro codes yet"; fi
           if [[ "$PRO_MODEL" =~ ^claude-[a-z0-9.-]+$ ]]; then printf '%s' "$PRO_MODEL" | npx -y wrangler@4 secret put PRO_MODEL >/dev/null && echo "Pro model: $PRO_MODEL"; fi
+      - name: Live test with the first Pro code (the code stays masked)
+        if: steps.keys.outputs.ok == 'yes' && env.PRO_CODES != ''
+        run: |
+          sleep 10
+          code="$(echo "$PRO_CODES" | tr ', ' '\n\n' | grep . | head -1)"
+          echo "::add-mask::$code"
+          body=$(python3 -c "import json,sys; print(json.dumps({'q':'Is flu rising in Texas, and what should my family do this week?','state':'Texas','lang':'en','history':[],'pro':sys.argv[1]}))" "$code")
+          curl -s -m 90 -o /tmp/ans.json -w "HTTP %{http_code}\n" -X POST https://sanivius-ask.elvisteg.workers.dev \
+            -H "Content-Type: application/json" -H "Origin: https://sanivius.com" --data "$body"
+          python3 - <<'PY'
+          import json
+          try:
+              d = json.load(open('/tmp/ans.json'))
+          except Exception as e:
+              print("no JSON answer:", open('/tmp/ans.json').read()[:200]); raise SystemExit
+          if d.get('error'): print("error:", d['error'])
+          else:
+              print("tier:", d.get('tier'), "| left today:", d.get('left'), "of", d.get('limit'), "| sources:", len(d.get('sources') or []))
+              print("answer:", (d.get('answer') or '')[:700].replace('\n', ' '))
+          PY
