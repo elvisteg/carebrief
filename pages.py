@@ -97,6 +97,14 @@ def today_html(state, wd, grades=None):
     g = ((grades or {}).get("states") or {}).get(state) if state else None
     grade = (f'<span class="tdgrade"><b class="rcg rc{g["grade"]}" aria-hidden="true">{g["grade"]}</b>Health grade</span>' if g and g.get("grade") else "")
     when = _when((wd or {}).get("updated"))
+    if not state:  # Home: the welcome card, same as todayHtml() before a state is chosen
+        return ('<section id="today" class="today" aria-labelledby="today-h" aria-live="polite">'
+                '<h2 id="today-h" class="tdline tdhead">Health alerts for where you live</h2>'
+                '<p class="tdsub">Outbreaks, recalls, severe weather and health scams, in plain words. Free, no ads, no sign-up.</p>'
+                '<p class="tdpl">Choose your state to start</p><span class="tdsel tdbig" style="display:flex;align-items:center">Select your state</span>'
+                '<div class="tdrow"><span class="tdnote">Or look at the whole country:</span><a class="tdgo" href="#alerts">US alerts today</a></div>'
+                f'<p class="tdnote tdnx">Next 2 weeks:</p><div class="tdstats">{stats}</div>'
+                f'<p class="tdfoot">Outlook from CDC data{" · updated " + e(when) if when else ""}</p></section>')
     return ('<section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk">'
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'
             f'<span class="tdsel" style="display:inline-block">{e(state or "United States")}</span></span></div>'
