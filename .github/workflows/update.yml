@@ -105,3 +105,9 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+        if: github.event_name == 'push'
+      - name: Crawl check (how search engines see the live site)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: sleep 30 && python3 scripts/crawl_check.py
