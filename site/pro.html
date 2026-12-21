@@ -69,6 +69,30 @@ h2{font-size:clamp(23px,3.4vw,30px);letter-spacing:-.02em;margin:0 0 6px;line-he
 .feat .eg{margin:8px 0 0;font-size:13.5px;color:var(--muted);font-style:italic}
 .feat li.top{grid-column:1/-1;border-color:color-mix(in srgb,#1F5FCC 35%,var(--line));background:linear-gradient(135deg,var(--brand2),var(--card) 70%)}
 .feat .new{display:inline-block;font-size:11px;font-weight:800;color:var(--gold);background:var(--goldbg);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;font-style:normal}
+/* example phones */
+.phones{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));margin:18px 0 0}
+.phone{margin:0;display:flex;flex-direction:column;gap:10px}
+.phone figcaption b{display:block;font-size:16px}.phone figcaption span{display:block;font-size:14px;color:var(--muted)}
+.screen{position:relative;border:8px solid #0E1A2B;border-radius:34px;background:var(--card);padding:18px 14px 20px;min-height:380px;box-shadow:var(--sh);overflow:hidden}
+[data-theme=dark] .screen{border-color:#2A3650}
+.screen.lock{background:linear-gradient(160deg,#2F6FDB,#173C86 60%,#0E1A2B);color:#fff}
+.ltime{margin:6px 0 0;text-align:center;font-size:44px;font-weight:300;letter-spacing:-.02em}.ldate{margin:0 0 16px;text-align:center;font-size:14px;opacity:.85}
+.notif{background:rgba(255,255,255,.92);color:#111827;border-radius:16px;padding:10px 12px;margin:0 0 10px}.notif.dim{opacity:.8}
+.nhead{display:flex;justify-content:space-between;font-size:12px;color:#4B5563;margin:0 0 3px}.napp{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.napp i{width:14px;height:14px;border-radius:4px;background:#1F5FCC;display:inline-block}
+.nt{margin:0;font-weight:700;font-size:14.5px}.nb{margin:2px 0 0;font-size:13.5px;line-height:1.4}
+.sh{margin:0 0 10px;font-weight:800;font-size:16px}
+.fam{list-style:none;padding:0;margin:0}.fam li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.fam li:first-child{border-top:0}
+.av{flex:0 0 36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:18px}
+.ft{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.ft b{font-size:14.5px}.ft small{color:var(--muted);font-size:12.5px}
+.fs{flex:none;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
+.fs.ok{background:#E7F6EE;color:#17663A}.fs.up{background:#FDECEC;color:#A3261C}.fs.watch{background:#FFF4D6;color:#8A5A00}
+[data-theme=dark] .fs.ok{background:#173D29;color:#9BE3B5}[data-theme=dark] .fs.up{background:#561D1B;color:#F6AAA5}[data-theme=dark] .fs.watch{background:#4A3A10;color:#F6D78A}
+.bq{margin:0 0 10px auto;max-width:85%;background:#1F5FCC;color:#fff;border-radius:16px 16px 4px 16px;padding:9px 12px;font-size:14px;line-height:1.4}
+.ba{background:var(--soft);border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:13.5px;line-height:1.45}.ba p{margin:0 0 6px}.ba ul{margin:0 0 6px;padding-left:18px}.ba li{margin:2px 0}
+.src{font-size:12px!important;color:var(--muted)}
+.exb{position:absolute;right:12px;bottom:10px;font-size:11px;font-weight:700;color:var(--muted);background:var(--soft);border-radius:999px;padding:2px 9px}
+.lock .exb{color:#fff;background:rgba(255,255,255,.2)}
 /* free vs pro */
 .plans{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin:16px 0 0}
 .plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
@@ -102,12 +126,12 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
 <main class="wrap">
 <section class="hero" aria-labelledby="pro-h">
   <div>
-    <span class="kick">⭐ Sanivius Pro · coming in 2027</span>
+    <span class="kick">⭐ Sanivius Pro · coming soon</span>
     <h1 id="pro-h">Your neighborhood’s health and safety, in depth</h1>
     <p class="lede">Sanivius stays free for everyone. Pro adds a personal layer for you and your family: your neighborhood, the things you use, more news and AI answers.</p>
     <div class="ctas" id="heroctas"><a class="btn" href="./#pro">Join the Pro waitlist</a><a class="btn alt" href="#plans">Compare Free and Pro</a></div>
     <ul class="trust"><li>Free to join</li><li>No ads, ever</li><li>We never sell your data</li></ul>
-    <nav class="jump" aria-label="On this page"><a href="#what">What you get</a><a href="#plans">Free vs Pro</a><a href="#who">Who it’s for</a><a href="#faq">Questions</a></nav>
+    <nav class="jump" aria-label="On this page"><a href="#what">What you get</a><a href="#demo">Examples</a><a href="#plans">Free vs Pro</a><a href="#who">Who it’s for</a><a href="#faq">Questions</a></nav>
   </div>
   <figure class="prof" aria-label="Example of a Sanivius Pro neighborhood profile, with sample data">
     <span class="ex">Example</span>
@@ -130,23 +154,65 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
   <ul class="feat">
     <li class="top"><span class="ic" aria-hidden="true">🏘️</span><div><h3>A health and safety profile of your neighborhood</h3><p>One page for your ZIP code or county: outbreaks and illness trends, air, water and weather risks, nearby ERs and pharmacies, and safety news, with what changed since last week.</p></div></li>
     <li><span class="ic" aria-hidden="true">🔔</span><div><h3>Alerts for the things you use</h3><p>Add foods, allergens, products, medicines and your car. Get a phone or email alert the moment a recall, shortage or warning matches.</p><p class="eg">“Your blood pressure medicine is in shortage. Ask for your refill early.”</p></div></li>
-    <li><span class="ic" aria-hidden="true">🗞️</span><div><h3>More news, in your own feed</h3><p>Hundreds more sources, from local TV and newspapers to county health departments and medical journals, filtered to your places and topics. Search back a year, or follow it in a private RSS feed.</p><p class="eg">Every story about measles in your county this year, in one feed.</p></div></li>
+    <li><span class="ic" aria-hidden="true">🗞️</span><div><h3>More news, in your own feed</h3><p>More sources, such as local news and county health departments, filtered to your places and topics, with a longer history to search and a private RSS feed.</p><p class="eg">For example, recent stories about measles in your county, in one feed.</p></div></li>
     <li><span class="ic" aria-hidden="true">💬</span><div><h3>Ask Sanivius, with AI</h3><p>In-depth answers in plain words: what an alert means, whether it’s getting better or worse, and a checklist of what to do. In your language.</p><p class="eg">“Is it safe to visit my grandmother’s nursing home this week?”</p></div></li>
-    <li><span class="ic" aria-hidden="true">👨‍👩‍👧</span><div><h3>Family profiles</h3><p>Follow up to 6 people or places: your kids’ school, parents in another state, an upcoming trip. Each with its own alerts.</p></div></li>
+    <li><span class="ic" aria-hidden="true">👨‍👩‍👧</span><div><h3>Family profiles</h3><p>Follow the people and places you care about: your kids’ school, parents in another state, an upcoming trip. Each with its own alerts.</p></div></li>
     <li><span class="ic" aria-hidden="true">📈</span><div><h3>County forecasts</h3><p>The 2-week flu, COVID-19 and RSV outlook for your county, not just your state.</p></div></li>
-    <li><span class="ic" aria-hidden="true">🗓️</span><div><h3>A weekly personal report</h3><p>A one-page Sunday summary for your neighborhood, watch list and family, ready to share with a caregiver or doctor.</p></div></li>
+    <li><span class="ic" aria-hidden="true">🗓️</span><div><h3>A regular personal summary</h3><p>A short summary of what changed for your neighborhood, watch list and family, easy to share with a caregiver.</p></div></li>
   </ul>
+</section>
+
+<section id="demo" aria-labelledby="demo-h">
+  <h2 id="demo-h">See it in action</h2>
+  <p class="sub">Examples with sample data, to show how Pro could look on your phone.</p>
+  <div class="phones">
+    <figure class="phone" aria-label="Example: an alert for something on your watch list">
+      <figcaption><b>An alert for something you use</b><span>Your watch list checks every recall for you.</span></figcaption>
+      <div class="screen lock">
+        <p class="ltime" aria-hidden="true">9:41</p><p class="ldate" aria-hidden="true">Tuesday, March 10</p>
+        <div class="notif"><div class="nhead"><span class="napp"><i></i>Sanivius</span><span class="nwhen">now</span></div>
+          <p class="nt">Recall matches your watch list</p><p class="nb">Creamy peanut butter, lot 2417 (in your pantry). Stop eating it and check the label. Tap for what to do.</p></div>
+        <div class="notif dim"><div class="nhead"><span class="napp"><i></i>Sanivius</span><span class="nwhen">2h ago</span></div>
+          <p class="nt">Your blood pressure medicine</p><p class="nb">It’s in short supply in your state. Ask for your refill a few days early.</p></div>
+        <span class="exb">Example</span>
+      </div>
+    </figure>
+    <figure class="phone" aria-label="Example: family and place profiles">
+      <figcaption><b>The people and places you care about</b><span>One glance at everyone you look after.</span></figcaption>
+      <div class="screen">
+        <p class="sh">My people and places</p>
+        <ul class="fam">
+          <li><span class="av" aria-hidden="true">👵</span><span class="ft"><b>Mom</b><small>Tampa, Florida</small></span><span class="fs ok">All clear</span></li>
+          <li><span class="av" aria-hidden="true">🏫</span><span class="ft"><b>Lincoln Elementary</b><small>Austin, Texas</small></span><span class="fs up">Flu rising</span></li>
+          <li><span class="av" aria-hidden="true">🏠</span><span class="ft"><b>Home</b><small>ZIP 78704</small></span><span class="fs watch">1 recall</span></li>
+          <li><span class="av" aria-hidden="true">✈️</span><span class="ft"><b>Ski trip</b><small>Denver, Colorado</small></span><span class="fs watch">Wind alert</span></li>
+        </ul>
+        <span class="exb">Example</span>
+      </div>
+    </figure>
+    <figure class="phone" aria-label="Example: an in-depth answer from Ask Sanivius">
+      <figcaption><b>Answers in plain words</b><span>Ask Sanivius explains what an alert means for you.</span></figcaption>
+      <div class="screen chat">
+        <p class="sh">⭐ Ask Sanivius</p>
+        <p class="bq">Is it OK to visit my grandmother’s nursing home this week?</p>
+        <div class="ba"><p><b>Probably yes, with a few precautions.</b> Flu is rising in her county, and one nearby nursing home reported cases last week.</p>
+          <ul><li>Call ahead and ask about visiting rules</li><li>Skip the visit if you have any symptoms</li><li>Wash hands and consider a mask</li></ul>
+          <p class="src">Sources: CDC wastewater · County health department</p></div>
+        <span class="exb">Example</span>
+      </div>
+    </figure>
+  </div>
 </section>
 
 <section id="plans" aria-labelledby="plans-h">
   <h2 id="plans-h">Free vs Pro</h2>
-  <p class="sub">Safety alerts stay free for everyone. Pro features are planned for 2027 and may change before launch.</p>
+  <p class="sub">Safety alerts stay free for everyone. Pro is still being built, so features and details may change before it opens.</p>
   <div class="plans">
     <div class="plan"><h3>Free</h3><p class="price">Always free</p>
       <ul><li>Top alerts for your state: outbreaks, recalls, scams</li><li>Health threat report card for your state</li><li>Quick check: recalls, nearest ER, pharmacies, community safety</li><li>Daily email and phone notifications</li><li>2-week flu, COVID-19 and RSV outlook for your state</li><li>Ask Sanivius: instant answers</li><li>Top national and state news</li></ul>
       <a class="btn alt" href="./">Use Sanivius free</a></div>
     <div class="plan pro"><h3>⭐ Pro</h3><p class="price">Price coming soon · waitlist hears first</p>
-      <ul><li>Everything in Free</li><li class="plus">Neighborhood health and safety profile</li><li class="plus">Watch list with instant alerts</li><li class="plus">Hundreds more news sources, 1-year search</li><li class="plus">Your own feed and private RSS feeds</li><li class="plus">Ask Sanivius with AI, in depth</li><li class="plus">Family profiles (up to 6)</li><li class="plus">County forecasts</li><li class="plus">Weekly personal report</li></ul>
+      <ul><li>Everything in Free</li><li class="plus">Neighborhood health and safety profile</li><li class="plus">Watch list with instant alerts</li><li class="plus">More news sources and a longer history</li><li class="plus">Your own feed and private RSS feeds</li><li class="plus">Ask Sanivius with AI, in depth</li><li class="plus">Family and place profiles</li><li class="plus">County forecasts</li><li class="plus">A regular personal summary</li></ul>
       <a class="btn" href="./#pro">Join the Pro waitlist</a></div>
   </div>
 </section>
@@ -169,7 +235,7 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
 <section id="faq" aria-labelledby="faq-h">
   <h2 id="faq-h">Questions</h2>
   <details><summary>How much will Pro cost?</summary><p>We’ll announce the price before Pro opens. People on the waitlist hear first, and joining costs nothing.</p></details>
-  <details><summary>When does Pro open?</summary><p>In 2027. Some features may open earlier for waitlist members to try.</p></details>
+  <details><summary>When does Pro open?</summary><p>We’re building it now and don’t have a date yet. People on the waitlist hear first, and may get to try features early.</p></details>
   <details><summary>What happens to my watch list and profiles?</summary><p>They’re used only to send you your alerts and reports. We never sell them or use them for ads. See our <a href="privacy.html">privacy page</a>.</p></details>
   <details><summary>Can I cancel?</summary><p>Yes, at any time, and you keep everything that’s free.</p></details>
   <details><summary>Is Sanivius medical advice?</summary><p>No. Sanivius gathers public information and labels how well each item is confirmed. For your own health, talk to a doctor, nurse line or pharmacist. In an emergency, call 911. See <a href="terms.html#medical">Terms</a>.</p></details>
