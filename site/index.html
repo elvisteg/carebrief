@@ -1188,7 +1188,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
     <div id="trending" hidden></div>
   </aside>
 </main>
-<footer><div class="wrap"><p class="footlinks"><button id="nlfoot" class="linkbtn" type="button" aria-haspopup="dialog">📬 Daily email</button><a href="pro.html">⭐ Sanivius Pro</a><a href="partners.html">🏫 For organizations</a><a href="feeds.html">📡 RSS feeds</a><button id="shareapp" class="linkbtn" type="button">🔗 Share Sanivius</button><span id="installbtn" hidden><button class="linkbtn" type="button">📲 Install the app</button></span><a href="#" data-foottheme="1">🌓 Light or dark</a></p><p class="meta" style="margin:0">Not medical advice. Every story links to its original publisher. <a href="about.html">About</a> · <a href="methodology.html">How it works</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a></p></div></footer>
+<footer><div class="wrap"><p class="footlinks"><button id="nlfoot" class="linkbtn" type="button" aria-haspopup="dialog">📬 Daily email</button><a href="pro.html">⭐ Sanivius Pro</a><a href="partners.html">🏫 For organizations</a><a href="display.html">📺 Lobby display</a><a href="feeds.html">📡 RSS feeds</a><button id="shareapp" class="linkbtn" type="button">🔗 Share Sanivius</button><span id="installbtn" hidden><button class="linkbtn" type="button">📲 Install the app</button></span><a href="#" data-foottheme="1">🌓 Light or dark</a></p><p class="meta" style="margin:0">Not medical advice. Every story links to its original publisher. <a href="about.html">About</a> · <a href="methodology.html">How it works</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a></p></div></footer>
 
 <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">
 <script>
@@ -2967,7 +2967,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v51';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v52';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
