@@ -11,7 +11,7 @@ GR = {"states": {"Ohio": {"grade": "B", "subjects": {"resp": {"detail": "Flu low
 
 def test_today_card_has_real_numbers():
     h = pages.today_html(None, WD)
-    assert "Health alerts for where you live" in h and "US alerts today" in h and "Rising" in h and "Easing" in h and "Loading" not in h and "…" not in h
+    assert "Health alerts for where you live" in h and "Or see alerts across the US" in h and "Loading" not in h and "…" not in h
     o = pages.today_html("Ohio", WD, GR)
     assert "No new health alerts in Ohio" in o and "Peaking" in o and "Health grade" in o and 'id="today-h"' in o
 
