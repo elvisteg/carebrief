@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var KEY = 'sanivius.hcard', HAS = 'sanivius.hcard.has';
-  var FIELDS = ['blood', 'allergies', 'meds', 'conditions', 'devices', 'docn', 'docp', 'lang', 'notes', 'updated'];
+  var FIELDS = ['blood', 'allergies', 'meds', 'conditions', 'devices', 'lang', 'notes', 'updated'];
   var BLOOD = ['', 'A+', 'A−', 'B+', 'B−', 'AB+', 'AB−', 'O+', 'O−', 'Not sure'];
   var editing = false;
   var $ = function (id) { return document.getElementById(id); };
@@ -14,16 +14,15 @@
     try {
       var c = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (!c || typeof c !== 'object') return null;
-      var out = {}; FIELDS.forEach(function (k) { if (c[k]) out[k] = String(c[k]); });  // drops name, date of birth and emergency contacts from older cards
-      if (c.name || c.dob || c.c1n || c.c1r || c.c1p || c.c2n || c.c2r || c.c2p) { localStorage.setItem(KEY, JSON.stringify(out)); }
-      return (out.allergies || out.meds || out.conditions || out.devices || out.docn || out.docp || out.notes || out.blood) ? out : null;
+      var out = {}; FIELDS.forEach(function (k) { if (c[k]) out[k] = String(c[k]); });  // drops name, date of birth, emergency contacts and doctor from older cards
+      if (c.name || c.dob || c.c1n || c.c1r || c.c1p || c.c2n || c.c2r || c.c2p || c.docn || c.docp) { localStorage.setItem(KEY, JSON.stringify(out)); }
+      return (out.allergies || out.meds || out.conditions || out.devices || out.notes || out.blood) ? out : null;
     } catch (e) { return null; }
   }
   function write(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); localStorage.setItem(HAS, '1'); return true; } catch (e) { return false; } }
   function wipe() { try { localStorage.removeItem(KEY); localStorage.removeItem(HAS); } catch (e) {} }
   function lines(t) { return String(t || '').split(/\n|;/).map(function (x) { return x.trim(); }).filter(Boolean); }
   function list(t) { var l = lines(t); return l.length ? '<ul>' + l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="none">None listed</p>'; }
-  function tel(n) { var d = String(n || '').replace(/[^\d+]/g, ''); return d ? '<a href="tel:' + esc(d) + '">' + esc(n) + '</a>' : ''; }
 
   function view(c) {
     var basics = [c.blood ? 'Blood type <b>' + esc(c.blood) + '</b>' : '', c.lang ? 'Speaks <b>' + esc(c.lang) + '</b>' : ''].filter(Boolean).join(' · ');
@@ -34,7 +33,6 @@
       '<section class="sec"><h2>💊 Medicines</h2>' + list(c.meds) + '</section>' +
       '<section class="sec"><h2>🩺 Conditions</h2>' + list(c.conditions) + '</section>' +
       (c.devices ? '<section class="sec"><h2>🔋 Implants and devices</h2>' + list(c.devices) + '</section>' : '') +
-      (c.docn || c.docp ? '<section class="sec"><h2>👩‍⚕️ Doctor</h2><p>' + esc(c.docn || '') + ' ' + tel(c.docp) + '</p></section>' : '') +
       (c.notes ? '<section class="sec"><h2>📝 Notes</h2><p>' + esc(c.notes) + '</p></section>' : '') +
       '<p class="upd">Entered by the patient' + (c.updated ? ' on ' + esc(c.updated) : '') + '. Not verified by a doctor.</p></article>' +
       '<div class="acts noprint"><button type="button" class="btn" id="edit">Edit</button><button type="button" class="btn alt" id="print">Print or save as PDF</button><button type="button" class="btn alt del" id="del">Delete card</button></div>' +
@@ -53,7 +51,6 @@
       field(c, 'meds', '💊 Medicines and dose (one per line)', 'Metformin 500 mg twice a day\nLisinopril 10 mg', true) +
       field(c, 'conditions', '🩺 Conditions (one per line)', 'Type 2 diabetes\nHigh blood pressure', true) +
       field(c, 'devices', '🔋 Implants or devices', 'Pacemaker, insulin pump') +
-      field(c, 'docn', '👩‍⚕️ Doctor', 'Dr. Patel') + field(c, 'docp', 'Doctor’s phone', '') + field(c, 'lang', 'Language you speak', 'Spanish') +
       field(c, 'notes', '📝 Other notes for ER staff', 'Uses a hearing aid. Has a living will.', true) +
       '<div class="acts"><button class="btn" type="submit">Save my card</button>' + (read() ? '<button type="button" class="btn alt" id="cancel">Cancel</button>' : '') + '</div></form>' +
       '<p class="meta">Please don’t enter your name, date of birth, other people’s contact details, insurance, Social Security or bank numbers. This card is for health facts only.</p>' + privacy();
