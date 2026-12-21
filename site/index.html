@@ -1149,6 +1149,15 @@ html.onhome .cgrid .ctile{min-height:64px}
 [data-theme=dark] .tdlink2{color:#8DB6FF}
 .seost{margin-top:6px}.seost summary{font-size:14px;color:var(--muted)}
 @media (max-width:640px){.hbtns .updated{display:none}}
+/* Latest alerts: a short window that scrolls one alert at a time */
+.seotick{position:relative;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;max-height:16em;
+  -webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
+.seotick::-webkit-scrollbar{display:none}
+.seotick:focus-visible{outline:2px solid #1F5FCC;outline-offset:4px;border-radius:8px}
+.seotick .seoalerts{margin:0}
+.seohead{align-items:center;justify-content:flex-start!important}.seohead .meta{margin-left:auto!important}
+.seopause{flex:none;margin-left:auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:11px;letter-spacing:-1px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.seopause:hover{border-color:#1F5FCC}
 </style>
 </head>
 <body>
@@ -3015,7 +3024,7 @@ html.onhome .cgrid .ctile{min-height:64px}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v61';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v62';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3222,14 +3231,16 @@ html.onhome .cgrid .ctile{min-height:64px}
   }
   function homeSeoHtml() {
     var st = state.usState, place = st || 'the US', list = homeAlerts(), n = list.length;
-    var rows = list.slice(0, 3).map(function (i) {
+    var rows = list.slice(0, 12).map(function (i) {
       var where = (i.states || []).slice(0, 2).join(', ') || 'Nationwide';
       return '<li><a href="#item=' + esc(i.id) + '" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a><span class="meta">' +
         (i.risk === 'High' ? '<b class="seohi">High risk</b> · ' : '') + esc(where) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</span></li>';
     }).join('');
     var others = US52.filter(function (x) { return x !== st; }).map(function (x) { return '<li><a href="' + esc(ROOT + 'states/' + slugOf(x) + '/') + '">' + esc(x) + '</a></li>'; }).join('');
-    return '<div class="seohead"><h2 id="seo-h">Latest alerts ' + (st ? 'for ' : 'in ') + esc(place) + '</h2><span class="meta">Last 7 days</span></div>' +
-      (n ? '<ul class="seoalerts">' + rows + '</ul>' : '<p class="meta">No alerts in ' + esc(place) + ' in the last 7 days.' + (st ? ' Nationwide food and medicine recalls show here too.' : '') + '</p>') +
+    var tick = n > 3 && !reduceMotion();
+    return '<div class="seohead"><h2 id="seo-h">Latest alerts ' + (st ? 'for ' : 'in ') + esc(place) + '</h2>' + (tick ? '' : '<span class="meta">Last 7 days</span>') +
+      (tick ? '<button type="button" class="seopause" data-tickpause="1" aria-pressed="' + tickPaused + '" aria-label="' + (tickPaused ? 'Play' : 'Pause') + ' scrolling alerts">' + (tickPaused ? '▶' : '❚❚') + '</button>' : '') + '</div>' +
+      (n ? (n > 3 ? '<div class="seotick" id="seotick" tabindex="0" role="region" aria-label="Latest alerts. Scroll for more.">' : '') + '<ul class="seoalerts">' + rows + '</ul>' + (n > 3 ? '</div>' : '') : '<p class="meta">No alerts in ' + esc(place) + ' in the last 7 days.' + (st ? ' Nationwide food and medicine recalls show here too.' : '') + '</p>') +
       '<div class="seoacts"><button type="button" class="seoall" data-cat="Alerts">' + (n > 3 ? 'See all ' + n + ' alerts' : 'See all alerts') + '</button></div>' +
       '<details class="seost"><summary>' + (st ? 'Other states' : 'Browse by state') + '</summary><ul class="seostates">' + others + '</ul></details>';
   }
@@ -3243,11 +3254,40 @@ html.onhome .cgrid .ctile{min-height:64px}
     var t = ev.target.closest && ev.target.closest('[data-openbell]'); if (!t) return;
     ev.preventDefault(); openPanel(true);
   });
+  // The alerts list moves up one alert every few seconds. It stops while touched, focused or paused,
+  // when the page is in the background, and never moves for people who ask for less motion.
+  function reduceMotion() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  var tickPaused = load('sanivius.tickpause') === 1, tickHold = 0;
+  function tickSize() {
+    var box = $('seotick'); if (!box) return;
+    var li = box.querySelectorAll('li'); if (li.length < 4) return;
+    box.style.maxHeight = Math.ceil(li[3].offsetTop - li[0].offsetTop) + 'px';
+  }
+  function tickStep() {
+    var box = $('seotick');
+    if (!box || tickPaused || reduceMotion() || document.hidden || Date.now() < tickHold || state.cat !== 'All' || box.contains(document.activeElement)) return;
+    tickSize();
+    var li = box.querySelectorAll('li'), top = box.scrollTop, next = null;
+    for (var k = 0; k < li.length; k++) { var y = li[k].offsetTop - li[0].offsetTop; if (y > top + 2) { next = y; break; } }
+    if (next === null || top + box.clientHeight >= box.scrollHeight - 2) next = 0;
+    box.scrollTo({ top: next, behavior: 'smooth' });
+  }
+  setInterval(tickStep, 4000);
+  ['pointerdown', 'touchstart', 'wheel'].forEach(function (t) {
+    document.addEventListener(t, function (ev) { if (ev.target.closest && ev.target.closest('#seotick')) tickHold = Date.now() + 10000; }, { passive: true });
+  });
+  window.addEventListener('resize', tickSize);
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-tickpause]'); if (!b) return;
+    tickPaused = !tickPaused; save('sanivius.tickpause', tickPaused ? 1 : 0);
+    b.setAttribute('aria-pressed', String(tickPaused)); b.setAttribute('aria-label', (tickPaused ? 'Play' : 'Pause') + ' scrolling alerts'); b.textContent = tickPaused ? '▶' : '❚❚';
+  });
   function renderHomeSeo() {
     var el = $('seo'); if (!el || !state.loaded || state.country) return;
     var open = !!el.querySelector('details[open]');
     var why = !!el.querySelector('.rcmore[open]');
-    el.innerHTML = homeSeoHtml(); if (open) el.querySelector('details.seost').open = true; if (why && el.querySelector('.rcmore')) el.querySelector('.rcmore').open = true;
+    var bx = $('seotick'), keepTop = bx ? bx.scrollTop : 0;
+    el.innerHTML = homeSeoHtml(); tickSize(); if ($('seotick')) $('seotick').scrollTop = keepTop; if (open) el.querySelector('details.seost').open = true; if (why && el.querySelector('.rcmore')) el.querySelector('.rcmore').open = true;
   }
   function renderStrip() {
     var su = $('setup'); if (su) su.hidden = true;  // 'Make Sanivius yours' lives in My feed
