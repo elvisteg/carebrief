@@ -209,6 +209,19 @@ def run(pw, name, vp, mobile):
                 pg.locator(".dbody").screenshot(path=f"shots/{name}-9-scan-{img.stem}.png")
             except Exception as e:
                 log(f"[{name}] scan {img.name} failed: {str(e)[:150]}")
+    if name == "phone":  # Free in-page translation (Google): page text and content that appears later, in Spanish
+        try:
+            ctx.add_cookies([{"name": "googtrans", "value": "/en/es", "domain": "sanivius.com", "path": "/"}])
+            pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(6000)
+            head = pg.evaluate("(document.getElementById('checks-h')||{}).innerText")
+            line = pg.evaluate("(document.querySelector('#today .tdline')||{}).innerText")
+            pg.evaluate("document.querySelector('#tabs [data-cat=Alerts]').click()"); pg.wait_for_timeout(6000)
+            alert = pg.evaluate("(document.querySelector('#latest-title')||{}).innerText")
+            log(f"[{name}] translate es: lang={pg.evaluate('document.documentElement.lang')} | Quick check -> {head} | today -> {(line or '')[:80]} | Alerts tab -> {(alert or '')[:80]}")
+            pg.screenshot(path=f"shots/{name}-11-spanish.png")
+            ctx.clear_cookies()
+        except Exception as e:
+            log(f"[{name}] translate failed: {str(e)[:150]}")
     if name == "phone":  # Ask Sanivius Pro relay on Cloudflare: reachable from the site, keys loaded, wrong code refused
         try:
             pg.goto(BASE, wait_until="domcontentloaded")
