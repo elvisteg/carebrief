@@ -1224,7 +1224,7 @@ html.onhome .cgrid .ctile{min-height:64px}
     <div id="trending" hidden></div>
   </aside>
 </main>
-<footer><div class="wrap"><p class="footlinks"><button id="nlfoot" class="linkbtn" type="button" aria-haspopup="dialog" hidden>📬 Daily email</button><a href="#games" data-cat="Games">🎮 Health games</a><a href="pro.html">⭐ Sanivius Pro</a><a href="partners.html">🏫 For organizations</a><button id="shareapp" class="linkbtn" type="button">🔗 Share Sanivius</button><span id="installbtn" hidden><button class="linkbtn" type="button">📲 Install the app</button></span><a href="#" data-foottheme="1">🌓 Light or dark</a></p><p class="meta" style="margin:0">Not medical advice. Every story links to its original publisher. <a href="about.html">About</a> · <a href="methodology.html">How it works</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a></p></div></footer>
+<footer><div class="wrap"><p class="footlinks"><button id="nlfoot" class="linkbtn" type="button" aria-haspopup="dialog">📬 Daily email</button><a href="#games" data-cat="Games">🎮 Health games</a><a href="pro.html">⭐ Sanivius Pro</a><a href="partners.html">🏫 For organizations</a><button id="shareapp" class="linkbtn" type="button">🔗 Share Sanivius</button><span id="installbtn" hidden><button class="linkbtn" type="button">📲 Install the app</button></span><a href="#" data-foottheme="1">🌓 Light or dark</a></p><p class="meta" style="margin:0">Not medical advice. Every story links to its original publisher. <a href="about.html">About</a> · <a href="methodology.html">How it works</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a></p></div></footer>
 
 <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">
 <script>
@@ -3012,7 +3012,7 @@ html.onhome .cgrid .ctile{min-height:64px}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v59';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v60';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3255,7 +3255,6 @@ html.onhome .cgrid .ctile{min-height:64px}
     if (state.cat !== 'All' || state.q || !state.loaded) { el.hidden = true; el.innerHTML = ''; if (ck) ck.hidden = true; if (td) td.hidden = true; if ($('prorow')) $('prorow').hidden = true; if ($('stay')) $('stay').hidden = true; if ($('seo')) $('seo').hidden = true; return; }
     if (td) { td.hidden = !!state.country; if (!state.country) { td.innerHTML = todayHtml(); fillToday(); } }
     if ($('prorow')) $('prorow').hidden = false;
-    if ($('stay')) { $('stay').hidden = false; $('stay').innerHTML = stayHtml(); }
     if ($('seo')) { $('seo').hidden = false; renderHomeSeo(); }
     if (ck) { ck.hidden = !!state.country; if (!state.country && !ck.innerHTML) ck.innerHTML = checksHtml(); }
     if (!state.country) { el.hidden = true; el.innerHTML = ''; return; }  // the US summary and map were folded into Be aware
