@@ -2644,6 +2644,13 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
     var seen = notifState().seen || (Date.now() - 864e5), read = notifRead();
     return list.filter(function (n) { return Date.parse(n.t) > seen && !read[n.key]; });
   }
+  // The number on the Home Screen icon follows the bell; the service worker adds one for each phone notification that arrives.
+  var lastBadge = -1;
+  function appBadge(n) {
+    if (n === lastBadge) return; lastBadge = n;
+    try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {}); } catch (e) {}
+    try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ sanivius: 'badge', n: n }); } catch (e) {}
+  }
   function renderBell() {
     var list = notifItems(), unread = notifUnread(list).length, b = $('nbadge');
     if (!b || !$('npanel')) return;
@@ -2651,6 +2658,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
     $('bell').setAttribute('aria-label', unread ? 'Notifications, ' + unread + ' new' : 'Notifications');
     document.title = document.title.replace(/^\(\d+\+?\) /, '');
     if (unread) document.title = '(' + (unread > 9 ? '9+' : unread) + ') ' + document.title;
+    appBadge(unread);
     if (!$('npanel').hidden) renderPanel();
   }
   function renderPanel() {
@@ -2967,7 +2975,7 @@ html[data-theme=dark] .asktier.pro,html[data-theme=dark] .askpro{color:#FFD98A;b
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v53';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v54';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
