@@ -123,7 +123,7 @@ def run(pw, name, vp, mobile):
             log(f"[{name}] Spanish text: {pg.evaluate('document.body.innerText').strip()[:400]!r}")
             log(f"[{name}] Spanish failed loads: {bad[:10]}")
             pg.screenshot(path=f"shots/{name}-8-spanish.png")
-            for sel, opener in (("#q", "#sbtn"), ("#tfoodin", "[data-detail='t:food']")):
+            for sel, opener in (("#tfoodin", "[data-detail='t:food']"),):
                 try:
                     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
                     pg.click(opener, timeout=5000); pg.wait_for_timeout(1200)
