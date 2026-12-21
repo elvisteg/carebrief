@@ -234,11 +234,11 @@ def run(pw, name, vp, mobile):
             log(f"[{name}] ask relay: wrong code -> {r} | free -> {r2}")
         except Exception as e:
             log(f"[{name}] ask relay failed: {str(e)[:150]}")
-    if name == "phone":  # Check a place against the live map, weather and CDC data
+    if name == "phone":  # Check a place (Pro preview, opened directly) against the live map, weather and CDC data
         for q in ("Austin, TX", "University of Michigan", "98101"):
             try:
                 pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
-                pg.locator('#checks [data-detail="t:place"]').click(); pg.wait_for_timeout(400)
+                pg.evaluate("(()=>{const b=document.createElement('button');b.dataset.detail='t:place';document.body.appendChild(b);b.click();b.remove()})()"); pg.wait_for_timeout(400)
                 pg.fill("#tplacein", q); pg.locator("#tplace button[type=submit]").click()
                 pg.wait_for_selector(".plcard, #tres p.meta:not(:has(.spin))", timeout=60000); pg.wait_for_timeout(500)
                 log(f"[{name}] place {q}: " + " | ".join(l.strip() for l in pg.locator("#tres").inner_text().split("\n") if l.strip())[:420])
