@@ -20,6 +20,8 @@ def fetch(url, follow=True, ua=GOOGLEBOT):
         return r.status, r.headers, r.read(), r.geturl()
     except urllib.error.HTTPError as e:
         return e.code, e.headers, e.read() if e.fp else b"", url
+    except Exception as e:  # TLS or connection failure
+        return 0, None, str(getattr(e, "reason", e)).encode(), url
 
 
 class Page(HTMLParser):
@@ -62,6 +64,8 @@ for u in ("http://sanivius.com/", "https://www.sanivius.com/", "http://www.saniv
     s, h, _, _ = fetch(u, follow=False)
     loc = h.get("Location", "") if h else ""
     print(f"redirect check {u} -> {s} {loc}")
+    if s == 0:
+        issues.append(f"{u} fails to connect: {_.decode()[:140]}"); continue
     if u.endswith("index.html"):
         continue
     if s in (301, 308) and loc.rstrip("/").replace("www.", "") in ("https://sanivius.com",): ok.append(f"{u} permanently redirects to {loc}")
