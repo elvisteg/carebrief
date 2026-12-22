@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Sanivius">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-<meta name="description" content="Sanivius stays free. Pro adds a health and safety profile of your neighborhood, alerts for what your family uses, more news and AI answers.">
+<meta name="description" content="Sanivius stays free. Pro adds a medicine cabinet with reminders and recall alerts, a health and safety profile of your neighborhood, alerts for what your family uses, more news and AI answers.">
 <script>try{var t=localStorage.getItem("sanivius.theme");t=t?JSON.parse(t):(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");var z=+JSON.parse(localStorage.getItem("sanivius.size"));document.documentElement.style.setProperty("--zoom",z>=1.3?1.35:z>=1.2?1.25:1.15)}catch(e){}</script>
 <style>
 :root{--bg:#F6F8FB;--card:#fff;--ink:#14223D;--muted:#505E75;--line:#E3E8EF;--soft:#EEF3FA;--brand:#1F5FCC;--brand2:#E6EEFB;--gold:#8A5A00;--goldbg:#FFF4D6;--sh:0 18px 40px rgba(14,26,43,.10)}
@@ -93,6 +93,7 @@ h2{font-size:clamp(23px,3.4vw,30px);letter-spacing:-.02em;margin:0 0 6px;line-he
 .src{font-size:12px!important;color:var(--muted)}
 .exb{position:absolute;right:12px;bottom:10px;font-size:11px;font-weight:700;color:var(--muted);background:var(--soft);border-radius:999px;padding:2px 9px}
 .lock .exb{color:#fff;background:rgba(255,255,255,.2)}
+.medrem{margin:12px 0 0;font-size:13px;color:var(--muted)}
 /* free vs pro */
 .plans{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin:16px 0 0}
 .plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
@@ -153,6 +154,7 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
   <p class="sub">Everything in free Sanivius, plus:</p>
   <ul class="feat">
     <li class="top"><div><h3>A health and safety profile of your neighborhood</h3><p>One page for your ZIP code or county: outbreaks and illness trends, air, water and weather risks, nearby ERs and pharmacies, and safety news, with what changed since last week.</p></div></li>
+    <li><div><h3>My medicine cabinet</h3><p>Keep every medicine for you, your kids or a grandparent in one list: add it by typing, speaking or scanning the label. Get refill and dose reminders, a heads-up before medicines expire, and an alert the moment one is recalled, runs short or gets a new FDA safety warning. Print a clean list for the doctor or the ER in one tap.</p><p class="eg">For example: “Grandpa’s metformin is in short supply. Ask the pharmacy about refilling early.”</p></div></li>
     <li><div><h3>Check any place before you move</h3><p>Renting, buying a home or choosing a college? Look up any address, city, ZIP code or campus: nearest ERs and pharmacies, weather risks, illness and outbreaks. Compare two places side by side.</p><p class="eg">For example, Austin vs. Denver for a new job.</p></div></li>
     <li><div><h3>Alerts for the things you use</h3><p>Add foods, allergens, products, medicines and your car. Get a phone or email alert the moment a recall, shortage or warning matches.</p><p class="eg">“Your blood pressure medicine is in shortage. Ask for your refill early.”</p></div></li>
     <li><div><h3>More news, in your own feed</h3><p>More sources, such as local news and county health departments, filtered to your places and topics, with a longer history to search and a private RSS feed.</p><p class="eg">For example, recent stories about measles in your county, in one feed.</p></div></li>
@@ -175,6 +177,20 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
           <p class="nt">Recall matches your watch list</p><p class="nb">Creamy peanut butter, lot 2417 (in your pantry). Stop eating it and check the label. Tap for what to do.</p></div>
         <div class="notif dim"><div class="nhead"><span class="napp"><i></i>Sanivius</span><span class="nwhen">2h ago</span></div>
           <p class="nt">Your blood pressure medicine</p><p class="nb">It’s in short supply in your state. Ask for your refill a few days early.</p></div>
+        <span class="exb">Example</span>
+      </div>
+    </figure>
+    <figure class="phone" aria-label="Example: a medicine cabinet for a grandparent">
+      <figcaption><b>Medicines, handled</b><span>Reminders, refills and safety alerts for someone you care for.</span></figcaption>
+      <div class="screen">
+        <p class="sh">Grandma’s medicines</p>
+        <ul class="fam">
+          <li><span class="ft"><b>Lisinopril 10&nbsp;mg</b><small>Every morning</small></span><span class="fs watch">Refill in 3 days</span></li>
+          <li><span class="ft"><b>Metformin 500&nbsp;mg</b><small>Twice a day</small></span><span class="fs up">In short supply</span></li>
+          <li><span class="ft"><b>Atorvastatin 20&nbsp;mg</b><small>Every evening</small></span><span class="fs ok">All clear</span></li>
+          <li><span class="ft"><b>Ibuprofen 200&nbsp;mg</b><small>As needed</small></span><span class="fs watch">Expires next month</span></li>
+        </ul>
+        <p class="medrem">Next reminder: 8:00 PM, evening pills</p>
         <span class="exb">Example</span>
       </div>
     </figure>
@@ -213,7 +229,7 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
       <ul><li>Top alerts for your state: outbreaks, recalls, scams</li><li>Health threat report card for your state</li><li>Quick check: recalls, nearest ER, pharmacies, community safety</li><li>Emergency health card, saved only on your phone</li><li>Daily email and phone notifications</li><li>2-week flu, COVID-19 and RSV outlook for your state</li><li>Ask Sanivius: instant answers</li><li>Top national and state news</li></ul>
       <a class="btn alt" href="./">Use Sanivius free</a></div>
     <div class="plan pro"><h3>Pro</h3><p class="price"><b class="amt">$5.99</b> per month · cancel anytime</p>
-      <ul><li>Everything in Free</li><li class="plus">Neighborhood health and safety profile</li><li class="plus">Check and compare any place</li><li class="plus">Watch list with instant alerts</li><li class="plus">More news sources and a longer history</li><li class="plus">Your own feed and private RSS feeds</li><li class="plus">Ask Sanivius with AI, in depth</li><li class="plus">Family and place profiles</li><li class="plus">County forecasts</li><li class="plus">A regular personal summary</li></ul>
+      <ul><li>Everything in Free</li><li class="plus">Neighborhood health and safety profile</li><li class="plus">Check and compare any place</li><li class="plus">My medicine cabinet: reminders, refills, recalls and shortages</li><li class="plus">Watch list with instant alerts</li><li class="plus">More news sources and a longer history</li><li class="plus">Your own feed and private RSS feeds</li><li class="plus">Ask Sanivius with AI, in depth</li><li class="plus">Family and place profiles</li><li class="plus">County forecasts</li><li class="plus">A regular personal summary</li></ul>
       <a class="btn" href="./#pro">Join the Pro waitlist</a></div>
   </div>
 </section>
@@ -224,7 +240,7 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
     <li><b>People moving, renting or choosing a college</b>Check and compare places before you sign a lease, buy a home or pick a campus.</li>
     <li><b>Parents and caregivers</b>Formula, food and toy recalls, school-area outbreaks and the nearest open ER, in one place.</li>
     <li><b>People who rely on medicines or devices</b>Early shortage warnings and recalls for exactly what you take or use.</li>
-    <li><b>Families of older relatives</b>Follow their county and nursing-home news from wherever you live.</li>
+    <li><b>Families of older relatives</b>Keep track of their medicines, refills and recalls, and follow their county and nursing-home news from wherever you live.</li>
     <li><b>Travelers</b>Check a destination’s health and safety picture before you go.</li>
   </ul>
 </section>
@@ -239,6 +255,7 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
   <details><summary>How much will Pro cost?</summary><p>$5.99 a month, and you can cancel anytime. Joining the waitlist is free, and people on it hear first when Pro opens.</p></details>
   <details><summary>When does Pro open?</summary><p>We’re building it now and don’t have a date yet. People on the waitlist hear first, and may get to try features early.</p></details>
   <details><summary>What happens to my watch list and profiles?</summary><p>They’re used only to send you your alerts and reports. We never sell them or use them for ads. See our <a href="privacy.html">privacy page</a>.</p></details>
+  <details><summary>Is my medicine list private?</summary><p>Yes. We’re building the medicine cabinet so your list stays on your phone, not on our servers. Sanivius sends reminders and safety alerts but doesn’t give medical advice: always check doses and combinations with your pharmacist or doctor.</p></details>
   <details><summary>Can I cancel?</summary><p>Yes, at any time, and you keep everything that’s free.</p></details>
   <details><summary>Is Sanivius medical advice?</summary><p>No. Sanivius gathers public information and labels how well each item is confirmed. For your own health, talk to a doctor, nurse line or pharmacist. In an emergency, call 911. See <a href="terms.html#medical">Terms</a>.</p></details>
   <details><summary>We’re a school, clinic or business</summary><p>See <a href="partners.html">Sanivius for organizations</a> for a free embeddable card and plans for teams.</p></details>
