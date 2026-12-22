@@ -37,15 +37,26 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 @media(max-width:420px){header .logo{font-size:21px!important;gap:6px}.homebtn{padding:0 12px;font-size:14px;min-height:38px}}
 </style>
 <style>body{zoom:var(--zoom,1.15)}</style><script>try{var z=+JSON.parse(localStorage.getItem('sanivius.size'));document.documentElement.style.setProperty('--zoom',z>=1.3?1.35:z>=1.2?1.25:1.15)}catch(e){}</script>
-<style>/* Sanivius 2026 pages */body{-webkit-font-smoothing:antialiased;background:#F6F8FB}h1,h2,h3{letter-spacing:-.022em}[data-theme=dark] body{background:#0B1220}</style>
+<style>/* Sanivius 2026 pages */body{-webkit-font-smoothing:antialiased;background:#F6F8FB}h1,h2,h3{letter-spacing:-.022em}[data-theme=dark] body{background:#0B1220}.brief{background:#fff;border:1px solid #DCE3EE;border-radius:14px;padding:14px 18px;margin:0 0 14px}.brief ul{margin:0;padding-left:18px}.brief li{margin:6px 0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.toc{margin:0 0 22px}.toc summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}.toc ul{columns:2;column-gap:24px;padding-left:18px}@media(max-width:600px){.toc ul{columns:1}}
+[data-theme=dark] .brief{background:#131C2E;border-color:#2A3650}
+</style>
 </head>
 <body>
 <header><div class="wrap"><a class="logo" href="./"><i></i>Sanivius</a><a class="homebtn" href="./">Home</a></div></header>
 <main class="wrap">
 <h1>How Sanivius works</h1>
-<p class="lede">The rules behind every threat card, label and number, so you can judge how far to trust them. Last updated November 30, 2026.</p>
+<p class="lede">The rules behind every alert, label and number, so you can judge how far to trust them. Last updated December 22, 2026.</p>
+<div class="brief"><h2 class="sr" id="in-brief">In brief</h2><ul>
+<li><b>Where it comes from:</b> official agencies (CDC, FDA, NWS, state and local health departments) and trusted news, checked every 30 minutes.</li>
+<li><b>How sure it is:</b> every threat is labeled Confirmed (an official agency reported it), Corroborated (two or more independent sources) or Unconfirmed.</li>
+<li><b>What the numbers are:</b> case counts, wastewater and hospital figures come from public health data, and say where they came from.</li>
+<li><b>Trends:</b> two-week outlooks use simple, open rules, and we publish how often they were right.</li>
+<li><b>Limits:</b> it’s automated, so mistakes happen. Every item links to its source, and it isn’t medical advice.</li>
+</ul></div>
+<details class="toc"><summary>All topics on this page</summary><ul><li><a href="#finding-reports">Finding reports</a></li><li><a href="#grouping-reports-into-threats">Grouping reports into threats</a></li><li><a href="#confirmation-labels">Confirmation labels</a></li><li><a href="#case-counts">Case counts</a></li><li><a href="#wastewater-signals">Wastewater signals</a></li><li><a href="#er-visits-and-hospital-admissions">ER visits and hospital admissions</a></li><li><a href="#early-warning">Early warning</a></li><li><a href="#the-us-map">The US map</a></li><li><a href="#your-county-or-city">Your county or city</a></li><li><a href="#notifications">Notifications</a></li><li><a href="#timelines-and-since-yesterday">Timelines and "since yesterday"</a></li><li><a href="#natural-hazards">Natural hazards</a></li><li><a href="#care-access">Care access</a></li><li><a href="#recalls-and-scams">Recalls and scams</a></li><li><a href="#shootings-and-security-incidents">Shootings and security incidents</a></li><li><a href="#major-events">Major events</a></li><li><a href="#provider-and-facility-safety">Provider and facility safety</a></li><li><a href="#social-and-environmental-health-risks">Social and environmental health risks</a></li><li><a href="#grades">Health threat report card</a></li><li><a href="#what-to-do-guidance">"What to do" guidance</a></li><li><a href="#outlook">Trends: the two-week outlook</a></li><li><a href="#limits">Limits</a></li><li><a href="#corrections">Corrections</a></li></ul></details>
 
-<h2>1. Finding reports</h2>
+<h2 id="finding-reports">Finding reports</h2>
 <p>Every 30 minutes a script reads public feeds and data:</p>
 <ul>
 <li><b>Official agencies:</b> CDC (outbreak investigations, MMWR, food safety alerts, travel notices), FDA (recalls, MedWatch safety alerts, press releases), state health departments where they publish a feed, and international agencies (ECDC, UK Health Security Agency, PAHO, Africa CDC).</li>
@@ -55,10 +66,10 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 </ul>
 <p>Sanivius shows headlines and short excerpts only and always links to the original. The full source list is on the <a href="about.html#sources">About page</a>.</p>
 
-<h2>2. Grouping reports into threats</h2>
+<h2 id="grouping-reports-into-threats">Grouping reports into threats</h2>
 <p>Reports from the last 21 days that name the same disease and the same place are grouped into one threat. US reports are also placed in a state when they name one (a state name or postal code, or a known city or county). A state's card is built only from that state's reports.</p>
 
-<h2>3. Confirmation labels</h2>
+<h2 id="confirmation-labels">Confirmation labels</h2>
 <p>The label says <b>how well a report is supported</b>, not how dangerous it is.</p>
 <table>
 <tr><th>Label</th><th>Rule</th></tr>
@@ -68,10 +79,10 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 </table>
 <p>Social media and personal blogs can never raise a label. Trend tags: <b>New</b> (first report in the last 48 hours), <b>Rising</b> (more reports in the last 3 days than before), <b>Ongoing</b>, and <b>Quiet</b> (no reports in 3 days).</p>
 
-<h2>4. Case counts</h2>
+<h2 id="case-counts">Case counts</h2>
 <p>Figures come from the newest official report when there is one, otherwise from the newest news report, and each card says which. Numbers are never taken from social posts. Where CDC publishes an official national count (measles), that count is used and dated.</p>
 
-<h2>5. Wastewater signals</h2>
+<h2 id="wastewater-signals">Wastewater signals</h2>
 <p>From CDC's National Wastewater Surveillance System, updated weekly:</p>
 <ul>
 <li><b>COVID-19, flu A and RSV:</b> CDC's wastewater viral activity level. A state's level is the median of its sampling sites' levels. We also show how many sites are High or Very High, and the trend against the week before.</li>
@@ -79,7 +90,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 </ul>
 <p>Wastewater shows what is circulating in a community, often before people see a doctor. It is not a measure of your personal risk.</p>
 
-<h2>6. ER visits and hospital admissions</h2>
+<h2 id="er-visits-and-hospital-admissions">ER visits and hospital admissions</h2>
 <p>For COVID-19, flu and RSV, from CDC, updated weekly:</p>
 <ul>
 <li><b>ER visits</b> (National Syndromic Surveillance Program): the share of emergency department visits for each virus, CDC's level, and CDC's trend (rising, falling or steady).</li>
@@ -88,13 +99,13 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 </ul>
 <p>With news reports, wastewater and ER and hospital data side by side, a threat can be checked against three independent kinds of evidence.</p>
 
-<h2>7. Early warning</h2>
+<h2 id="early-warning">Early warning</h2>
 <p>Sanivius remembers when each threat was first reported and when an agency first reported it. A card says the first reports came N days before the first official notice only when we saw the threat before any agency reported it, the gap is at least one day, and it is not a seasonal virus (COVID-19, flu or RSV).</p>
 
-<h2>The US map</h2>
+<h2 id="the-us-map">The US map</h2>
 <p>Each square is a state, Washington DC or Puerto Rico, placed roughly where it sits on a map. The Threats layer shades each square by its number of active threats, darker when one is confirmed. The Wastewater layer counts how many of measles, mpox and H5 bird flu were detected there in the last 3 weeks. The Flu ER and COVID ER layers show CDC's emergency department level, with an arrow for the trend. "Changed this week" counts new or updated threats, wastewater detections from the last 7 days, and ER visits that are both high and rising. "Social risks" counts this week's social and safety reports that name the state. A disease filter narrows the Threats and Changed layers; for measles, mpox and H5 bird flu, a "W" marks states where the virus was found in wastewater with no news report. Faded squares have no data.</p>
 
-<h2>Your county or city</h2>
+<h2 id="your-county-or-city">Your county or city</h2>
 <p>After choosing a state you can pick a county or a city (incorporated places with 2,500 or more people, from US Census Bureau data, each mapped to the county or counties it lies in). Sanivius then shows:</p>
 <ul>
 <li><b>7-day forecast</b> from the National Weather Service for the center of the county or city, with plain health notes when the week brings dangerous heat (highs of 100°F or more), heat (90°F or more), dangerous cold (lows of 0°F or below), a hard freeze (20°F or below), snow or ice, thunderstorms, or smoke. These thresholds are simple rules of thumb, not official advisories; National Weather Service alerts are listed separately.</li>
@@ -104,19 +115,13 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 </ul>
 <p>Your choice is saved in your browser only. A shared link such as /states/texas/#area=harris-county opens that county.</p>
 
-<h2>Notifications</h2>
+<h2 id="notifications">Notifications</h2>
 <p>The bell at the top counts what is new since you last opened it, from the last 3 days: new and updated threats in your state (or nationally if you have not picked one), official weather and hazard alerts for your state and county (high-risk ones nationally), recalls and safety notices, official scam warnings, health-linked social and environmental risks in your state, and anything matching topics you follow. Personal posts and early signals are left out. It checks for new data every 15 minutes while the page is open. Everything is kept in your browser; nothing is sent to us.</p>
 
-<h2>Timelines and "since yesterday"</h2>
+<h2 id="timelines-and-since-yesterday">Timelines and "since yesterday"</h2>
 <p>Each run, Sanivius saves a snapshot of every threat: its label, report count, states and reported figures. The timeline lists the first report, the first report from an official agency, label changes, new states and new case counts, each dated when we first saw it. "Since yesterday" counts reports from the last 24 hours and compares the threat with its last snapshot from the previous day. A lower case count from a news report is not shown as a change, because news figures vary by outlet; a change in an official figure always is.</p>
 
-<h2>8. Recalls and scams</h2>
-<ul>
-<li><b>Recalls</b> from the last 45 days that name Salmonella, Listeria, E. coli or hepatitis A are listed on the matching threat cards.</li>
-<li><b>Scam and fraud alerts</b> are kept only when they pair a scam or fraud word with a health, insurance, Medicare, drug or food word. Each is tagged Insurance and Medicare, Medical care, Drugs and supplements, or Food.</li>
-</ul>
-
-<h2>Natural hazards</h2>
+<h2 id="natural-hazards">Natural hazards</h2>
 <p>Winter storms, extreme cold, heat waves, floods, hurricanes and tropical storms, wildfires, tornadoes, high winds, air quality, dust storms, drought, volcanoes and major earthquakes. Each alert carries two labels:</p>
 <table>
 <tr><th>Status</th><th>Meaning</th></tr>
@@ -134,7 +139,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 <li>Each item has a short note on how that hazard affects health.</li>
 </ul>
 
-<h2>Care access</h2>
+<h2 id="care-access">Care access</h2>
 <p>Threats to getting care when you need it, and to the healthcare system:</p>
 <ul>
 <li><b>Drug shortages</b> come from the FDA's drug shortage list (openFDA), checked every update. We show drugs newly added to the list in the last 45 days and shortages resolved in the last 3 weeks, plus the number of drugs in shortage now. A shortage is <b>high risk</b> when some products are unavailable, not just limited.</li>
@@ -142,15 +147,17 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 <li>Labels: <b>Official</b> (FDA list), <b>Ongoing</b> (a strike, outage or diversion under way), <b>Planned</b> (an announced closure, strike vote or coverage change), <b>Reported</b>, <b>Resolved</b>. <b>High risk</b> means patients are being turned away or will lose care: diversions, ransomware or systems down, cancelled surgeries, ER, hospital or maternity closures, strikes under way, or people losing coverage.</li>
 </ul>
 
-<h2>Recalls</h2>
+<h2 id="recalls-and-scams">Recalls and scams</h2>
 <p>Recalls come straight from US agencies: the FDA and CDC for food, drugs, medical devices and cosmetics; NHTSA for cars, trucks, motorcycles, tires and child car seats; and CPSC for consumer products such as electronics and batteries, appliances, furniture, children's products, and outdoor and sports gear.</p>
 <ul>
 <li><b>High risk</b> vehicle recalls are those where NHTSA says not to drive the vehicle or to park it outside, or where the defect can cause a fire, carbon monoxide poisoning or death. Vehicle recalls affecting fewer than 500 vehicles are left out unless they are high risk.</li>
 <li><b>High risk</b> product recalls are those with reported deaths or with 100,000 or more units sold.</li>
 <li>The main alert list shows every food and drug recall but only high-risk vehicle and product recalls; all of them are under Alerts → Recalls and safety, filterable by type. Each one says what to do, such as checking your car's VIN or stopping use for a refund.</li>
+<li><b>Linked to outbreaks:</b> recalls from the last 45 days that name Salmonella, Listeria, E. coli or hepatitis A are listed on the matching threat cards.</li>
+<li><b>Health scams:</b> scam and fraud alerts are kept only when they pair a scam or fraud word with a health, insurance, Medicare, drug or food word. Each is tagged Insurance and Medicare, Medical care, Drugs and supplements, or Food.</li>
 </ul>
 
-<h2>Shootings and security incidents</h2>
+<h2 id="shootings-and-security-incidents">Shootings and security incidents</h2>
 <p>Mass shootings, other shootings and gun violence, attacks (bombings, vehicle rammings, mass stabbings), and police or security operations that disrupt a place (active-shooter responses, lockdowns, shelter-in-place orders, standoffs, bomb threats, and National Guard, troop or federal agent deployments) are found in news reports. They harm health directly and can lock down hospitals, divert ambulances and close roads.</p>
 <ul>
 <li><b>Ongoing:</b> the report describes an active shooter, lockdown, shelter-in-place order, standoff or manhunt. <b>Reported:</b> everything else.</li>
@@ -158,7 +165,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 <li>Court cases, anniversaries, sports ("shooting 60%"), vaccine shots and gun-policy news are left out. These are news reports, not official confirmations.</li>
 </ul>
 
-<h2>Major events</h2>
+<h2 id="major-events">Major events</h2>
 <p>Marathons and races, big games, concerts and festivals, parades and holiday crowds, rallies and marches, and VIP visits or summits are tracked when news reports say they will close roads or draw large crowds. Crowds and closures can slow ambulances, fill emergency rooms and spread flu and COVID, and they bring risks of heat or cold illness and injuries.</p>
 <ul>
 <li><b>Disruption expected:</b> the report describes closures, traffic, security zones or large crowds.</li>
@@ -166,7 +173,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 </ul>
 <p>Events are placed in a state only when the report names it, and in a county or city when it names one. Events outside the US are shown with their country. Results come from news searches, so smaller local events may be missed.</p>
 
-<h2>Provider and facility safety</h2>
+<h2 id="provider-and-facility-safety">Provider and facility safety</h2>
 <p>Medical board discipline and license actions, malpractice cases, hospital and nursing home violations and penalties, patient data breaches, and unsafe or unlicensed practice, in the US.</p>
 <table>
 <tr><th>Status</th><th>Meaning</th></tr>
@@ -180,7 +187,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 <li><b>Where they appear:</b> official actions reported in the news are in the main alerts list; everything is under "Provider and facility safety", with filters by status.</li>
 </ul>
 
-<h2>Social and environmental health risks</h2>
+<h2 id="social-and-environmental-health-risks">Social and environmental health risks</h2>
 <p>Conflict, unrest, strikes, crime, outages, pollution and disasters are social and environmental determinants of health: they cause injuries, cut off access to care, spread disease and shape long-term health. Sanivius tracks them in the US and worldwide: conflict and war, protests and unrest, strikes, crime and gang violence, outages and cyberattacks, pollution, disasters and travel advisories.</p>
 <ul>
 <li><b>Sources:</b> US State Department travel advisories (Level 3 and 4 only), GDACS global disaster alerts (orange and red only), and news searches.</li>
@@ -199,7 +206,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 <li><b>Next 2 weeks</b> (15%): the Sanivius forecast for flu, COVID-19 and RSV in the state.</li>
 </ul>
 <p>Each subject is scored from 4 (calm) to 0 (many threats), and the overall grade is the weighted average: A at 3.5 or more, B at 2.75, C at 2, D at 1.25, F below that. A subject with no data is left out. States without CDC flu, COVID-19 and RSV data are not graded, because a blank would look calm. The grades for every state are free to reuse, with credit, at <a href="grades.json">grades.json</a>.</p>
-<h2>9. "What to do" guidance</h2>
+<h2 id="what-to-do-guidance">"What to do" guidance</h2>
 <p>Confirmed and corroborated threats can carry short prevention and treatment notes summarized from CDC pages, with links to those pages. The notes have not yet been reviewed by a clinician, and each section says so. They are not medical advice.</p>
 
 <h2 id="outlook">Trends: the two-week outlook</h2>
@@ -213,7 +220,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 <p><strong>Track record.</strong> Every day we save each state's respiratory outlooks. Two weeks later we compare them with emergency room visits: an outlook of "rise" is right if ER visits went up by more than 10%, "ease" if they fell by more than 10%, and "steady" or "near its peak" if they did not rise. The share of correct outlooks is shown on the Be aware tab. This history is also what a learned model can be trained on later.</p>
 <p>Forecasts are estimates from public data, not certainties, and not medical advice.</p>
 
-<h2>10. Limits</h2>
+<h2 id="limits">Limits</h2>
 <div class="note">
 <ul style="margin:0">
 <li>Everything is automated. Matching diseases, places and scams by keywords will sometimes be wrong.</li>
@@ -223,10 +230,10 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 </ul>
 </div>
 
-<h2>Corrections</h2>
+<h2 id="corrections">Corrections</h2>
 <p>If something is wrong, write to <a href="mailto:hello@sanivius.com"><strong>hello@sanivius.com</strong></a>. We fix errors and update this page when the rules change.</p>
 <a class="backhome" href="./">← Back to Sanivius Home</a>
 </main>
-<footer><div class="wrap"><a href="./">Back to Threat watch</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius">Report a problem</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a></div></footer>
+<footer><div class="wrap"><a href="./">Back to Sanivius</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:hello@sanivius.com?subject=Problem%20on%20Sanivius">Report a problem</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a></div></footer>
 </body>
 </html>

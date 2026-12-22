@@ -126,7 +126,8 @@ def run(pw, name, vp, mobile):
             for sel, opener in (("#tfoodin", "[data-detail='t:food']"),):
                 try:
                     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
-                    pg.click(opener, timeout=5000); pg.wait_for_timeout(1200)
+                    # Quick check lives on the Check tab now; open the food check directly, as a tap would
+                    pg.evaluate("(()=>{const b=document.createElement('button');b.dataset.detail='t:food';document.body.appendChild(b);b.click();b.remove()})()"); pg.wait_for_timeout(1200)
                     pg.click(sel, timeout=5000); pg.wait_for_timeout(800)
                     pg.keyboard.type("pump", delay=50); pg.wait_for_timeout(300)
                     log(f"[{name}] Spanish typing {sel}: value {pg.input_value(sel)!r}; active {pg.evaluate('document.activeElement && (document.activeElement.id + \"/\" + document.activeElement.tagName)')!r}")
@@ -252,7 +253,7 @@ def run(pw, name, vp, mobile):
                 log(f"[{name}] place {q} failed: {str(e)[:150]}")
     if name == "phone":
         try:
-            n = pg.evaluate("fetch('warnings.json'',{cache:'no-cache'}).then(r=>r.json()).then(d=>d.letters.length)")
+            n = pg.evaluate("fetch('warnings.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>d.letters.length)")
             log(f"[{name}] FDA warning letters loaded: {n}")
         except Exception as e:
             log(f"[{name}] FDA warning letters failed: {str(e)[:100]}")
