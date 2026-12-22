@@ -2,7 +2,7 @@
 // Icons and other files: saved copy first. Other websites (fonts, story images) are not stored.
 // Phone notifications are delivered by OneSignal's worker code, loaded into this one service worker.
 try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) { /* offline or blocked: the site still works */ }
-var CACHE = 'sanivius-v69';
+var CACHE = 'sanivius-v70';
 
 // Number on the app icon (iPhone and Android home screen apps, desktop Chrome/Edge apps): each phone notification adds one;
 // opening Sanivius sets it to the unread count shown on the bell. Kept in IndexedDB because a worker has no localStorage.
@@ -29,7 +29,8 @@ self.addEventListener('push', function (e) {
   e.waitUntil(badgeCount(function (n) { return n + 1; }).then(showBadge));
 });
 self.addEventListener('message', function (e) {
-  if (e.data && e.data.sanivius === 'badge') badgeCount(function () { return +e.data.n || 0; }).then(showBadge);
+  // The page sets the icon number itself; here we only remember it, so the next notification adds one to the right count.
+  if (e.data && e.data.sanivius === 'badge') e.waitUntil(badgeCount(function () { return +e.data.n || 0; }));
 });
 var SHELL = ['./', 'index.html', 'about.html', 'methodology.html', 'privacy.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
