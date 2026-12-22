@@ -97,7 +97,7 @@ h2{font-size:clamp(23px,3.4vw,30px);letter-spacing:-.02em;margin:0 0 6px;line-he
 .plans{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin:16px 0 0}
 .plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
 .plan.pro{border:2px solid #1F5FCC;box-shadow:var(--sh)}
-.plan h3{margin:0;font-size:20px}.plan .price{margin:2px 0 12px;color:var(--muted);font-size:14.5px}
+.plan .amt{font-size:22px;color:var(--ink)}.plan h3{margin:0;font-size:20px}.plan .price{margin:2px 0 12px;color:var(--muted);font-size:14.5px}
 .plan ul{list-style:none;padding:0;margin:0 0 16px}.plan li{padding:7px 0 7px 28px;position:relative;font-size:15px;border-top:1px solid var(--line)}.plan li:first-child{border-top:0}
 .plan li::before{content:"✓";position:absolute;left:4px;top:7px;color:#2E9A5B;font-weight:800}
 .plan.pro li.plus::before{content:"＋";color:#1F5FCC}[data-theme=dark] .plan.pro li.plus::before{color:var(--brand)}
@@ -212,7 +212,7 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
     <div class="plan"><h3>Free</h3><p class="price">Always free</p>
       <ul><li>Top alerts for your state: outbreaks, recalls, scams</li><li>Health threat report card for your state</li><li>Quick check: recalls, nearest ER, pharmacies, community safety</li><li>Emergency health card, saved only on your phone</li><li>Daily email and phone notifications</li><li>2-week flu, COVID-19 and RSV outlook for your state</li><li>Ask Sanivius: instant answers</li><li>Top national and state news</li></ul>
       <a class="btn alt" href="./">Use Sanivius free</a></div>
-    <div class="plan pro"><h3>Pro</h3><p class="price">Price coming soon · waitlist hears first</p>
+    <div class="plan pro"><h3>Pro</h3><p class="price"><b class="amt">$5.99</b> per month · cancel anytime</p>
       <ul><li>Everything in Free</li><li class="plus">Neighborhood health and safety profile</li><li class="plus">Check and compare any place</li><li class="plus">Watch list with instant alerts</li><li class="plus">More news sources and a longer history</li><li class="plus">Your own feed and private RSS feeds</li><li class="plus">Ask Sanivius with AI, in depth</li><li class="plus">Family and place profiles</li><li class="plus">County forecasts</li><li class="plus">A regular personal summary</li></ul>
       <a class="btn" href="./#pro">Join the Pro waitlist</a></div>
   </div>
@@ -236,7 +236,7 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
 
 <section id="faq" aria-labelledby="faq-h">
   <h2 id="faq-h">Questions</h2>
-  <details><summary>How much will Pro cost?</summary><p>We’ll announce the price before Pro opens. People on the waitlist hear first, and joining costs nothing.</p></details>
+  <details><summary>How much will Pro cost?</summary><p>$5.99 a month, and you can cancel anytime. Joining the waitlist is free, and people on it hear first when Pro opens.</p></details>
   <details><summary>When does Pro open?</summary><p>We’re building it now and don’t have a date yet. People on the waitlist hear first, and may get to try features early.</p></details>
   <details><summary>What happens to my watch list and profiles?</summary><p>They’re used only to send you your alerts and reports. We never sell them or use them for ads. See our <a href="privacy.html">privacy page</a>.</p></details>
   <details><summary>Can I cancel?</summary><p>Yes, at any time, and you keep everything that’s free.</p></details>
