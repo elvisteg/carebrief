@@ -175,6 +175,7 @@ def run(pw, name, vp, mobile):
     if name == "phone":  # hospital parking from OpenStreetMap
         try:
             pg.goto(BASE, wait_until="networkidle"); pg.wait_for_timeout(800)
+            pg.evaluate("document.querySelector('[data-cat=Check]').click()"); pg.wait_for_timeout(400)
             pg.evaluate("document.querySelector('[data-detail=\"t:er\"]').click()"); pg.wait_for_timeout(400)
             pg.evaluate("document.querySelector('.dbody [data-detail=\"t:parking\"]').click()"); pg.wait_for_timeout(400)
             pg.fill("#tparkin", "Houston, TX"); pg.keyboard.press("Enter")
