@@ -191,7 +191,7 @@ body{zoom:var(--zoom,1.15)}
 .dpanel{background:var(--bg);color:var(--ink);width:100%;max-width:640px;max-height:100%;overflow:auto;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.25);-webkit-overflow-scrolling:touch}
 .dbar{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
 .dbar button{min-height:40px;min-width:40px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);font:600 14px Public Sans,system-ui,sans-serif;padding:0 12px;cursor:pointer}
-.dbar .dhome{white-space:nowrap}.dbar>button{flex:none}@media(max-width:420px){.dbar{gap:5px;padding:10px 8px}.dbar>button{padding:0 10px}.dbar .listenbtn{font-size:0!important;width:40px;padding:0!important;margin-right:0}.dbar .listenbtn::before{content:'🔊';font-size:16px}.dbar .listenbtn.on::before{content:'⏹'}}
+.dbar .dhome{white-space:nowrap}.dbar>button{flex:none}@media(max-width:420px){.dbar{gap:5px;padding:10px 8px}.dbar>button{padding:0 10px}.dbar .listenbtn{font-size:0!important;width:40px;padding:0!important;margin-right:0}.dbar .listenbtn::before{content:'';width:18px;height:18px;display:inline-block;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z'/%3E%3Cpath d='M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z'/%3E%3Cpath d='M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E") center/contain no-repeat}.dbar .listenbtn.on::before{content:'■';width:auto;height:auto;background:none;-webkit-mask:none;mask:none;font-size:15px}}
 .dcrumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:13px}
 .dbody{padding:14px 18px 22px}.dbody h2{font:600 24px/1.2 Public Sans,system-ui,sans-serif;margin:6px 0 8px}.dbody p{margin:8px 0;line-height:1.5}
 .dorig{display:inline-block;background:var(--ink);color:var(--bg)!important;text-decoration:none;font:600 15px Public Sans,system-ui,sans-serif;padding:10px 18px;border-radius:22px;margin-right:6px}
@@ -1163,6 +1163,11 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
 .chktab{flex:1 1 100%;min-width:0}
 .lshort{display:none}
 .footlinks{gap:6px 22px}
+/* Plain, single-color look: no picture icons; icon boxes are neutral */
+.su-ic:empty,.mf-arico:empty,.prob:empty{display:none}
+.cic{background:var(--soft)!important;color:var(--ink)!important;filter:none!important}
+.cic svg{display:block}
+footer .meta{line-height:1.9}footer .linkbtn.footlink{font:inherit;color:inherit;text-decoration:underline;padding:0;min-height:0;background:none;border:0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1187,7 +1192,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     <section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="tdsel" style="display:inline-block">Your area</span></span></div><h2 id="today-h" class="tdline"><i class="tddot wait" aria-hidden="true"></i>Checking the latest health alerts…</h2><div class="tdrow"><span class="tdnote">Next 2 weeks:</span></div><div class="tdstats"><span class="tdst sk"><span class="tdv">Flu</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">COVID-19</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">RSV</span><b class="tdo muted">…</b></span></div><p class="tdfoot">Outlook from CDC data</p></section>
     <section id="seo" class="seoinfo" aria-labelledby="seo-h"><!--SEO--><h2 id="seo-h">Health threats by state</h2><p class="meta">Outbreaks, recalls, safety notices, severe weather and health scams for every US state, updated about every 30 minutes.</p><details class="seost"><summary>Choose a state</summary><ul class="seostates"><li><a href="states/alabama/">Alabama</a></li><li><a href="states/alaska/">Alaska</a></li><li><a href="states/arizona/">Arizona</a></li><li><a href="states/arkansas/">Arkansas</a></li><li><a href="states/california/">California</a></li><li><a href="states/colorado/">Colorado</a></li><li><a href="states/connecticut/">Connecticut</a></li><li><a href="states/delaware/">Delaware</a></li><li><a href="states/district-of-columbia/">District of Columbia</a></li><li><a href="states/florida/">Florida</a></li><li><a href="states/georgia/">Georgia</a></li><li><a href="states/hawaii/">Hawaii</a></li><li><a href="states/idaho/">Idaho</a></li><li><a href="states/illinois/">Illinois</a></li><li><a href="states/indiana/">Indiana</a></li><li><a href="states/iowa/">Iowa</a></li><li><a href="states/kansas/">Kansas</a></li><li><a href="states/kentucky/">Kentucky</a></li><li><a href="states/louisiana/">Louisiana</a></li><li><a href="states/maine/">Maine</a></li><li><a href="states/maryland/">Maryland</a></li><li><a href="states/massachusetts/">Massachusetts</a></li><li><a href="states/michigan/">Michigan</a></li><li><a href="states/minnesota/">Minnesota</a></li><li><a href="states/mississippi/">Mississippi</a></li><li><a href="states/missouri/">Missouri</a></li><li><a href="states/montana/">Montana</a></li><li><a href="states/nebraska/">Nebraska</a></li><li><a href="states/nevada/">Nevada</a></li><li><a href="states/new-hampshire/">New Hampshire</a></li><li><a href="states/new-jersey/">New Jersey</a></li><li><a href="states/new-mexico/">New Mexico</a></li><li><a href="states/new-york/">New York</a></li><li><a href="states/north-carolina/">North Carolina</a></li><li><a href="states/north-dakota/">North Dakota</a></li><li><a href="states/ohio/">Ohio</a></li><li><a href="states/oklahoma/">Oklahoma</a></li><li><a href="states/oregon/">Oregon</a></li><li><a href="states/pennsylvania/">Pennsylvania</a></li><li><a href="states/puerto-rico/">Puerto Rico</a></li><li><a href="states/rhode-island/">Rhode Island</a></li><li><a href="states/south-carolina/">South Carolina</a></li><li><a href="states/south-dakota/">South Dakota</a></li><li><a href="states/tennessee/">Tennessee</a></li><li><a href="states/texas/">Texas</a></li><li><a href="states/utah/">Utah</a></li><li><a href="states/vermont/">Vermont</a></li><li><a href="states/virginia/">Virginia</a></li><li><a href="states/washington/">Washington</a></li><li><a href="states/west-virginia/">West Virginia</a></li><li><a href="states/wisconsin/">Wisconsin</a></li><li><a href="states/wyoming/">Wyoming</a></li></ul></details><!--/SEO--></section>
     <section id="stay" class="stay" aria-labelledby="stay-h" hidden></section>
-    <section id="prorow" class="prorow" aria-label="Sanivius Pro"><a class="prob" href="pro.html" aria-hidden="true" tabindex="-1">⭐</a><span class="prot"><a class="protl" href="pro.html"><b>Sanivius Pro is coming</b></a><span>Your neighborhood in depth, more news and AI answers.</span><a class="prolink" href="pro.html">See what Pro adds&nbsp;›</a></span><button type="button" class="prog" data-proopen="1">Join the waitlist</button></section>
+    <section id="prorow" class="prorow" aria-label="Sanivius Pro"><a class="prob" href="pro.html" aria-hidden="true" tabindex="-1"></a><span class="prot"><a class="protl" href="pro.html"><b>Sanivius Pro is coming</b></a><span>Your neighborhood in depth, more news and AI answers.</span><a class="prolink" href="pro.html">See what Pro adds&nbsp;›</a></span><button type="button" class="prog" data-proopen="1">Join the waitlist</button></section>
     <script>if(location.hash.length<2)document.documentElement.classList.add("onhome");if(location.hash.length>1){document.getElementById("today").hidden=document.getElementById("prorow").hidden=document.getElementById("seo").hidden=document.getElementById("stay").hidden=true}</script>
     <section id="strip" class="evboard" hidden aria-label="Threat watch summary"></section>
     <section class="lead" id="lead" aria-label="Top stories"><div class="skel" aria-hidden="true"><div class="sk sk-hero"></div><div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line s"></div></div></div></section>
@@ -1198,7 +1203,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     </section>
   </div>
   <aside>
-    <section class="panel nlc" id="alert-signup" hidden><h2 class="label" id="nltitle" style="margin-bottom:8px">📬 Daily threat briefing by email</h2><button type="button" class="btn nlopen" data-nlopen="1">Get the daily briefing</button>
+    <section class="panel nlc" id="alert-signup" hidden><h2 class="label" id="nltitle" style="margin-bottom:8px">Daily threat briefing by email</h2><button type="button" class="btn nlopen" data-nlopen="1">Get the daily briefing</button>
       <p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:#3b424d">One short email each morning with what changed for your state, county or city. Free. Unsubscribe anytime.</p>
       <form id="al" method="post" target="al-frame" novalidate>
         <label for="al-email" class="sr">Email address</label>
@@ -1238,7 +1243,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     <div id="trending" hidden></div>
   </aside>
 </main>
-<footer><div class="wrap"><p class="footlinks"><a href="pro.html">⭐ Sanivius Pro</a><a href="partners.html">🏫 For organizations</a><button id="shareapp" class="linkbtn" type="button">🔗 Share Sanivius</button></p><p class="meta" style="margin:0"><a href="about.html">About</a> · <a href="methodology.html">How it works</a> · <a href="#games" data-cat="Games">Health games</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a> · <a href="#" data-foottheme="1">Light or dark</a> · <span id="installbtn" hidden><button class="linkbtn" type="button">Install the app</button> · </span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a><br>Not medical advice. Every story links to its original publisher.</p></div></footer>
+<footer><div class="wrap"><p class="meta" style="margin:0"><a href="pro.html">Sanivius Pro</a> · <a href="partners.html">For organizations</a> · <button id="shareapp" class="linkbtn footlink" type="button">Share</button> · <a href="about.html">About</a> · <a href="methodology.html">How it works</a> · <a href="#games" data-cat="Games">Health games</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a> · <a href="#" data-foottheme="1">Light or dark</a> · <span id="installbtn" hidden><button class="linkbtn footlink" type="button">Install the app</button> · </span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a><br>Not medical advice. Every story links to its original publisher.</p></div></footer>
 
 <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">
 <script>
@@ -1593,7 +1598,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     if (!cur) { if (sh) sh.remove(); document.body.style.overflow = ''; return; }
     if (!sh) {
       sh = document.createElement('div'); sh.id = 'dsheet'; sh.className = 'dsheet';
-      sh.innerHTML = '<div class="dpanel" role="dialog" aria-modal="true" aria-label="Details"><div class="dbar"><button data-dback="1" aria-label="Back">←</button><span class="dcrumb"></span><button type="button" class="dhome" data-dhome="1">🏠 Home</button><button class="listenbtn" data-listen="detail" aria-label="Listen to this page">🔊 Listen</button><button data-dclose="1" aria-label="Close">✕</button></div><div class="dbody"></div></div>';
+      sh.innerHTML = '<div class="dpanel" role="dialog" aria-modal="true" aria-label="Details"><div class="dbar"><button data-dback="1" aria-label="Back">←</button><span class="dcrumb"></span><button type="button" class="dhome" data-dhome="1">Home</button><button class="listenbtn" data-listen="detail" aria-label="Listen to this page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg> Listen</button><button data-dclose="1" aria-label="Close">✕</button></div><div class="dbody"></div></div>';
       document.body.appendChild(sh); document.body.style.overflow = 'hidden';
       sh.addEventListener('click', function (ev) { if (ev.target === sh) closeDetail(); });
     }
@@ -1738,15 +1743,15 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     $('alert-note').hidden = !on;
     var wb = $('whenbar'); wb.hidden = true;
     var sb = $('scopebar'), mn0 = muteOn(); sb.hidden = !on;
-    if (on) sb.innerHTML = '<div class="akrow">' + (state.usState && !state.country ? '<div class="seg ascope" role="group" aria-label="Which alerts"><button type="button" data-ascope="here" aria-pressed="' + (aScope() === 'here') + '"><span aria-hidden="true">📍</span> ' + esc(state.usState) + '</button><button type="button" data-ascope="us" aria-pressed="' + (aScope() === 'us') + '">All US</button></div>' : '<div class="ascope"></div>') +
-      '<button type="button" class="amute' + (mn0 ? ' on' : '') + '" data-muteopen="1" aria-haspopup="dialog" aria-label="' + (mn0 ? 'Hiding ' + mn0 + (mn0 === 1 ? ' topic' : ' topics') + '. Change' : 'Hide topics') + '" title="Hide topics"><span aria-hidden="true">🔕</span><span class="amt" aria-hidden="true">' + (mn0 ? 'Hiding ' + mn0 : 'Hide topics') + '</span></button></div>';
+    if (on) sb.innerHTML = '<div class="akrow">' + (state.usState && !state.country ? '<div class="seg ascope" role="group" aria-label="Which alerts"><button type="button" data-ascope="here" aria-pressed="' + (aScope() === 'here') + '">' + esc(state.usState) + '</button><button type="button" data-ascope="us" aria-pressed="' + (aScope() === 'us') + '">All US</button></div>' : '<div class="ascope"></div>') +
+      '<button type="button" class="amute' + (mn0 ? ' on' : '') + '" data-muteopen="1" aria-haspopup="dialog" aria-label="' + (mn0 ? 'Hiding ' + mn0 + (mn0 === 1 ? ' topic' : ' topics') + '. Change' : 'Hide topics') + '" title="Hide topics"><span class="amt" aria-hidden="true">' + (mn0 ? 'Hiding ' + mn0 : 'Hide topics') + '</span></button></div>';
     if (false) wb.innerHTML = [['day', 'Last 24 hours'], ['week', 'Last 7 days'], ['month', 'Last 30 days']].map(function (w) {
       return '<button class="chip" data-when="' + w[0] + '" aria-pressed="' + (w[0] === alertWin()) + '">' + w[1] + '</button>';
     }).join('');
     var bar = $('kindbar');
     $('ahead').hidden = !(on || inNews());
     var mb = $('mutebar'), mn = muteOn(); mb.hidden = !inNews();
-    if (!mb.hidden) mb.innerHTML = '<button type="button" class="mutebtn' + (mn ? ' on' : '') + '" data-muteopen="1" aria-haspopup="dialog"><span aria-hidden="true">🔕</span> ' + (mn ? 'Hiding ' + mn + (mn === 1 ? ' topic' : ' topics') + ' · Change' : 'Hide topics') + '</button>';
+    if (!mb.hidden) mb.innerHTML = '<button type="button" class="mutebtn' + (mn ? ' on' : '') + '" data-muteopen="1" aria-haspopup="dialog">' + (mn ? 'Hiding ' + mn + (mn === 1 ? ' topic' : ' topics') + ' · Change' : 'Hide topics') + '</button>';
     if (inNews()) {  // News: one chip per topic
       bar.hidden = false;
       bar.innerHTML = '<div class="gbar" role="group" aria-label="News topic">' + [['News', 'All news']].concat(NEWS_CATS.map(function (c) { return [c, c]; })).map(function (c) {
@@ -1780,10 +1785,10 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
   }
   var FOODDRUG = { 'Food': 1, 'Drugs and medical devices': 1, 'Cosmetics and personal care': 1 };
   var RECALL_TOPICS = [['', 'All'], ['High', 'High risk'], ['Vehicles', 'Cars and vehicles'], ['Child car seats', 'Car seats'], ['Electronics and batteries', 'Electronics and batteries'], ["Children's products", "Children's products"], ['Home and appliances', 'Home and appliances'], ['Outdoor and sports', 'Outdoor and sports'], ['Food', 'Food'], ['Drugs and medical devices', 'Drugs and devices'], ['Other products', 'Other']];
-  var ALERT_IC = [[/hazard|flood|storm|snow|ice|wind|heat|fire|tornado|hurricane|winter|weather/i, '⛈️'], [/outbreak|early signal|disease|virus/i, '🦠'], [/recall/i, '📦'],
-    [/care access|hospital|clinic|cyber|outage/i, '🏥'], [/public safety|shooting|crowd|security/i, '🚨'], [/drug|medicine|shortage|supplement/i, '💊'], [/scam|fraud|insurance|medicare/i, '🛡️'],
-    [/provider|facility|nursing|inspection/i, '🩺'], [/event/i, '🎟️'], [/pollution|environment|water|air/i, '🌫️']];
-  function alertIcon(i) { var t = (i.kind || '') + ' ' + (i.topic || ''); for (var k = 0; k < ALERT_IC.length; k++) if (ALERT_IC[k][0].test(t)) return ALERT_IC[k][1]; return '⚠️'; }
+  var ALERT_IC = [[/hazard|flood|storm|snow|ice|wind|heat|fire|tornado|hurricane|winter|weather/i, ''], [/outbreak|early signal|disease|virus/i, ''], [/recall/i, ''],
+    [/care access|hospital|clinic|cyber|outage/i, ''], [/public safety|shooting|crowd|security/i, ''], [/drug|medicine|shortage|supplement/i, ''], [/scam|fraud|insurance|medicare/i, ''],
+    [/provider|facility|nursing|inspection/i, ''], [/event/i, ''], [/pollution|environment|water|air/i, '']];
+  function alertIcon(i) { var t = (i.kind || '') + ' ' + (i.topic || ''); for (var k = 0; k < ALERT_IC.length; k++) if (ALERT_IC[k][0].test(t)) return ALERT_IC[k][1]; return ''; }
   function alertRow(i) {
     // A tidy card: icon, one line of what it is, the headline, where and when. Details, what to do and the original are in the pop-up.
     var kind = i.topic || (i.kind === 'Social risk' ? 'Community' : i.kind === 'Provider safety' ? 'Care providers' : i.kind === 'Public safety' ? 'Safety' : i.kind || 'Alert');
@@ -1791,7 +1796,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     var tag = i.advisory ? esc(i.advisory) : i.risk === 'High' ? 'High risk' : '';
     var official = i.official || /^(Official action|Official|Confirmed)$/.test(i.status || '');
     var where = (i.states && i.states.length ? i.states.slice(0, 2).join(', ') + (i.states.length > 2 ? ' +' + (i.states.length - 2) : '') : '');
-    return '<article class="arow ac ac-' + tone + '"><span class="ac-ic" aria-hidden="true">' + alertIcon(i) + '</span><div class="ac-body">' +
+    return '<article class="arow ac ac-' + tone + '"><div class="ac-body">' +
       '<div class="ac-top"><span class="ac-kind">' + esc(kind) + '</span>' + (tag ? '<span class="ac-tag">' + tag + '</span>' : '') + (official ? '<span class="ac-ok" title="From an official source">✓ Official</span>' : isSignal(i) ? '<span class="ac-un">Unverified</span>' : '') + '</div>' +
       '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a></h3>' +
       '<div class="ac-meta">' + (where ? esc(where) + ' · ' : '') + esc(i.source) + ' · ' + ago(i.published) + '</div></div></article>';
@@ -1947,7 +1952,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
       return '<li><span class="hsv">' + HL[k] + '</span><b>' + h.admissions.toLocaleString() + '</b><span class="hsc' + cls + '">' + fmtChg(h.change_pct) + (h.change_pct != null ? '<span class="sr"> vs the week before</span>' : '') + '</span></li>';
     });
     if (!cells.length) return '';
-    return '<section class="hstrip" aria-label="Hospital admissions last week"><p class="hshead"><b>🏥 Hospitalized last week ' + (st ? 'in ' + esc(st) : 'in the US') + '</b><span class="meta">Lab-confirmed, CDC · week ending ' + dayFmt(wk) + '</span></p><ul>' + cells.join('') + '</ul></section>';
+    return '<section class="hstrip" aria-label="Hospital admissions last week"><p class="hshead"><b>Hospitalized last week ' + (st ? 'in ' + esc(st) : 'in the US') + '</b><span class="meta">Lab-confirmed, CDC · week ending ' + dayFmt(wk) + '</span></p><ul>' + cells.join('') + '</ul></section>';
   }
   function clinSentence(e) {
     var c = e.clinical, parts = [];
@@ -2078,7 +2083,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     u.items.forEach(function (x) { (x.states && x.states.length ? x.states : ['US']).forEach(function (s) { if (!places[s]) { places[s] = 0; order.push(s); } places[s]++; }); });
     var where = order.slice(0, 4).map(function (s) { return s + (places[s] > 1 ? ' (' + places[s] + ')' : ''); }).join(', ') + (order.length > 4 ? ' and ' + (order.length - 4) + ' more' : '');
     var tone = u.items.some(function (x) { return x.risk === 'High'; }) ? 'hi' : 'mid';
-    return '<article class="arow ac ac-' + tone + ' agrp"><span class="ac-ic" aria-hidden="true">' + alertIcon(i) + '</span><div class="ac-body">' +
+    return '<article class="arow ac ac-' + tone + ' agrp"><div class="ac-body">' +
       '<div class="ac-top"><span class="ac-kind">' + esc(i.topic || 'Weather') + '</span>' + (tone === 'hi' ? '<span class="ac-tag">High risk</span>' : '') + '<span class="ac-ok">✓ Official</span></div>' +
       '<h3>' + esc(u.name) + ' · ' + order.length + (order.length === 1 ? ' state' : ' states') + '</h3>' +
       '<div class="ac-meta">' + esc(where) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</div>' +
@@ -2127,7 +2132,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
         '</section>';
     }
     var nNew = (state.events || []).filter(function (e) { return (e.trend === 'New' || e.trend === 'Rising') && inScope(e); }).length;
-    var panel = sectioned && nNew ? '<button type="button" class="awmini" data-cat="Aware" data-awjump="aw-new"><span aria-hidden="true">🦠</span><span><b>' + nNew + (nNew === 1 ? ' outbreak is' : ' outbreaks are') + ' new or rising</b> · see Trends</span><span aria-hidden="true">›</span></button>' : '';
+    var panel = sectioned && nNew ? '<button type="button" class="awmini" data-cat="Aware" data-awjump="aw-new"><span><b>' + nNew + (nNew === 1 ? ' outbreak is' : ' outbreaks are') + ' new or rising</b> · see Trends</span><span aria-hidden="true">›</span></button>' : '';
     if (false) panel += box('Medical outbreaks', outs.length, 'From US health agencies. Symptoms or exposure? Contact your doctor or local health department.', outs, 'disease|outbreak');
     if (false) panel += box('Early signals', sigs.length, '<b>Unverified</b> leads from local media and blogs, often before an official notice. Check official sources.', sigs, 'disease|signal');
     panel = '';  // outbreaks and hospital numbers are on Trends
@@ -2607,7 +2612,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
       return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a> <span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>';
     }).join('') + '</ul>' : '<p class="meta" style="margin:0">No reports naming ' + esc(a.label) + ' yet. State-wide threats are above.</p>');
     if (dataHtml) body += '<details class="fold"><summary>Health data for ' + esc(a.label) + ': ER visits, wastewater, nursing homes</summary>' + dataHtml + '</details>';
-    if (PRO_FEED) body += '<p style="margin:12px 0 0"><button class="chip" data-gocare="1">💊 Watch your medicines and family</button></p>';
+    if (PRO_FEED) body += '<p style="margin:12px 0 0"><button class="chip" data-gocare="1">Watch your medicines and family</button></p>';
     return head + body + '</div>';
   }
   function setArea(st, value) {
@@ -3031,7 +3036,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v67';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v68';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3162,7 +3167,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     return '<div class="ohead"><h2 style="margin:0;font:600 22px Public Sans,system-ui,sans-serif">' + esc(c) + ' threat watch</h2>' +
       (evs.length + glob.length ? '<button class="chip" data-intl="1">See all events</button>' : '') + '</div>' +
       '<div class="picker"><label for="us-state">Your country</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' +
-      '<div class="tsumrow"><div class="tsumtxt">' + sum + '</div><button class="chip listenbtn" data-listen="brief" aria-label="Listen to the threat summary">🔊 Listen</button></div>' +
+      '<div class="tsumrow"><div class="tsumtxt">' + sum + '</div><button class="chip listenbtn" data-listen="brief" aria-label="Listen to the threat summary"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg> Listen</button></div>' +
       (!evs.length && glob.length ? '<p class="meta" style="margin:8px 0 4px">No outbreak events for ' + esc(c) + ' in the last 21 days. Threats affecting several countries:</p>' : '') +
       (shown.length ? '<div class="stripgrid">' + shown.map(card).join('') + '</div>' : '<div class="empty" style="padding:12px 0">No outbreak events for ' + esc(c) + ' in the last 21 days from the sources we follow. Coverage outside the US is thinner, so also check your national health ministry.</div>') +
       (travel.length ? '<p class="meta" style="margin:8px 0 0"><b>Travel advisory:</b> <a href="#" data-detail="i:' + esc(travel[0].id) + '">' + esc(travel[0].title) + '</a></p>' : '') +
@@ -3175,10 +3180,10 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
   function setupHtml() {
     if (load('sanivius.setupdone')) return '';
     var steps = [
-      ['state', '📍', 'Choose your state', 'Local threats, weather and ER levels', !!state.usState],
-      ['area', '🏘️', 'Add your city or county', 'Put the closest news first', !!(state.area && state.area.state === state.usState)],
-      ['push', '🔔', 'Turn on phone alerts', 'Only the important ones, a few a week', load('sanivius.push') === 'on'],
-      ['email', '📬', 'Get the morning briefing', 'One short email a day', !!load('sanivius.emailed')]];
+      ['state', '', 'Choose your state', 'Local threats, weather and ER levels', !!state.usState],
+      ['area', '', 'Add your city or county', 'Put the closest news first', !!(state.area && state.area.state === state.usState)],
+      ['push', '', 'Turn on phone alerts', 'Only the important ones, a few a week', load('sanivius.push') === 'on'],
+      ['email', '', 'Get the morning briefing', 'One short email a day', !!load('sanivius.emailed')]];
     var done = steps.filter(function (x) { return x[4]; }).length;
     if (done === steps.length) return '';
     return '<div class="su-head"><div><b>Make Sanivius yours</b><span class="meta" style="margin:0">' + done + ' of ' + steps.length + ' done · takes a minute</span></div><button type="button" class="x" data-sudone="1" aria-label="Hide this">✕</button></div>' +
@@ -3253,8 +3258,8 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
   function stayHtml() {
     var on = load('sanivius.push') === 'on' && window.Notification && Notification.permission === 'granted';
     return '<h2 id="stay-h">Get alerts without checking</h2><p class="meta">We’ll tell you when something important happens in ' + esc(state.usState || 'your state') + '. A few times a week at most. Free.</p>' +
-      '<div class="stayb">' + (on ? '<button type="button" class="stayon" data-openbell="1"><span aria-hidden="true">✓ </span>Phone alerts are on</button>' : '<button type="button" class="staygo" data-openbell="1"><span aria-hidden="true">🔔 </span>Turn on phone alerts</button>') +
-      '<button type="button" class="stayalt" data-nlopen="1"><span aria-hidden="true">📬 </span>Get the daily email</button></div>';
+      '<div class="stayb">' + (on ? '<button type="button" class="stayon" data-openbell="1"><span aria-hidden="true">✓ </span>Phone alerts are on</button>' : '<button type="button" class="staygo" data-openbell="1">Turn on phone alerts</button>') +
+      '<button type="button" class="stayalt" data-nlopen="1">Get the daily email</button></div>';
   }
   document.addEventListener('click', function (ev) {
     var t = ev.target.closest && ev.target.closest('[data-openbell]'); if (!t) return;
@@ -3317,7 +3322,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     if (state.country) { el.hidden = false; el.innerHTML = intlStrip(opts); return; }
     el.hidden = false;
     el.innerHTML = '<div class="ohead"><h2 style="margin:0;font:600 22px Public Sans,system-ui,sans-serif">What\u2019s happening ' + (state.usState ? 'in ' + esc(state.usState) : 'in the US') + '</h2>' +
-      '<button class="chip listenbtn" data-listen="brief" aria-label="Listen to what\u2019s happening">🔊 Listen</button></div>' +
+      '<button class="chip listenbtn" data-listen="brief" aria-label="Listen to what\u2019s happening"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg> Listen</button></div>' +
       '<div class="picker"><label for="us-state">' + (state.usState ? 'Your state' : 'Pick your state to see what\u2019s happening near you') + '</label><select id="us-state" class="sel evsel">' + opts + '</select></div>' +
       '<div class="tsumrow"><div class="tsumtxt">' + plainSummary(order) + '</div></div>' + areaBox() +
       '<p class="meta strip-intro" style="margin:0 0 10px">Outbreaks and safety signals reported in the United States, from agencies, news and blogs, grouped by event. Labels show how well supported a report is, not how risky it is for you. <a href="methodology.html">How we label threats</a>' +
@@ -3466,7 +3471,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Parking near hospitals and ERs</h2>' +
         '<p class="ernote"><b>In an emergency, call 911</b> or drive straight to the emergency entrance: staff will tell you where to park.</p>' +
         '<p style="margin:0 0 8px">Find a hospital, then see parking lots and garages nearby, accessible parking and walking distance.</p>' +
-        '<button type="button" class="btn" data-pkme="1">📍 Use my location</button>' +
+        '<button type="button" class="btn" data-pkme="1">Use my location</button>' +
         '<form id="tpark" class="mine-add" style="margin-top:8px"><label class="sr" for="tparkin">City, ZIP code or hospital name</label><input id="tparkin" class="nl-input" autocomplete="off" placeholder="City, ZIP code or hospital name"' + (a ? ' value="' + esc(a.label) + '"' : '') + '>' + micBtn('tparkin') + '<button class="btn" type="submit">Find</button></form>' +
         '<div id="tres" aria-live="polite"></div><p class="meta">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Free/paid and accessible spaces are shown when mapped; live availability is not available. Check signs on arrival.</p>';
     },
@@ -3488,11 +3493,11 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
       var closures = st ? state.items.filter(function (i) { return withinDays(i.published, 30) && (i.states || []).indexOf(st) >= 0 && /pharmac|drugstore|rite aid|walgreens|\bcvs\b/i.test(i.title) && /clos|shut|layoff|bankrupt|strike|walkout|outage|cyber/i.test(i.title); }).slice(0, 4) : [];
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Find a pharmacy</h2>' +
         '<p style="margin:0 0 8px">Pharmacies near you, with today\u2019s hours, which are open now or 24 hours, drive-throughs and a phone number to call ahead.</p>' +
-        '<button type="button" class="btn" data-phme="1">📍 Use my location</button>' +
+        '<button type="button" class="btn" data-phme="1">Use my location</button>' +
         '<form id="tpharm" class="mine-add" style="margin-top:8px"><label class="sr" for="tpharmin">City or ZIP code</label><input id="tpharmin" class="nl-input" autocomplete="off" placeholder="City or ZIP code"' + (a ? ' value="' + esc(a.label) + '"' : '') + '>' + micBtn('tpharmin') + '<button class="btn" type="submit">Find</button></form>' +
         '<div class="chips" id="phfilt" style="margin:8px 0 0">' + [['', 'All'], ['open', 'Open now'], ['247', '24 hours'], ['drive', 'Drive-through']].map(function (f) { return '<button type="button" class="chip" data-phf="' + f[0] + '" aria-pressed="' + (phFilter === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>' +
         '<div id="tres" aria-live="polite"></div>' +
-        (short.length ? '<div class="pkfees"><b>💊 Your medicines in shortage</b><span>' + short.map(function (m) { return esc(cap1(m.name)); }).join(', ') + '. Call before you go: the pharmacist can check stock, order it, or ask your doctor about an alternative.</span></div>' : '') +
+        (short.length ? '<div class="pkfees"><b>Your medicines in shortage</b><span>' + short.map(function (m) { return esc(cap1(m.name)); }).join(', ') + '. Call before you go: the pharmacist can check stock, order it, or ask your doctor about an alternative.</span></div>' : '') +
         (closures.length ? '<h3 class="subh">Pharmacy news in ' + esc(st) + '</h3><ul class="medlist">' + closures.map(linkRow).join('') + '</ul>' : '') +
         '<div class="nextbox"><h3>Good to know</h3><ul>' +
         '<li><b>Call ahead</b> for a medicine in short supply; stock differs from store to store.</li>' +
@@ -3512,7 +3517,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
         '<ul class="rclist">' + rows + '</ul><p class="meta" style="margin:10px 0 0">A means calm, F means many active threats. It is not a grade of the state’s overall health or health care. <a href="methodology.html#grades">How grades work</a></p>';
     },
     place: function () {
-      return '<div class="ameta"><span class="abadge">⭐ Pro preview</span></div><h2>Check a place</h2>' +
+      return '<div class="ameta"><span class="abadge">Pro preview</span></div><h2>Check a place</h2>' +
         '<p style="margin:0 0 10px">Moving, renting or choosing a college? See the health and safety facts for any US address, city, ZIP code or campus: the nearest ER, pharmacies, weather alerts, illness and outbreaks.</p>' +
         '<form id="tplace" class="mine-add"><label class="sr" for="tplacein">Address, city, ZIP code or college</label><input id="tplacein" class="nl-input" autocomplete="off" placeholder="Address, city, ZIP or college">' + micBtn('tplacein') + '<button class="btn" type="submit">Check</button></form>' +
         '<div class="chips recex" aria-label="Examples">' + PL_EX.map(function (x) { return '<button type="button" class="chip" data-plex="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
@@ -3531,7 +3536,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Nearest open emergency room</h2>' + hcardLink() +
         '<p class="ernote"><b>In an emergency, call 911.</b> Do not drive yourself if you have chest pain, trouble breathing, stroke signs or heavy bleeding.</p>' +
         '<p><a class="dorig" href="' + (apple ? 'https://maps.apple.com/?q=' + q : 'https://www.google.com/maps/search/' + q) + '" target="_blank" rel="noopener">Find ERs near ' + (a ? esc(a.name) : 'me') + ' ↗</a></p>' +
-        '<p><button type="button" class="chip" data-detail="t:parking">🅿️ Parking near hospitals</button></p>' +
+        '<p><button type="button" class="chip" data-detail="t:parking">Parking near hospitals</button></p>' +
         (st ? '<h3 style="font:600 18px Public Sans,system-ui,sans-serif;margin:14px 0 4px">Before you go, in ' + esc(st) + '</h3>' +
           (closures.length ? '<ul class="medlist">' + closures.map(linkRow).join('') + '</ul>' : '<p class="meta">No reported ER closures, ambulance diversions, hospital outages or strikes in ' + esc(st) + ' in the last two weeks.</p>') +
           (Object.keys(er).length ? '<p class="meta">ER visits this week: ' + Object.keys(er).map(function (x) { return esc(dname(x)) + ' ' + esc((er[x].level || '').toLowerCase()); }).join(', ') + '. Busy ERs can mean longer waits; urgent care can treat minor problems.</p>' : '')
@@ -3542,8 +3547,8 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
   // The app never reads the card itself, only a "card exists" flag to word the link. ----------
   function hcardLink() {
     var has = false; try { has = localStorage.getItem('sanivius.hcard.has') === '1'; } catch (e) {}
-    return has ? '<a class="btn hclink" href="' + ROOT + 'card.html">🪪 Show my emergency health card</a>'
-      : '<p class="meta hcnudge">🪪 <a href="' + ROOT + 'card.html">Set up your emergency health card</a>: allergies, medicines and conditions to show ER staff. It stays only on this phone.</p>';
+    return has ? '<a class="btn hclink" href="' + ROOT + 'card.html">Show my emergency health card</a>'
+      : '<p class="meta hcnudge"><a href="' + ROOT + 'card.html">Set up your emergency health card</a>: allergies, medicines and conditions to show ER staff. It stays only on this phone.</p>';
   }
   // ---------- Check a place (moving, renting, choosing a college) ----------
   // Facts tied to health care and hazards only, never crime or "safe neighborhood" labels (US fair housing rules).
@@ -3637,25 +3642,25 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     return [w, ks.map(function (k) { return dname(k) + ' ' + er[k].level.toLowerCase() + (er[k].trend === 'rising' ? ' and rising' : ''); }).join(', ')];
   }
   function plRow(icon, title, body, tag, cls) {
-    return '<li><span class="i" aria-hidden="true">' + icon + '</span><span class="t"><b>' + title + '</b><span class="meta">' + body + '</span></span>' + (tag ? '<span class="pltag ' + (cls || '') + '">' + tag + '</span>' : '') + '</li>';
+    return '<li><span class="t"><b>' + title + '</b><span class="meta">' + body + '</span></span>' + (tag ? '<span class="pltag ' + (cls || '') + '">' + tag + '</span>' : '') + '</li>';
   }
   function placeHtml(p) {
     var rows = [], g = GR && GR.states[p.state];
     var h = p.hosp, er = h && (h.filter(function (x) { return x.er; })[0] || h[0]);
-    rows.push(plRow('🏥', 'Nearest hospital ER', h == null ? 'Map service busy; try again.' : er ? esc(er.name) + ', ' + mi(er.m) + ' away' + (er.er ? '' : ' (check that it has an ER)') + (h.length > 1 ? '. Other hospitals: ' + h.filter(function (x) { return x !== er; }).slice(0, 2).map(function (x) { return esc(x.name) + ' (' + mi(x.m) + ')'; }).join(', ') : '') : 'No hospital mapped within 15 miles.',
+    rows.push(plRow('', 'Nearest hospital ER', h == null ? 'Map service busy; try again.' : er ? esc(er.name) + ', ' + mi(er.m) + ' away' + (er.er ? '' : ' (check that it has an ER)') + (h.length > 1 ? '. Other hospitals: ' + h.filter(function (x) { return x !== er; }).slice(0, 2).map(function (x) { return esc(x.name) + ' (' + mi(x.m) + ')'; }).join(', ') : '') : 'No hospital mapped within 15 miles.',
       er ? mi(er.m) : h ? 'None near' : '', er ? (er.m > 16093 ? 'watch' : 'ok') : 'watch'));
     var ph = p.ph;
-    rows.push(plRow('⚕️', 'Pharmacies within 3 miles', ph == null ? 'Map service busy; try again.' : ph.length ? ph.length + ' mapped. Nearest: ' + esc(ph[0].name) + ', ' + mi(ph[0].m) : 'None mapped within 3 miles.', ph ? String(ph.length) : '', ph && ph.length ? 'ok' : 'watch'));
-    rows.push(plRow('⛈️', 'Weather and hazard alerts here now', p.wx == null ? 'National Weather Service didn’t answer; try again.' : p.wx.length ? p.wx.slice(0, 4).map(function (x) { return esc(x.event); }).join(', ') : 'No active alerts.', p.wx ? (p.wx.length ? String(p.wx.length) : 'None') : '', p.wx && p.wx.length ? 'up' : 'ok'));
+    rows.push(plRow('', 'Pharmacies within 3 miles', ph == null ? 'Map service busy; try again.' : ph.length ? ph.length + ' mapped. Nearest: ' + esc(ph[0].name) + ', ' + mi(ph[0].m) : 'None mapped within 3 miles.', ph ? String(ph.length) : '', ph && ph.length ? 'ok' : 'watch'));
+    rows.push(plRow('', 'Weather and hazard alerts here now', p.wx == null ? 'National Weather Service didn’t answer; try again.' : p.wx.length ? p.wx.slice(0, 4).map(function (x) { return esc(x.event); }).join(', ') : 'No active alerts.', p.wx ? (p.wx.length ? String(p.wx.length) : 'None') : '', p.wx && p.wx.length ? 'up' : 'ok'));
     var rs = plResp(p);
-    rows.push(plRow('🦠', 'Flu, COVID-19 and RSV' + (p.er ? ' in ' + esc(p.county) : p.stEr ? ' in ' + esc(p.state) : ''), esc(rs[1]) + (p.er || p.stEr ? ' (ER visits, CDC)' : ''), rs[0] < 0 ? '' : ['Very low', 'Low', 'Moderate', 'High', 'Very high'][rs[0]], rs[0] >= 3 ? 'up' : rs[0] === 2 ? 'watch' : 'ok'));
+    rows.push(plRow('', 'Flu, COVID-19 and RSV' + (p.er ? ' in ' + esc(p.county) : p.stEr ? ' in ' + esc(p.state) : ''), esc(rs[1]) + (p.er || p.stEr ? ' (ER visits, CDC)' : ''), rs[0] < 0 ? '' : ['Very low', 'Low', 'Moderate', 'High', 'Very high'][rs[0]], rs[0] >= 3 ? 'up' : rs[0] === 2 ? 'watch' : 'ok'));
     var ob = p.outbreaks.map(function (e) { return dname(e.disease); }).filter(function (x, k, a) { return a.indexOf(x) === k; });
-    rows.push(plRow('🧫', 'Outbreaks in ' + esc(p.state), ob.length ? esc(ob.slice(0, 4).join(', ')) + (ob.length > 4 ? ' and ' + (ob.length - 4) + ' more' : '') : 'None confirmed right now.', ob.length ? String(ob.length) : 'None', ob.length ? 'watch' : 'ok'));
-    if (p.county) rows.push(plRow('📰', 'Local health and safety news', p.reports.length ? p.reports.length + ' report' + (p.reports.length === 1 ? '' : 's') + ' about ' + esc(p.county) + ' in the last 3 weeks' : 'No reports about ' + esc(p.county) + ' in the last 3 weeks.', '', ''));
-    if (p.facs.length) rows.push(plRow('🏘️', 'Nursing homes with federal penalties', p.facs.length + ' in ' + esc(p.county) + ' in the last 6 months (CMS)', String(p.facs.length), 'watch'));
-    if (g && g.grade) rows.push(plRow('📊', esc(p.state) + ' health threat grade', 'A means calm, F means many active threats. <a href="methodology.html#grades">How grades work</a>', g.grade + ' · ' + RC_WORD[g.grade].toLowerCase(), 'g rc' + g.grade));
+    rows.push(plRow('', 'Outbreaks in ' + esc(p.state), ob.length ? esc(ob.slice(0, 4).join(', ')) + (ob.length > 4 ? ' and ' + (ob.length - 4) + ' more' : '') : 'None confirmed right now.', ob.length ? String(ob.length) : 'None', ob.length ? 'watch' : 'ok'));
+    if (p.county) rows.push(plRow('', 'Local health and safety news', p.reports.length ? p.reports.length + ' report' + (p.reports.length === 1 ? '' : 's') + ' about ' + esc(p.county) + ' in the last 3 weeks' : 'No reports about ' + esc(p.county) + ' in the last 3 weeks.', '', ''));
+    if (p.facs.length) rows.push(plRow('', 'Nursing homes with federal penalties', p.facs.length + ' in ' + esc(p.county) + ' in the last 6 months (CMS)', String(p.facs.length), 'watch'));
+    if (g && g.grade) rows.push(plRow('', esc(p.state) + ' health threat grade', 'A means calm, F means many active threats. <a href="methodology.html#grades">How grades work</a>', g.grade + ' · ' + RC_WORD[g.grade].toLowerCase(), 'g rc' + g.grade));
     var flood = 'https://msc.fema.gov/portal/search?AddressQuery=' + encodeURIComponent(p.q);
-    return '<div class="plcard"><div class="plhead"><h3>📍 ' + esc(p.label) + '</h3><p class="meta">' + (p.county ? (p.countyApprox ? 'Near ' : '') + esc(p.county) + ', ' : '') + esc(p.state) + '</p></div>' +
+    return '<div class="plcard"><div class="plhead"><h3>' + esc(p.label) + '</h3><p class="meta">' + (p.county ? (p.countyApprox ? 'Near ' : '') + esc(p.county) + ', ' : '') + esc(p.state) + '</p></div>' +
       '<ul class="pllist">' + rows.join('') + '</ul>' +
       (p.reports.length ? '<details class="pldet"><summary>Local reports</summary><ul class="medlist">' + p.reports.slice(0, 5).map(linkRow).join('') + '</ul></details>' : '') +
       '<details class="pldet"><summary>7-day forecast</summary>' + forecastHtml(p.ll) + '</details>' +
@@ -3687,7 +3692,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     var mine = myArea();
     return '<form id="tplace2" class="mine-add plcmpf"><label for="tplacein2" class="pll">Compare with another place</label><input id="tplacein2" class="nl-input" autocomplete="off" placeholder="Where you live now, or another option" value="' + (mine ? esc(mine.label) : '') + '"><button class="btn alt" type="submit">Compare</button></form>' +
       '<div id="plcmpout" aria-live="polite"></div>' +
-      '<p class="plpro">⭐ <a href="pro.html">Follow this place with Sanivius Pro</a>: alerts for a new home, a campus or a parent’s town.</p>' +
+      '<p class="plpro"><a href="pro.html">Follow this place with Sanivius Pro</a>: alerts for a new home, a campus or a parent’s town.</p>' +
       '<button type="button" class="btn alt pldone" data-dclose="1">Done, back to Home</button>';
   }
   function placeFind(v, out) {
@@ -3861,7 +3866,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
 
   // ---------- Scan instead of typing: read a barcode or the words on a label from a photo ----------
   // Everything is read on the phone itself; only the barcode number is looked up (FDA, Open Food Facts).
-  function scanBtn(tool, label) { return '<button type="button" class="btn scanbtn" data-scan="' + tool + '"><span aria-hidden="true">📷</span> ' + esc(label) + '</button>'; }
+  function scanBtn(tool, label) { return '<button type="button" class="btn scanbtn" data-scan="' + tool + '">' + esc(label) + '</button>'; }
   var scanTool = '', libs = {};
   function loadLib(name, url) {
     if (!libs[name]) libs[name] = new Promise(function (ok, bad) { var sc = document.createElement('script'); sc.src = url; sc.async = true; sc.onload = function () { ok(window[name]); }; sc.onerror = bad; document.head.appendChild(sc); });
@@ -4008,7 +4013,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
       if (hit.length) speak('Warning. Your lot ' + lot.split('').join(' ') + ' is in a recall.');
     };
   }
-  function scanned(out, what, code) { out.insertAdjacentHTML('afterbegin', '<p class="meta scanned">📷 Scanned: <b>' + esc(what) + '</b>' + (code ? ' <span style="opacity:.7">(' + esc(code) + ')</span>' : '') + '</p>'); }
+  function scanned(out, what, code) { out.insertAdjacentHTML('afterbegin', '<p class="meta scanned">Scanned: <b>' + esc(what) + '</b>' + (code ? ' <span style="opacity:.7">(' + esc(code) + ')</span>' : '') + '</p>'); }
   function both(a, b) { return function (out) { if (a) a(out); if (b) b(out); }; }
   function scanSay(out, html) { out.innerHTML = '<div class="scanmsg" aria-live="polite">' + html + '</div>'; }
   function processScan(file, tool) {
@@ -4062,7 +4067,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
       });
     });
   }
-  function retryBtn(tool) { return '<div class="chips" style="margin-top:8px"><button type="button" class="chip" data-scan="' + tool + '">📷 Scan again</button><button type="button" class="chip" data-camphoto="1" data-tool="' + tool + '">🖼 Photo of the name on the label</button></div>'; }
+  function retryBtn(tool) { return '<div class="chips" style="margin-top:8px"><button type="button" class="chip" data-scan="' + tool + '">Scan again</button><button type="button" class="chip" data-camphoto="1" data-tool="' + tool + '">Photo of the name on the label</button></div>'; }
   var STOPW = /^(the|and|with|for|from|this|that|each|tablet|tablets|capsule|capsules|oral|use|only|keep|reach|children|directions|warning|warnings|drug|facts|active|ingredient|ingredients|purpose|inactive|other|information|store|net|wt|oz|lb|count|ct|made|usa|product|distributed|manufactured|by|per|serving|nutrition|calories|total|fat|sodium|sugar|protein|contains|may|new|value|size|best|before|exp|lot|www|com|rx|only)$/;
   function ocrScan(url, tool, out) {
     scanSay(out, '<span class="spin"></span> No barcode found. Reading the words on the label… (the first time this takes a few seconds)');
@@ -4106,7 +4111,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     var ov = document.createElement('div'); ov.id = 'camov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Barcode scanner');
     ov.innerHTML = '<video id="camvid" playsinline muted></video><div class="camframe" aria-hidden="true"></div>' +
       '<p class="camtip" aria-live="polite">Point the camera at the barcode. Hold it 10–20 cm (4–8 in) away, in good light.</p>' +
-      '<div class="cambtns"><button type="button" class="btn" data-camphoto="1">📷 Take a photo of the label instead</button><button type="button" class="btn camx" data-camclose="1">Cancel</button></div>';
+      '<div class="cambtns"><button type="button" class="btn" data-camphoto="1">Take a photo of the label instead</button><button type="button" class="btn camx" data-camclose="1">Cancel</button></div>';
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     cam = { tool: tool }; var my = cam, video = $('camvid');
     var found = function (raw) {
@@ -4143,7 +4148,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     start.catch(function (e) {
       stopCam();
       var out = $('tres');
-      if (out) scanSay(out, (e && /NotAllowed|Permission/i.test(e.name + e.message) ? 'Camera access is blocked. Allow the camera for this site in your browser settings, or ' : 'The camera could not start. ') + '<button type="button" class="chip" data-camphoto="1" data-tool="' + tool + '">📷 Take a photo instead</button>');
+      if (out) scanSay(out, (e && /NotAllowed|Permission/i.test(e.name + e.message) ? 'Camera access is blocked. Allow the camera for this site in your browser settings, or ' : 'The camera could not start. ') + '<button type="button" class="chip" data-camphoto="1" data-tool="' + tool + '">Take a photo instead</button>');
     });
   }
   document.addEventListener('click', function (e) {
@@ -4299,25 +4304,25 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
       var more = plain.length - Math.min(3, plain.length);
       rows = keep.slice(0, 10);
       var accTotal = dis.length;
-      var html = '<h3 class="subh" style="margin-top:0">' + esc(h.name) + '</h3><p class="pklinks"><a class="chip" href="' + esc(dirLink(h.ll, h.name)) + '" target="_blank" rel="noopener">🧭 Directions to the hospital</a>' +
-        (ent ? ' <a class="chip" href="' + esc(dirLink(ptOf(ent), 'Emergency entrance')) + '" target="_blank" rel="noopener">🚑 Emergency entrance</a>' : '') + '</p>';
+      var html = '<h3 class="subh" style="margin-top:0">' + esc(h.name) + '</h3><p class="pklinks"><a class="chip" href="' + esc(dirLink(h.ll, h.name)) + '" target="_blank" rel="noopener">Directions to the hospital</a>' +
+        (ent ? ' <a class="chip" href="' + esc(dirLink(ptOf(ent), 'Emergency entrance')) + '" target="_blank" rel="noopener">Emergency entrance</a>' : '') + '</p>';
       var host = '';
       try { host = h.web ? new URL(/^https?:/.test(h.web) ? h.web : 'https://' + h.web).hostname.replace(/^www\./, '') : ''; } catch (x) { host = ''; }
       var feeQ = host ? 'site:' + host + ' parking rates' : h.name + ' parking rates';
-      html += '<div class="pkfees"><b>💲 Official parking fees</b><span>Hospitals set their own rates and often offer discounts for patients and visitors. ' +
+      html += '<div class="pkfees"><b>Official parking fees</b><span>Hospitals set their own rates and often offer discounts for patients and visitors. ' +
         (host ? '<a href="https://www.google.com/search?q=' + encodeURIComponent(feeQ) + '" target="_blank" rel="noopener">Parking rates on ' + esc(host) + '</a> · <a href="' + esc(safeUrl(/^https?:/.test(h.web) ? h.web : 'https://' + h.web)) + '" target="_blank" rel="noopener">Hospital website</a>'
           : '<a href="https://www.google.com/search?q=' + encodeURIComponent(feeQ) + '" target="_blank" rel="noopener">Find ' + esc(h.name) + ' parking rates</a>') +
         '. Prices below come from OpenStreetMap when someone has added them; the hospital\u2019s page is the official source.</span></div>';
-      if (accTotal) html += '<p class="meta" style="margin:0 0 6px">♿ ' + accTotal + ' accessible parking space' + (accTotal === 1 ? '' : 's') + ' mapped near the hospital.</p>';
+      if (accTotal) html += '<p class="meta" style="margin:0 0 6px">' + accTotal + ' accessible parking space' + (accTotal === 1 ? '' : 's') + ' mapped near the hospital.</p>';
       html += rows.length ? '<div class="pklist">' + rows.map(function (r) {
         var bits = [distTxt(r.m)];
         if (r.fee === 'no') bits.push('<b class="pkfree">Free</b>'); else if (r.charge) bits.push('<b>' + esc(chargeTxt(r.charge)) + '</b>'); else if (r.fee === 'yes') bits.push('Paid');
         if (r.chargeCond) bits.push(esc(chargeTxt(r.chargeCond)));
         if (r.cap) bits.push(esc(r.cap) + ' spaces');
-        if (r.acc) bits.push('♿ ' + (r.acc > 0 ? r.acc + ' accessible' : 'accessible spaces'));
+        if (r.acc) bits.push('' + (r.acc > 0 ? r.acc + ' accessible' : 'accessible spaces'));
         if (r.maxstay) bits.push('max ' + esc(r.maxstay));
         return '<div class="pkrow static"><div><b>' + esc(r.name) + '</b>' + (r.hosp ? ' <span class="abadge">Hospital parking</span>' : '') + '<div class="meta" style="margin:2px 0 0">' + esc(r.kind) + ' · ' + bits.join(' · ') + (r.hours ? '<br>Hours: ' + esc(r.hours) : '') + (r.web ? '<br><a href="' + esc(safeUrl(/^https?:/.test(r.web) ? r.web : 'https://' + r.web)) + '" target="_blank" rel="noopener">Rates and details from the operator</a>' : '') + '</div></div>' +
-          '<a class="chip" href="' + esc(dirLink(r.ll, r.name)) + '" target="_blank" rel="noopener" aria-label="Directions to ' + esc(r.name) + '">🧭 Go</a></div>';
+          '<a class="chip" href="' + esc(dirLink(r.ll, r.name)) + '" target="_blank" rel="noopener" aria-label="Directions to ' + esc(r.name) + '">Go</a></div>';
       }).join('') + '</div>' + (more > 0 ? '<p class="meta" style="margin:-4px 0 10px">and ' + more + ' more small parking lot' + (more === 1 ? '' : 's') + ' around the hospital.</p>' : '') : '<p class="meta">No public parking is mapped within 700 m of this hospital. Many hospitals have their own garage: follow the signs, or call the hospital.</p>';
       html += '<div class="nextbox"><h3>Tips</h3><ul><li><b>Emergency?</b> Go to the emergency entrance first; most ERs have short-term spaces or drop-off right outside.</li><li>Ask at the front desk about <b>parking validation or discounts</b> for patients and visitors.</li><li>Accessible parking needs a valid disabled placard or plate.</li><li>Parking details come from volunteers on OpenStreetMap and may be out of date: check signs on arrival.</li></ul></div>' +
         '<p><button type="button" class="chip" data-pkback="1">‹ Other hospitals</button></p>';
@@ -4325,7 +4330,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     }).catch(function () { out.innerHTML = '<p class="meta">The map service is busy. Try again in a minute.</p><p><button type="button" class="chip" data-pkh="' + pkHosp.indexOf(h) + '">Try again</button></p>'; });
   }
   // ---------- Community safety (quick check) ----------
-  var CS_KINDS = [['', 'All'], ['safety', '🚨 Incidents'], ['events', '🎟️ Events and closures'], ['community', '🏙️ Community and environment']];
+  var CS_KINDS = [['', 'All'], ['safety', 'Incidents'], ['events', 'Events and closures'], ['community', 'Community and environment']];
   var csFilter = '';
   function csRender() {
     var out = $('tres'), st = state.usState; if (!out || !st) return;
@@ -4339,10 +4344,10 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     var counts = {}; rows.forEach(function (i) { var k = kindOf(i); counts[k] = (counts[k] || 0) + 1; });
     document.querySelectorAll('[data-csf]').forEach(function (b) { var k = b.dataset.csf, n = k ? counts[k] || 0 : rows.length; b.setAttribute('aria-pressed', k === csFilter); b.innerHTML = esc(CS_KINDS.filter(function (x) { return x[0] === k; })[0][1]) + ' <span class="mf-cnt">' + n + '</span>'; });
     var list = rows.filter(function (i) { return !csFilter || kindOf(i) === csFilter; });
-    var ico = { safety: '🚨', events: '🎟️', community: '🏙️' };
+    var ico = { safety: '', events: '', community: '' };
     out.innerHTML = list.length ? '<div class="mf-arlist" style="margin-top:8px">' + list.slice(0, 20).map(function (i) {
       var loc = near[i.id] && a ? a.name : ((i.cities || [])[0] || '').split('|').pop() || ((i.counties || [])[0] || '').split('|').pop() || st;
-      return '<a class="mf-arrow" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '"><span class="mf-arico" aria-hidden="true">' + ico[kindOf(i)] + '</span><span class="mf-artx"><b>' + esc(i.title) + '</b>' +
+      return '<a class="mf-arrow" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '"><span class="mf-artx"><b>' + esc(i.title) + '</b>' +
         '<span class="meta" style="margin:0">' + (i.risk === 'High' ? '<span style="color:var(--hi);font-weight:700">High risk · </span>' : '') + (i.status === 'Ongoing' ? 'Ongoing · ' : '') + esc(loc) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</span></span></a>';
     }).join('') + '</div>' : '<p class="meta" style="margin:10px 0">Nothing reported ' + (csFilter ? 'of this kind ' : '') + 'in ' + esc(st) + ' in the last 7 days.</p>';
     if (a && d === undefined) localFor(st, function () { csRender(); });
@@ -4400,8 +4405,8 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
       (rows.length ? '<div class="pklist">' + rows.slice(0, 15).map(function (r) {
         var pill = r.oh ? '<span class="mf-pill ' + (r.oh.open ? 't-lo' : 't-hi') + '" style="margin:0">' + esc(r.oh.text) + '</span>' : '<span class="mf-pill t-mid" style="margin:0">Hours not listed</span>';
         return '<div class="pkrow static"><div><b>' + esc(r.name) + '</b><div class="meta" style="margin:2px 0 4px">' + (r.m / 1609).toFixed(1) + ' mi' + (r.addr ? ' · ' + esc(r.addr) : '') + '</div>' +
-          '<div class="mf-chips" style="margin:0">' + pill + (r.drive ? '<span class="mf-chip">🚗 Drive-through</span>' : '') + (r.oh && r.oh.all ? '' : '') + '</div></div>' +
-          '<div class="phact">' + (r.phone ? '<a class="chip" href="tel:' + esc(r.phone.replace(/[^\d+]/g, '')) + '" aria-label="Call ' + esc(r.name) + '">📞 Call</a>' : '') + '<a class="chip" href="' + esc(dirLink(r.ll, r.name)) + '" target="_blank" rel="noopener" aria-label="Directions to ' + esc(r.name) + '">🧭 Go</a></div></div>';
+          '<div class="mf-chips" style="margin:0">' + pill + (r.drive ? '<span class="mf-chip">Drive-through</span>' : '') + (r.oh && r.oh.all ? '' : '') + '</div></div>' +
+          '<div class="phact">' + (r.phone ? '<a class="chip" href="tel:' + esc(r.phone.replace(/[^\d+]/g, '')) + '" aria-label="Call ' + esc(r.name) + '">Call</a>' : '') + '<a class="chip" href="' + esc(dirLink(r.ll, r.name)) + '" target="_blank" rel="noopener" aria-label="Directions to ' + esc(r.name) + '">Go</a></div></div>';
       }).join('') + '</div>' : '<p class="meta">None match this filter. Many pharmacies have no hours mapped; try All.</p>');
   }
   function pharmNear(ll, out, label) {
@@ -4729,7 +4734,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
   var speaking = null;
   function stopSpeak() {
     if (TTS && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
-    if (speaking) { speaking.classList.remove('on'); speaking.innerHTML = '🔊 Listen'; if (speaking.dataset.al) speaking.setAttribute('aria-label', speaking.dataset.al); speaking = null; }
+    if (speaking) { speaking.classList.remove('on'); speaking.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg> Listen'; if (speaking.dataset.al) speaking.setAttribute('aria-label', speaking.dataset.al); speaking = null; }
   }
   function speak(text, btn) {
     if (!TTS || !text) return;
@@ -4815,17 +4820,17 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     var ASK = { es: 'Ver Sanivius en español', 'zh-CN': '用中文查看 Sanivius', 'zh-TW': '用中文查看 Sanivius', vi: 'Xem Sanivius bằng tiếng Việt', tl: 'Tingnan ang Sanivius sa Tagalog', ko: '한국어로 보기', ar: 'عرض Sanivius بالعربية', ru: 'Открыть Sanivius на русском', ht: 'Wè Sanivius an kreyòl', fr: 'Voir Sanivius en français', pt: 'Ver o Sanivius em português', hi: 'Sanivius हिन्दी में देखें', uk: 'Відкрити Sanivius українською', pl: 'Zobacz Sanivius po polsku', so: 'Ku eeg Sanivius Soomaali' };
     setTimeout(function () {
       var b = document.createElement('div'); b.className = 'langask'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Language');
-      b.innerHTML = '<button class="btn" data-lang="' + pick[0] + '" lang="' + pick[0] + '">🌐 ' + esc(ASK[pick[0]] || pick[1]) + '</button><button class="x" aria-label="No thanks" data-langx="1">×</button>';
+      b.innerHTML = '<button class="btn" data-lang="' + pick[0] + '" lang="' + pick[0] + '">' + esc(ASK[pick[0]] || pick[1]) + '</button><button class="x" aria-label="No thanks" data-langx="1">×</button>';
       document.body.appendChild(b);
       b.querySelector('[data-langx]').addEventListener('click', function () { save('sanivius.langask', pick[0]); b.remove(); });
       b.querySelector('[data-lang]').addEventListener('click', function () { save('sanivius.langask', pick[0]); });
     }, 1200);
   })();
   // Everyday checks first: the site is for everyone, not only people who take medicines.
-  var CHECKS = [['community', '🛡️', 'Community safety', 'Incidents, closures and crowds near you'], ['food', '🥫', 'Food', 'Recalls and outbreaks'], ['car', '🚗', 'My car', 'Recalls by VIN'],
-    ['product', '🧴', 'Products', 'Electronics, toys, appliances'], ['er', '🏥', 'Nearest ER', 'Closest ERs and parking'], ['pharmacy', '⚕️', 'Pharmacy', 'Open now, 24-hour and nearby']];  // Medicines and medical devices live in My feed; Hospital parking opens from Nearest ER
+  var CHECKS = [['community', '', 'Community safety', 'Incidents, closures and crowds near you'], ['food', '', 'Food', 'Recalls and outbreaks'], ['car', '', 'My car', 'Recalls by VIN'],
+    ['product', '', 'Products', 'Electronics, toys, appliances'], ['er', '', 'Nearest ER', 'Closest ERs and parking'], ['pharmacy', '', 'Pharmacy', 'Open now, 24-hour and nearby']];  // Medicines and medical devices live in My feed; Hospital parking opens from Nearest ER
   function checksHtml() {
-    return "<div class=\"checkshead\"><h2 id=\"checks-h\">Quick check<\/h2><p class=\"meta\">Type it, say it 🎤 or scan it 📷<\/p><\/div><div class=\"cgrid\"><button type=\"button\" class=\"ctile\" data-detail=\"t:recall\"><span class=\"cic\" aria-hidden=\"true\">🔎<\/span><span class=\"ctx\"><b>Is it recalled?<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:er\"><span class=\"cic\" aria-hidden=\"true\">🏥<\/span><span class=\"ctx\"><b>Nearest ER<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:pharmacy\"><span class=\"cic\" aria-hidden=\"true\">⚕️<\/span><span class=\"ctx\"><b>Pharmacy<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:community\"><span class=\"cic\" aria-hidden=\"true\">🛡️<\/span><span class=\"ctx\"><b>Community safety<\/b><\/span><\/button><\/div>";
+    return "<div class=\"checkshead\"><h2 id=\"checks-h\">Quick check<\/h2><p class=\"meta\">Type it, say it or scan it<\/p><\/div><div class=\"cgrid\"><button type=\"button\" class=\"ctile\" data-detail=\"t:recall\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.5 15.5 21 21\"/><\/svg><\/span><span class=\"ctx\"><b>Is it recalled?<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:er\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"3\"/><path d=\"M12 8v8M8 12h8\"/><\/svg><\/span><span class=\"ctx\"><b>Nearest ER<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:pharmacy\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"8.5\" width=\"18\" height=\"7\" rx=\"3.5\" transform=\"rotate(-45 12 12)\"/><path d=\"m9.5 9.5 5 5\"/><\/svg><\/span><span class=\"ctx\"><b>Pharmacy<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:community\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3 5 6v5.5c0 4.2 3 7.8 7 9.5 4-1.7 7-5.3 7-9.5V6z\"/><\/svg><\/span><span class=\"ctx\"><b>Community safety<\/b><\/span><\/button><\/div>";
   }
   // "My card" opens the locked-down card page (it loads no outside code and can't send data anywhere).
   document.addEventListener('click', function (ev) {
@@ -4838,8 +4843,8 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
   }
   function quickBar() {
     return '<div class="qbar" role="group" aria-label="Quick checks"><span class="qlab">Quick checks</span>' +
-      '<button class="chip" data-detail="t:med">💊 My medicine</button><button class="chip" data-detail="t:device">🩺 Medical device</button><button class="chip" data-detail="t:food">🥫 Food</button><button class="chip" data-detail="t:product">🧴 Other products</button>' +
-      '<button class="chip" data-detail="t:car">🚗 My car</button><button class="chip" data-detail="t:er">🏥 Nearest ER</button></div>';
+      '<button class="chip" data-detail="t:med">My medicine</button><button class="chip" data-detail="t:device">Medical device</button><button class="chip" data-detail="t:food">Food</button><button class="chip" data-detail="t:product">Other products</button>' +
+      '<button class="chip" data-detail="t:car">My car</button><button class="chip" data-detail="t:er">Nearest ER</button></div>';
   }
 
   // ---------- My medicines and my people ----------
@@ -4931,7 +4936,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
   function mfEmpty(icon, title, text, extra) {
     return '<div class="mf-empty"><span class="mf-ei">' + MF_ICON[icon] + '</span><b>' + title + '</b><p>' + text + '</p>' + (extra || '') + '</div>';
   }
-  function mfDeviceLink() { return '<button type="button" class="mf-addp mf-devlink" data-detail="t:device"><span aria-hidden="true">🩺</span> Check a medical device for recalls <span aria-hidden="true">›</span></button>'; }
+  function mfDeviceLink() { return '<button type="button" class="mf-addp mf-devlink" data-detail="t:device">Check a medical device for recalls <span aria-hidden="true">›</span></button>'; }
   function medsHtml() {
     var medOpts = Object.keys(BRANDS).map(cap1).concat(COMMON_MEDS).concat(((state.shortages || {}).drugs || []).map(function (d) { return d.name; }));
     var h = '<form id="medform" class="mine-add mf-add"><span class="mf-addi">' + MF_ICON.med + '</span><label class="sr" for="medin">Medicine name</label><input id="medin" class="nl-input" list="medopts" autocomplete="off" placeholder="Add a medicine"><datalist id="medopts">' +
@@ -5111,13 +5116,13 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
       '<div class="seg awseg" role="group" aria-label="Which outbreaks" style="margin:6px 0 4px"><button type="button" data-nract="0" aria-pressed="' + !nrActive + '">New or rising (' + nNR + ')</button><button type="button" data-nract="1" aria-pressed="' + nrActive + '">All active</button></div>' +
       (spread.length ? '<h4 class="awh4">May reach ' + esc(st) + '</h4>' + spread.map(function (x) {
         var here = x.chance === 'Here now';
-        return '<article class="ac ac-' + (here || x.chance === 'High' ? 'hi' : 'mid') + '"><span class="ac-ic" aria-hidden="true">🦠</span><div class="ac-body"><div class="ac-top"><span class="ac-kind">' + esc(x.chance === 'Signal' ? 'Early signal' : here ? 'In your state now' : x.chance + ' chance') + '</span></div>' +
+        return '<article class="ac ac-' + (here || x.chance === 'High' ? 'hi' : 'mid') + '"><div class="ac-body"><div class="ac-top"><span class="ac-kind">' + esc(x.chance === 'Signal' ? 'Early signal' : here ? 'In your state now' : x.chance + ' chance') + '</span></div>' +
           '<h3>' + (x.event ? '<a href="#" data-detail="e:' + esc(x.event) + '">' + esc(dname(x.disease)) + '</a>' : esc(dname(x.disease))) + '</h3><div class="ac-meta">' + esc(x.why) + '</div><p class="ac-do">' + esc(x.action) + '</p></div></article>';
       }).join('') + '<h4 class="awh4">' + (nrActive ? 'All active' : 'New or growing') + '</h4>' : '') +
       '<p class="meta" style="margin:2px 0 6px">' + (nrActive ? 'Every outbreak reported in the last 21 days. Labels show how well supported a report is, not how risky it is for you.' : 'First seen in the last 48 hours, or with more reports in the last 3 days than before.') + '</p>' +
       shown.map(function (e) {
         var w = e.scope === 'state' ? e.state : (e.states || []).length ? '' : 'Nationwide';
-        return '<article class="ac' + (near(e) ? ' ac-hi' : e.level === 'Confirmed' ? ' ac-mid' : '') + '"><span class="ac-ic" aria-hidden="true">🦠</span><div class="ac-body"><div class="ac-top"><span class="ac-kind">' + esc(TREND_WORD[e.trend] || e.trend) + '</span>' +
+        return '<article class="ac' + (near(e) ? ' ac-hi' : e.level === 'Confirmed' ? ' ac-mid' : '') + '"><div class="ac-body"><div class="ac-top"><span class="ac-kind">' + esc(TREND_WORD[e.trend] || e.trend) + '</span>' +
           (near(e) ? '<span class="ac-tag">In your state</span>' : '') + (e.level === 'Confirmed' ? '<span class="ac-ok">✓ Confirmed</span>' : '<span class="ac-un">' + esc(LEVEL_WORD[e.level] || e.level) + '</span>') + '</div>' +
           '<h3><a href="#" data-detail="e:' + esc(e.id) + '">' + esc(dname(e.disease)) + '</a></h3><div class="ac-meta">' + (w ? esc(w) + ' · ' : '') + esc(evShort(e)) + '</div></div></article>';
       }).join('') +
@@ -5143,8 +5148,8 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
       var W = Math.max(300, Math.min(820, (lead.clientWidth || 360) - 34));
       var cur = resp.filter(function (r) { return r.key === awVirus; })[0] || resp[0];
       var h = '<div class="aware"><div class="awhead"><div><h2>Trends</h2><p class="awsub"><span class="livedot" aria-hidden="true"></span> 2-week outlook from live CDC data · <span id="awupd">updated ' + agoTxt(o.generated_at) + '</span></p></div>' +
-        '<button class="chip listenbtn" data-listen="aware" aria-label="Listen to the outlook">🔊</button></div>';
-      h += '<div class="awplace"><span aria-hidden="true">📍</span><label class="sr" for="us-state">Your state</label><select id="us-state" class="awsel">' + placeOptions() + '</select></div>';
+        '<button class="chip listenbtn" data-listen="aware" aria-label="Listen to the outlook"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></div>';
+      h += '<div class="awplace"><label class="sr" for="us-state">Your state</label><select id="us-state" class="awsel">' + placeOptions() + '</select></div>';
       h += areaBox();
       if (cur) {
         var L = OUT_LABEL[cur.outlook] || OUT_LABEL.steady, m = cur.model;
@@ -5161,7 +5166,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
           else if (awView === 'states') h += '<div class="chartbox">' + stripChart(o, cur.key, st, W) + '<p class="awnote">Expected 2-week change in every state' + (st ? '; yours is labeled' : '') + '.</p></div>';
           else h += '<div class="chartbox"><div class="cwrap">' + fcChart(m, W) + '<div class="ctip" hidden></div></div><p class="awnote">Share of ER visits for ' + esc(cur.virus) + ', weekly. Dashed line and shading: the forecast and its likely range.</p></div>';
         }
-        h += '<div class="awdo"><span aria-hidden="true">✅</span><p><b>What to do:</b> ' + esc(cur.action) + '</p></div><details class="fold awwhy"><summary>Why we think this</summary><ul>' + cur.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></details></section>';
+        h += '<div class="awdo"><p><b>What to do:</b> ' + esc(cur.action) + '</p></div><details class="fold awwhy"><summary>Why we think this</summary><ul>' + cur.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></details></section>';
       }
       try { h += hospStrip(!!state.usState); } catch (x) {}
       h += newRisingHtml(st, s);
@@ -5188,11 +5193,11 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
       '<div class="meta" style="margin:0">' + esc(i.source) + ' · ' + ago(i.published) + '</div>' + saveBtn(i) + '</article>';
   }
   var AR_KIND = [
-    ['weather', '⛈️', 'Weather', function (i) { return i.kind === 'Natural hazard'; }],
-    ['outbreak', '🦠', 'Outbreaks', function (i) { return i.kind === 'Outbreak notice' || i.kind === 'Early signal'; }],
-    ['care', '🏥', 'Hospitals and care', function (i) { return i.kind === 'Care access' || i.kind === 'Provider safety'; }],
-    ['events', '🎟️', 'Events', function (i) { return i.kind === 'Major event'; }],
-    ['community', '🏙️', 'Community', function (i) { return i.kind === 'Social risk' && (i.health_link || i.risk === 'High'); }]];
+    ['weather', '', 'Weather', function (i) { return i.kind === 'Natural hazard'; }],
+    ['outbreak', '', 'Outbreaks', function (i) { return i.kind === 'Outbreak notice' || i.kind === 'Early signal'; }],
+    ['care', '', 'Hospitals and care', function (i) { return i.kind === 'Care access' || i.kind === 'Provider safety'; }],
+    ['events', '', 'Events', function (i) { return i.kind === 'Major event'; }],
+    ['community', '', 'Community', function (i) { return i.kind === 'Social risk' && (i.health_link || i.risk === 'High'); }]];
   var arFilter = '', arAll = false;
   function arKind(i) { for (var k = 0; k < AR_KIND.length; k++) if (AR_KIND[k][3](i)) return AR_KIND[k]; return null; }
   function aroundHtml() {
@@ -5216,7 +5221,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     var h = '<section class="mf-around"><div class="mf-arhead"><div><h3 class="mf-h" style="margin:0">Happening around ' + esc(place) + '</h3>' +
       '<p class="meta" style="margin:2px 0 0">' + (pool.length ? pool.length + ' updates in the last 7 days' + (hi ? ' · <b class="t-hi">' + hi + ' high risk</b>' : '') : 'Nothing reported in the last 7 days') + '</p></div>' +
       '<button type="button" class="chip" data-cat="All">Change</button></div>';
-    if (evs.length) h += '<div class="mf-arev">' + evs.slice(0, 3).map(function (e) { return '<button type="button" class="mf-chip t-hi" data-detail="e:' + esc(e.id) + '">🦠 ' + esc(e.disease) + ' ' + esc(e.trend.toLowerCase()) + '</button>'; }).join('') + '</div>';
+    if (evs.length) h += '<div class="mf-arev">' + evs.slice(0, 3).map(function (e) { return '<button type="button" class="mf-chip t-hi" data-detail="e:' + esc(e.id) + '">' + esc(e.disease) + ' ' + esc(e.trend.toLowerCase()) + '</button>'; }).join('') + '</div>';
     if (pool.length) {
       h += '<div class="chips mf-arf">' + [['', '', 'All', pool.length]].concat(AR_KIND.filter(function (k) { return counts[k[0]]; }).map(function (k) { return [k[0], k[1], k[2], counts[k[0]]]; })).map(function (k) {
         return '<button type="button" class="chip" data-arf="' + k[0] + '" aria-pressed="' + (arFilter === k[0]) + '">' + (k[1] ? k[1] + ' ' : '') + k[2] + ' <span class="mf-cnt">' + k[3] + '</span></button>';
@@ -6053,7 +6058,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
   function muteRender(focusSel) {
     var m = mute(), any = m.t.length + m.w.length, box = mutePop.firstChild;
     box.innerHTML = '<button type="button" class="nlx" data-muteclose="1" aria-label="Close">✕</button>' +
-      '<h2 class="label" id="mutetitle"><span aria-hidden="true">🔕</span> Hide topics</h2>' +
+      '<h2 class="label" id="mutetitle">Hide topics</h2>' +
       '<p class="meta" style="font-size:15px;margin:4px 0 10px">Choose what you don’t want to see in Alerts, News and notifications. Saved only on this device.</p>' +
       '<div class="mutegrid" role="group" aria-label="Topics to hide">' + MUTE_TOPICS.map(function (d) {
         var on = m.t.indexOf(d[0]) >= 0;
@@ -6125,8 +6130,8 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
   }
   var askCodeOpen = false;
   function askCodeHtml() {
-    if (askCode()) return '<span class="askpro">⭐ Pro: AI answers</span> <button type="button" class="linkbtn" data-askcode="remove">Remove code</button>';
-    if (!askCodeOpen) return '⭐ Pro adds AI answers with trends and checklists. <button type="button" class="linkbtn" data-proopen="1">Join the waitlist</button> · <button type="button" class="linkbtn" data-askcode="open">Have a code?</button>';
+    if (askCode()) return '<span class="askpro">Pro: AI answers</span> <button type="button" class="linkbtn" data-askcode="remove">Remove code</button>';
+    if (!askCodeOpen) return 'Pro adds AI answers with trends and checklists. <button type="button" class="linkbtn" data-proopen="1">Join the waitlist</button> · <button type="button" class="linkbtn" data-askcode="open">Have a code?</button>';
     return '<span class="askcoderow"><label for="askcodein" class="sr">Pro code</label><input id="askcodein" class="nl-input" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Pro code"><button type="button" class="btn" data-askcode="save">Use code</button></span>';
   }
   function askSuggest() {
@@ -6157,7 +6162,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
         (askTier() === 'pro' ? ' <b>Pro:</b> AI answers in plain words, with trends, comparisons and a what-to-do checklist.' : '') + '</p><div class="asksug">' +
         askSuggest().map(function (q) { return '<button type="button" class="chip" data-askq="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div></div>';
     $('askleft').textContent = left === Infinity ? 'Free, instant answers from Sanivius alerts' : left > 0 ? left + (left === 1 ? ' Pro question' : ' Pro questions') + ' left today' : 'No Pro questions left today';
-    $('asktier').textContent = askTier() === 'pro' ? '⭐ Pro AI' : 'Free'; $('asktier').className = 'asktier' + (askTier() === 'pro' ? ' pro' : '');
+    $('asktier').textContent = askTier() === 'pro' ? 'Pro AI' : 'Free'; $('asktier').className = 'asktier' + (askTier() === 'pro' ? ' pro' : '');
     $('askcode').innerHTML = askCodeHtml();
     $('askin').disabled = $('asksend').disabled = askBusy || left <= 0;
     var lastAi = log.querySelector('.askm.ai:last-child'), lastMe = log.querySelectorAll('.askm.me');
@@ -6293,7 +6298,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     if (!askPop) {
       askPop = document.createElement('div'); askPop.className = 'isheet nlpop askpop'; askPop.id = 'askpop'; askPop.hidden = true;
       askPop.innerHTML = '<div class="ibox" role="dialog" aria-modal="true" aria-labelledby="asktitle"><button type="button" class="nlx" data-askclose="1" aria-label="Close">✕</button>' +
-        '<h2 class="label" id="asktitle"><span aria-hidden="true">💬</span> Ask Sanivius <span id="asktier" class="asktier">Free</span></h2>' +
+        '<h2 class="label" id="asktitle">Ask Sanivius <span id="asktier" class="asktier">Free</span></h2>' +
         '<div id="asklog" class="asklog" role="log" aria-live="polite" aria-label="Conversation"></div>' +
         '<form id="askform" class="askform" autocomplete="off"><label for="askin" class="sr">Your question</label><input id="askin" class="nl-input" maxlength="500" placeholder="Ask about alerts, recalls, outbreaks…"><button id="asksend" class="btn" type="submit" aria-label="Send">Ask</button></form>' +
         '<p class="meta askfoot"><span id="askleft"></span> · Not medical advice. Emergency: call 911.</p><p class="meta askcode" id="askcode"></p></div>';
@@ -6334,7 +6339,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
   }
   if (true) {  // free answers need no relay; Pro AI answers use SITE.askUrl when it is set
     var askFab = document.createElement('button'); askFab.type = 'button'; askFab.className = 'askfab'; askFab.setAttribute('data-askopen', '1');
-    askFab.setAttribute('aria-haspopup', 'dialog'); askFab.innerHTML = '<span aria-hidden="true">💬</span><span class="askfl">Ask</span>'; askFab.setAttribute('aria-label', 'Ask Sanivius a question');
+    askFab.setAttribute('aria-haspopup', 'dialog'); askFab.innerHTML = '<span class="askfl">Ask</span>'; askFab.setAttribute('aria-label', 'Ask Sanivius a question');
     document.body.appendChild(askFab); document.body.classList.add('hasask');
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-askopen]')) { e.preventDefault(); askOpen(); } });
     if (location.hash === '#ask') setTimeout(askOpen, 400);
@@ -6346,7 +6351,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
     if (!proPop) {
       proPop = document.createElement('div'); proPop.className = 'isheet nlpop'; proPop.id = 'propop'; proPop.hidden = true;
       proPop.innerHTML = '<div class="ibox" role="dialog" aria-modal="true" aria-labelledby="protitle"><button type="button" class="nlx" data-proclose="1" aria-label="Close">✕</button>' +
-        '<h2 class="label" id="protitle">⭐ Sanivius Pro waitlist</h2>' +
+        '<h2 class="label" id="protitle">Sanivius Pro waitlist</h2>' +
         '<p class="meta" style="font-size:15px;margin:4px 0 10px">Sanivius stays free. Pro will add:</p>' +
         '<ul class="prol"><li>Alerts for the exact products, foods, medicines and allergens you choose</li><li>Family profiles (kids, parents, pets)</li><li>County-level forecasts and instant phone alerts</li><li>Your personal feed, with more news from more sources</li><li>A health and safety profile of your neighborhood</li></ul><p class="meta" style="margin:0 0 6px"><a href="pro.html">See everything Pro adds</a></p>' +
         '<form id="proform" method="post" target="pro-frame" novalidate>' +

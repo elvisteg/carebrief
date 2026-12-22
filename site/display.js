@@ -13,7 +13,7 @@
   var NAMES = Object.keys(STATES);
   var OUT = { rise: ['Rising', 'up'], may_rise: ['May rise', 'up'], peak: ['Peaking', 'up'], steady: ['Steady', 'steady'], ease: ['Easing', 'down'] };
   var GWORD = { A: 'Calm', B: 'Low', C: 'Moderate', D: 'High', F: 'Very high' };
-  var KIND_IC = { 'Outbreak notice': '🦠', 'Natural hazard': '⛈️', 'Recall': '🔁', 'Drug and device safety': '💊', 'Care access': '🏥', 'Public safety': '🚨', 'Scam and fraud': '⚠️' };
+  var KIND_IC = { 'Outbreak notice': '', 'Natural hazard': '', 'Recall': '', 'Drug and device safety': '', 'Care access': '', 'Public safety': '', 'Scam and fraud': '' };
   var ALERT_KINDS = ['Outbreak notice', 'Natural hazard', 'Recall', 'Drug and device safety', 'Care access', 'Public safety', 'Scam and fraud'];
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -74,14 +74,14 @@
     var it = ((data.news || {}).items || []).filter(function (i) { return ALERT_KINDS.indexOf(i.kind) >= 0 && (i.states || []).indexOf(st) >= 0 && age(i.published) < 24 * 7 && i.official && !i.social; });
     it.sort(function (a, b) { return ((b.risk === 'High') - (a.risk === 'High')) || (Date.parse(b.published) - Date.parse(a.published)); });
     if (!it.length) return '';
-    return '<p class="kick">Health and safety alerts for ' + esc(st) + '</p>' + rows(it.slice(0, 4).map(function (i) { return row(KIND_IC[i.kind] || '🔔', (i.title || '').slice(0, 120), (i.source || '') + ' · ' + ago(i.published)); }));
+    return '<p class="kick">Health and safety alerts for ' + esc(st) + '</p>' + rows(it.slice(0, 4).map(function (i) { return row(KIND_IC[i.kind] || '', (i.title || '').slice(0, 120), (i.source || '') + ' · ' + ago(i.published)); }));
   }
   function sRecalls() {
     var pri = { Food: 0, 'Drugs and medical devices': 1, Drugs: 1, 'Medical devices': 1, 'Baby and kids': 2, Products: 3, Vehicles: 4 };
     var it = ((data.news || {}).items || []).filter(function (i) { return i.kind === 'Recall' && i.official && age(i.published) < 24 * 7; });
     it.sort(function (a, b) { return ((pri[a.topic] == null ? 3 : pri[a.topic]) - (pri[b.topic] == null ? 3 : pri[b.topic])) || (Date.parse(b.published) - Date.parse(a.published)); });
     if (!it.length) return '';
-    return '<p class="kick">Recent recalls (nationwide)</p>' + rows(it.slice(0, 3).map(function (i) { return row('🔁', (i.title || '').slice(0, 120), (i.source || '') + ' · ' + ago(i.published)); })) +
+    return '<p class="kick">Recent recalls (nationwide)</p>' + rows(it.slice(0, 3).map(function (i) { return row('', (i.title || '').slice(0, 120), (i.source || '') + ' · ' + ago(i.published)); })) +
       '<p class="kick" style="margin-top:1em">Check yours: scan the code or visit sanivius.com → Is it recalled?</p>';
   }
   function sOutbreaks() {
@@ -89,7 +89,7 @@
     if (!ev.length) return '';
     return '<p class="kick">Outbreaks reaching ' + esc(st) + '</p>' + rows(ev.slice(0, 4).map(function (e) {
       var f = e.figures && e.figures.official && e.figures.cases ? Number(e.figures.cases).toLocaleString('en-US') + ' confirmed cases (' + e.figures.source + ')' : '';
-      return row('🦠', e.disease + (e.trend === 'Rising' ? ': rising' : ''), [e.level === 'Confirmed' ? 'Confirmed by health officials' : 'Reported by several sources', f].filter(Boolean).join(' · '));
+      return row('', e.disease + (e.trend === 'Rising' ? ': rising' : ''), [e.level === 'Confirmed' ? 'Confirmed by health officials' : 'Reported by several sources', f].filter(Boolean).join(' · '));
     }));
   }
   function sWeather() {
@@ -98,7 +98,7 @@
     var ks = Object.keys(by); if (!ks.length) return '';
     var rank = { Extreme: 0, Severe: 1, Moderate: 2, Minor: 3 };
     ks.sort(function (a, b) { return (rank[by[a].sev] == null ? 4 : rank[by[a].sev]) - (rank[by[b].sev] == null ? 4 : rank[by[b].sev]) || by[b].n - by[a].n; });
-    return '<p class="kick">Weather alerts in ' + esc(st) + ' right now</p>' + rows(ks.slice(0, 5).map(function (k) { return row('⛈️', k, by[k].n + (by[k].n === 1 ? ' area' : ' areas') + ' · National Weather Service'); }));
+    return '<p class="kick">Weather alerts in ' + esc(st) + ' right now</p>' + rows(ks.slice(0, 5).map(function (k) { return row('', k, by[k].n + (by[k].n === 1 ? ' area' : ' areas') + ' · National Weather Service'); }));
   }
   function sPhone() {
     return '<div class="qrwrap"><div class="qrbox">' + qrSvg(PAGE, 6) + '</div><div class="qrtext"><p class="kick">Free · No ads · No sign-up needed</p><h1>Get these alerts on your phone</h1>' +
@@ -134,7 +134,7 @@
   function setup() {
     document.documentElement.classList.add('setup-html'); document.body.classList.add('setup');
     document.title = 'Free lobby display for waiting rooms – Sanivius';
-    document.body.innerHTML = '<main id="setup"><div class="hdr"><div class="brand" style="font-size:22px"><i></i>Sanivius</div><a class="home" href="./">🏠 Home</a></div>' +
+    document.body.innerHTML = '<main id="setup"><div class="hdr"><div class="brand" style="font-size:22px"><i></i>Sanivius</div><a class="home" href="./">Home</a></div>' +
       '<h1>Free lobby display</h1><p class="lede">Turn any TV or screen in a waiting room, pharmacy, library, school office or senior center into a live health and safety board for your state. It rotates through today’s alerts, the flu, COVID-19 and RSV outlook, hospital numbers, recalls, outbreaks and weather warnings, and shows a QR code so visitors can get alerts on their phones. Free, no ads, no account.</p>' +
       '<form id="f"><label>State<select id="s">' + NAMES.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select></label>' +
       '<label>Your organization’s name (optional, shown at the top)<input id="n" maxlength="60" placeholder="Riverside Family Clinic"></label>' +

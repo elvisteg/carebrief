@@ -29,11 +29,11 @@
     return '<article class="card" translate="no" lang="en" aria-labelledby="cardh">' +
       '<p class="kick">FOR ER AND EMERGENCY STAFF</p><h1 id="cardh">Emergency health information</h1>' +
       (basics ? '<p class="basics">' + basics + '</p>' : '') +
-      '<section class="sec allergy"><h2>⚠️ Allergies</h2>' + list(c.allergies) + '</section>' +
-      '<section class="sec"><h2>💊 Medicines</h2>' + list(c.meds) + '</section>' +
-      '<section class="sec"><h2>🩺 Conditions</h2>' + list(c.conditions) + '</section>' +
-      (c.devices ? '<section class="sec"><h2>🔋 Implants and devices</h2>' + list(c.devices) + '</section>' : '') +
-      (c.notes ? '<section class="sec"><h2>📝 Notes</h2><p>' + esc(c.notes) + '</p></section>' : '') +
+      '<section class="sec allergy"><h2>Allergies</h2>' + list(c.allergies) + '</section>' +
+      '<section class="sec"><h2>Medicines</h2>' + list(c.meds) + '</section>' +
+      '<section class="sec"><h2>Conditions</h2>' + list(c.conditions) + '</section>' +
+      (c.devices ? '<section class="sec"><h2>Implants and devices</h2>' + list(c.devices) + '</section>' : '') +
+      (c.notes ? '<section class="sec"><h2>Notes</h2><p>' + esc(c.notes) + '</p></section>' : '') +
       '<p class="upd">Entered by the patient' + (c.updated ? ' on ' + esc(c.updated) : '') + '. Not verified by a doctor.</p></article>' +
       '<div class="acts noprint"><button type="button" class="btn" id="edit">Edit</button><button type="button" class="btn alt" id="print">Print or save as PDF</button><button type="button" class="btn alt del" id="del">Delete card</button></div>' +
       privacy();
@@ -43,20 +43,20 @@
       : '<input id="f_' + id + '" maxlength="200" autocomplete="off" placeholder="' + esc(ph) + '" value="' + esc(c[id] || '') + '">') + '</label>';
   }
   function form(c) {
-    return '<h1>My emergency health card</h1><p class="lede">The facts ER staff need if you can’t speak for yourself. Fill in only what you’re comfortable with.</p><p class="meta">🔒 Your card is saved only on this phone. It’s never sent to Sanivius or anyone else, and there’s no account.</p>' +
-      '<p class="lock">🔒 Saved only on this device. This page can’t send anything over the internet, and there’s no name or date of birth on it.</p>' +
+    return '<h1>My emergency health card</h1><p class="lede">The facts ER staff need if you can’t speak for yourself. Fill in only what you’re comfortable with.</p><p class="meta">Your card is saved only on this phone. It’s never sent to Sanivius or anyone else, and there’s no account.</p>' +
+      '<p class="lock">Saved only on this device. This page can’t send anything over the internet, and there’s no name or date of birth on it.</p>' +
       '<form id="form" class="form" novalidate>' +
       '<label class="f"><span>Blood type</span><select id="f_blood">' + BLOOD.map(function (b) { return '<option value="' + esc(b) + '"' + (b === (c.blood || '') ? ' selected' : '') + '>' + (b || 'Choose (optional)') + '</option>'; }).join('') + '</select></label>' +
-      field(c, 'allergies', '⚠️ Allergies (one per line)', 'Penicillin: hives\nPeanuts: severe', true) +
-      field(c, 'meds', '💊 Medicines and dose (one per line)', 'Metformin 500 mg twice a day\nLisinopril 10 mg', true) +
-      field(c, 'conditions', '🩺 Conditions (one per line)', 'Type 2 diabetes\nHigh blood pressure', true) +
-      field(c, 'devices', '🔋 Implants or devices', 'Pacemaker, insulin pump') +
-      field(c, 'notes', '📝 Other notes for ER staff', 'Uses a hearing aid. Has a living will.', true) +
+      field(c, 'allergies', 'Allergies (one per line)', 'Penicillin: hives\nPeanuts: severe', true) +
+      field(c, 'meds', 'Medicines and dose (one per line)', 'Metformin 500 mg twice a day\nLisinopril 10 mg', true) +
+      field(c, 'conditions', 'Conditions (one per line)', 'Type 2 diabetes\nHigh blood pressure', true) +
+      field(c, 'devices', 'Implants or devices', 'Pacemaker, insulin pump') +
+      field(c, 'notes', 'Other notes for ER staff', 'Uses a hearing aid. Has a living will.', true) +
       '<div class="acts"><button class="btn" type="submit">Save my card</button>' + (read() ? '<button type="button" class="btn alt" id="cancel">Cancel</button>' : '') + '</div></form>' +
       '<p class="meta">Please don’t enter your name, date of birth, other people’s contact details, insurance, Social Security or bank numbers. This card is for health facts only.</p>' + privacy();
   }
   function privacy() {
-    return '<div class="priv noprint"><p>🔒 <b>Private by design.</b> Your card is saved only in this browser on this device. Sanivius never receives it, and this page is blocked from sending data anywhere. It isn’t backed up: if you clear your browser data or change phones, it’s gone, so print a copy for your wallet.</p>' +
+    return '<div class="priv noprint"><p><b>Private by design.</b> Your card is saved only in this browser on this device. Sanivius never receives it, and this page is blocked from sending data anywhere. It isn’t backed up: if you clear your browser data or change phones, it’s gone, so print a copy for your wallet.</p>' +
       '<p>Also set up your phone’s own emergency card so responders can see it on the lock screen: iPhone <b>Health → Medical ID</b>; Android <b>Settings → Safety and emergency → Medical information</b>.</p>' +
       '<p><a href="privacy.html#health-card">Privacy details</a> · <a href="./">← Back to Sanivius Home</a></p></div>';
   }
