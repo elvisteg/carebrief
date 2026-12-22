@@ -1168,6 +1168,21 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
 .cic{background:var(--soft)!important;color:var(--ink)!important;filter:none!important}
 .cic svg{display:block}
 footer .meta{line-height:1.9}footer .linkbtn.footlink{font:inherit;color:inherit;text-decoration:underline;padding:0;min-height:0;background:none;border:0;cursor:pointer}
+/* Calmer risk labels */
+.ac-tag{color:var(--ink)!important;background:var(--soft)!important;font-weight:600!important}
+.seohi,.asumhi,.t-hi{color:inherit!important;font-weight:600!important}
+html[data-theme=dark] .seohi{color:inherit!important}
+/* Ask button: smaller, and out of the way while reading */
+.askfab{min-height:42px!important;padding:0 16px!important;font-size:14.5px!important;transition:transform .25s ease,opacity .25s ease}
+.askfab.fabaway{transform:translateY(140%);opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.askfab{transition:none}}
+/* Home on wide screens: two columns */
+@media (min-width:1000px){
+  html.onhome main .col{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start;column-gap:24px}
+  html.onhome main .col>*{grid-column:1/-1}
+  html.onhome main .col>#today{grid-column:1;grid-row:1;margin:0!important}
+  html.onhome main .col>#seo{grid-column:2;grid-row:1;margin:0!important}
+}
 </style>
 </head>
 <body>
@@ -3036,7 +3051,7 @@ footer .meta{line-height:1.9}footer .linkbtn.footlink{font:inherit;color:inherit
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v68';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v69';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -6341,6 +6356,14 @@ footer .meta{line-height:1.9}footer .linkbtn.footlink{font:inherit;color:inherit
     var askFab = document.createElement('button'); askFab.type = 'button'; askFab.className = 'askfab'; askFab.setAttribute('data-askopen', '1');
     askFab.setAttribute('aria-haspopup', 'dialog'); askFab.innerHTML = '<span class="askfl">Ask</span>'; askFab.setAttribute('aria-label', 'Ask Sanivius a question');
     document.body.appendChild(askFab); document.body.classList.add('hasask');
+    var lastY = window.scrollY || 0;
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY || 0, d = y - lastY;
+      if (Math.abs(d) < 8) return;
+      askFab.classList.toggle('fabaway', d > 0 && y > 160 && document.activeElement !== askFab);
+      lastY = y;
+    }, { passive: true });
+    askFab.addEventListener('focus', function () { askFab.classList.remove('fabaway'); });
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-askopen]')) { e.preventDefault(); askOpen(); } });
     if (location.hash === '#ask') setTimeout(askOpen, 400);
   }
