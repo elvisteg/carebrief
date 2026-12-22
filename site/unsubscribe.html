@@ -46,6 +46,7 @@ button{font:600 16px inherit;background:#1d2129;color:#fff;border:0;border-radiu
     var shown = false, fr = document.querySelector('iframe[name="u-frame"]');
     function finish() {
       if (shown) return; shown = true;
+      try { localStorage.removeItem('sanivius.emailed'); } catch (x) {}
       f.hidden = true; m.textContent = ''; document.querySelector('h1 + p').hidden = true;
       document.getElementById('done-email').textContent = email;
       var d = document.getElementById('done'); d.hidden = false; d.focus();

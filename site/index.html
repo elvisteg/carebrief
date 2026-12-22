@@ -3051,7 +3051,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v70';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v71';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -6449,6 +6449,18 @@ html[data-theme=dark] .seohi{color:inherit!important}
     var o = nlOpener; nlOpener = null; if (o && document.contains(o)) try { o.focus({ preventScroll: true }); } catch (x) {}
   }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#nlfoot,#mailbtn')) { e.preventDefault(); openSignup(); } });
+  function mailBtnState() { var b = $('mailbtn'); if (b) b.hidden = load('sanivius.emailed') === 'confirmed'; }
+  (function confirmedReturn() {  // Brevo sends people here after they tap the link in the confirmation email
+    var q = new URLSearchParams(location.search);
+    if (q.get('subscribed') !== '1' && location.hash !== '#subscribed') return;
+    save('sanivius.emailed', 'confirmed');
+    try { history.replaceState(null, '', location.pathname); } catch (x) {}
+    setTimeout(function () {
+      toast('You’re subscribed. Your first briefing arrives tomorrow morning.');
+      clearTimeout(toast.h); toast.h = setTimeout(function () { $('toast').hidden = true; }, 6000);
+    }, 600);
+  })();
+  mailBtnState();
   if (location.hash === '#alert-signup') setTimeout(openSignup, 400);
   window.addEventListener('hashchange', function () { if (location.hash === '#alert-signup') openSignup(); });
   window.addEventListener('hashchange', applyHash);
@@ -6499,6 +6511,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
       save('sanivius.emailed', 1);
       msg.textContent = 'Almost done: check ' + email + ' and tap the confirmation link. (Look in spam or promotions if you do not see it.)';
       setTimeout(function () { f.reset(); prefill(); }, 500);
+      setTimeout(function () { closeSignup(); msg.textContent = ''; toast('Check your email and tap the link to confirm.'); }, 6000);
     });
   })();
   renderTabs();
