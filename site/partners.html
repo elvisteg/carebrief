@@ -59,6 +59,17 @@ textarea{width:100%;min-height:96px;font:13px/1.45 ui-monospace,Menlo,Consolas,m
 .plans h3{margin:0 0 4px;font-size:20px}.plans .price{font-weight:800;color:#1F5FCC;margin:0 0 6px}
 .plans ul{margin:6px 0 0}
 .note{font-size:14px;color:#505E75}
+.offers{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin:18px 0 8px}
+@media(min-width:900px){.offers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.offer{display:flex;flex-direction:column}.offer h2{margin:0 0 2px;font-size:21px}
+.offer .price{font-weight:800;color:#1F5FCC;margin:0 0 10px;font-size:15px}
+.offer .what{margin:0 0 6px;color:#14223D;font-weight:600}
+.offer ul{margin:4px 0 12px;padding-left:20px}.offer li{margin:4px 0}
+.offer .for{font-size:14px;color:#505E75;margin:auto 0 0}
+.offer .row{margin-top:12px}
+.soon{font-size:12.5px;font-weight:700;color:#8F5A05;background:#FFF1DE;border-radius:999px;padding:2px 9px;margin-left:6px;white-space:nowrap}
+h2.sec{margin-top:34px}
+[data-theme=dark] .offer .what{color:inherit}[data-theme=dark] .soon{background:#3A2A10;color:#F3C77A}
 #copied{font-size:14px;font-weight:700;color:#1E7A4C}
 </style>
 <style>/* footer: same look as Home */footer.sfoot{border-top:1px solid #E3E8EF!important;border-left:0!important;border-right:0!important;border-bottom:0!important;background:transparent!important;padding:20px 0!important;font-size:13px!important;line-height:1.9!important;color:#586577!important}footer.sfoot p{margin:0;font-size:13px;color:inherit!important;line-height:inherit!important}footer.sfoot a{color:inherit!important;text-decoration:underline!important;font-weight:400!important}[data-theme=dark] footer.sfoot{border-top-color:#22304A!important;color:#A3B1C8!important}</style>
@@ -67,11 +78,53 @@ textarea{width:100%;min-height:96px;font:13px/1.45 ui-monospace,Menlo,Consolas,m
 <header><div class="wrap wide"><a class="logo" href="./"><i></i>Sanivius</a><a class="homebtn" href="./">Home</a></div></header>
 <main class="wrap wide">
 <h1>Sanivius for organizations</h1>
-<p class="lede">Put a live health-safety card on your website, staff page or parent portal. It shows health alerts in your state today and whether flu, COVID-19 and RSV are likely to rise over the next 2 weeks. Its data refreshes about every 30 minutes.</p>
+<p class="lede">Help the people you look after stay ahead of what's going around. There are three ways to use Sanivius:</p>
 
+<div class="offers">
+  <section class="card offer" id="display" aria-labelledby="o1">
+    <h2 id="o1">Free tools</h2>
+    <p class="price">Free</p>
+    <p class="what">A live health card for your website and a board for your waiting-room TV.</p>
+    <ul>
+      <li>Today's alerts for your state or the whole US</li>
+      <li>Flu, COVID-19 and RSV outlook for the next 2 weeks</li>
+      <li>Updates itself, with no sign-up and no tracking</li>
+    </ul>
+    <p class="for">For schools, clinics, pharmacies and community groups</p>
+    <div class="row"><a class="btn" href="#card">Get the card</a><a class="btn alt" href="display.html">Lobby display</a></div>
+  </section>
+  <section class="card offer" aria-labelledby="o2">
+    <h2 id="o2">Partner</h2>
+    <p class="price">Annual license <span class="soon">Coming in 2027</span></p>
+    <p class="what">Sanivius with your name on it, for your staff or families.</p>
+    <ul>
+      <li>Your logo and colors, with no Sanivius credit</li>
+      <li>County-level card for your area</li>
+      <li>A weekly email briefing</li>
+      <li>Early notice when something serious is rising nearby</li>
+    </ul>
+    <p class="for">For school districts, senior living, home care and employers</p>
+    <div class="row"><a class="btn" href="mailto:hello@sanivius.com?subject=Sanivius%20Partner%20pilot">Ask about a pilot</a></div>
+  </section>
+  <section class="card offer" id="data" aria-labelledby="o3">
+    <h2 id="o3">Sanivius Data</h2>
+    <p class="price">Free 30-day trial</p>
+    <p class="what">The numbers behind Sanivius, delivered to your team's own tools.</p>
+    <ul>
+      <li>Illness trends by state and county</li>
+      <li>Alerts, outbreaks and drug shortages</li>
+      <li>Early-warning signals from the news</li>
+      <li>In Excel, Google Sheets or code, with daily history</li>
+    </ul>
+    <p class="for">On its own or added to Partner. For health brands, pharmacies, insurers and public health teams</p>
+    <div class="row"><a class="btn" href="data.html">See Sanivius Data</a></div>
+  </section>
+</div>
+
+<h2 id="card" class="sec">Get the free card</h2>
+<p class="note" style="margin-top:0">Pick your state, copy the code and paste it into your website.</p>
 <div class="hero">
-  <section class="card" aria-labelledby="try-h">
-    <h2 id="try-h" style="margin-top:0">Try it</h2>
+  <section class="card" aria-labelledby="card">
     <div class="ctl">
       <label>State<select id="st"><option value="">All of the US</option></select></label>
       <label>Look<select id="th"><option value="auto">Match the visitor's device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
@@ -87,29 +140,6 @@ textarea{width:100%;min-height:96px;font:13px/1.45 ui-monospace,Menlo,Consolas,m
   </section>
 </div>
 
-<h2 id="data">Data feed for your systems</h2>
-<p>Need the numbers themselves? <a href="data.html">Sanivius Data</a> gives your team illness trends, alerts, outbreaks, drug shortages and early-warning signals by state and county, in Excel, Google Sheets or code, with a free 30-day trial.</p>
-
-<h2 id="display">Free lobby display for your waiting room</h2>
-<p>Put a live health and safety board for your state on any TV or screen: today’s alerts, the flu, COVID-19 and RSV outlook, hospital numbers, recalls, outbreaks and weather warnings, rotating automatically, with a QR code so visitors can get alerts on their phones. It works in any TV or computer browser, refreshes itself every 10 minutes, and collects nothing about the people watching.</p>
-<p><a class="btn" href="display.html" style="display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#1F5FCC;color:#fff;font-weight:700;text-decoration:none">Set up your lobby display</a></p>
-<h2>Who it's for</h2>
-<ul class="who">
-  <li><b>Schools and daycares</b>What's going around before it reaches the classroom.</li>
-  <li><b>Senior living and home care</b>Flu, COVID-19 and RSV trends for the people most at risk.</li>
-  <li><b>Employers and HR</b>Plan for sick days and share recalls that matter to staff.</li>
-  <li><b>Pharmacies and clinics</b>Show patients what's rising nearby.</li>
-  <li><b>Local news and community groups</b>A live public-service box, in 16 languages on Sanivius.</li>
-</ul>
-
-<h2>Plans</h2>
-<div class="plans">
-  <section class="card"><h3>Community card</h3><p class="price">Free</p>
-    <ul><li>The live card above, for one state or the whole US</li><li>Small "Sanivius" credit and link</li><li>No sign-up needed</li></ul></section>
-  <section class="card"><h3>Partner <span style="font-size:13px;font-weight:700;color:#8F5A05;background:#FFF1DE;border-radius:999px;padding:3px 9px;vertical-align:middle">Coming in 2027</span></h3><p class="price">Annual license · pilot partners help shape it</p>
-    <ul><li>Your logo and colors, no Sanivius credit</li><li>County-level card for your area</li><li>A weekly email briefing for your staff or families</li><li>Early notice when something serious is rising nearby</li></ul>
-    <div class="row"><a class="btn" href="mailto:hello@sanivius.com?subject=Sanivius%20Partner%20pilot">Ask about a pilot</a></div></section>
-</div>
 <p class="note">Sanivius gathers public information from official and news sources and labels how well each item is confirmed. It is not medical advice. See <a href="methodology.html">How it works</a> and <a href="terms.html">Terms</a>.</p>
 <a class="backhome" href="./">← Back to Sanivius Home</a>
 </main>
