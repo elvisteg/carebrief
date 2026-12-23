@@ -55,6 +55,14 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" history
         env:
           DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+      - name: Sanivius Data feed for organizations (private; never added to the website)
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python scripts/build_feed.py site /tmp/feed/latest.json
+          python scripts/upload_feed.py /tmp/feed/latest.json
       - name: Phone notifications (OneSignal)
         continue-on-error: true
         env:

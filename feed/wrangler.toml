@@ -1,0 +1,9 @@
+# Sanivius Data feed for organizations. Deployed by .github/workflows/feed-deploy.yml (the KV id is filled in there).
+name = "sanivius-data"
+main = "feed.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "FEED_KV"
+id = "KV_ID"

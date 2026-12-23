@@ -1,0 +1,59 @@
+name: Deploy Sanivius Data
+# Puts the private data feed for organizations (feed/feed.js) on Cloudflare Workers.
+# Needs repository SECRETS: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
+# Customer keys: secret FEED_KEYS, pairs of "org-name:key" separated by commas (keys at least 16 characters).
+# Keys go to Cloudflare through standard input and are never printed or written to the repository.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["feed/**", ".github/workflows/feed-deploy.yml"]
+permissions:
+  contents: read
+concurrency: feed-deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      FEED_KEYS: ${{ secrets.FEED_KEYS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test the feed server
+        run: node tests/worker/feed.test.mjs
+      - name: Check the Cloudflare keys are there
+        id: keys
+        run: |
+          ok=yes
+          for k in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do if [ -z "${!k}" ]; then echo "missing secret: $k"; ok=no; fi; done
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+      - name: Storage for the feed and its history (create once)
+        if: steps.keys.outputs.ok == 'yes'
+        working-directory: feed
+        run: |
+          find() { npx -y wrangler@4 kv namespace list 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(next((n['id'] for n in d if n['title']=='sanivius-data-feed'), ''))" || true; }
+          id=$(find)
+          if [ -z "$id" ]; then npx -y wrangler@4 kv namespace create sanivius-data-feed >/dev/null; id=$(find); fi
+          [ -n "$id" ] && sed -i "s/KV_ID/$id/" wrangler.toml && echo "storage ready"
+      - name: Deploy
+        if: steps.keys.outputs.ok == 'yes'
+        working-directory: feed
+        run: |
+          npx -y wrangler@4 deploy 2>&1 | grep -E "https://|Uploaded|Deployed|error|Error" || true
+          if [ -n "$FEED_KEYS" ]; then printf '%s' "$FEED_KEYS" | npx -y wrangler@4 secret put FEED_KEYS >/dev/null && echo "customer keys stored ($(echo "$FEED_KEYS" | tr ', ' '\n\n' | grep -c :) keys)"; else echo "no customer keys yet (add the FEED_KEYS secret)"; fi
+      - name: Live check
+        if: steps.keys.outputs.ok == 'yes'
+        run: |
+          sleep 10
+          base=https://sanivius-data.elvisteg.workers.dev
+          echo "index: $(curl -s -o /dev/null -w '%{http_code}' $base/v1)  (want 200)"
+          echo "no key: $(curl -s -o /dev/null -w '%{http_code}' $base/v1/alerts)  (want 401)"
+          if [ -n "$FEED_KEYS" ]; then
+            k="$(echo "$FEED_KEYS" | tr ', ' '\n\n' | grep : | head -1)"; k="${k##*:}"; echo "::add-mask::$k"
+            echo "with key: $(curl -s -o /tmp/a.json -w '%{http_code}' -H "X-API-Key: $k" "$base/v1/alerts?limit=2")  (want 200, or 503 until the first upload)"
+            python3 -c "import json; d=json.load(open('/tmp/a.json')); print('rows:', d.get('count'), '| data as of', d.get('data_as_of'))" 2>/dev/null || true
+          fi
