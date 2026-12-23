@@ -989,6 +989,12 @@ def main():
     print(f"HEALTH feeds={len(sources)} failed={sum(1 for x in sources if not x['ok'])} seconds={round(time.time() - run_start)}")
     try:
         print(f"State pages: {pages.write_state_pages(out.parent)} written, plus sitemap.xml")
+        try:
+            import item_pages
+            _all, _fresh = item_pages.write_all(out.parent)
+            print(f"Search pages: {len(_all)} (alerts, shortages, outbreaks, hubs); {len(_fresh)} new for IndexNow")
+        except Exception as exc:  # noqa: BLE001
+            print(f"[warn] search pages: {exc}")
         n_local = places.write_local_files(out.parent, ww, ww.get("clinical"), facilities)
         print(f"Local files: {n_local} states; counties with ER data: {sum(len(v) for v in (ww.get('clinical') or {}).get('counties', {}).values())}, "
               f"with wastewater sites: {sum(len(v) for v in ww.get('counties', {}).values())}; "

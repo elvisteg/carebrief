@@ -106,7 +106,9 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
       - uses: actions/checkout@v4
-        if: github.event_name == 'push'
+      - name: Tell search engines about new pages (IndexNow)
+        continue-on-error: true
+        run: sleep 20 && python3 scripts/indexnow.py
       - name: Crawl check (how search engines see the live site)
         if: github.event_name == 'push'
         continue-on-error: true
