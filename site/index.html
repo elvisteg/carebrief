@@ -1163,6 +1163,9 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-size{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)!important}.hhs-size svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hhlinks{margin-top:4px!important}.hhlinks a{font-weight:700;color:var(--brand)}
 .hw h3:focus{outline:none}
+.hhsteps{margin:6px 0 12px;padding-left:22px;font-size:15px;line-height:1.5}.hhsteps li{margin:4px 0}
+.hhrestore{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.hhrestore summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}.hhrform label{display:block;font-size:14px;font-weight:600;margin:6px 0 4px}.hhrrow{display:flex;gap:8px;align-items:center}.hhrrow input{margin:0;flex:1}.hhrform .btn{margin-top:8px;width:auto;padding:0 20px}
+.hhs-restore{font-size:14.5px}
 .qpage .qd{display:block;font-size:13.5px;font-weight:400;line-height:1.4;color:var(--muted);margin-top:2px}.qpage .ctile{min-height:88px!important;align-items:flex-start!important;text-align:left!important}.qpage .ctx{align-items:flex-start!important}#lead .chktab.qpage .ctile{justify-content:flex-start!important;text-align:left!important}#lead .chktab.qpage .ctx{flex:1 1 auto;min-width:0;align-items:flex-start!important;text-align:left!important}#lead .chktab.qpage .cic{flex:none}@media (max-width:640px){#lead .chktab.qpage .cgrid{grid-template-columns:minmax(0,1fr)!important}#lead .chktab.qpage .ctile{min-height:72px!important;flex-direction:row!important;align-items:center!important;gap:14px!important;padding:14px!important}}
 .qnote{margin:4px 0 0;font-size:15px;color:var(--muted);flex:1 1 100%}.qpage{margin-bottom:12px!important}
 .psteps .pcard:hover{border-color:var(--line)}.psteps .pcard{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:start;padding:14px 16px}.psteps .pnum{grid-row:1/span 2}.psteps .pcard b{font-size:16.5px}.psteps .pcard span:not(.pnum){font-size:14.5px}.psteps{gap:10px!important}.psteps{list-style:none;margin:0;padding:0}.pnum{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--brand2);color:var(--brand);font-weight:800;font-size:16px}
@@ -1377,6 +1380,7 @@ html.onhome #seo{display:none!important}
   }
   function applyHash() {
     if (/^#check\b/.test(location.hash || '')) { state.cat = 'Check'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
+    if (/^#setup\b/.test(location.hash || '')) { try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} state.cat = 'All'; renderTabs(); renderMain(); setTimeout(hwOpen, 50); return; }
     if (/^#quick\b/.test(location.hash || '')) { state.cat = 'Quick'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     if (/^#alerts\b/.test(location.hash || '')) { state.cat = 'Alerts'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     if (/^#aware\b/.test(location.hash || '')) { state.cat = 'Aware'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
@@ -3047,7 +3051,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v94';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v95';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5002,7 +5006,7 @@ html.onhome #seo{display:none!important}
   }
   function hhHtml() {
     var h = hhLoad(), n = h.items.length;
-    return '<div class="hhhd"><div><h2 id="hh-h">My household <span class="hhpro">Pro preview · free during beta</span></h2><p class="meta">Your cars, baby gear, pets, allergies and medicines, watched for recalls, plus a medicine cabinet with reminders. Saved on this phone, and shared only if you choose. <a href="privacy.html#household">Privacy</a></p><p class="meta hhlinks"><a href="card.html">Emergency health card</a> · <a href="pro.html">What Pro adds</a></p></div></div>' +
+    return '<div class="hhhd"><div><h2 id="hh-h">My household <span class="hhpro">Free during the beta</span></h2><p class="meta">Your cars, baby gear, pets, allergies and medicines, watched for recalls, plus a medicine cabinet with reminders. Saved on this phone, and shared only if you choose. <a href="privacy.html#household">Privacy</a></p><p class="meta hhlinks"><a href="card.html">Emergency health card</a> · <a href="pro.html">What Pro adds</a></p></div></div>' +
       (n ? '<ul class="hhlist">' + h.items.map(function (it) { return hhRowHtml(it, h); }).join('') + '</ul>' : '') +
       (hhForm ? hhFormHtml(hhForm, h) : '<div class="hhadd" role="group" aria-label="Add to My household"><span class="meta" style="margin:0">' + (n ? 'Add more:' : 'Start with:') + '</span>' + Object.keys(HH_TYPES).map(function (k) { return '<button type="button" class="chip" data-hhadd="' + k + '">+ ' + esc(HH_TYPES[k].name) + '</button>'; }).join('') + '</div>') +
       '<details class="hhpeople"><summary>People in this household (' + h.people.length + ')</summary><div class="hhpl">' + h.people.map(function (p, k) { return '<span class="chip">' + esc(p) + (k ? ' <button type="button" class="hhx" data-hhpdel="' + k + '" aria-label="Remove ' + esc(p) + '">✕</button>' : '') + '</span>'; }).join('') +
@@ -5141,7 +5145,7 @@ html.onhome #seo{display:none!important}
       el.innerHTML = '<h2 id="hhst-h">Health and safety for the people you care for</h2>' +
         '<p>Sanivius puts medicine reminders, recall alerts for what your family uses and local health alerts in one free app you can share. Today they’re scattered across the CDC, FDA, CPSC and NHTSA.</p>' +
         '<p class="hhs-size">' + hwSvg('fam') + 'Built for America’s 63 million family caregivers</p>' +
-        '<div class="hhs-act"><button type="button" class="hhs-go" data-hwopen="1">Add your household</button><span class="hhs-note meta">Free · about a minute · kept on your phone</span></div>';
+        '<div class="hhs-act"><button type="button" class="hhs-go" data-hwopen="1">Add your household</button><span class="hhs-note meta">Free · about a minute · kept on your phone</span>' + (isStandalone() || load('sanivius.iosready') ? '<button type="button" class="linkbtn hhs-restore" data-cat="Check">Already set up? Restore your list</button>' : '') + '</div>';
       return;
     }
     var stat = busy ? '<span class="hhs-dot wait" aria-hidden="true"></span>Checking for recalls…' : nw ? '<span class="hhs-dot hi" aria-hidden="true"></span>' + (nw === 1 ? '1 new recall' : nw + ' new recalls') + ' to look at' : '<span class="hhs-dot" aria-hidden="true"></span>No new recalls';
@@ -5234,7 +5238,7 @@ html.onhome #seo{display:none!important}
           else st = 'Watching';
           return '<li><span><b>' + esc(x.label) + '</b>' + (x.who && x.who !== 'Me' ? '<i>' + esc(x.who) + '</i>' : '') + '</span><em' + cls + '>' + esc(st) + '</em></li>';
         }).join('') + '</ul>' +
-        '<div class="hw-next"><button type="button" class="hhs-sec" data-hwgoto="hha-h">Turn on phone alerts and reminders</button><button type="button" class="hhs-sec" data-hwgoto="hhs-h">Share with family</button></div>';
+        '<div class="hw-next"><button type="button" class="hhs-sec" data-hwgoto="hha-h">' + (isIOS() && !isStandalone() ? 'Get alerts on your iPhone' : 'Turn on phone alerts and reminders') + '</button><button type="button" class="hhs-sec" data-hwgoto="hhs-h">Back up and share with family</button></div>';
       nav = '<button type="button" class="hhs-go" data-hwdone="1">Done</button>';
     }
     var shown = Math.min(hw.step, last);
@@ -5381,21 +5385,26 @@ html.onhome #seo{display:none!important}
     var fam = { id: inv.id, key: inv.key, v: 0, t: 0 };
     famGet(fam).then(function (j) {
       if (!j) { toast('That family link has expired or was removed.'); hhPaint(); return; }
-      return famOpen(fam, j.blob).then(function (doc) { save('sanivius.home', famMerge(hhLoad(), doc)); fam.v = j.v; fam.t = Date.now(); save('sanivius.family', fam); toast('You joined the family list'); hhPaint(); renderTabs(); hhRun(true); famPush(); hhSyncAlerts(); });
+      var h0 = hhLoad(); return famOpen(fam, j.blob).then(function (doc) { save('sanivius.home', famMerge(hhLoad(), doc)); fam.v = j.v; fam.t = Date.now(); save('sanivius.family', fam); toast(h0 && h0.items.length ? 'Your list is restored and merged' : 'Your list is restored'); hhPaint(); renderTabs(); hhRun(true); famPush(); hhSyncAlerts(); });
     }).catch(function () { toast('Couldn’t open that family link. Check it was copied in full.'); hhPaint(); });
   }
   function proPanelsHtml(h) {
     var a = hhAlerts(), fam = famLoad(), on = pushIsOn(), hasMeds = h.items.some(function (it) { return it.type === 'med'; });
-    var alerts = '<section class="hhsec" aria-labelledby="hha-h"><h3 id="hha-h">Phone alerts</h3>' + (!on ? '<p class="meta">Get a phone alert when something you own is recalled, and medicine reminders at the times you set.</p><button type="button" class="btn alt" data-hhpush="1">Turn on notifications</button>'
+    var iosWeb = isIOS() && !isStandalone();
+    var alerts = '<section class="hhsec" aria-labelledby="hha-h"><h3 id="hha-h">Phone alerts</h3>' + (iosWeb ? '<p class="meta">On iPhone, reminders and recall alerts work in the Sanivius app on your Home Screen. It keeps its own copy of your list, so we’ll back it up first and you’ll restore it there.</p>' +
+        '<ol class="hhsteps"><li>Tap <b>Get ready</b>. We back up your list and copy its link.</li><li>Add Sanivius to your Home Screen: tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>Open Sanivius from your Home Screen, go to <b>My household</b>, tap <b>Restore</b> and paste the link. Then turn on notifications.</li></ol>' +
+        '<button type="button" class="btn alt" data-hhios="1">Get ready</button>'
+      : !on ? '<p class="meta">Get a phone alert when something you own is recalled, and medicine reminders at the times you set.</p><button type="button" class="btn alt" data-hhpush="1">Turn on notifications</button>'
       : '<label class="hhtog"><input type="checkbox" data-hhalert="recalls"' + (a.recalls ? ' checked' : '') + '> Recall alerts for cars, baby gear, pets and allergies</label>' +
         '<label class="hhtog"><input type="checkbox" data-hhalert="reminders"' + (a.reminders ? ' checked' : '') + (hasMeds ? '' : ' disabled') + '> Medicine reminders' + (hasMeds ? '' : ' (add a medicine with times first)') + '</label>' +
         (a.reminders && h.people.length > 1 ? '<label class="hhf hhfor"><span>Remind on this phone for</span><select data-hhremindfor="1"><option value="all"' + (a.remindFor === 'all' ? ' selected' : '') + '>Everyone</option>' + h.people.map(function (p) { return '<option' + (a.remindFor === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></label>' : '') +
         (hhSyncMsg ? '<p class="meta" role="status" style="margin:6px 0 0">' + esc(hhSyncMsg) + '</p>' : '')) +
       '<p class="meta hhpriv">Medicine names never leave your phone. Sanivius’s server only sees the cars, gear, pet food brands and allergens above, and your reminder times.</p></section>';
-    var share = '<section class="hhsec" aria-labelledby="hhs-h"><h3 id="hhs-h">Share with family</h3>' + (famInvite ? '<div class="hhinvite"><b>Join a family list?</b><p class="meta">Its people, medicines and things will be added to this phone, and changes will sync both ways.</p><div class="hhacts"><button type="button" class="btn" data-hhjoin="1">Join</button><button type="button" class="linkbtn" data-hhjoinno="1">Not now</button></div></div>' : '') +
-      (!fam ? '<p class="meta">Keep one list across family members’ phones, like yours, a sibling’s and a parent’s. It’s encrypted on your phone; Sanivius can’t read it.</p><button type="button" class="btn alt" data-hhfam="create">Create a family link</button>'
-        : '<p class="meta">Shared with your family' + (fam.t ? ' · synced ' + ago(new Date(fam.t).toISOString()) : ' · syncing…') + '. Anyone with the link can see and change this list.</p><div class="hhacts"><button type="button" class="btn alt" data-hhfam="share">Share the link</button><button type="button" class="linkbtn" data-hhfam="copy">Copy link</button><button type="button" class="linkbtn" data-hhfam="leave">Stop sharing on this phone</button></div>') +
-      (famState ? '<p class="meta" role="status">' + esc(famState) + '</p>' : '') + '</section>';
+    var share = '<section class="hhsec" aria-labelledby="hhs-h"><h3 id="hhs-h">Back up and share</h3>' + (famInvite ? '<div class="hhinvite"><b>Join a family list?</b><p class="meta">Its people, medicines and things will be added to this phone, and changes will sync both ways.</p><div class="hhacts"><button type="button" class="btn" data-hhjoin="1">Join</button><button type="button" class="linkbtn" data-hhjoinno="1">Not now</button></div></div>' : '') +
+      (!fam ? '<p class="meta">Your list lives only on this phone. Turn on backup to keep an encrypted copy you can restore on a new phone and share with family. It’s locked on your phone, so Sanivius can’t read it.</p><button type="button" class="btn alt" data-hhfam="create">Turn on backup</button>'
+        : '<p class="meta"><b>Backed up</b>' + (fam.t ? ' · synced ' + ago(new Date(fam.t).toISOString()) : ' · syncing…') + '. Your backup link restores this list on any phone, and family members who open it share the same list. Keep it private: anyone with it can see and change the list.</p><div class="hhacts"><button type="button" class="btn alt" data-hhfam="save">Save my backup link</button><button type="button" class="linkbtn" data-hhfam="share">Share with family</button><button type="button" class="linkbtn" data-hhfam="copy">Copy link</button><button type="button" class="linkbtn" data-hhfam="leave">Turn off backup on this phone</button></div>') +
+      (famState ? '<p class="meta" role="status">' + esc(famState) + '</p>' : '') +
+      '<details class="hhrestore"' + (isStandalone() && !h.items.length ? ' open' : '') + '><summary>Restore a backup or join a family list</summary><form class="hhrform" data-hhrestoreform="1"><label for="hhrin">Backup or family link</label><div class="hhrrow"><input id="hhrin" class="nl-input" autocomplete="off" placeholder="Paste the link here">' + (navigator.clipboard && navigator.clipboard.readText ? '<button type="button" class="linkbtn" data-hhpaste="1">Paste</button>' : '') + '</div><button type="submit" class="btn alt">Restore</button><p class="meta" id="hhrmsg" aria-live="polite"></p></form></details></section>';
     var print = hasMeds ? '<div class="hhacts"><button type="button" class="linkbtn" data-hhprint="1">Print a medicine list for the doctor or ER</button></div>' : '';
     return print + alerts + share;
   }
@@ -5443,7 +5452,14 @@ html.onhome #seo{display:none!important}
     w.document.open(); w.document.write(html); w.document.close();
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-medtaken],[data-mededit],[data-hhpush],[data-hhfam],[data-hhjoin],[data-hhjoinno],[data-hhprint]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-medtaken],[data-mededit],[data-hhpush],[data-hhfam],[data-hhjoin],[data-hhjoinno],[data-hhprint],[data-hhios],[data-hhpaste]'); if (!t) return;
+    if (t.dataset.hhios) {  // back up, copy the link, then show how to add to the Home Screen
+      if (!famLoad()) famCreate();
+      var il = famLink(famLoad()); save('sanivius.iosready', 1);
+      (navigator.clipboard ? navigator.clipboard.writeText(il) : Promise.reject()).then(function () { toast('Backup link copied. You’ll paste it in the Home Screen app.'); }, function () { prompt('Copy your backup link. You’ll paste it in the Home Screen app:', il); }).then(function () { openInstall(); });
+      return;
+    }
+    if (t.dataset.hhpaste) { navigator.clipboard.readText().then(function (v) { var i = $('hhrin'); if (i) { i.value = (v || '').trim(); i.focus(); } }, function () { var i = $('hhrin'); if (i) i.focus(); }); return; }
     if (t.dataset.medtaken) {
       var p = t.dataset.medtaken.split('|'), tk = takenLoad(), arr = tk.ids[p[0]] || [], was = arr.indexOf(p[1]) >= 0;
       tk.ids[p[0]] = was ? arr.filter(function (x) { return x !== p[1]; }) : arr.concat([p[1]]); save('sanivius.taken', tk);
@@ -5457,10 +5473,17 @@ html.onhome #seo{display:none!important}
     if (t.dataset.hhjoin) { famJoin(); return; }
     if (t.dataset.hhjoinno) { famInvite = null; hhPaint(); return; }
     var fam = famLoad(), a = t.dataset.hhfam;
-    if (a === 'create') { famCreate(); return; }
+    if (a === 'create') { famCreate(); toast('Backup is on. Save your backup link somewhere safe.'); return; }
+    if (a === 'save' && fam) { var l3 = famLink(fam); if (navigator.share) navigator.share({ title: 'My Sanivius backup link', text: 'My Sanivius backup link. Open it on a new phone to restore my household list. Keep it private.', url: l3 }).catch(function () {}); else { (navigator.clipboard ? navigator.clipboard.writeText(l3) : Promise.reject()).then(function () { toast('Backup link copied. Save it somewhere safe, like an email to yourself.'); }, function () { prompt('Your backup link. Save it somewhere safe:', l3); }); } return; }
     if (a === 'copy' && fam) { var link = famLink(fam); (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { toast('Family link copied. Send it only to family.'); }, function () { prompt('Copy this family link:', link); }); return; }
     if (a === 'share' && fam) { var l2 = famLink(fam); if (navigator.share) navigator.share({ title: 'Our family list on Sanivius', text: 'Join our family list on Sanivius. Keep this link private.', url: l2 }).catch(function () {}); else { (navigator.clipboard ? navigator.clipboard.writeText(l2) : Promise.reject()).then(function () { toast('Family link copied. Send it only to family.'); }, function () { prompt('Copy this family link:', l2); }); } return; }
-    if (a === 'leave' && fam) { save('sanivius.family', null); famState = ''; toast('This phone stopped sharing. Your list stays here.'); hhPaint(); return; }
+    if (a === 'leave' && fam) { save('sanivius.family', null); famState = ''; toast('Backup and sharing are off on this phone. Your list stays here.'); hhPaint(); return; }
+  });
+  document.addEventListener('submit', function (e) {
+    if (!e.target.dataset || !e.target.dataset.hhrestoreform) return; e.preventDefault();
+    var v = ($('hhrin').value || '').trim(), m = /family=([A-Za-z0-9_-]{16,32})\.([A-Za-z0-9_-]{40,50})/.exec(v), msg = $('hhrmsg');
+    if (!m) { msg.textContent = 'That doesn’t look like a Sanivius backup link. Paste the whole link.'; $('hhrin').focus(); return; }
+    msg.textContent = 'Restoring…'; famInvite = { id: m[1], key: m[2] }; famJoin();
   });
   document.addEventListener('change', function (e) {
     var t = e.target;
@@ -6238,7 +6261,7 @@ html.onhome #seo{display:none!important}
   var askCodeOpen = false;
   function askCodeHtml() {
     if (askCode()) return '<span class="askpro">Pro: AI answers</span> <button type="button" class="linkbtn" data-askcode="remove">Remove code</button>';
-    if (!askCodeOpen) return 'Pro adds AI answers with trends and checklists. <button type="button" class="linkbtn" data-proopen="1">Join the waitlist</button> · <button type="button" class="linkbtn" data-askcode="open">Have a code?</button>';
+    if (!askCodeOpen) return 'Pro adds AI answers with trends and checklists. <button type="button" class="linkbtn" data-proopen="1">Tell me when plans start</button> · <button type="button" class="linkbtn" data-askcode="open">Have a code?</button>';
     return '<span class="askcoderow"><label for="askcodein" class="sr">Pro code</label><input id="askcodein" class="nl-input" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Pro code"><button type="button" class="btn" data-askcode="save">Use code</button></span>';
   }
   function askSuggest() {
@@ -6527,16 +6550,16 @@ html.onhome #seo{display:none!important}
     if (!proPop) {
       proPop = document.createElement('div'); proPop.className = 'isheet nlpop'; proPop.id = 'propop'; proPop.hidden = true;
       proPop.innerHTML = '<div class="ibox" role="dialog" aria-modal="true" aria-labelledby="protitle"><button type="button" class="nlx" data-proclose="1" aria-label="Close">✕</button>' +
-        '<h2 class="label" id="protitle">Sanivius Pro waitlist</h2>' +
-        '<p class="meta" style="font-size:15px;margin:4px 0 10px">Sanivius stays free. Pro will add:</p>' +
-        '<ul class="prol"><li>Alerts for the exact products, foods, medicines and allergens you choose</li><li>Family profiles (kids, parents, pets)</li><li>County-level forecasts and instant phone alerts</li><li>Your personal feed, with more news from more sources</li><li>A health and safety profile of your neighborhood</li></ul><p class="meta" style="margin:0 0 6px"><a href="pro.html">See everything Pro adds</a></p>' +
+        '<h2 class="label" id="protitle">Tell me when plans start</h2>' +
+        '<p class="meta" style="font-size:15px;margin:4px 0 10px">Safety alerts stay free. Pro features are free during the beta. We’ll email you once before plans start ($5.99 a month, or $9.99 for the family). Pro includes:</p>' +
+        '<ul class="prol"><li>Recall alerts for your car, baby gear, pet food and allergies</li><li>A medicine cabinet with reminders and refills</li><li>Backup and family sharing for up to 6 people</li><li>In-depth AI answers and your places in depth (coming soon)</li></ul><p class="meta" style="margin:0 0 6px"><a href="pro.html">See everything Pro adds</a></p>' +
         '<form id="proform" method="post" target="pro-frame" novalidate>' +
         '<label for="pro-email" class="meta" style="display:block;margin:10px 0 2px">Email address</label><input id="pro-email" class="nl-input" name="EMAIL" type="email" autocomplete="email" placeholder="you@example.com">' +
         '<label for="pro-state" class="meta" style="display:block;margin:8px 0 2px">State</label><select id="pro-state" name="STATE" class="nl-input"></select>' +
         '<input type="hidden" name="AREA" value="none"><input type="hidden" name="TOPICS" id="pro-topics" value="pro-only"><input type="hidden" name="locale" value="en">' +
         '<input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">' +
         '<label class="protog"><input type="checkbox" id="pro-daily"> Also send me the free daily briefing</label>' +
-        '<button class="btn" type="submit" style="width:100%;margin-top:10px">Join the waitlist</button><p id="pro-msg" class="meta" role="status" style="min-height:1.2em;margin:8px 0 0"></p></form>' +
+        '<button class="btn" type="submit" style="width:100%;margin-top:10px">Email me before plans start</button><p id="pro-msg" class="meta" role="status" style="min-height:1.2em;margin:8px 0 0"></p></form>' +
         '<iframe name="pro-frame" title="Waitlist sign-up" style="display:none"></iframe>' +
         '<p class="meta" style="font-size:13px;margin:6px 0 0">We email you once when Pro opens. We never sell your email or use it for ads. <a href="privacy.html">Privacy</a></p></div>';
       document.body.appendChild(proPop);
