@@ -1,0 +1,9 @@
+name: Probe NHTSA (temporary)
+on: { workflow_dispatch: {} }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in "https://api.nhtsa.gov/recalls/recallsByVehicle?make=honda&model=civic&modelYear=2018" "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/1HGBH41JXMN109186?format=json" "https://api.nhtsa.gov/products/vehicle/models?modelYear=2018&make=honda&issueType=r" "https://www.saferproducts.gov/RestWebServices/Recall?format=json&ProductName=crib&RecallDateStart=2025-01-01"; do
+            echo "== $u"; curl -s -m 30 -D /tmp/h -o /tmp/b -H "Origin: https://sanivius.com" "$u"; head -1 /tmp/h; grep -i "access-control-allow-origin" /tmp/h || echo "no CORS header"; head -c 300 /tmp/b; echo; done
