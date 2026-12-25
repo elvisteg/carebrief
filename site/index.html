@@ -3040,7 +3040,7 @@ html.onhome #seo:has(> details.seost){display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v85';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v86';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -6464,8 +6464,18 @@ html.onhome #seo:has(> details.seost){display:none!important}
   }
   function askClose(keepFocusAway) {
     if (!askPop || askPop.hidden) return; askPop.hidden = true; document.body.classList.remove('nlopen-body');
+    if (askReturn) { var back = askReturn; askReturn = ''; if (history.length > 1) history.back(); else location.href = back; return; }
     var o = askOpener; askOpener = null; if (!keepFocusAway && o && document.contains(o)) try { o.focus({ preventScroll: true }); } catch (x) {}
   }
+  // Other Sanivius pages open Ask here with #ask (or #ask=question); closing it goes back to that page.
+  var askReturn = '';
+  (function askFromHash() {
+    var m = /^#ask(?:=(.*))?$/.exec(location.hash || ''); if (!m) return;
+    try { var r = document.referrer ? new URL(document.referrer) : null; if (r && r.origin === location.origin && r.pathname !== location.pathname) askReturn = r.href; } catch (x) {}
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {}
+    var q = ''; try { q = m[1] ? decodeURIComponent(m[1]).slice(0, 500) : ''; } catch (x) {}
+    setTimeout(function () { askOpen(); if (q) askSend(q); }, 0);
+  })();
   if (true) {  // free answers need no relay; Pro AI answers use SITE.askUrl when it is set
     var askFab = document.createElement('button'); askFab.type = 'button'; askFab.className = 'askfab'; askFab.setAttribute('data-askopen', '1');
     askFab.setAttribute('aria-haspopup', 'dialog'); askFab.innerHTML = '<span class="askfl">Ask</span>'; askFab.setAttribute('aria-label', 'Ask Sanivius a question');

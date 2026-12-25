@@ -15,6 +15,16 @@
       if (b && n > 0) { b.textContent = n > 9 ? '9+' : String(n); b.hidden = false; var bell = b.parentNode; bell.setAttribute('aria-label', 'Notifications, ' + n + ' new'); }
       if (get('sanivius.emailed') === 'confirmed') { var m = document.querySelector('[data-svmail]'); if (m) m.hidden = true; }
     };
+    var askBtn = function () {  // the same Ask button as Home; it opens Ask on Home and comes back here when closed
+      if (document.querySelector('.sv-ask')) return;
+      var logo = document.querySelector('.sv-logo'), home = (logo && logo.getAttribute('href')) || './';
+      var b = document.createElement('a'); b.className = 'sv-ask'; b.href = home + '#ask'; b.setAttribute('aria-label', 'Ask Sanivius a question'); b.textContent = 'Ask';
+      var wrap = document.createElement('aside'); wrap.setAttribute('aria-label', 'Ask Sanivius'); wrap.appendChild(b); document.body.appendChild(wrap);
+      var lastY = window.scrollY || 0;
+      window.addEventListener('scroll', function () { var y = window.scrollY || 0, d = y - lastY; if (Math.abs(d) < 8) return; b.classList.toggle('sv-away', d > 0 && y > 160 && document.activeElement !== b); lastY = y; }, { passive: true });
+      b.addEventListener('focus', function () { b.classList.remove('sv-away'); });
+    };
+    var ready0 = ready; ready = function () { ready0(); askBtn(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
   } catch (e) {}
 })();
