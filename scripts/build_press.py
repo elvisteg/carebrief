@@ -43,6 +43,7 @@ BODY = STYLE + """<div class="pk">
 
 <h2>What Sanivius does</h2>
 <div class="grid">
+  <div class="box"><h3>My household</h3><p>Recall alerts for the things families own and the people and pets they care for: cars, car seats and baby gear, pet food, food allergies and medicines, checked twice a day.</p></div>
   <div class="box"><h3>Live alerts where you live</h3><p>Outbreaks, recalls, severe weather and scams for every state, county and city, checked every 30 minutes and labeled by how well each is confirmed.</p></div>
   <div class="box"><h3>A 2-week outlook</h3><p>Whether flu, COVID-19 and RSV are likely to rise, from CDC wastewater, ER and hospital data.</p></div>
   <div class="box"><h3>Ask Sanivius</h3><p>A health and safety assistant that answers from live alerts and official guidance, in 17 languages. No diagnosis or dosing; emergencies go to 911, 988 or Poison Control.</p></div>
@@ -52,7 +53,7 @@ BODY = STYLE + """<div class="pk">
 
 <h2>Who it serves</h2>
 <ul>
-  <li><b>Families and caregivers:</b> parents, adult children caring for a parent, people with allergies or chronic conditions.</li>
+  <li><b>Families and caregivers:</b> parents, adult children caring for a parent, pet owners, people with food allergies or chronic conditions.</li>
   <li><b>Organizations that look after people:</b> schools, senior living, home care, clinics, pharmacies and employers.</li>
   <li><b>Health and data teams:</b> health brands, pharmacies, insurers, public health and research teams.</li>
 </ul>
@@ -61,21 +62,25 @@ BODY = STYLE + """<div class="pk">
 <table>
   <tr><th>Plan</th><th>For</th><th>Price</th></tr>
   <tr><td><b>Sanivius</b></td><td>Everyone: alerts, outlook, official guidance</td><td class="n">Free</td></tr>
-  <tr><td><b>Sanivius Pro</b></td><td>Families and caregivers: medicine cabinet with recall alerts, AI answers, neighborhood profile</td><td class="n">$5.99 a month</td></tr>
+  <tr><td><b>Sanivius Pro</b></td><td>Families and caregivers: My household recall alerts, medicine cabinet, AI answers, neighborhood profile</td><td class="n">$5.99 a month</td></tr>
+  <tr><td><b>Pro Family</b></td><td>Up to 6 people in 2 homes, with everything tagged by person</td><td class="n">$9.99 a month</td></tr>
   <tr><td><b>Partner</b></td><td>Schools, senior living, clinics, employers: branded card, county detail, weekly briefing</td><td class="n">Annual license (2027)</td></tr>
   <tr><td><b>Sanivius Data</b></td><td>Health brands, pharma, insurers, public health: feed and daily history</td><td class="n">Subscription, free trial</td></tr>
 </table>
 
 <h2>Market size</h2>
-<p>Sanivius estimates its US serviceable market at <b>about $1.1 to 1.3 billion a year</b>:</p>
+<p>Sanivius estimates its US serviceable market at <b>about $1.6 to 1.8 billion a year</b>:</p>
 <table>
   <tr><th>Segment</th><th>Basis</th><th>Per year</th></tr>
-  <tr><td><b>Caregivers and families</b></td><td>About 15 million intensive caregivers (63 million family caregivers, nearly 1 in 4 giving 40+ hours of care a week) × Pro at $71.88 a year. The 32.9 million families with children under 18 are additional reach.</td><td class="n">≈ $1.08B</td></tr>
+  <tr><td><b>Caregivers</b></td><td>About 15 million intensive caregivers (63 million family caregivers, nearly 1 in 4 giving 40+ hours of care a week) × Pro at $71.88 a year</td><td class="n">≈ $1.08B</td></tr>
+  <tr><td><b>Pro Family</b></td><td>If 1 in 3 of those caregivers choose Pro Family ($119.88 a year, up to 6 people in 2 homes): 5 million × $48 more a year</td><td class="n">≈ $240M</td></tr>
+  <tr><td><b>Pet owners</b></td><td>95 million households with a pet; 2% choosing Pro for pet food and treat recalls: 1.9 million × $71.88</td><td class="n">≈ $135M</td></tr>
+  <tr><td><b>Food allergies</b></td><td>33 million people with a food allergy; 5% choosing Pro for undeclared-allergen recalls: 1.65 million × $71.88</td><td class="n">≈ $120M</td></tr>
   <tr><td><b>Organizations</b></td><td>10,000 to 20,000 likely buyers among schools, senior living, clinics, pharmacies and employers × $1,000 to $5,000 a year</td><td class="n">$10–100M</td></tr>
   <tr><td><b>Sanivius Data</b></td><td>A few thousand health brands, pharma, insurers and public health teams × $10,000 to $50,000 a year</td><td class="n">$50–150M</td></tr>
-  <tr class="tot"><td>Total</td><td>Serviceable market (estimate)</td><td class="n">≈ $1.1–1.3B</td></tr>
+  <tr class="tot"><td>Total</td><td>Serviceable market (estimate)</td><td class="n">≈ $1.6–1.8B</td></tr>
 </table>
-<p class="note">Context: the US mobile health app market was estimated at $12.3 billion in 2024 (Grand View Research), and digital epidemiology and outbreak monitoring at $4.9 billion worldwide in 2025 (HTF Market Intelligence). Caregiver figures: AARP and National Alliance for Caregiving, Caregiving in the US 2025. Families: US Bureau of Labor Statistics, 2025. Segment sizes and prices for organizations and data are Sanivius estimates, not revenue forecasts.</p>
+<p class="note">Every household with a car, car seat or crib is also reachable through recall alerts for the things they own. Context: the US mobile health app market was estimated at $12.3 billion in 2024 (Grand View Research), and digital epidemiology and outbreak monitoring at $4.9 billion worldwide in 2025 (HTF Market Intelligence). Sources: AARP and National Alliance for Caregiving, Caregiving in the US 2025; American Pet Products Association, 2026 State of the Industry; FARE (Food Allergy Research &amp; Education). Adoption rates, segment sizes for organizations and data, and prices are Sanivius estimates, not revenue forecasts. Segments can overlap.</p>
 
 <h2>Fast facts</h2>
 <div class="grid">
