@@ -1110,6 +1110,9 @@ html[data-theme=dark] .seohi{color:inherit!important}
   html.onhome:not(.hhset) main .col>#pillars{grid-column:2!important;grid-row:2!important;margin:0!important}
   html.onhome:not(.hhset) main .col>#seo{grid-column:1/-1;grid-row:3}
   html.onhome:not(.hhset) .psteps{grid-template-columns:minmax(0,1fr)!important}
+  html.onhome.hhset main .col>#hhstart{grid-column:2;grid-row:1;align-self:stretch}
+  html.onhome.hhset main .col>#today{grid-column:1;grid-row:1}
+  html.onhome.hhset .hhstart{grid-template-columns:minmax(0,1fr)!important}html.onhome.hhset .hhstart .hhs-act{grid-column:1!important;grid-row:auto!important;flex-direction:row!important;align-items:center!important}
 }
 .askguide{background:#fff;border:1px solid #E3E8EF;border-radius:12px;padding:10px 12px;margin:8px 0}.askguide p{margin:0 0 6px}.askguide ul{margin:0 0 6px;padding-left:20px}.askguide li{margin:3px 0}[data-theme=dark] .askguide{background:rgba(255,255,255,.06)}
 </style>
@@ -1169,7 +1172,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hw-list li span{display:flex;flex-direction:column;min-width:0}.hw-list li span i{font-style:normal;font-size:13px;color:var(--muted)}
 .hhs-away{display:flex;flex-wrap:wrap;gap:8px}.hhs-away .hhs-sec{display:inline-flex;align-items:center;gap:6px}.hhs-away svg{width:18px;height:18px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.hhset #pillars{display:none!important}
-html.onhome #seo:has(> details.seost){display:none!important}
+html.onhome #seo{display:none!important}
 
 </style>
 </head>
@@ -3040,7 +3043,7 @@ html.onhome #seo:has(> details.seost){display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v86';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v88';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3314,7 +3317,7 @@ html.onhome #seo:has(> details.seost){display:none!important}
     if (state.cat !== 'All' || state.q || !state.loaded) { el.hidden = true; el.innerHTML = ''; if (ck) ck.hidden = true; if (td) td.hidden = true; if ($('prorow')) $('prorow').hidden = true; if ($('stay')) $('stay').hidden = true; if ($('seo')) $('seo').hidden = true; return; }
     if (td) { td.hidden = !!state.country; if (!state.country) { td.innerHTML = todayHtml(); fillToday(); } }
     if ($('prorow')) $('prorow').hidden = false;
-    if ($('seo')) { $('seo').hidden = false; renderHomeSeo(); }
+    if ($('seo')) $('seo').hidden = true;  // latest alerts live in the Alerts tab
     if (!state.country) { el.hidden = true; el.innerHTML = ''; return; }  // the US summary and map were folded into Be aware
     var us = state.events.filter(function (e) { return e.country === 'United States'; });
     var mine = hasStateCards()
@@ -6316,7 +6319,7 @@ html.onhome #seo:has(> details.seost){display:none!important}
     var intent = /\brecall/.test(ql) ? 'recall' : /\b(scam|scams|fraud|phishing)\b/.test(ql) ? 'scam'
       : /\b(weather|storm|storms|snow|ice|heat|cold|flood|flooding|fire|wildfire|smoke|hurricane|tornado|wind|air quality)\b/.test(ql) ? 'weather'
       : /\b(outbreak|outbreaks|cases|disease|measles|bird flu|h5n1|salmonella|listeria|e\.? ?coli|norovirus|whooping|pertussis|mpox|tuberculosis|hepatitis)\b/.test(ql) ? 'outbreak' : '';
-    var GENERIC = ' recall recalls recalled alert alerts warning warnings advisory news health issue issues problem problems outbreak outbreaks case cases scam scams fraud weather storm storms going happening around any ';
+    var GENERIC = ' recall recalls recalled alert alerts warning warnings advisory news health issue issues problem problems outbreak outbreaks case cases scam scams fraud weather storm storms going happening around any check checking find look lookup search know see get tell there latest new recent current open ';
     var W = askWords(q).filter(function (w) { return GENERIC.indexOf(' ' + w + ' ') < 0; });
     if (intent === 'weather') W = W.filter(function (w) { return !/^(weather|storm|storms|warning)$/.test(w); });
     var gs = askGuidePick(q, dosing ? 6 : 3).filter(function (g) { return intent !== 'recall' || g.topic === 'Recalls' || g.topic === 'Medicines'; });
@@ -6350,7 +6353,16 @@ html.onhome #seo:has(> details.seost){display:none!important}
     var general = !intent && !W.length && /\b(happening|going on|alerts?|news|top|this week|today|near me|around)\b/.test(ql);
     var scored = [];
     var howto = /\b(how|what should|what do i|what to do|tips?|steps|prevent|protect|keep|should i|can i|is it safe)\b/i.test(q);
-    var skipAlerts = (safety || (gs.length && howto)) && !intent;  // a how-to or safety question gets guidance, not loosely related alerts
+    var howtoStrong = /\b(how (do|can|should|to|would)|what should i|what do i do|what to do|steps|tips?|where (do|can) i)\b/i.test(q);
+    var skipAlerts = (safety || (gs.length && howto)) && (!intent || howtoStrong);  // a how-to or safety question gets guidance, not loosely related alerts
+    var PW = askWords(q, true).filter(function (w) { return GENERIC.indexOf(' ' + w + ' ') < 0 && W.indexOf(w) >= 0; });  // the person's own topic words
+    var vehOnly = intent === 'recall' && PW.length && PW.every(function (w) { return /^(car|cars|truck|trucks|suv|suvs|vehicle|vehicles|auto|autos|van|vans|minivan)$/.test(w); });
+    if (vehOnly) skipAlerts = true;
+    var MAKES = ' toyota ford chevrolet chevy honda nissan hyundai kia jeep subaru ram gmc tesla volkswagen vw bmw mercedes mercedes-benz mazda lexus dodge audi buick cadillac chrysler acura volvo mitsubishi lincoln infiniti genesis porsche rivian ';
+    var carBrand = PW.some(function (w) { return MAKES.indexOf(' ' + w + ' ') >= 0; });
+    if ((vehOnly || carBrand) && askGuide && askGuide.items) { var vg = askGuide.items.filter(function (g) { return /vehicle/i.test(g.title || ''); })[0]; if (vg) gs = [vg]; }  // car recalls depend on make, model and year: explain how to check, don't list every recall
+    var reEsc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+    var inTitle = function (w, txt) { return [w].concat(ASK_SYN[w] || []).some(function (x) { return new RegExp('\\b' + reEsc(x) + '(s|es)?\\b').test(txt); }); };
     if (!skipAlerts && ((intent && intent !== 'outbreak') || W.length || general)) (state.items || []).forEach(function (i) {
       if (i.category !== 'Alerts' || i.social || !usOK(i) || muteHit(i)) return;
       var t = Date.parse(i.published); if (!(t > now - 30 * 864e5)) return;
@@ -6360,8 +6372,9 @@ html.onhome #seo:has(> details.seost){display:none!important}
       if (st && !national && sts.indexOf(st) < 0 && intent !== 'recall') return;      // another state's alert (recalls reach everywhere)
       if (st && national && !i.official && intent !== 'recall') return;               // untagged news is not "in your state"
       var title = (i.title || '').toLowerCase(), rest = ((i.summary || '') + ' ' + (i.topic || '')).toLowerCase(), hit = 0;
-      W.forEach(function (w) { if (title.indexOf(w) >= 0) hit += 3; else if (rest.indexOf(w) >= 0) hit += 1; });
-      if (W.length && !hit) return;                                                  // topic words must match
+      if (PW.length) { if (!PW.every(function (w) { return inTitle(w, title); })) return; hit = 3 * PW.length; }  // every topic word, as a whole word, in the title
+      else W.forEach(function (w) { if (inTitle(w, title)) hit += 3; else if (inTitle(w, rest)) hit += 1; });
+      if (W.length && hit < 3) return;
       if ((gs.length || safety) && hit < 3) return;                                  // with a guidance answer or a safety reply, only clear title matches
       var sc = hit + (st && sts.indexOf(st) >= 0 ? 2 : 0) + (i.official ? 1 : 0) + (i.risk === 'High' ? 1 : 0) + Math.max(0, 2 - (now - t) / (7 * 864e5));
       scored.push([sc, i]);
@@ -6384,13 +6397,16 @@ html.onhome #seo:has(> details.seost){display:none!important}
         return '<div class="askguide"><p><b>' + esc(g.title) + '</b><br>' + esc(g.summary) + '</p><ul>' + g.steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
           '<p class="meta">Official guidance: <a href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(g.source) + '</a></p></div>';
       }).join('');
-      if (!found.length && NAME[intent] && !safety) lines.push('Sanivius has no ' + NAME[intent] + ' ' + what + (st && intent !== 'recall' ? 'in ' + esc(st) + ' ' : '') + 'from the last 30 days. Here’s what official guidance says:');
+      if (vehOnly) lines.push('Car recalls depend on the make, model and year, so the quickest way is to check yours directly:');
+      else if (!found.length && NAME[intent] && !safety) lines.push('Sanivius has no ' + NAME[intent] + ' ' + what + (st && intent !== 'recall' ? 'in ' + esc(st) + ' ' : '') + 'from the last 30 days. Here’s what official guidance says:');
       answered = true;
     }
     if (!answered && !safety) {
       lines.push('Sanivius has no ' + (NAME[intent] || 'alerts') + ' ' + what + (st && intent !== 'recall' ? 'in ' + esc(st) + ' ' : '') + 'from the last 30 days. ' +
         'Try other words, or browse <button type="button" class="linkbtn" data-cat="Alerts" data-askclose="1">Alerts</button>. Your state or local health department is the best source for anything else.');
     }
+    if (!safety && (carBrand || /\b(car|truck|suv|vehicle|car ?seat|booster|crib|stroller|bassinet|high ?chair|baby gear|pet food|dog food|cat food|allerg\w*|medicines?|medications?|pills?|prescriptions?)\b/i.test(q)) && (intent === 'recall' || /\b(remind|reminder|track|keep track|watch)\b/i.test(q) || howtoStrong))
+      tips.push('<b>Want Sanivius to watch it for you?</b> Add it to My household and we’ll check official recall lists twice a day. <button type="button" class="linkbtn" data-hwopen="1" data-askclose="1">Add your household</button>');
     var P = function (l) { return '<p>' + l + '</p>'; };
     return { html: lines.map(P).join('') + (found.length ? '' : cards), after: tips.map(P).join('') + (found.length ? cards : ''), sources: srcs, local: true };
   }
@@ -6434,6 +6450,7 @@ html.onhome #seo:has(> details.seost){display:none!important}
       document.body.appendChild(askPop);
       askPop.addEventListener('click', function (e) {
         var t = e.target;
+        if (t.closest && t.closest('[data-hwopen]')) askReturn = '';
         if (t === askPop || (t.closest && t.closest('[data-askclose]'))) { askClose(); return; }
         var b = t.closest && t.closest('[data-askq]'); if (b) { askSend(b.dataset.askq); return; }
         var cb = t.closest && t.closest('[data-askcode]');
