@@ -1131,7 +1131,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-note{font-size:13.5px!important}
 .hhs-stat{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700}
 .hhs-dot{width:12px;height:12px;border-radius:50%;background:var(--lo);flex:none}.hhs-dot.hi{background:var(--hi)}.hhs-dot.wait{background:var(--muted)}
-@media (min-width:760px){.hhstart{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:32px;padding:26px 30px}.hhstart>*{grid-column:1;max-width:640px}.hhstart .hhs-act{grid-column:2;grid-row:1/span 3;flex-direction:column;align-items:stretch;text-align:center;max-width:none}.hhstart h2{font-size:27px}}
+@media (min-width:760px){.hhstart{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:32px;padding:26px 30px}.hhstart>*{grid-column:1;max-width:640px}.hhstart .hhs-act{grid-column:2;grid-row:1/span 4;flex-direction:column;align-items:stretch;text-align:center;max-width:none}.hhstart h2{font-size:27px}}
 .hw{position:fixed;inset:0;z-index:300;background:rgba(10,18,32,.55);display:flex;align-items:flex-end;justify-content:center}
 .hw[hidden]{display:none}
 .hw-box{background:var(--card);color:var(--ink);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 20px 24px;box-sizing:border-box}
@@ -3051,7 +3051,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v96';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v97';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5144,6 +5144,7 @@ html.onhome #seo{display:none!important}
     if (!n) {
       el.innerHTML = '<h2 id="hhst-h">Health and safety for the people you care for</h2>' +
         '<p>Sanivius puts medicine reminders, recall alerts for what your family uses and local health alerts in one free app you can share. Today they’re scattered across the CDC, FDA, CPSC and NHTSA.</p>' +
+        '<ul class="hhs-what" aria-label="What Sanivius watches"><li>' + hwSvg('med') + 'Medicines</li><li>' + hwSvg('car') + 'Car</li><li>' + hwSvg('gear') + 'Baby gear</li><li>' + hwSvg('pet') + 'Pet food</li><li>' + hwSvg('allergy') + 'Allergies</li><li>' + hwSvg('alert') + 'Local alerts</li></ul>' +
         '<p class="hhs-size">' + hwSvg('fam') + 'Built for America’s 63 million family caregivers</p>' +
         '<div class="hhs-act"><button type="button" class="hhs-go" data-hwopen="1">Add your household</button><span class="hhs-note meta">Free · about a minute · kept on your phone</span>' + (isStandalone() || load('sanivius.iosready') ? '<button type="button" class="linkbtn hhs-restore" data-cat="Check">Already set up? Restore your list</button>' : '') + '</div>';
       return;
