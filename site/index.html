@@ -654,42 +654,20 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .awnew{margin:0 0 12px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line));font-size:13.5px;line-height:1.45}
 .mf-setup{margin:0 0 16px}
 
-.mf-ch{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 16px}
-.ch-head{display:flex;align-items:center;gap:12px;margin:12px 0}.ch-head b{font-size:16px}
-.ch-ring{--p:0;flex:0 0 54px;height:54px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0);display:flex;align-items:center;justify-content:center;position:relative}
-.ch-ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--card)}.ch-ring span{position:relative;font:800 15px Public Sans,system-ui,sans-serif}
-.ch-shelf{margin-left:auto;display:flex;gap:2px;font-size:20px;flex-wrap:wrap;justify-content:flex-end;max-width:40%}
-.ch-feat{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 8%,var(--card));font-size:13.5px}
 .ch{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0 0;background:var(--card)}.ch-big{padding:14px 16px}
-.ch-top{display:flex;gap:10px;align-items:flex-start}.ch-ic{flex:0 0 40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,transparent);display:flex;align-items:center;justify-content:center;font-size:21px}
-.ch-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ch-tx b{font-size:15.5px}.ch-badge{font-size:22px}
-.ch-why{margin:8px 0 0;font-size:13.5px;color:var(--muted)}.ch-join{margin-top:10px}
 .ch-dots{display:flex;gap:6px;margin:12px 0 8px}.ch-dots i{flex:1;height:8px;border-radius:4px;background:var(--line);transition:background .3s}.ch-dots i.on{background:var(--lo)}
-.ch-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .ch-check{transition:transform .15s}.ch-check:active{transform:scale(.94)}.ch-check.on{background:var(--lo);border-color:var(--lo);color:#fff}[data-theme=dark] .ch-check.on{color:#0F1A14}
-.ch-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ch-items{list-style:none;padding:0;margin:10px 0 0}.ch-items li{padding:5px 0;font-size:14.5px}.ch-items input{width:18px;height:18px;vertical-align:-3px;margin-right:6px;accent-color:var(--lo)}
-.ch-done{background:color-mix(in srgb,var(--lo) 5%,var(--card))}.ch-grid{display:grid;grid-template-columns:1fr;gap:0}@media (min-width:700px){.ch-grid{grid-template-columns:1fr 1fr;gap:0 10px}}
 .confetti{position:fixed;z-index:9999;pointer-events:none;width:0;height:0}.confetti i{position:absolute;width:8px;height:8px;border-radius:2px;animation:cf .8s ease-out forwards}
 @keyframes cf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 60px)) rotate(240deg);opacity:0}}
 
-.ch-tabs{display:flex;width:100%;margin:0 0 12px}.ch-tabs button{flex:1;white-space:nowrap;padding:9px 6px;font-size:14px}.ch-quick{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 8px}
 .fc-decks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.fc-decks .chip{flex:none;white-space:nowrap}
 .fc{display:block;width:100%;height:230px;perspective:1000px;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit}
 .fc-in{position:relative;display:block;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}.fc.flip .fc-in{transform:rotateY(180deg)}
-.fc-face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:20px;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:center;border:1px solid var(--line)}
-.fc-front{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 14%,var(--card)),var(--card))}.fc-back{background:color-mix(in srgb,var(--lo) 10%,var(--card));transform:rotateY(180deg)}
-.fc-face small{font-size:12px;font-weight:700;color:var(--accent)}.fc-front b{font-size:20px;line-height:1.3}.fc-back b{font-size:16px;line-height:1.45;font-weight:500}.fc-face em{font-style:normal;font-size:12.5px;color:var(--muted)}
-.fc-acts{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0 0}.fc-yes{background:var(--lo);border-color:var(--lo);color:#fff}[data-theme=dark] .fc-yes{color:#0F1A14}
-@media (prefers-reduced-motion:reduce){.fc-in{transition:none}}
-.bingo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .bsq{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:600 13.5px/1.25 Public Sans,system-ui,sans-serif;text-align:center;cursor:pointer;transition:transform .12s,background .2s}
 .bsq:active{transform:scale(.95)}.bsq small{font-size:10.5px;font-weight:600;color:var(--accent)}.bsq.free{background:color-mix(in srgb,var(--accent) 14%,var(--card));cursor:default}
 .bsq.on{background:color-mix(in srgb,var(--lo) 16%,var(--card));border-color:color-mix(in srgb,var(--lo) 45%,var(--line))}.bsq.line{background:color-mix(in srgb,#E08A4F 22%,var(--card));border-color:#E08A4F}
 .bmark{position:absolute;top:6px;right:8px;color:var(--lo);font-weight:800}.bscore{text-align:center;font:700 17px Public Sans,system-ui,sans-serif;margin:12px 0 0}
 
-.ch-tabs{overflow-x:auto;scrollbar-width:none}.ch-tabs::-webkit-scrollbar{display:none}.ch-tabs button{flex:1 0 auto;padding:9px 12px}
-.gm-intro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 16px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 10%,var(--card)),var(--card))}
-.gm-intro b{font-size:19px}.gm-big{font-size:46px;line-height:1;animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
 .tv-top{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600;margin:0 0 8px}
 .tv-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.tv-bar i{display:block;height:100%;background:var(--accent);width:100%}.tv-bar i.run{animation:tvt 15s linear forwards}@keyframes tvt{to{width:0}}
 .tv-q{font:700 19px/1.35 Public Sans,system-ui,sans-serif;margin:14px 0 12px}
@@ -697,52 +675,19 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .tv-o:hover:not([disabled]){border-color:var(--accent)}.tv-o:active{transform:scale(.98)}.tv-o.ok{border-color:var(--lo);background:color-mix(in srgb,var(--lo) 14%,var(--card));animation:pulse .4s}.tv-o.no{border-color:var(--hi);background:color-mix(in srgb,var(--hi) 10%,var(--card));animation:shake .35s}.tv-o.dim{opacity:.5}
 @keyframes pulse{50%{transform:scale(1.03)}}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .tv-why{margin:6px 0 12px;font-size:14.5px;line-height:1.5}
-.gb-arena{position:relative;height:340px;border-radius:18px;border:1px solid var(--line);background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--accent) 12%,var(--card)),var(--card));overflow:hidden;touch-action:manipulation}
-.gb-hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:10px 14px;font:800 15px Public Sans,system-ui,sans-serif;z-index:2}
-.gb-germ{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;font-size:34px;line-height:52px;border:0;background:none;padding:0;cursor:pointer;animation:gin .25s ease-out,wob 1.2s ease-in-out infinite .25s}
 .gb-germ.pop{animation:gpop .25s ease-out forwards}.gb-germ.spread{animation:gspread .3s ease-in forwards}
 @keyframes gin{from{transform:scale(0)}}@keyframes wob{50%{transform:rotate(12deg) scale(1.08)}}@keyframes gpop{to{transform:scale(1.8);opacity:0}}@keyframes gspread{to{transform:scale(.2);opacity:0;filter:hue-rotate(90deg)}}
-.gb-over{position:absolute;inset:0;border:0;border-radius:0;justify-content:center}
-.mm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mm-c{aspect-ratio:1;border:0;padding:0;background:none;perspective:600px;cursor:pointer}
 .mm-in{position:relative;display:block;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}.mm-c.open .mm-in{transform:rotateY(180deg)}
-.mm-f{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-size:30px;border:1px solid var(--line)}
 .mm-back{background:linear-gradient(150deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#000));color:#fff;font-weight:800}.mm-front{background:var(--card);transform:rotateY(180deg)}.mm-c.done .mm-front{background:color-mix(in srgb,var(--lo) 16%,var(--card));animation:pulse .4s}
-@media (prefers-reduced-motion:reduce){.gm-big,.gb-germ{animation:none}.mm-in{transition:none}}
 #lead:empty{display:none}.sec-head:has(#latest-title:empty){display:none}
 
-.ag-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media (min-width:700px){.ag-grid{grid-template-columns:repeat(3,1fr)}}
-.ag-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;transition:transform .12s,border-color .15s}
-.ag-card:hover{border-color:var(--accent)}.ag-card:active{transform:scale(.97)}.ag-card b{font-size:15px}.ag-card .meta{font-size:12.5px;line-height:1.35}
-.ag-ic{font-size:30px;line-height:1;margin-bottom:4px;display:inline-block;transition:transform .2s}.ag-card:hover .ag-ic{transform:scale(1.15) rotate(-6deg)}
-.ag-best{margin-top:4px;font-size:12px;font-weight:700;color:var(--accent)}
-.ag-head{display:flex;align-items:center;gap:10px;margin:0 0 10px}.ag-head b{font-size:17px}
-.ag-stage{display:flex;justify-content:center}.ag-cv{display:block;border-radius:18px;border:1px solid var(--line);touch-action:none;max-width:100%;outline-offset:3px}
-.ag-ws{width:100%;max-width:520px;margin:0 auto}.ag-hud{display:flex;justify-content:space-between;font:800 15px Public Sans,system-ui,sans-serif;margin:0 0 12px}
-.ag-built{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;min-height:48px;margin:0 0 14px}.ag-slot{width:36px;height:44px;border-radius:10px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font:800 20px Public Sans,system-ui,sans-serif}
 .ag-slot.on{border-style:solid;border-color:var(--accent);animation:pulse .25s}.ag-built.win .ag-slot{border-color:var(--lo);background:color-mix(in srgb,var(--lo) 15%,var(--card))}.ag-built.shake{animation:shake .35s}
-.ag-tiles{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.ag-tile{width:46px;height:52px;border-radius:12px;border:0;background:var(--accent);color:#fff;font:800 22px Public Sans,system-ui,sans-serif;cursor:pointer;animation:gin .3s ease-out backwards;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000)}
 .ag-tile:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 60%,#000)}.ag-tile.used{opacity:.2;cursor:default}
-.ag-row{display:flex;justify-content:center;gap:8px;margin:14px 0 0}
 
-.gh{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 14px}
-.gh-top{display:flex;align-items:center;gap:12px}.gh-lv{flex:1;min-width:0;display:flex;flex-direction:column}.gh-lv b{font-size:16px}
-.gh-streak{display:flex;flex-direction:column;align-items:center;line-height:1.05;padding:4px 10px;border-radius:12px;background:color-mix(in srgb,var(--line) 50%,transparent)}
 .gh-streak span{font-size:20px;filter:grayscale(1);opacity:.6}.gh-streak.on span{filter:none;opacity:1;animation:bob 1.6s ease-in-out infinite}.gh-streak b{font-size:17px}.gh-streak small{font-size:10.5px;color:var(--muted);font-weight:600}
-.gh-snd{padding:6px 10px}
-.gh-cols{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}@media (min-width:640px){.gh-cols{grid-template-columns:1.6fr 1fr}}
-.gh-h{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}.gh-ms{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.gh-m{position:relative;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);overflow:hidden;font-size:14px}
 .gh-m i{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);transition:width .4s}.gh-m.done{background:color-mix(in srgb,var(--lo) 8%,var(--card))}.gh-m.done i{background:var(--lo)}
 .gh-mc{flex:0 0 18px;height:18px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff}.gh-m.done .gh-mc{background:var(--lo);border-color:var(--lo)}
-.gh-mt{flex:1}.gh-mp{font-weight:700;font-size:12.5px;color:var(--muted)}
-.gh-gotd{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;color:var(--ink);border:0;border-radius:14px;padding:12px;cursor:pointer;background:linear-gradient(140deg,color-mix(in srgb,#E08A4F 22%,var(--card)),color-mix(in srgb,var(--accent) 14%,var(--card)))}
-.gh-gotd small{font-size:11.5px;font-weight:800;color:#9A4A12}[data-theme=dark] .gh-gotd small{color:#F0C98E}.gh-gi{font-size:34px;animation:bob 2s ease-in-out infinite}.gh-gotd b{font-size:16px}
 .gh-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:20px}.gh-badges span{filter:grayscale(1);opacity:.3}.gh-badges span.on{filter:none;opacity:1}
-.ag-card{position:relative}.ag-new{color:var(--muted)}.ag-2x{position:absolute;top:8px;right:8px;font:800 11px Public Sans,system-ui,sans-serif;background:#E08A4F;color:#2B1404;border-radius:999px;padding:2px 7px}
-[data-theme=dark] .ag-2x{color:#14171B}
-.ag-next{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--accent);border-radius:16px;padding:12px 14px;cursor:pointer;animation:gin .35s ease-out}
-.ag-next small{display:block;font-size:11.5px;font-weight:800;color:var(--accent)}.ag-next b{display:block;font-size:16px}.ag-next>span:nth-child(2){flex:1}
-.ag-go{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;animation:pulse 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.gh-gi,.gh-streak.on span,.ag-go{animation:none}}
 
 .ac{display:flex;flex-direction:row;gap:12px;align-items:flex-start;position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px 12px 16px;margin:0 0 8px;overflow:hidden;transition:border-color .15s}
@@ -781,37 +726,8 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .lvb b{font-size:16px}.lvb small{font-size:10px;font-weight:600;color:var(--muted)}.lvb[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
 .lvb.lock{opacity:.5;cursor:not-allowed}.lvgoal{margin:2px 0 4px;font-size:13px;color:var(--muted)}.lvgoal b{color:var(--ink)}
 .lvup{margin:0;font:800 16px Public Sans,system-ui,sans-serif;color:var(--lo);animation:pulse .6s ease-in-out 2}
-.gm-intro .fc-acts .btn,.gm-intro .fc-acts .chip{white-space:nowrap}
 .lvstars{color:#E08A4F;letter-spacing:1px}.lvstars i{font-style:normal;color:var(--line)}
 
-/* Games: bright, bigger */
-.ag-card[data-agopen=germs]{background:linear-gradient(160deg,#E3F7D9,#BDEBB0);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=germs]{background:linear-gradient(160deg,#173B22,#0F2A18)}
-.ag-card[data-agopen=memory]{background:linear-gradient(160deg,#E6E4FF,#CFCBFF);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=memory]{background:linear-gradient(160deg,#26235A,#1A1844)}
-.ag-card[data-agopen=handwash]{background:linear-gradient(160deg,#D6F0FF,#A9DDFF);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=handwash]{background:linear-gradient(160deg,#123A5C,#0E2B4A)}
-.ag-card[data-agopen=catcher]{background:linear-gradient(160deg,#CFEFFF,#BDEBB4);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=catcher]{background:linear-gradient(160deg,#14365A,#16402E)}
-.ag-card[data-agopen=heart]{background:linear-gradient(160deg,#FFE1EA,#FFC2D3);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=heart]{background:linear-gradient(160deg,#4A1630,#2E0F22)}
-.ag-card[data-agopen=mosquito]{background:linear-gradient(160deg,#E2F7D8,#B8E7A6);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=mosquito]{background:linear-gradient(160deg,#173B22,#0F2A18)}
-.ag-card[data-agopen=dodge]{background:linear-gradient(160deg,#CDE9FF,#FFE7B8);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=dodge]{background:linear-gradient(160deg,#16355C,#3A2A12)}
-.ag-card[data-agopen=snake]{background:linear-gradient(160deg,#DDF6E6,#BCEBCD);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=snake]{background:linear-gradient(160deg,#123526,#0D261C)}
-.ag-card[data-agopen=stack]{background:linear-gradient(160deg,#FFF0CF,#FFD9AE);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=stack]{background:linear-gradient(160deg,#3E2A10,#2A1C0A)}
-.ag-card[data-agopen=breathe]{background:linear-gradient(160deg,#E2E4FF,#C9F0EE);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=breathe]{background:linear-gradient(160deg,#24225A,#123B3A)}
-.ag-card[data-agopen=scramble]{background:linear-gradient(160deg,#FFE9D6,#FFD0A8);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=scramble]{background:linear-gradient(160deg,#45260F,#2E190A)}
-.ag-card[data-agopen=sweep]{background:linear-gradient(160deg,#EAF2FF,#CFE0FF);border-color:transparent}[data-theme=dark] .ag-card[data-agopen=sweep]{background:linear-gradient(160deg,#1A2A4A,#121E38)}
-.ag-card{min-height:128px;padding:14px;box-shadow:0 2px 8px rgba(20,34,61,.08)}.ag-card .ag-ic{font-size:40px}.ag-card b{font-size:16px}.ag-card .meta{color:var(--ink);opacity:.8}
-.ag-grid{grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:560px){.ag-grid{grid-template-columns:repeat(3,1fr)}}
-.ag-cv{border:0;box-shadow:0 6px 20px rgba(20,34,61,.15)}
-.gm-big{font-size:64px!important}
-.gb-arena{height:min(460px,calc(100vh - 220px));border:0;background:linear-gradient(170deg,#E3F7D9,#BDEBB0);box-shadow:0 6px 20px rgba(20,34,61,.15)}[data-theme=dark] .gb-arena{background:linear-gradient(170deg,#173B22,#0F2A18)}
-.gb-germ{width:68px;height:68px;margin:-34px 0 0 -34px;font-size:48px;line-height:68px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
-.gb-hud{font-size:17px}
-.mm{gap:10px}.mm-f{font-size:38px;border-radius:14px}.mm-back{background:linear-gradient(150deg,#5B8DEF,#1F5FCC);font-size:24px}.mm-front{background:#fff}[data-theme=dark] .mm-front{background:#1E2B45}
-.ag-ws{background:linear-gradient(170deg,#FFE9D6,#FFD0A8);border-radius:18px;padding:16px 12px;box-shadow:0 6px 20px rgba(20,34,61,.15)}[data-theme=dark] .ag-ws{background:linear-gradient(170deg,#45260F,#2E190A)}
-.ag-hud{font-size:18px}.ag-slot{width:42px;height:52px;font-size:24px;background:rgba(255,255,255,.6)}[data-theme=dark] .ag-slot{background:rgba(0,0,0,.25)}
-.ag-tile{width:54px;height:62px;font-size:26px;background:#E0662E;box-shadow:0 4px 0 #9C3F14}.ag-tile:active{box-shadow:0 1px 0 #9C3F14}
-.ag-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:440px;margin:12px auto 0}
-.ag-pad button{height:58px;border:0;border-radius:16px;background:var(--brand);color:var(--onbrand);font:800 24px Public Sans,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--brand) 60%,#000);touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.ag-pad button:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--brand) 60%,#000)}
-.ag-stage{flex-direction:column;align-items:center}
 #sizebtn{font:800 17px Public Sans,system-ui,sans-serif;letter-spacing:-.02em}#sizebtn small{font-size:12px}
 .szgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 10px}
 .szopt{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:104px;padding:12px 6px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
@@ -958,58 +874,12 @@ nav{background:var(--card)}
 .prol{margin:0 0 4px;padding-left:20px;font-size:14.5px;line-height:1.45}.prol li{margin:2px 0}
 .protog{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14.5px}.protog input{width:20px;height:20px}
 
-/* ---------- Games tab: tidy layout ---------- */
-.gm-head h2{font-size:26px;margin:0 0 2px}
-.gh{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--sh1);display:grid;gap:12px}
-.gh-top{display:flex;align-items:center;gap:12px}
-.gh-lv{flex:1 1 auto;min-width:0;display:grid}.gh-lv b{font-size:17px}
-.gh-streak{display:grid;justify-items:center;line-height:1.05;padding:6px 10px;border-radius:14px;background:var(--soft);min-width:64px}
-.gh-streak b{font-size:18px}.gh-streak small{font-size:11px;color:var(--muted);white-space:nowrap}
-.gh-snd{min-width:40px;min-height:40px;padding:0!important;justify-content:center}
-.gh-gotd{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px;width:100%;text-align:left;border:0;border-radius:16px;padding:12px;background:linear-gradient(135deg,#FFF4D6,#FFE3C7)!important;color:#3A2208;cursor:pointer;min-height:0!important;box-shadow:none}
-[data-theme=dark] .gh-gotd{background:linear-gradient(135deg,#3A2A12,#2E1E0E)!important;color:#FFE9C7}
-.gh-gi{font-size:30px;flex:0 0 auto}
-.gh-gt{flex:1 1 auto;display:grid;min-width:0}.gh-gt small{font-size:12px;font-weight:700;opacity:.85}.gh-gt b{font-size:17px}
-.gh-play{flex:0 0 auto;border-radius:999px;background:#1F5FCC;color:#fff;font-weight:800;font-size:14px;padding:8px 16px}
-.gh-mis{border:1px solid var(--line);border-radius:14px;padding:0 12px}
-.gh-mis summary{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer;font-weight:700;list-style:none}
-.gh-mis summary::-webkit-details-marker{display:none}
-.gh-mis summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 2px 0 0;transition:transform .2s}
-.gh-mis[open] summary::after{transform:rotate(-135deg);margin-top:4px}
-.gh-mbar{flex:1 1 auto;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.gh-mbar i{display:block;height:100%;background:var(--brand);border-radius:99px}
-.gh-mnote{margin:0 0 6px!important;font-size:13px}
-.gh-mis .gh-ms{margin:0 0 12px}
-.gh-badges{margin:0}
-.ch-tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0 12px!important;padding:5px!important;border-radius:16px!important;background:var(--soft)!important;border:0!important;overflow:visible!important;width:auto!important}
-.ch-tabs button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:6px 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:var(--muted)!important;font-weight:700;font-size:12.5px!important;white-space:nowrap;box-shadow:none!important;min-width:0}
-.ch-tabs button .ctab-i{font-size:20px;line-height:1}
-.ch-tabs button[aria-pressed=true]{background:var(--card)!important;color:var(--ink)!important;box-shadow:var(--sh1)!important}
-.ch-list{display:grid;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--sh1)}
-.ch-list>*+*{border-top:1px solid var(--line)}
-.ch-row1{display:flex;align-items:center;gap:12px;padding:12px 14px}
-.ch-row1 .ch-ic{flex:0 0 40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--soft);font-size:20px}
-.ch-row1 .ch-tx{flex:1 1 auto;min-width:0;display:grid;gap:1px}.ch-row1 .ch-tx b{font-size:15.5px}
-.ch-row1 .ch-tx .meta{margin:0;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ch-join2{flex:0 0 auto;border:0;border-radius:999px;background:var(--brand2);color:var(--brand);font-weight:800;font-size:14px;padding:9px 16px;min-height:40px;cursor:pointer}
-.ch-join2:hover{background:var(--brand);color:var(--onbrand)}
-.ch-shelf2{display:flex;gap:6px;flex-wrap:wrap;font-size:22px;margin:0 0 8px}
-.ch-feat{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px}
 .mf-h4{margin:18px 0 8px!important;font-size:15px!important;color:var(--muted)!important;font-weight:700!important}
-@media (max-width:430px){html[data-textsize=l] .ch-tabs button,html[data-textsize=xl] .ch-tabs button{font-size:11px!important}html[data-textsize=xl] .ch-tabs{gap:3px;padding:4px!important}}
-html[data-theme] .ch-tabs button[aria-pressed=true]{color:var(--ink)!important}
-.gh{grid-template-columns:minmax(0,1fr)}.gh>*{min-width:0}.gh-top{flex-wrap:wrap;gap:10px}.gh-lv{flex:1 1 80px}.gh-lv .meta{font-size:13px}.gh-streak{min-width:58px;padding:5px 8px}
-.gh-gotd{flex-wrap:nowrap!important}.gh-gt{flex:1 1 auto}
-.gm-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.bingo{grid-template-columns:repeat(3,minmax(0,1fr))!important}.bingo>*{min-width:0;overflow-wrap:anywhere;hyphens:auto}
-.gh-mis summary b{white-space:nowrap}
 @media (max-width:430px){html[data-textsize=l] .logo{font-size:22px!important}html[data-textsize=xl] .logo{font-size:20px!important}}
-@media (max-width:340px){.ch-tabs button{font-size:10.5px!important}.ch-tabs button .ctab-i{font-size:18px}}
 /* header on narrow phones and big text: everything fits on one line */
 @media (max-width:380px){header .wrap{padding-left:10px!important;padding-right:8px!important}.logo{font-size:20px!important;gap:5px!important}.hbtns{gap:0!important}.hbtns .updated{display:none!important}.hbtns .tool{width:34px!important;min-width:34px!important;height:40px;padding:0!important}}
 @media (max-width:380px){html[data-textsize=l] .logo{font-size:18px!important}html[data-textsize=xl] .logo{font-size:17px!important}html[data-textsize=xl] .hbtns .tool{width:32px!important;min-width:32px!important}}
 @media (max-width:430px){html[data-textsize=xl] header .wrap{padding-left:10px!important;padding-right:8px!important}html[data-textsize=xl] .hbtns .tool{width:32px!important;min-width:32px!important;padding:0!important}}
-@media (max-width:340px){html[data-textsize=xl] .ch-tabs,html[data-textsize=l] .ch-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:430px){html[data-textsize=l] .gh-gotd,html[data-textsize=xl] .gh-gotd{flex-wrap:wrap!important}html[data-textsize=l] .gh-gt,html[data-textsize=xl] .gh-gt{flex:1 1 calc(100% - 50px)}html[data-textsize=l] .gh-play,html[data-textsize=xl] .gh-play{margin-left:42px}}
 #mutebar{display:flex;justify-content:flex-end}#mutebar[hidden]{display:none}
 .mutebtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .mutebtn.on{background:var(--brand2);border-color:transparent;color:var(--brand)}
@@ -1087,6 +957,17 @@ html[data-theme=dark] .pltag.ok{background:#173D29;color:#9BE3B5}html[data-theme
 .updx{flex:none;border:0;background:none;color:inherit;opacity:.75;min-width:40px;min-height:40px;border-radius:50%;font:inherit;font-size:16px;cursor:pointer}
 @media (max-width:640px){.updbar{bottom:calc(84px + env(safe-area-inset-bottom))}}
 .ptr{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translate(-50%,0);z-index:1200;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;box-shadow:var(--sh2);opacity:0;pointer-events:none;transition:opacity .15s}
+/* Home for families: Ask card, caregiver row, organizations line */
+html:not(.onhome) #assist,html:not(.onhome) #carerow,html:not(.onhome) #orgline{display:none!important}
+.assist{background:var(--card,#fff);border:1px solid var(--line,#E3E8EF);border-radius:18px;padding:18px}
+.assist h2{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}.assist .meta{margin:0 0 12px}
+.assistf{display:flex;gap:8px;align-items:stretch}.assistf input{flex:1 1 auto!important;width:auto!important;min-width:0;font-size:16px;min-height:48px;margin:0!important}.assistf .btn{flex:0 0 auto!important;width:auto!important;min-height:48px;padding:0 22px!important;margin:0!important}
+.assistc{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.carerow{display:flex;gap:12px;align-items:flex-start;background:var(--soft,#EEF3FA);border-radius:16px;padding:14px 16px}
+.carerow svg{flex:0 0 22px;width:22px;height:22px;margin-top:2px;fill:none;stroke:var(--brand,#1F5FCC);stroke-width:2;stroke-linejoin:round}
+.carerow p{margin:0;font-size:15px;line-height:1.45}.carerow a,.orgline a{font-weight:700;color:var(--brand,#1F5FCC)}
+.orgline{margin:0;font-size:14px;color:var(--muted,#505E75);text-align:center}.orgline a{font-weight:700}
+@media (min-width:1000px){html.onhome main .col>#assist{grid-column:1!important;grid-row:2!important}html.onhome main .col>#seo{grid-row:1/span 2!important}}
 /* Ask Sanivius */
 .askfab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:55;display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 18px 0 14px;border:0;border-radius:999px;background:#1F5FCC!important;color:#fff!important;font:inherit;font-size:15px;font-weight:700;box-shadow:0 6px 20px rgba(14,26,43,.28);cursor:pointer}
 .askfab span:first-child{font-size:19px}
@@ -1207,6 +1088,9 @@ html[data-theme=dark] .seohi{color:inherit!important}
     <section id="setup" class="setup" hidden aria-label="Get started"></section>
     <section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="tdsel" style="display:inline-block">Your area</span></span></div><h2 id="today-h" class="tdline"><i class="tddot wait" aria-hidden="true"></i>Checking the latest health alerts…</h2><div class="tdrow"><span class="tdnote">Next 2 weeks:</span></div><div class="tdstats"><span class="tdst sk"><span class="tdv">Flu</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">COVID-19</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">RSV</span><b class="tdo muted">…</b></span></div><p class="tdfoot">Outlook from CDC data</p></section>
     <section id="seo" class="seoinfo" aria-labelledby="seo-h"><!--SEO--><h2 id="seo-h">Health threats by state</h2><p class="meta">Outbreaks, recalls, safety notices, severe weather and health scams for every US state, updated about every 30 minutes.</p><details class="seost"><summary>Choose a state</summary><ul class="seostates"><li><a href="states/alabama/">Alabama</a></li><li><a href="states/alaska/">Alaska</a></li><li><a href="states/arizona/">Arizona</a></li><li><a href="states/arkansas/">Arkansas</a></li><li><a href="states/california/">California</a></li><li><a href="states/colorado/">Colorado</a></li><li><a href="states/connecticut/">Connecticut</a></li><li><a href="states/delaware/">Delaware</a></li><li><a href="states/district-of-columbia/">District of Columbia</a></li><li><a href="states/florida/">Florida</a></li><li><a href="states/georgia/">Georgia</a></li><li><a href="states/hawaii/">Hawaii</a></li><li><a href="states/idaho/">Idaho</a></li><li><a href="states/illinois/">Illinois</a></li><li><a href="states/indiana/">Indiana</a></li><li><a href="states/iowa/">Iowa</a></li><li><a href="states/kansas/">Kansas</a></li><li><a href="states/kentucky/">Kentucky</a></li><li><a href="states/louisiana/">Louisiana</a></li><li><a href="states/maine/">Maine</a></li><li><a href="states/maryland/">Maryland</a></li><li><a href="states/massachusetts/">Massachusetts</a></li><li><a href="states/michigan/">Michigan</a></li><li><a href="states/minnesota/">Minnesota</a></li><li><a href="states/mississippi/">Mississippi</a></li><li><a href="states/missouri/">Missouri</a></li><li><a href="states/montana/">Montana</a></li><li><a href="states/nebraska/">Nebraska</a></li><li><a href="states/nevada/">Nevada</a></li><li><a href="states/new-hampshire/">New Hampshire</a></li><li><a href="states/new-jersey/">New Jersey</a></li><li><a href="states/new-mexico/">New Mexico</a></li><li><a href="states/new-york/">New York</a></li><li><a href="states/north-carolina/">North Carolina</a></li><li><a href="states/north-dakota/">North Dakota</a></li><li><a href="states/ohio/">Ohio</a></li><li><a href="states/oklahoma/">Oklahoma</a></li><li><a href="states/oregon/">Oregon</a></li><li><a href="states/pennsylvania/">Pennsylvania</a></li><li><a href="states/puerto-rico/">Puerto Rico</a></li><li><a href="states/rhode-island/">Rhode Island</a></li><li><a href="states/south-carolina/">South Carolina</a></li><li><a href="states/south-dakota/">South Dakota</a></li><li><a href="states/tennessee/">Tennessee</a></li><li><a href="states/texas/">Texas</a></li><li><a href="states/utah/">Utah</a></li><li><a href="states/vermont/">Vermont</a></li><li><a href="states/virginia/">Virginia</a></li><li><a href="states/washington/">Washington</a></li><li><a href="states/west-virginia/">West Virginia</a></li><li><a href="states/wisconsin/">Wisconsin</a></li><li><a href="states/wyoming/">Wyoming</a></li></ul></details><!--/SEO--></section>
+    <section id="assist" class="assist" aria-labelledby="assist-h"><h2 id="assist-h">Not sure what to do? Ask Sanivius</h2><p class="meta">Plain answers from live alerts and official guidance, in your language.</p><form id="assistf" class="assistf" autocomplete="off"><label for="assistq" class="sr">Your question</label><input id="assistq" class="nl-input" maxlength="500" placeholder="Ask a health or safety question"><button class="btn" type="submit">Ask</button></form><div class="chips assistc"><button type="button" class="chip" data-askhome="Any recalls on baby formula?">Baby formula recalls</button><button type="button" class="chip" data-askhome="How do I keep track of a parent’s medicines?">A parent’s medicines</button><button type="button" class="chip" data-askhome="How do I stay safe in a winter storm?">Winter storm safety</button></div></section>
+    <section id="carerow" class="carerow" aria-label="For caregivers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><p><b>Caring for a parent or a child?</b> Keep their medicines, refills and recall alerts in one place with Sanivius Pro. <a href="pro.html">See how it works</a></p></section>
+    <p id="orgline" class="orgline">Schools, clinics, employers and health teams: <a href="partners.html">Sanivius for organizations</a></p>
     <section id="stay" class="stay" aria-labelledby="stay-h" hidden></section>
     <section id="prorow" class="prorow" aria-label="Sanivius Pro"><a class="prob" href="pro.html" aria-hidden="true" tabindex="-1"></a><span class="prot"><a class="protl" href="pro.html"><b>Sanivius Pro is coming</b></a><span>Your neighborhood in depth, more news and AI answers.</span><a class="prolink" href="pro.html">See what Pro adds&nbsp;›</a></span><button type="button" class="prog" data-proopen="1">Join the waitlist</button></section>
     <script>if(location.hash.length<2)document.documentElement.classList.add("onhome");if(location.hash.length>1){document.getElementById("today").hidden=document.getElementById("prorow").hidden=document.getElementById("seo").hidden=document.getElementById("stay").hidden=true}</script>
@@ -1259,7 +1143,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
     <div id="trending" hidden></div>
   </aside>
 </main>
-<footer><div class="wrap"><p class="meta" style="margin:0"><a href="pro.html">Sanivius Pro</a> · <a href="partners.html">For organizations</a> · <button id="shareapp" class="linkbtn footlink" type="button">Share</button> · <a href="about.html">About</a> · <a href="methodology.html">How it works</a> · <a href="#games" data-cat="Games">Health games</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a> · <a href="#" data-foottheme="1">Light or dark</a> · <span id="installbtn" hidden><button class="linkbtn footlink" type="button">Install the app</button> · </span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a><br>Not medical advice. Every story links to its original publisher.</p></div></footer>
+<footer><div class="wrap"><p class="meta" style="margin:0"><a href="pro.html">Sanivius Pro</a> · <a href="partners.html">For organizations</a> · <button id="shareapp" class="linkbtn footlink" type="button">Share</button> · <a href="about.html">About</a> · <a href="press.html">Press</a> · <a href="methodology.html">How it works</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a> · <a href="#" data-foottheme="1">Light or dark</a> · <span id="installbtn" hidden><button class="linkbtn footlink" type="button">Install the app</button> · </span><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a><br>Not medical advice. Every story links to its original publisher.</p></div></footer>
 
 <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">
 <script>
@@ -1383,7 +1267,6 @@ html[data-theme=dark] .seohi{color:inherit!important}
     } else { location.hash = 'event=' + id; toast('Link is in the address bar'); }
   }
   function applyHash() {
-    if (/^#games\b/.test(location.hash || '')) { state.cat = 'Games'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     if (/^#check\b/.test(location.hash || '')) { state.cat = 'Check'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     if (/^#alerts\b/.test(location.hash || '')) { state.cat = 'Alerts'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     if (/^#aware\b/.test(location.hash || '')) { state.cat = 'Aware'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
@@ -1740,7 +1623,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
   };
   function renderTabs() {
     var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine', news = inNews(), today = state.cat === 'All';
-    var top = [['All', 'Home', today], ['Aware', 'Trends', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['News', 'News', news], ['Check', 'Check', state.cat === 'Check'], ['Card', '<span class="lfull">My card</span><span class="lshort">Card</span>', false]].concat(state.cat === 'Games' ? [['Games', 'Games', true]] : []).concat(PRO_FEED ? [['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]] : []);
+    var top = [['All', 'Home', today], ['Aware', 'Trends', state.cat === 'Aware'], ['Alerts', 'Alerts', inAlerts], ['Check', 'Check', state.cat === 'Check'], ['Card', '<span class="lfull">My card</span><span class="lshort">Card</span>', false]].concat(PRO_FEED ? [['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]] : []);
     $('tabs').innerHTML = top.map(function (t) { return '<button class="tab" data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>'; }).join('');
     $('mnav').innerHTML = '<div class="seg seg4 seg5 bnav" role="group" aria-label="Section">' + top.map(function (t) {
       return '<button data-cat="' + t[0] + '" aria-pressed="' + t[2] + '"' + (t[2] ? ' aria-current="page"' : '') + '><svg class="bni" viewBox="0 0 24 24" aria-hidden="true">' + (TAB_ICONS[t[0]] || '') + '</svg><span class="bnl">' + t[1] + '</span></button>';
@@ -3052,7 +2935,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v73';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v74';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5263,533 +5146,10 @@ html[data-theme=dark] .seohi{color:inherit!important}
     setTitle(); renderMine();
   });
 
-  // ---------- Health games tab: kept only on this device ----------
-  var CH = [
-    { id: 'hands', ic: '🧼', name: 'Clean hands week', days: 7, what: 'Wash your hands for 20 seconds before you eat.', why: 'Handwashing cuts colds, flu and stomach bugs, and it’s free.', tag: 'resp' },
-    { id: 'walk', ic: '🚶', name: '20-minute walks', days: 7, what: 'Take a 20-minute walk, at any pace.', why: 'Daily walks help your heart, mood and sleep.' },
-    { id: 'water', ic: '💧', name: 'A glass with every meal', days: 7, what: 'Drink a glass of water with each meal.', why: 'Staying hydrated helps energy and focus, especially in dry winter air.' },
-    { id: 'sleep', ic: '😴', name: 'Screens off before bed', days: 7, what: 'Put screens away 30 minutes before sleep.', why: 'Better sleep means a stronger immune system.' },
-    { id: 'stairs', ic: '🪜', name: 'Take the stairs', days: 5, what: 'Choose the stairs over the elevator at least once.', why: 'Short bursts of climbing are good for your heart and legs.' },
-    { id: 'veggie', ic: '🥦', name: 'Add a fruit or vegetable', days: 7, what: 'Add one fruit or vegetable to a meal.', why: 'Small additions add up to more vitamins and fiber.' },
-    { id: 'call', ic: '📞', name: 'Check on someone', days: 5, what: 'Call or text someone you care about to see how they are.', why: 'Staying connected is good for both of you, especially in winter.' },
-    { id: 'stretch', ic: '🧘', name: '5-minute stretch', days: 7, what: 'Stretch for 5 minutes, any time of day.', why: 'Stretching eases stiffness and stress.' },
-    { id: 'outside', ic: '🌳', name: '10 minutes outside', days: 5, what: 'Spend 10 minutes outdoors in daylight.', why: 'Daylight lifts mood and helps your body clock.' },
-    { id: 'er', ic: '🏥', name: 'Know your nearest ER', quest: 'Find the closest emergency rooms to you with Nearest ER.', why: 'In an emergency, every minute counts. Know where to go before you need it.', go: 't:er' },
-    { id: 'pantry', ic: '🥫', name: 'Pantry recall check', quest: 'Check one food from your kitchen for recalls.', why: 'Recalled food can sit in pantries for months.', go: 't:food' },
-    { id: 'kit', ic: '🧰', name: 'Winter health kit', quest: 'Gather the basics so a sick day isn’t a scramble.', why: 'When you’re sick is the worst time to shop.',
-      items: ['A working thermometer', 'Fever and pain reliever', 'A week of your regular medicines', 'Water and easy foods (soup, crackers)', 'Phone numbers for your doctor and pharmacy'] },
-    { id: 'flushot', ic: '💉', name: 'Get your flu shot', quest: 'Get this season’s flu vaccine, then tick it here.', why: 'It lowers your chance of a bad flu and protects the people around you.', link: ['https://www.vaccines.gov/', 'Find a vaccine near you'] },
-    { id: 'share', ic: '📣', name: 'Look out for someone', quest: 'Share Sanivius with a friend or family member.', why: 'Health news is better when the people you love get it too.' }
-  ];
-  var CH_LEVELS = [[0, 'Starter'], [60, 'Aware'], [180, 'Ready'], [400, 'Champion']];
-  function chState() { var c = load('sanivius.challenges'); return c && typeof c === 'object' ? c : {}; }
-  function chSave(c) { save('sanivius.challenges', c); }
-  function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-  function chPoints(c) { var n = 0; Object.keys(c).forEach(function (k) { var x = c[k];
-    if (k === '_fc') { n += (x.known || []).length * 3; return; }
-    if (k === '_bingo' || k === '_games' || k === '_meta') { n += (x.points || 0); return; } n += (x.days || []).length * 10 + (x.done ? 50 : 0) + ((x.items || []).length * 5); }); return n; }
-  function chLevel(pts) { var l = CH_LEVELS[0], nx = null; CH_LEVELS.forEach(function (x, k) { if (pts >= x[0]) { l = x; nx = CH_LEVELS[k + 1] || null; } }); return { name: l[1], at: l[0], next: nx }; }
-  function chStreak(days) { var set = {}; (days || []).forEach(function (d) { set[d] = 1; }); var n = 0, d = new Date(); if (!set[dayKey(d)]) d.setDate(d.getDate() - 1); while (set[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
-  function chDone(def, x) { return def.quest ? !!(x && x.done) : !!(x && (x.days || []).length >= def.days); }
-  function questDone(id) {  // called when someone does the thing on the site
-    try { bingoAuto(id); } catch (x) {}
-    var c = chState(); if (!c[id] || c[id].done) return;
-    c[id].done = dayKey(); chSave(c); toast('🎉 Challenge complete: ' + CH.filter(function (d) { return d.id === id; })[0].name + ' (+50 points)');
-    if (state.cat === 'Games') setTimeout(gRender, 400);
-  }
-  function chFeatured() {  // match the moment: if respiratory illness is rising near you, suggest clean hands
-    var st = state.usState, cl = state.clinical || {}, er = ((st ? (cl.states || {})[st] : cl.national) || {}).er || {};
-    var rising = CL_ORDER.some(function (k) { return er[k] && er[k].trend === 'rising'; });
-    return rising ? { id: 'hands', why: 'Flu, COVID or RSV ER visits are rising in ' + (st || 'the US') + ' right now.' } : null;
-  }
-  function chCard(def, c, big) {
-    var x = c[def.id], joined = !!x, done = chDone(def, x), today = dayKey();
-    var h = '<article class="ch' + (done ? ' ch-done' : '') + (big ? ' ch-big' : '') + '" data-chid="' + def.id + '"><div class="ch-top"><span class="ch-ic" aria-hidden="true">' + def.ic + '</span><div class="ch-tx"><b>' + esc(def.name) + '</b>' +
-      '<span class="meta" style="margin:0">' + esc(def.quest || def.what) + (def.quest ? '' : ' · ' + def.days + ' days') + '</span></div>' + (done ? '<span class="ch-badge" aria-label="Completed">🏅</span>' : '') + '</div>';
-    if (!joined) return '<article class="ch-row1" data-chid="' + def.id + '"><span class="ch-ic" aria-hidden="true">' + def.ic + '</span><div class="ch-tx"><b>' + esc(def.name) + '</b><span class="meta">' + esc(def.quest ? def.why : def.what + ' · ' + def.days + ' days') + '</span></div>' +
-      '<button type="button" class="ch-join2" data-chjoin="' + def.id + '" aria-label="' + esc((def.quest ? 'Start: ' : 'Join: ') + def.name) + '">' + (def.quest ? 'Start' : 'Join') + '</button></article>';
-    if (def.quest) {
-      if (def.items) h += '<ul class="ch-items">' + def.items.map(function (it, k) { var on = (x.items || []).indexOf(k) >= 0; return '<li><label><input type="checkbox" data-chitem="' + def.id + ':' + k + '"' + (on ? ' checked' : '') + '> ' + esc(it) + '</label></li>'; }).join('') + '</ul>';
-      if (!done) h += '<div class="ch-acts">' + (def.go ? '<button type="button" class="btn" data-detail="' + def.go + '">Do it now</button>' : '') +
-        (def.id === 'share' ? '<button type="button" class="btn" data-chshare="1">Share now</button>' : '') +
-        (def.link ? '<a class="chip" href="' + def.link[0] + '" target="_blank" rel="noopener">' + esc(def.link[1]) + '</a>' : '') +
-        (!def.go && def.id !== 'share' && !def.items ? '<button type="button" class="btn" data-chdone="' + def.id + '">I did it</button>' : '') + '</div>';
-      return h + (done ? '<p class="ch-why">Completed ' + esc(x.done) + '. Nice work.</p>' : '') + '</article>';
-    }
-    var n = (x.days || []).length, streak = chStreak(x.days), checked = (x.days || []).indexOf(today) >= 0;
-    h += '<div class="ch-dots" role="img" aria-label="' + n + ' of ' + def.days + ' days done">' + Array.apply(null, Array(def.days)).map(function (_, k) { return '<i class="' + (k < n ? 'on' : '') + '"></i>'; }).join('') + '</div>';
-    h += '<div class="ch-row"><span class="meta" style="margin:0">' + n + ' of ' + def.days + ' days' + (streak > 1 ? ' · 🔥 ' + streak + '-day streak' : '') + '</span>' +
-      (done ? '<button type="button" class="chip" data-chagain="' + def.id + '">Go again</button>' : '<button type="button" class="btn ch-check' + (checked ? ' on' : '') + '" data-chcheck="' + def.id + '"' + (checked ? ' aria-pressed="true"' : '') + '>' + (checked ? '✓ Done today' : 'Check in today') + '</button>') + '</div>';
-    return h + '</article>';
-  }
-
-  // ---------- Flash cards: plain, well-established health facts ----------
-  var FC = [
-    { d: 'Know the signs', q: 'What does BE FAST stand for in a stroke?', a: 'Balance loss, Eyes (vision changes), Face drooping, Arm weakness, Speech trouble, Time to call 911.' },
-    { d: 'Know the signs', q: 'Common heart attack signs?', a: 'Chest pain or pressure, pain in the arm, jaw or back, shortness of breath, cold sweat, nausea. Women more often have shortness of breath, nausea or back or jaw pain. Call 911.' },
-    { d: 'Know the signs', q: 'Signs of sepsis?', a: 'A known infection plus confusion, fast breathing or heart rate, fever or feeling very cold, clammy skin, or extreme pain. It’s an emergency.' },
-    { d: 'Know the signs', q: 'Signs of dehydration?', a: 'Thirst, dark urine or peeing less, dry mouth, dizziness, tiredness. In babies: fewer wet diapers and no tears when crying.' },
-    { d: 'Know the signs', q: 'When is a fever an emergency for a baby?', a: 'Any fever of 100.4°F (38°C) or higher in a baby under 3 months needs a doctor right away.' },
-    { d: 'Germs and seasons', q: 'How long should you wash your hands?', a: 'At least 20 seconds with soap and water, about two rounds of “Happy Birthday.”' },
-    { d: 'Germs and seasons', q: 'Cold or flu: which comes on suddenly?', a: 'Flu usually starts suddenly with fever, aches and tiredness. Colds build up gradually and are milder.' },
-    { d: 'Germs and seasons', q: 'Do antibiotics treat colds or flu?', a: 'No. Colds and flu are caused by viruses; antibiotics only work on bacteria.' },
-    { d: 'Germs and seasons', q: 'Who should get a flu shot?', a: 'Almost everyone 6 months and older, every flu season.' },
-    { d: 'Germs and seasons', q: 'What does measles start like?', a: 'High fever, cough, runny nose and red, watery eyes, then a rash a few days later. It spreads very easily; call ahead before visiting a clinic.' },
-    { d: 'Medicine safety', q: 'Why check labels for acetaminophen?', a: 'It’s in many cold and pain products. Taking two at once can mean too much, which can harm the liver.' },
-    { d: 'Medicine safety', q: 'How should you get rid of old medicines?', a: 'Use a drug take-back site or kiosk at many pharmacies. If none is near, follow the FDA’s home disposal steps on the label or fda.gov.' },
-    { d: 'Medicine safety', q: 'Can you share a prescription with family?', a: 'No. A prescription is chosen for one person’s health, dose and other medicines.' },
-    { d: 'Medicine safety', q: 'What should you bring to every appointment?', a: 'A list of all your medicines, vitamins and supplements, with doses.' },
-    { d: 'Be ready', q: 'Poison Control number in the US?', a: '1-800-222-1222. Free, confidential and open 24 hours.' },
-    { d: 'Be ready', q: 'Mental health or suicide crisis line?', a: 'Call or text 988, any time.' },
-    { d: 'Be ready', q: 'ER or urgent care for a sprained ankle?', a: 'Usually urgent care. Go to the ER for chest pain, trouble breathing, stroke signs, severe bleeding or a serious injury.' },
-    { d: 'Be ready', q: 'What carbon monoxide symptoms look like?', a: 'Headache, dizziness, weakness, nausea and confusion, often in several people at home. Get outside and call 911.' },
-    { d: 'Be ready', q: 'How much water for an emergency kit?', a: 'About one gallon per person per day, for at least three days.' }
-  ];
-  var fcDeck = 'all', fcIdx = 0, fcFlip = false;
-  function fcCards() { return FC.map(function (c, k) { c.k = k; return c; }).filter(function (c) { return fcDeck === 'all' || c.d === fcDeck; }); }
-  function flashHtml() {
-    var c = chState(), known = (c._fc || {}).known || [], cards = fcCards(); if (fcIdx >= cards.length) fcIdx = 0;
-    var card = cards[fcIdx], decks = ['all'].concat(FC.map(function (x) { return x.d; }).filter(function (x, k, a) { return a.indexOf(x) === k; }));
-    var kn = cards.filter(function (x) { return known.indexOf(x.k) >= 0; }).length;
-    return '<div class="chips fc-decks">' + decks.map(function (d) { return '<button type="button" class="chip" data-fcdeck="' + esc(d) + '" aria-pressed="' + (d === fcDeck) + '">' + (d === 'all' ? 'All cards' : esc(d)) + '</button>'; }).join('') + '</div>' +
-      '<p class="meta" style="margin:6px 0 10px">' + kn + ' of ' + cards.length + ' known · card ' + (fcIdx + 1) + ' of ' + cards.length + ' · 3 points for each new card you know</p>' +
-      '<button type="button" class="fc' + (fcFlip ? ' flip' : '') + '" data-fcflip="1" aria-label="' + (fcFlip ? 'Answer: ' + esc(card.a) : 'Question: ' + esc(card.q) + '. Tap to see the answer') + '">' +
-        '<span class="fc-in"><span class="fc-face fc-front"><small>' + esc(card.d) + '</small><b>' + esc(card.q) + '</b><em>Tap to flip</em></span>' +
-        '<span class="fc-face fc-back"><small>Answer</small><b>' + esc(card.a) + '</b></span></span></button>' +
-      '<div class="fc-acts"><button type="button" class="chip" data-fcmove="-1" aria-label="Previous card">‹</button>' +
-        '<button type="button" class="btn" data-fcknow="0">Review again</button><button type="button" class="btn fc-yes" data-fcknow="1">' + (known.indexOf(card.k) >= 0 ? '✓ I know it' : 'I know it') + '</button>' +
-        '<button type="button" class="chip" data-fcmove="1" aria-label="Next card">›</button></div>' +
-      '<p class="meta mf-foot">General health information, not medical advice. In an emergency, call 911.</p>';
-  }
-  // ---------- Weekly health bingo ----------
-  var BINGO = ['Walk 20 minutes', 'Drink water with lunch', 'Wash hands before a meal', '10 minutes outside', 'Call or text a loved one', 'In bed on time', 'Eat a fruit or vegetable', 'Take the stairs',
-    'Stretch for 5 minutes', 'Check a food for recalls', 'Find your nearest ER', 'Read a Trends outlook', 'A screen-free meal', 'Laugh out loud', 'Tidy your medicine cabinet', 'Learn a flash card', 'Cook a meal at home', 'Thank someone'];
-  var BINGO_AUTO = { 'Check a food for recalls': 'pantry', 'Find your nearest ER': 'er', 'Read a Trends outlook': 'aware', 'Learn a flash card': 'fc' };
-  function isoWeek(d) { d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); var day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day); var y = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return d.getUTCFullYear() + '-W' + Math.ceil(((d - y) / 86400000 + 1) / 7); }
-  function bingoBoard(week) {  // the same card for everyone this week, a new one next week
-    var seed = 0; for (var k = 0; k < week.length; k++) seed = (seed * 31 + week.charCodeAt(k)) >>> 0;
-    var pool = BINGO.slice(), out = [];
-    while (out.length < 8) { seed = (seed * 1103515245 + 12345) >>> 0; out.push(pool.splice(seed % pool.length, 1)[0]); }
-    out.splice(4, 0, 'Open Sanivius');  // free center square
-    return out;
-  }
-  var BLINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  function bingoState() { var c = chState(), wk = isoWeek(new Date()), b = c._bingo || {}; if (b.week !== wk) b = { week: wk, marks: [4], lines: 0, points: (b.points || 0) }; return b; }
-  function bingoHtml() {
-    var b = bingoState(), board = bingoBoard(b.week);
-    var lines = BLINES.filter(function (l) { return l.every(function (i) { return b.marks.indexOf(i) >= 0; }); });
-    var inLine = {}; lines.forEach(function (l) { l.forEach(function (i) { inLine[i] = 1; }); });
-    return '<p class="meta" style="margin:0 0 10px">A new card every Monday. Tap a square when you’ve done it this week. Get 3 in a row for BINGO (+25 points), all 9 for a blackout (+50).</p>' +
-      '<div class="bingo" role="group" aria-label="Health bingo, week ' + esc(b.week) + '">' + board.map(function (t, i) {
-        var on = b.marks.indexOf(i) >= 0;
-        return '<button type="button" class="bsq' + (on ? ' on' : '') + (inLine[i] ? ' line' : '') + (i === 4 ? ' free' : '') + '" data-bsq="' + i + '" aria-pressed="' + on + '">' + (on ? '<span class="bmark" aria-hidden="true">✓</span>' : '') + esc(t) + (BINGO_AUTO[t] && !on ? '<small>auto</small>' : '') + '</button>';
-      }).join('') + '</div>' +
-      '<p class="bscore">' + (b.marks.length === 9 ? '🎉 Blackout! Amazing week.' : lines.length ? '🎉 ' + lines.length + (lines.length === 1 ? ' BINGO' : ' BINGOs') + ' this week' : (9 - b.marks.length) + ' squares left this week') + '</p>' +
-      '<p class="meta mf-foot">Squares marked “auto” fill in when you do them on Sanivius.</p>';
-  }
-  function bingoMark(i, auto) {
-    var c = chState(), b = bingoState(); if (b.marks.indexOf(i) >= 0) { if (auto) return; b.marks = b.marks.filter(function (x) { return x !== i || x === 4; }); }
-    else b.marks.push(i);
-    var lines = BLINES.filter(function (l) { return l.every(function (k) { return b.marks.indexOf(k) >= 0; }); }).length;
-    var gained = (lines > b.lines ? (lines - b.lines) * 25 : 0) + (b.marks.length === 9 && !b.black ? 50 : 0);
-    if (b.marks.length === 9) b.black = true;
-    b.points = (b.points || 0) + gained; b.lines = Math.max(b.lines, lines); c._bingo = b; chSave(c);
-    if (gained) { toast(b.marks.length === 9 ? '🎉 Blackout! +' + gained + ' points' : '🎉 BINGO! +' + gained + ' points'); return true; }
-    return false;
-  }
-  function bingoAuto(what) { var b = bingoState(), board = bingoBoard(b.week); board.forEach(function (t, i) { if (BINGO_AUTO[t] === what) bingoMark(i, true); }); }
-
-  // ---------- Games: shared score keeping ----------
-  function gameAward(key, pts, score) {  // points (capped at 60 a day per game) and a best score per game
-    var c = chState(), g = c._games || { points: 0, best: {}, day: {} }, td = dayKey();
-    g.day = g.day || {}; if (!g.day[key] || g.day[key].d !== td) g.day[key] = { d: td, p: 0 };
-    var add = Math.max(0, Math.min(pts, 60 - g.day[key].p)); g.day[key].p += add; g.points = (g.points || 0) + add;
-    g.best = g.best || {}; var better = score != null && (key === 'memory' || score > 0) && (g.best[key] == null || (key === 'memory' ? score < g.best[key] : score > g.best[key]));
-    if (better) g.best[key] = score; c._games = g; chSave(c);
-    setTimeout(function () { gameEvent('play', { id: key.replace(/^g_/, ''), score: score, better: better }); }, 0);
-    return { add: add, best: g.best[key], better: better };
-  }
-  function gameBest(key) { var g = chState()._games || {}; return (g.best || {})[key]; }
-  // ---------- Trivia ----------
-  var TRIVIA = [
-    ['How long should you wash your hands?', ['5 seconds', '20 seconds', '2 minutes'], 1, 'At least 20 seconds with soap, about two rounds of “Happy Birthday.”'],
-    ['Antibiotics work against…', ['Viruses like flu', 'Bacteria', 'Both'], 1, 'Antibiotics only treat bacterial infections, not colds or flu.'],
-    ['What number reaches Poison Control in the US?', ['1-800-222-1222', '311', '211'], 0, 'Poison Control is free, confidential and open 24 hours.'],
-    ['In BE FAST for stroke, what does the T stand for?', ['Temperature', 'Time to call 911', 'Tingling'], 1, 'Every minute counts in a stroke. Call 911 right away.'],
-    ['Which spreads more easily through the air?', ['Measles', 'Salmonella', 'Lyme disease'], 0, 'Measles is one of the most contagious diseases known.'],
-    ['Who can get a yearly flu shot?', ['Only seniors', 'Almost everyone 6 months and older', 'Only children'], 1, 'Health agencies recommend it for almost everyone 6 months and older.'],
-    ['Where should old medicines go?', ['Down the sink', 'A drug take-back site', 'A friend who needs them'], 1, 'Many pharmacies have take-back kiosks. Never share prescriptions.'],
-    ['What can wastewater testing show?', ['Viruses spreading in a community', 'Your personal test result', 'Air quality'], 0, 'Sewage testing can show rising viruses days before clinics see cases.'],
-    ['Carbon monoxide poisoning often feels like…', ['A sunburn', 'The flu (headache, dizziness, nausea)', 'An itchy rash'], 1, 'If several people at home feel this way, get outside and call 911.'],
-    ['How much water per person per day for an emergency kit?', ['1 cup', 'About 1 gallon', '5 gallons'], 1, 'About one gallon per person per day, for at least three days.'],
-    ['Which crisis line can you call or text any time?', ['988', '411', '611'], 0, '988 is the Suicide and Crisis Lifeline in the US.'],
-    ['A fever of 100.4°F in a baby under 3 months means…', ['Wait a few days', 'Call a doctor right away', 'Give a cold bath'], 1, 'Young babies with a fever need to be checked quickly.'],
-    ['What does a Class I recall mean?', ['A minor labeling issue', 'A reasonable chance of serious harm', 'A voluntary price change'], 1, 'Class I is the most serious FDA recall level.'],
-    ['Sprained ankle, no other injuries: where to go first?', ['The ER', 'Urgent care', 'A pharmacy only'], 1, 'Urgent care usually fits. Save the ER for emergencies like chest pain or stroke signs.'],
-    ['Why check cold medicine labels for acetaminophen?', ['It makes you sleepy', 'Two products can add up to too much', 'It expires quickly'], 1, 'Acetaminophen is in many products; too much can harm the liver.'],
-    ['Which organ pumps blood through your body?', ['Lungs', 'Heart', 'Liver'], 1, 'Your heart beats about 100,000 times a day.'],
-    ['What is a normal resting heart rate for most adults?', ['20–40 beats a minute', '60–100 beats a minute', '120–160 beats a minute'], 1, 'Very fit people can be lower; ask a doctor if yours is often outside this range.'],
-    ['Which vitamin does your skin make from sunlight?', ['Vitamin C', 'Vitamin D', 'Vitamin B12'], 1, 'Vitamin D helps keep bones strong.'],
-    ['How do most colds spread?', ['Through the air and hands', 'Only by kissing', 'From cold weather itself'], 0, 'Cold air doesn\u2019t cause colds; viruses do, passed by droplets and hands.'],
-    ['Which is a sign of heat stroke?', ['Shivering', 'Hot skin and confusion', 'Feeling hungry'], 1, 'Heat stroke is an emergency: call 911 and cool the person down.'],
-    ['How many hours of sleep do most adults need?', ['4–5', '7–9', '11–12'], 1, 'Most adults do best with at least 7 hours.'],
-    ['What does SPF on sunscreen measure?', ['Smell', 'Protection from sunburn (UVB)', 'Water resistance'], 1, 'Use SPF 30 or higher and reapply every 2 hours outdoors.'],
-    ['Which disease do mosquitoes NOT spread?', ['West Nile virus', 'Dengue', 'The common cold'], 2, 'Colds spread person to person, not by mosquitoes.'],
-    ['What should you do with a recalled food at home?', ['Eat it quickly', 'Throw it away or return it', 'Freeze it'], 1, 'Follow the recall notice; many stores give refunds.'],
-    ['What is the safest way to thaw meat?', ['On the counter', 'In the fridge', 'In hot water overnight'], 1, 'Thawing in the fridge keeps it out of the bacteria \u201cdanger zone.\u201d'],
-    ['What does a blood pressure of 120/80 mean?', ['Very high', 'In the normal range', 'Very low'], 1, 'Under 120/80 is considered normal for adults.'],
-    ['Which helps prevent the spread of flu at work or school?', ['Staying home when sick', 'Sharing water bottles', 'Skipping handwashing'], 0, 'Staying home when sick protects everyone around you.'],
-    ['How long can someone with measles spread it before the rash?', ['About 4 days', 'Not at all', '1 hour'], 0, 'People can spread measles about 4 days before to 4 days after the rash starts.'],
-    ['Which number should you call in a life-threatening emergency?', ['988', '911', '411'], 1, '911 for emergencies; 988 for a mental health crisis.'],
-    ['What helps most after a minor burn?', ['Butter', 'Cool running water', 'Ice directly on the skin'], 1, 'Cool (not ice-cold) water for 10–20 minutes. Seek care for large or deep burns.']
-  ];
-  var tv = null;
-  function triviaStart() { var idx = TRIVIA.map(function (_, k) { return k; }); for (var k = idx.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = idx[k]; idx[k] = idx[j]; idx[j] = t; } tv = { qs: idx.slice(0, 7), i: 0, right: 0, streak: 0, picked: null, t0: Date.now() }; }
-  function triviaHtml() {
-    var best = gameBest('trivia');
-    if (!tv) return '<div class="gm-intro"><span class="gm-big" aria-hidden="true">🧠</span><b>Health trivia</b><p class="meta" style="margin:0">7 quick questions from 30, 15 seconds each. +5 points for every right answer.' + (best != null ? ' Your best: ' + best + ' of 7.' : '') + '</p><button type="button" class="btn" data-tvstart="1">Play</button></div>';
-    if (tv.i >= tv.qs.length) {
-      var r = tv.award || (tv.award = gameAward('trivia', tv.right * 5, tv.right));
-      return '<div class="gm-intro"><span class="gm-big" aria-hidden="true">' + (tv.right >= 6 ? '🏆' : tv.right >= 4 ? '🎉' : '💪') + '</span><b>' + tv.right + ' of 7 right</b><p class="meta" style="margin:0">+' + r.add + ' points' + (r.better ? ' · new best!' : ' · best ' + r.best + ' of 7') + '</p><button type="button" class="btn" data-tvstart="1">Play again</button></div>' + nextCard('trivia');
-    }
-    var q = TRIVIA[tv.qs[tv.i]], done = tv.picked !== null;
-    return '<div class="tv"><div class="tv-top"><span>Question ' + (tv.i + 1) + ' of 7</span><span>' + (tv.streak > 1 ? '🔥 ' + tv.streak + ' in a row · ' : '') + tv.right + ' right</span></div>' +
-      '<div class="tv-bar"><i class="' + (done ? 'stop' : 'run') + '"></i></div><h4 class="tv-q">' + esc(q[0]) + '</h4>' +
-      q[1].map(function (o, k) { var cls = done ? (k === q[2] ? ' ok' : k === tv.picked ? ' no' : ' dim') : ''; return '<button type="button" class="tv-o' + cls + '" data-tvpick="' + k + '"' + (done ? ' disabled' : '') + '>' + esc(o) + '</button>'; }).join('') +
-      (done ? '<p class="tv-why" role="status">' + (tv.picked === q[2] ? '✅ Right! ' : tv.picked === -1 ? '⏰ Time’s up. ' : '❌ Not quite. ') + esc(q[3]) + '</p><button type="button" class="btn" data-tvnext="1">' + (tv.i + 1 < 7 ? 'Next question' : 'See my score') + '</button>' : '') + '</div>';
-  }
-  var tvTimer = null;
-  function tvArm() { clearTimeout(tvTimer); if (tv && tv.i < tv.qs.length && tv.picked === null) tvTimer = setTimeout(function () { if (tv && tv.picked === null) { tv.picked = -1; tv.streak = 0; gRender(); } }, 15000); }
-  // ---------- Germ buster (arcade) ----------
-  var gb = null;
-  function germHtml() {
-    var best = gameBest('germs');
-    return '<div class="gm-intro" id="gb-intro"><span class="gm-big" aria-hidden="true">🦠</span><b>Germ buster</b><p class="meta" style="margin:0">Tap germs before they spread. 30 seconds. Soap bubbles 🫧 are worth 3.' + (best != null ? ' Your best: ' + best + '.' : '') + '</p>' + lvPicker('germs') + '<button type="button" class="btn" data-gbstart="1">Start Level ' + lvPick('germs') + '</button></div>' +
-      '<div class="gb-arena" id="gb" hidden><div class="gb-hud"><span id="gb-score">0</span><span id="gb-time">30s</span><span id="gb-miss">Spread: 0</span></div></div>';
-  }
-  function germStart() {
-    var ar = $('gb'); if (!ar) return; $('gb-intro').hidden = true; ar.hidden = false;
-    try { var hb = document.querySelector('header'), off = hb ? hb.getBoundingClientRect().height : 0; scrollTo({ top: ar.getBoundingClientRect().top + scrollY - off - 8, behavior: 'smooth' }); } catch (e) {}
-    var glv = lvPick('germs'), gd = 1 + 0.3 * (glv - 1);
-    gb = { score: 0, miss: 0, end: Date.now() + 30000, rate: 750 / gd, lv: glv, d: gd };
-    var spawn = function () {
-      if (!gb || !document.contains(ar)) return;
-      var left = gb.end - Date.now(); $('gb-time').textContent = Math.max(0, Math.ceil(left / 1000)) + 's';
-      if (left <= 0) return germEnd();
-      var g = document.createElement('button'), soap = Math.random() < 0.15;
-      g.type = 'button'; g.className = 'gb-germ' + (soap ? ' soap' : ''); g.textContent = soap ? '🫧' : '🦠'; g.setAttribute('aria-label', soap ? 'Soap bubble' : 'Germ');
-      g.style.left = (6 + Math.random() * 80) + '%'; g.style.top = (16 + Math.random() * 68) + '%';
-      var life = Math.max(900 / gb.d, (1900 - (30000 - left) / 25) / gb.d);
-      g.onclick = function () { if (g.dataset.hit) return; g.dataset.hit = 1; gb.score += soap ? 3 : 1; $('gb-score').textContent = gb.score; g.classList.add('pop'); setTimeout(function () { g.remove(); }, 250); };
-      ar.appendChild(g);
-      setTimeout(function () { if (!g.dataset.hit && document.contains(g)) { g.classList.add('spread'); if (!soap) { gb.miss++; var m = $('gb-miss'); if (m) m.textContent = 'Spread: ' + gb.miss; } setTimeout(function () { g.remove(); }, 300); } }, life);
-      gb.rate = Math.max(380 / gb.d, gb.rate - 12); gb.t = setTimeout(spawn, gb.rate);
-    };
-    spawn();
-  }
-  function germEnd() {
-    var ar = $('gb'); var sc = gb ? gb.score : 0, glv = gb ? gb.lv : 1; gb = null; if (!ar) return;
-    var r = gameAward('germs', Math.round(Math.floor(sc / 4) * lvMult(glv)), sc), L = lvResult('germs', glv, sc);
-    if (L.unlocked) { toast('🔓 Level ' + L.unlocked + ' unlocked: ' + LV_NAMES[L.unlocked - 1]); sfx('win'); }
-    ar.innerHTML = '<div class="gm-intro gb-over"><span class="gm-big" aria-hidden="true">' + (sc >= 30 ? '🏆' : '🧼') + '</span><b>' + sc + ' germs busted</b>' + (L.unlocked ? '<p class="lvup">Level ' + L.unlocked + ' unlocked: ' + LV_NAMES[L.unlocked - 1] + '!</p>' : glv < 5 && glv === lvMax('germs') ? '<p class="lvgoal">Score ' + L.goal + ' to unlock Level ' + (glv + 1) + '.</p>' : '') + '<p class="meta" style="margin:0">Level ' + glv + ' · +' + r.add + ' points' + (r.better ? ' · new best!' : ' · best ' + r.best) + '. Real-life tip: 20 seconds of handwashing does this for real.</p><button type="button" class="btn" data-gbstart="1">Play again</button></div>';
-    var ns = document.createElement('div'); ns.innerHTML = nextCard('germs'); ar.parentNode.appendChild(ns.firstChild);
-    if (r.better) confetti(ar);
-  }
-  // ---------- Memory match ----------
-  var mm = null, MM_ALL = ['🧼', '💧', '🥦', '😴', '🚶', '💉', '🍎', '🩹', '🧘', '🦷', '☀️', '🫁'];
-  function memoryNew() { var lv = lvPick('memory'), MM_ICONS = MM_ALL.slice(0, 2 + 2 * lv); var d = MM_ICONS.concat(MM_ICONS).map(function (x) { return { ic: x, open: false, done: false }; }); for (var k = d.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = d[k]; d[k] = d[j]; d[j] = t; } mm = { cards: d, first: null, moves: 0, lock: false, lv: lv }; }
-  function memoryHtml() {
-    if (!mm) memoryNew();
-    var best = gameBest('memory'), left = mm.cards.filter(function (c) { return !c.done; }).length;
-    return '<div class="tv-top"><span>Find the ' + (mm.cards.length / 2) + ' healthy-habit pairs</span><span>' + mm.moves + ' moves' + (best != null ? ' · best ' + best : '') + '</span></div>' +
-      '<div class="mm">' + mm.cards.map(function (c, k) { return '<button type="button" class="mm-c' + (c.open || c.done ? ' open' : '') + (c.done ? ' done' : '') + '" data-mm="' + k + '" aria-label="' + (c.open || c.done ? 'Card ' + c.ic : 'Hidden card ' + (k + 1)) + '"><span class="mm-in"><span class="mm-f mm-back" aria-hidden="true">?</span><span class="mm-f mm-front" aria-hidden="true">' + c.ic + '</span></span></button>'; }).join('') + '</div>' +
-      (left ? '' : '<p class="bscore" role="status">🎉 All pairs in ' + mm.moves + ' moves!</p>') + '<div class="fc-acts"><button type="button" class="chip" data-mmnew="1">New game</button></div>' + (left ? '' : nextCard('memory'));
-  }
-  function memoryPick(k) {
-    var c = mm.cards[k]; if (mm.lock || c.open || c.done) return;
-    c.open = true;
-    if (mm.first === null) { mm.first = k; gRender(); return; }
-    var a = mm.cards[mm.first]; mm.moves++;
-    if (a.ic === c.ic) { a.done = c.done = true; a.open = c.open = false; mm.first = null; gRender();
-      if (mm.cards.every(function (x) { return x.done; })) { var r = gameAward('memory', Math.round(15 * lvMult(mm.lv)), mm.moves), L = lvResult('memory', mm.lv, 0); toast(L.unlocked ? '🔓 Level ' + L.unlocked + ' unlocked: ' + LV_NAMES[L.unlocked - 1] + ' (+' + r.add + ' points)' : '🎉 Matched them all! +' + r.add + ' points'); var g0 = document.querySelector('.mm'); if (g0) confetti(g0); }
-      return; }
-    mm.lock = true; gRender();
-    setTimeout(function () { a.open = c.open = false; mm.first = null; mm.lock = false; if (state.cat === 'Games' && chTab === 'arcade' && arcadeGame === 'memory') gRender(); }, 850);
-  }
-  // Arcade: 12 games. Germ buster and Memory match live here; the other ten load from games.js on first use.
-  var ARCADE = [['germs', '🦠', 'Germ buster', 'Tap germs before they spread', 'germs', 4], ['memory', '🃏', 'Memory match', 'Find the healthy-habit pairs', 'moves', 0],
-    ['handwash', '🧼', 'Hand-wash hero', 'Tap when the bubble meets the ring', 'points', 1], ['catcher', '🧺', 'Vitamin catcher', 'Catch fruit and water, dodge germs', 'caught', 1],
-    ['heart', '❤️', 'Heartbeat', 'Tap in rhythm with the pulse', 'points', 1], ['mosquito', '🦟', 'Mosquito swat', 'Swat them before they bite', 'swatted', 1],
-    ['dodge', '🏃', 'Sneeze dodge', 'Jump over sneeze clouds', 'dodged', 1], ['snake', '🐍', 'Germ snake', 'Eat soap bubbles, avoid the walls', 'bubbles', 0.5],
-    ['stack', '🩹', 'First-aid stack', 'Fit falling kit pieces and clear full rows', 'rows', 0.25], ['breathe', '🫁', 'Calm breathing', 'A calming 48-second breathing game', '% calm', 10],
-    ['scramble', '🔤', 'Word scramble', 'Unscramble health words', 'words', 0.5], ['sweep', '🧽', 'Clean sweep', 'Wipe the counter clean in 15 seconds', '% clean', 10]];
-  var arcadeGame = '', arcadeResult = null, gamesP = null;
-  // Levels: 5 per game. Reach the goal on your highest level to unlock the next one; higher levels pay more.
-  var LV_NAMES = ['Rookie', 'Regular', 'Pro', 'Expert', 'Legend'];
-  var LV_GOAL = { germs: 20, memory: 0, handwash: 12, catcher: 15, heart: 12, mosquito: 15, dodge: 8, snake: 8, stack: 4, breathe: 70, scramble: 3, sweep: 85 };
-  var LV_PCT = { breathe: 1, sweep: 1 };
-  var arcadeLv = {};
-  function lvMax(id) { var g = chState()._games || {}; return ((g.lv || {})[id]) || 1; }
-  function lvGoal(id, lv) { var b = LV_GOAL[id]; if (!b) return 0; return LV_PCT[id] ? Math.min(97, b + 4 * (lv - 1)) : Math.round(b * (1 + 0.2 * (lv - 1))); }
-  function lvPick(id) { var m = lvMax(id); return Math.min(m, arcadeLv[id] || m); }
-  function lvMult(lv) { return 1 + 0.25 * (lv - 1); }
-  function lvResult(id, lv, score) {  // unlock the next level when the goal is met on the highest level
-    var c = chState(), g = c._games || { points: 0, best: {}, day: {} }; g.lv = g.lv || {};
-    var max = g.lv[id] || 1, goal = lvGoal(id, lv), passed = id === 'memory' ? true : score >= goal, unlocked = 0;
-    if (passed && lv === max && max < 5) { g.lv[id] = max + 1; unlocked = max + 1; arcadeLv[id] = max + 1; c._games = g; chSave(c); }
-    return { passed: passed, unlocked: unlocked, goal: goal };
-  }
-  function lvPicker(id) {
-    var max = lvMax(id), cur = lvPick(id), goal = lvGoal(id, cur);
-    return '<div class="lvp" role="group" aria-label="Level">' + LV_NAMES.map(function (n, k) {
-        var lv = k + 1, locked = lv > max;
-        return '<button type="button" class="lvb' + (locked ? ' lock' : '') + '" data-aglv="' + lv + '" aria-pressed="' + (lv === cur) + '"' + (locked ? ' disabled aria-label="Level ' + lv + ' locked"' : ' aria-label="Level ' + lv + ', ' + n + '"') + '><b>' + (locked ? '🔒' : lv) + '</b><small>' + n + '</small></button>';
-      }).join('') + '</div>' +
-      (cur < 5 && cur === max ? '<p class="lvgoal">' + (id === 'memory' ? 'Finish this level to unlock Level ' + (cur + 1) + '.' : 'Score <b>' + goal + (LV_PCT[id] ? '%' : '') + '</b> to unlock Level ' + (cur + 1) + '.') + ' Higher levels earn ' + Math.round(lvMult(cur + 1) * 100 - 100) + '% more points.</p>'
-        : '<p class="lvgoal">' + (cur === 5 ? 'Top level: Legend. ' : '') + 'Level ' + cur + ' earns ' + (cur > 1 ? Math.round(lvMult(cur) * 100 - 100) + '% more points.' : 'standard points.') + '</p>');
-  }
-  function lvStars(id) { var m = lvMax(id); return '<span class="lvstars" aria-label="Level ' + m + ' of 5">' + '★★★★★'.slice(0, m) + '<i>' + '★★★★★'.slice(m) + '</i></span>'; }
-  function loadGames() { return gamesP || (gamesP = new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = ROOT + 'games.js?v=11'; sc.onload = function () { res(window.SaniviusArcade); }; sc.onerror = function () { gamesP = null; rej(); }; document.head.appendChild(sc); })); }
-  function arcadeStop() { try { if (window.SaniviusArcade) window.SaniviusArcade.stop(); } catch (x) {} if (gb) { clearTimeout(gb.t); gb = null; } }
-  function nextCard(after) {
-    var n = ARCADE.filter(function (x) { return x[0] === nextSuggestion(after); })[0];
-    return '<button type="button" class="ag-next" data-agnext="' + n[0] + '"><span class="ag-ic" aria-hidden="true">' + n[1] + '</span><span><small>' + (n[0] === gameOfDay() ? 'Game of the day · 2× points' : 'Up next') + '</small><b>' + esc(n[2]) + '</b><span class="meta" style="margin:0">' + esc(n[3]) + '</span></span><span class="ag-go" aria-hidden="true">▶</span></button>';
-  }
-  function arcadeHtml() {
-    if (!arcadeGame) {
-      return '<p class="meta" style="margin:0 0 10px">12 quick games, 15 to 60 seconds each. Points add to your level, up to 60 a day per game.</p><div class="ag-grid">' + ARCADE.map(function (g) {
-        var b = gameBest(g[0] === 'germs' || g[0] === 'memory' ? g[0] : 'g_' + g[0]);
-        return '<button type="button" class="ag-card" data-agopen="' + g[0] + '"><span class="ag-ic" aria-hidden="true">' + g[1] + '</span><b>' + g[2] + '</b><span class="meta" style="margin:0">' + g[3] + '</span>' +
-          (b != null ? '<span class="ag-best">' + lvStars(g[0]) + ' · best ' + b + (g[0] === 'memory' ? ' moves' : ' ' + g[4]) + '</span>' : '<span class="ag-best ag-new">New</span>') + (g[0] === gameOfDay() ? '<span class="ag-2x">2×</span>' : '') + '</button>';
-      }).join('') + '</div>';
-    }
-    var g = ARCADE.filter(function (x) { return x[0] === arcadeGame; })[0];
-    var head = '<div class="ag-head"><button type="button" class="chip" data-agback="1">‹ All games</button><b>' + g[1] + ' ' + g[2] + '</b></div>';
-    if (arcadeGame === 'germs') return head + germHtml();
-    if (arcadeGame === 'memory') return head + lvPicker('memory') + memoryHtml();
-    if (arcadeResult && arcadeResult.id === arcadeGame) {
-      var r = arcadeResult;
-      return head + '<div class="gm-intro"><span class="gm-big" aria-hidden="true">' + (r.unlocked ? '🔓' : r.better ? '🏆' : g[1]) + '</span>' + (r.unlocked ? '<p class="lvup">Level ' + r.unlocked + ' unlocked: ' + LV_NAMES[r.unlocked - 1] + '!</p>' : '') +
-        '<b>' + r.score + ' ' + g[4] + '</b><p class="meta" style="margin:0">Level ' + r.lv + ' · +' + r.add + ' points' + (r.better ? ' · new best!' : r.best != null ? ' · best ' + r.best : '') + '</p>' +
-        (!r.unlocked && r.lv < 5 && r.lv === lvMax(g[0]) ? '<p class="lvgoal">' + (r.passed ? '' : 'So close! ') + 'Score ' + r.goal + (LV_PCT[g[0]] ? '%' : '') + ' to unlock Level ' + (r.lv + 1) + '.</p>' : '') +
-        '<div class="fc-acts" style="margin:4px 0 0">' + (r.unlocked ? '<button type="button" class="btn" data-agplay="' + g[0] + '" data-aglvgo="' + r.unlocked + '">Play Level ' + r.unlocked + '</button><button type="button" class="chip" data-agplay="' + g[0] + '" data-aglvgo="' + r.lv + '" aria-label="Replay Level ' + r.lv + '">Replay</button>' : '<button type="button" class="btn" data-agplay="' + g[0] + '">Play again</button>') + '<button type="button" class="chip" data-agback="1">All games</button></div></div>' + nextCard(g[0]);
-    }
-    return head + '<div class="gm-intro"><span class="gm-big" aria-hidden="true">' + g[1] + '</span><b>' + g[2] + '</b><p class="meta" style="margin:0">' + g[3] + '.</p>' + lvPicker(g[0]) + '<button type="button" class="btn" data-agplay="' + g[0] + '">Start Level ' + lvPick(g[0]) + '</button></div><div class="ag-stage" id="ag-stage" hidden></div>';
-  }
-  document.addEventListener('click', function (e) {
-    var lb = e.target.closest && e.target.closest('[data-aglv]');
-    if (lb && !lb.disabled) { arcadeLv[arcadeGame] = +lb.dataset.aglv; if (arcadeGame === 'memory') memoryNew(); if (arcadeGame === 'germs' && gb) return; gRender(); return; }
-    var t = e.target.closest && e.target.closest('[data-agopen],[data-agback],[data-agplay]'); if (!t) return;
-    if (t.dataset.agback) { arcadeStop(); arcadeGame = ''; arcadeResult = null; gRender(); return; }
-    if (t.dataset.agopen) { arcadeStop(); arcadeGame = t.dataset.agopen; arcadeResult = null; gRender(); var top0 = document.querySelector('.ch-tabs'); if (top0) top0.scrollIntoView({ block: 'start' }); return; }
-    var id = t.dataset.agplay; if (t.dataset.aglvgo) arcadeLv[id] = +t.dataset.aglvgo; arcadeResult = null; gRender();
-    var intro = document.querySelector('#lead .gm-intro'), stage = $('ag-stage'); if (!stage) return;
-    intro.innerHTML = '<p class="meta"><span class="spin"></span> Loading…</p>';
-    loadGames().then(function (A) {
-      intro.hidden = true; stage.hidden = false; var cv0;
-      try { var hb = document.querySelector('header'), off = hb ? hb.getBoundingClientRect().height : 0; scrollTo({ top: stage.getBoundingClientRect().top + scrollY - off - 8, behavior: 'smooth' }); } catch (e) {}  // bring the game board into full view
-      var lv = lvPick(id);
-      A.start(id, stage, function (score) {
-        var g = ARCADE.filter(function (x) { return x[0] === id; })[0], r = gameAward('g_' + id, Math.round(Math.floor(score / g[5]) * (id === gameOfDay() ? 2 : 1) * lvMult(lv)), score), L = lvResult(id, lv, score);
-        arcadeResult = { id: id, score: score, add: r.add, best: r.best, better: r.better, lv: lv, unlocked: L.unlocked, passed: L.passed, goal: L.goal }; gRender();
-        if (r.better || L.unlocked) { var gi = document.querySelector('#lead .gm-intro'); if (gi) confetti(gi); sfx('win'); }
-        if (L.unlocked) toast('🔓 Level ' + L.unlocked + ' unlocked: ' + LV_NAMES[L.unlocked - 1]);
-      }, lv);
-      cv0 = stage.querySelector('canvas'); if (cv0) try { cv0.focus({ preventScroll: true }); } catch (x) {}
-    }).catch(function () { intro.innerHTML = '<p class="meta">The game could not load. Check your connection and try again.</p>'; });
-  });
-  document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-tvstart],[data-tvpick],[data-tvnext],[data-gbstart],[data-mm],[data-mmnew],[data-arcade]'); if (!t) return;
-    if (t.dataset.tvstart) { triviaStart(); gRender(); tvArm(); return; }
-    if (t.dataset.tvpick) { if (!tv || tv.picked !== null) return; clearTimeout(tvTimer); tv.picked = +t.dataset.tvpick; var q = TRIVIA[tv.qs[tv.i]]; if (tv.picked === q[2]) { tv.right++; tv.streak++; confetti(t); } else tv.streak = 0; gRender(); return; }
-    if (t.dataset.tvnext) { tv.i++; tv.picked = null; gRender(); tvArm(); return; }
-    if (t.dataset.gbstart) { if (!$('gb-intro')) { gRender(); } setTimeout(germStart, 30); return; }
-
-    if (t.dataset.mmnew) { memoryNew(); gRender(); return; }
-    if (t.dataset.mm) memoryPick(+t.dataset.mm);
-  });
-  var chTab = 'arcade';
-  document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-chtab],[data-fcdeck],[data-fcflip],[data-fcmove],[data-fcknow],[data-bsq]'); if (!t) return;
-    if (t.dataset.chtab) { chTab = t.dataset.chtab; arcadeStop(); if (chTab === 'arcade') { arcadeGame = ''; arcadeResult = null; } clearTimeout(tvTimer); if (chTab === 'trivia' && tv && tv.i >= tv.qs.length) tv = null; gRender(); return; }
-    if (t.dataset.fcdeck) { fcDeck = t.dataset.fcdeck; fcIdx = 0; fcFlip = false; gRender(); return; }
-    if (t.dataset.fcflip) { fcFlip = !fcFlip; t.classList.toggle('flip', fcFlip); var c0 = fcCards()[fcIdx]; t.setAttribute('aria-label', fcFlip ? 'Answer: ' + c0.a : 'Question: ' + c0.q + '. Tap to see the answer'); return; }
-    if (t.dataset.fcmove) { var n = fcCards().length; fcIdx = (fcIdx + (+t.dataset.fcmove) + n) % n; fcFlip = false; gRender(); return; }
-    if ('fcknow' in t.dataset) {
-      var c = chState(), f = c._fc || { known: [] }, card = fcCards()[fcIdx];
-      if (t.dataset.fcknow === '1') { if (f.known.indexOf(card.k) < 0) { f.known.push(card.k); confetti(t); toast('+3 points'); bingoAuto('fc'); setTimeout(function () { gameEvent('card'); }, 0); } }
-      else f.known = f.known.filter(function (x) { return x !== card.k; });
-      c._fc = f; chSave(c); fcIdx = (fcIdx + 1) % fcCards().length; fcFlip = false; setTimeout(gRender, 200); return;
-    }
-    if (t.dataset.bsq) { var i = +t.dataset.bsq; if (i === 4) return; var wasOn = bingoState().marks.indexOf(i) >= 0; if (bingoMark(i)) confetti(t); if (!wasOn) gameEvent('bingo'); gRender(); }
-  });
-  function challengesHtml(compact) {
-    var c = chState(), pts = chPoints(c), lv = chLevel(pts), feat = chFeatured();
-    var active = CH.filter(function (d) { return c[d.id] && !chDone(d, c[d.id]); }), done = CH.filter(function (d) { return chDone(d, c[d.id]); });
-    var pct = lv.next ? Math.round(100 * (pts - lv.at) / (lv.next[0] - lv.at)) : 100;
-    var head = '<div class="ch-head"><div class="ch-ring" style="--p:' + pct + '"><span>' + pts + '</span></div><div><b>' + esc(lv.name) + '</b><span class="meta" style="margin:0;display:block">' +
-      (lv.next ? (lv.next[0] - pts) + ' points to ' + esc(lv.next[1]) : 'Top level reached') + ' · ' + done.length + ' completed</span></div>' +
-      (done.length ? '<div class="ch-shelf" aria-label="Badges">' + done.map(function (d) { return '<span title="' + esc(d.name) + '">' + d.ic + '</span>'; }).join('') + '</div>' : '') + '</div>';
-    if (compact) {
-      var show = active.slice(0, 2);
-      if (!show.length) { var f = feat && !c[feat.id] ? CH.filter(function (d) { return d.id === feat.id; })[0] : CH.filter(function (d) { return !c[d.id]; })[0]; if (f) show = [f]; }
-      return '<section class="mf-ch"><div class="mf-arhead"><h3 class="mf-h" style="margin:0">Health games</h3><button type="button" class="chip" data-mine="challenges">See all ›</button></div>' + head +
-        '<div class="ch-quick"><button type="button" class="chip" data-mine="challenges" data-chtab-go="trivia">🧠 Trivia</button><button type="button" class="chip" data-mine="challenges" data-chtab-go="arcade">🎮 Germ buster</button><button type="button" class="chip" data-mine="challenges" data-chtab-go="cards">📇 Flash cards</button><button type="button" class="chip" data-mine="challenges" data-chtab-go="bingo">🎯 Bingo</button></div>' +
-        (feat && !c[feat.id] && show[0] && show[0].id === feat.id ? '<p class="ch-feat">💡 ' + esc(feat.why) + '</p>' : '') +
-        show.map(function (d) { return chCard(d, c, false); }).join('') + '</section>';
-    }
-    var rest = CH.filter(function (d) { return !c[d.id]; });
-    return (done.length ? '<div class="ch-shelf ch-shelf2" aria-label="Badges earned">' + done.map(function (d) { return '<span title="' + esc(d.name) + '">' + d.ic + '</span>'; }).join('') + '</div>' : '') +
-      (feat && !c[feat.id] ? '<p class="ch-feat">💡 ' + esc(feat.why) + ' Try Clean hands week.</p>' : '') +
-      (active.length ? '<h4 class="mf-h4">In progress</h4><div class="mf-list">' + active.map(function (d) { return chCard(d, c, true); }).join('') + '</div>' : '') +
-      (rest.length ? '<h4 class="mf-h4">Pick a challenge</h4><div class="ch-list">' + rest.map(function (d) { return chCard(d, c, false); }).join('') + '</div>' : '') +
-      (done.length ? '<h4 class="mf-h4">Completed</h4><div class="ch-grid">' + done.map(function (d) { return chCard(d, c, false); }).join('') + '</div>' : '') +
-      '<p class="meta mf-foot">Challenges are for fun and everyday habits, not medical advice. Your progress stays on this device.</p>';
-  }
-  function confetti(el) {
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var r = el.getBoundingClientRect(), box = document.createElement('div'); box.className = 'confetti'; box.style.left = (r.left + r.width / 2) + 'px'; box.style.top = (r.top + r.height / 2) + 'px';
-    var cols = ['#1F5FCC', '#26734A', '#E08A4F', '#F0C98E', '#B8321C'];
-    for (var k = 0; k < 18; k++) { var i = document.createElement('i'); var a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 60; i.style.background = cols[k % cols.length]; i.style.setProperty('--x', Math.cos(a) * d + 'px'); i.style.setProperty('--y', Math.sin(a) * d - 30 + 'px'); box.appendChild(i); }
-    document.body.appendChild(box); setTimeout(function () { box.remove(); }, 900);
-  }
-  document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-chjoin],[data-chcheck],[data-chdone],[data-chagain],[data-chshare]'); if (!t) return;
-    var c = chState(), id;
-    if ((id = t.dataset.chjoin)) { c[id] = { joined: dayKey(), days: [], items: [] }; chSave(c); toast('Challenge started. You’ve got this!'); }
-    else if ((id = t.dataset.chcheck)) {
-      var x = c[id]; if (!x) return; var td = dayKey();
-      if (x.days.indexOf(td) >= 0) x.days = x.days.filter(function (d) { return d !== td; });
-      else { x.days.push(td); confetti(t); setTimeout(function () { gameEvent('checkin'); }, 0); var def = CH.filter(function (d) { return d.id === id; })[0]; toast(x.days.length >= def.days ? '🏅 ' + def.name + ' complete! (+10 points)' : 'Checked in: +10 points'); }
-      chSave(c);
-    }
-    else if ((id = t.dataset.chdone)) { if (c[id]) { c[id].done = dayKey(); chSave(c); confetti(t); toast('🏅 Challenge complete (+50 points)'); } }
-    else if ((id = t.dataset.chagain)) { c[id] = { joined: dayKey(), days: [], items: [], rounds: ((c[id] || {}).rounds || 0) + 1 }; chSave(c); }
-    else if (t.dataset.chshare) { shareSite(); questDone('share'); return; }
-    setTimeout(gRender, t.dataset.chcheck || t.dataset.chdone ? 350 : 0);
-  });
-  document.addEventListener('change', function (e) {
-    var cb = e.target.closest && e.target.closest('[data-chitem]'); if (!cb) return;
-    var p = cb.dataset.chitem.split(':'), c = chState(), x = c[p[0]]; if (!x) return; var k = +p[1];
-    x.items = (x.items || []).filter(function (n) { return n !== k; }); if (cb.checked) x.items.push(k);
-    var def = CH.filter(function (d) { return d.id === p[0]; })[0];
-    if (def.items && x.items.length >= def.items.length && !x.done) { x.done = dayKey(); chSave(c); confetti(cb); toast('🏅 ' + def.name + ' ready! (+50 points)'); setTimeout(gRender, 350); return; }
-    chSave(c);
-  });
-
-  // ---------- Keep people playing: daily streak, daily missions, game of the day, badges, sounds ----------
-  function dayHash(str) { var h = 0; for (var k = 0; k < str.length; k++) h = (h * 31 + str.charCodeAt(k)) >>> 0; return h; }
-  function gameOfDay() { var ids = ARCADE.map(function (g) { return g[0]; }); return ids[dayHash(dayKey() + 'gotd') % ids.length]; }
-  var MISSIONS = [
-    { id: 'play3', t: 'Play 3 different games', n: 3 },
-    { id: 'trivia5', t: 'Get 5 trivia answers right', n: 5 },
-    { id: 'cards3', t: 'Learn 3 flash cards', n: 3 },
-    { id: 'bingo2', t: 'Mark 2 bingo squares', n: 2 },
-    { id: 'best', t: 'Beat one of your best scores', n: 1 },
-    { id: 'gotd', t: 'Play the game of the day', n: 1 },
-    { id: 'checkin', t: 'Check in to a challenge', n: 1 },
-    { id: 'arcade5', t: 'Finish 5 arcade games', n: 5 }
-  ];
-  function meta() {
-    var c = chState(), m = c._meta || {}, td = dayKey();
-    m.days = m.days || []; m.badges = m.badges || []; m.points = m.points || 0; m.played = m.played || {};
-    if (!m.mis || m.mis.day !== td) {
-      var pool = MISSIONS.slice(), pick = [], h = dayHash(td);
-      while (pick.length < 3) { h = (h * 1103515245 + 12345) >>> 0; pick.push(pool.splice(h % pool.length, 1)[0].id); }
-      m.mis = { day: td, list: pick.map(function (id) { return { id: id, p: 0, done: false }; }), all: false, seen: [] };
-    }
-    return { c: c, m: m };
-  }
-  function metaSave(o) { o.c._meta = o.m; chSave(o.c); }
-  function gStreak(m) { var set = {}; m.days.forEach(function (d) { set[d] = 1; }); var n = 0, d = new Date(); if (!set[dayKey(d)]) d.setDate(d.getDate() - 1); while (set[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
-  var BADGES = [['first', '🎮', 'First game'], ['ten', '🔟', '10 games played'], ['fifty', '🏟️', '50 games played'], ['streak3', '🔥', '3-day streak'], ['streak7', '🌟', '7-day streak'],
-    ['missions', '🎯', 'All daily missions'], ['explorer', '🧭', 'Played all 12 arcade games'], ['record', '🏆', 'New personal best']];
-  function badge(o, id) { if (o.m.badges.indexOf(id) >= 0) return; o.m.badges.push(id); o.m.points += 15; var b = BADGES.filter(function (x) { return x[0] === id; })[0]; setTimeout(function () { toast('🏅 Badge: ' + b[2] + ' (+15)'); sfx('win'); }, 900); }
-  function gameEvent(type, d) {
-    var o = meta(), m = o.m, td = dayKey(), msgs = [];
-    if (type === 'play') {
-      if (m.days.indexOf(td) < 0) { m.days.push(td); m.days = m.days.slice(-60); }
-      m.count = (m.count || 0) + 1; m.played[d.id] = (m.played[d.id] || 0) + 1;
-      m.today = m.today && m.today.day === td ? m.today : { day: td, ids: [], arcade: 0 };
-      if (m.today.ids.indexOf(d.id) < 0) m.today.ids.push(d.id);
-      if (d.id !== 'trivia') m.today.arcade++;
-      badge(o, 'first'); if (m.count >= 10) badge(o, 'ten'); if (m.count >= 50) badge(o, 'fifty');
-      if (d.better) badge(o, 'record');
-      var st = gStreak(m); if (st >= 3) badge(o, 'streak3'); if (st >= 7) badge(o, 'streak7');
-      if (ARCADE.every(function (g) { return m.played[g[0]]; })) badge(o, 'explorer');
-      if (d.id === gameOfDay() && !m.gotdDay) { m.gotdDay = td; }
-    }
-    m.mis.list.forEach(function (x) {
-      if (x.done) return; var def = MISSIONS.filter(function (y) { return y.id === x.id; })[0], before = x.p;
-      if (x.id === 'play3' && type === 'play') x.p = m.today.ids.length;
-      if (x.id === 'trivia5' && type === 'play' && d.id === 'trivia') x.p += d.score || 0;
-      if (x.id === 'cards3' && type === 'card') x.p++;
-      if (x.id === 'bingo2' && type === 'bingo') x.p++;
-      if (x.id === 'best' && type === 'play' && d.better) x.p = 1;
-      if (x.id === 'gotd' && type === 'play' && d.id === gameOfDay()) x.p = 1;
-      if (x.id === 'checkin' && type === 'checkin') x.p = 1;
-      if (x.id === 'arcade5' && type === 'play' && d.id !== 'trivia') x.p = m.today.arcade;
-      if (x.p >= def.n && before < def.n) { x.done = true; m.points += 20; msgs.push('✅ Mission done: ' + def.t + ' (+20)'); }
-    });
-    if (!m.mis.all && m.mis.list.every(function (x) { return x.done; })) { m.mis.all = true; m.points += 30; msgs.push('🎉 All 3 missions done! +30 bonus'); badge(o, 'missions'); }
-    metaSave(o);
-    msgs.forEach(function (t, k) { setTimeout(function () { toast(t); sfx('win'); }, 600 + k * 1600); });
-    if (state.cat === 'Games' && !$('ag-stage')) setTimeout(gRender, 50);
-  }
-  // Little sounds, off until someone turns them on.
-  var audioCtx = null;
-  function sfx(kind) {
-    var o = meta(); if (!o.m.sound) return;
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      var notes = kind === 'win' ? [523, 659, 784] : kind === 'miss' ? [220] : [660];
-      notes.forEach(function (f, k) {
-        var os = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime + k * 0.09;
-        os.type = kind === 'miss' ? 'sawtooth' : 'triangle'; os.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
-        os.connect(g); g.connect(audioCtx.destination); os.start(t0); os.stop(t0 + 0.16);
-      });
-    } catch (x) {}
-  }
-  window.SaniviusSfx = sfx;
-  function nextSuggestion(after) {  // keep the session going: the game of the day, then something not played today
-    var o = meta(), m = o.m, played = (m.today && m.today.day === dayKey()) ? m.today.ids : [];
-    var g = gameOfDay();
-    if (g !== after && played.indexOf(g) < 0) return g;
-    var left = ARCADE.filter(function (x) { return x[0] !== after && played.indexOf(x[0]) < 0; });
-    return (left.length ? left : ARCADE.filter(function (x) { return x[0] !== after; }))[dayHash(after + Date.now()) % (left.length || ARCADE.length - 1)][0];
-  }
-  var gMisOpen = false;
-  document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('gh-mis')) gMisOpen = e.target.open; }, true);
-  function gamesHeader() {
-    var o = meta(), m = o.m, pts = chPoints(o.c), lv = chLevel(pts), st = gStreak(m), playedToday = m.days.indexOf(dayKey()) >= 0;
-    var pct = lv.next ? Math.round(100 * (pts - lv.at) / (lv.next[0] - lv.at)) : 100, g = ARCADE.filter(function (x) { return x[0] === gameOfDay(); })[0];
-    var ms = m.mis.list.map(function (x) { var def = MISSIONS.filter(function (y) { return y.id === x.id; })[0]; var p = Math.min(def.n, x.p);
-      return '<li class="gh-m' + (x.done ? ' done' : '') + '"><span class="gh-mc" aria-hidden="true">' + (x.done ? '✓' : '') + '</span><span class="gh-mt">' + esc(def.t) + '</span><span class="gh-mp">' + p + '/' + def.n + '</span><i style="width:' + Math.round(100 * p / def.n) + '%"></i></li>'; }).join('');
-    return '<div class="gh"><div class="gh-top"><div class="ch-ring" style="--p:' + pct + '"><span>' + pts + '</span></div><div class="gh-lv"><b>' + esc(lv.name) + '</b><span class="meta" style="margin:0">' + (lv.next ? (lv.next[0] - pts) + ' points to ' + esc(lv.next[1]) : 'Top level') + '</span></div>' +
-      '<div class="gh-streak' + (playedToday ? ' on' : '') + '" title="Days in a row you played"><span aria-hidden="true">🔥</span><b>' + st + '</b><small>' + (playedToday ? 'day streak' : st ? 'play today!' : 'start a streak') + '</small></div>' +
-      '</div>' +
-      '<button type="button" class="gh-gotd" data-gotd="' + g[0] + '"><span class="gh-gi" aria-hidden="true">' + g[1] + '</span><span class="gh-gt"><small>Game of the day · 2× points</small><b>' + esc(g[2]) + '</b></span><span class="gh-play">Play</span></button>' +
-      '<details class="gh-mis"' + (gMisOpen ? ' open' : '') + '><summary><span>Today’s missions</span><span class="gh-mbar" aria-hidden="true"><i style="width:' + Math.round(100 * m.mis.list.filter(function (x) { return x.done; }).length / m.mis.list.length) + '%"></i></span><b>' + m.mis.list.filter(function (x) { return x.done; }).length + '/' + m.mis.list.length + (m.mis.all ? ' 🎉' : '') + '</b></summary>' +
-      '<p class="meta gh-mnote">+20 points each, +30 for finishing all three.</p><ul class="gh-ms">' + ms + '</ul></details>' +
-      (m.badges.length ? '<div class="gh-badges" aria-label="Badges">' + BADGES.map(function (b) { var on = m.badges.indexOf(b[0]) >= 0; return '<span class="' + (on ? 'on' : '') + '" title="' + esc(b[2]) + (on ? '' : ' (locked)') + '">' + b[1] + '</span>'; }).join('') + '</div>' : '') + '</div>';
-  }
-  document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-sound],[data-gotd],[data-agnext]'); if (!t) return;
-    if (t.dataset.sound) { var o = meta(); o.m.sound = !o.m.sound; metaSave(o); if (o.m.sound) sfx('win'); gRender(); return; }
-    var id = t.dataset.gotd || t.dataset.agnext;
-    if (typeof arcadeStop === 'function') arcadeStop();
-    chTab = 'arcade'; arcadeGame = id; arcadeResult = null; gRender();
-    var top0 = document.querySelector('.ch-tabs'); if (top0) top0.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  });
-  function gRender() { if (state.cat === 'Games') renderGames(); }
-  function renderGames() {
-    $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
-    $('lead').innerHTML = '<div class="mf" style="flex:1 1 100%;min-width:0"><div class="mf-head gm-head"><div class="gm-title"><h2>Health games</h2>' + (function () { var mm = meta().m; return '<button type="button" class="chip gh-snd" data-sound="1" aria-pressed="' + !!mm.sound + '" aria-label="Game sounds ' + (mm.sound ? 'on' : 'off') + '">' + (mm.sound ? '🔊' : '🔇') + '</button>'; })() + '</div><p class="meta" style="margin:0">Play, learn and build healthy habits. Progress stays on this device.</p></div>' + gamesHeader() +
-      '<section class="mf-sec"><div class="seg ch-tabs" role="group" aria-label="Games">' + [['arcade', '🎮', 'Arcade'], ['trivia', '🧠', 'Trivia'], ['challenges', '🏅', 'Habits'], ['cards', '📇', 'Cards'], ['bingo', '🎯', 'Bingo']].map(function (x) { return '<button type="button" data-chtab="' + x[0] + '" aria-pressed="' + (chTab === x[0]) + '"><span class="ctab-i" aria-hidden="true">' + x[1] + '</span><span class="ctab-l">' + x[2] + '</span></button>'; }).join('') + '</div>' +
-      (chTab === 'cards' ? flashHtml() : chTab === 'bingo' ? bingoHtml() : chTab === 'trivia' ? triviaHtml() : chTab === 'arcade' ? arcadeHtml() : challengesHtml(false)) + '</section></div>';
-  }
+  function questDone() {}  // games were removed; old callers stay harmless
+  function bingoAuto() {}
   function renderMine() {
-    if (state.mine === 'challenges') { state.mine = 'care'; state.cat = 'Games'; renderTabs(); renderGames(); return; }
+    if (state.mine === 'challenges') state.mine = 'care';
     if (['care', 'people', 'follow', 'saved'].indexOf(state.mine) < 0) state.mine = 'care';
     var lead = function (html) { $('lead').innerHTML = '<div class="mf" style="flex:1 1 100%;min-width:0">' + html + '</div>'; };
     $('grid').className = 'mf-stories'; $('latest-tools').textContent = '';
@@ -5834,6 +5194,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
     $('more').hidden = list.length <= state.shown;
   }
   function renderMain() {
+    if (state.cat === 'Games' || inNews()) { state.cat = 'All'; renderTabs(); }  // Games and the News tab were removed; old links land on Home
     document.documentElement.classList.toggle('onhome', state.cat === 'All' && !state.q);
     document.documentElement.classList.toggle('ongames', state.cat === 'Games');
     if (!state.loaded && state.cat !== 'All' && state.cat !== 'Games' && state.cat !== 'Check') {  // the news file is still on its way
@@ -5847,8 +5208,6 @@ html[data-theme=dark] .seohi{color:inherit!important}
     if (state.cat === 'Mine') { renderKinds(); renderMine(); return; }
     if (state.cat === 'Aware') { renderKinds(); renderAware(); return; }
     if (state.cat === 'Mine' && !PRO_FEED) { state.cat = 'All'; renderTabs(); }
-    if (state.cat !== 'Games') { try { arcadeStop(); } catch (x) {} }
-    if (state.cat === 'Games') { renderKinds(); renderGames(); return; }
     renderKinds();
     if (state.cat === 'Alerts') { renderAlertList(); return; }
     $('grid').className = 'grid';
@@ -6049,8 +5408,8 @@ html[data-theme=dark] .seohi{color:inherit!important}
       return '<button type="button" class="tdst" data-cat="Aware" aria-label="' + esc(v.virus + ': ' + L[0]) + '"><span class="tdv">' + esc(v.virus) + '</span><b class="tdo ' + L[2] + '"><span aria-hidden="true">' + L[1] + ' </span>' + esc(SHORT[v.outlook] || L[0]) + '</b></button>';
     }).join('');
     else resp = ['Flu', 'COVID-19', 'RSV'].map(function (v) { return '<span class="tdst sk"><span class="tdv">' + v + '</span><b class="tdo muted">…</b></span>'; }).join('');
-    if (!st) return '<h2 id="today-h" class="tdline tdhead">Health alerts for where you live</h2>' +
-      '<p class="tdsub">Outbreaks, recalls, severe weather and health scams, in plain words. Free, no ads, no sign-up.</p>' +
+    if (!st) return '<h2 id="today-h" class="tdline tdhead">Health alerts for your family, where you live</h2>' +
+      '<p class="tdsub">Outbreaks, recalls, severe weather and scams in plain words, and answers when you’re not sure what to do. Free, no ads, no sign-up.</p>' +
       '<label for="us-state" class="tdpl">Choose your state to start</label><select id="us-state" class="tdsel tdbig">' + (typeof placeOptions === 'function' ? placeOptions().replace('>All 52 states and territories<', '>Select your state<') : '<option value="">Select your state</option>') + '</select>' +
       '';
     return '<div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>' + place + '</span></div>' +
@@ -6345,6 +5704,8 @@ html[data-theme=dark] .seohi{color:inherit!important}
       }, function () { askHist.push({ role: 'ai', err: 'Couldn’t reach Ask Sanivius. Check your connection and try again.' }); })
       .then(function () { clearTimeout(tm); askBusy = false; askRender(true); });
   }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-askhome]'); if (b) { e.preventDefault(); askOpen(); askSend(b.dataset.askhome); } });
+  document.addEventListener('submit', function (e) { if (e.target.id !== 'assistf') return; e.preventDefault(); var v = ($('assistq').value || '').trim(); if (!v) { $('assistq').focus(); return; } $('assistq').value = ''; askOpen(); askSend(v); });
   function askOpen() {
     if (!askPop) {
       askPop = document.createElement('div'); askPop.className = 'isheet nlpop askpop'; askPop.id = 'askpop'; askPop.hidden = true;

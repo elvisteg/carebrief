@@ -13,7 +13,7 @@ from pathlib import Path
 from signals import US_JURISDICTIONS
 
 SITE_URL = os.environ.get("SITE_URL", "https://sanivius.com/").rstrip("/") + "/"
-ROOT_LINKS = ("about.html#install", "about.html", "privacy.html", "terms.html", "methodology.html", "feeds.html", "partners.html", "pro.html", "card.html", "display.html", "alerts.xml", "manifest.webmanifest",
+ROOT_LINKS = ("about.html#install", "about.html", "press.html", "privacy.html", "terms.html", "methodology.html", "feeds.html", "partners.html", "pro.html", "card.html", "display.html", "alerts.xml", "manifest.webmanifest",
               "icons/favicon-32.png", "icons/apple-touch-icon.png", "./")
 
 
@@ -97,8 +97,8 @@ def today_html(state, wd, grades=None):
     when = _when((wd or {}).get("updated"))
     if not state:  # Home: the welcome card, same as todayHtml() before a state is chosen
         return ('<section id="today" class="today" aria-labelledby="today-h" aria-live="polite">'
-                '<h2 id="today-h" class="tdline tdhead">Health alerts for where you live</h2>'
-                '<p class="tdsub">Outbreaks, recalls, severe weather and health scams, in plain words. Free, no ads, no sign-up.</p>'
+                '<h2 id="today-h" class="tdline tdhead">Health alerts for your family, where you live</h2>'
+                '<p class="tdsub">Outbreaks, recalls, severe weather and scams in plain words, and answers when you’re not sure what to do. Free, no ads, no sign-up.</p>'
                 '<p class="tdpl">Choose your state to start</p><span class="tdsel tdbig" style="display:flex;align-items:center">Select your state</span>'
                 '</section>')
     return ('<section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk">'
@@ -238,7 +238,7 @@ def write_state_pages(site):
         mine.sort(key=lambda i: i.get("published") or "", reverse=True)
         seo = seo_section(st, wd, mine, "../../", grades) if (wd or top) else None
         (d / "index.html").write_text(state_page(template, st, seo=seo, today=today_html(st, wd, grades)))
-    urls = [SITE_URL, SITE_URL + "methodology.html", SITE_URL + "about.html", SITE_URL + "terms.html", SITE_URL + "partners.html", SITE_URL + "pro.html", SITE_URL + "data.html", SITE_URL + "card.html", SITE_URL + "display.html", SITE_URL + "feeds.html"] + [f"{SITE_URL}states/{slug(s)}/" for s in US_JURISDICTIONS]
+    urls = [SITE_URL, SITE_URL + "methodology.html", SITE_URL + "about.html", SITE_URL + "terms.html", SITE_URL + "partners.html", SITE_URL + "pro.html", SITE_URL + "data.html", SITE_URL + "press.html", SITE_URL + "card.html", SITE_URL + "display.html", SITE_URL + "feeds.html"] + [f"{SITE_URL}states/{slug(s)}/" for s in US_JURISDICTIONS]
     (site / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{u}</loc>" + (f"<lastmod>{_today()}</lastmod>" if (u == SITE_URL or "/states/" in u) else "") + "</url>\n" for u in urls) + "</urlset>\n")
     (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n")

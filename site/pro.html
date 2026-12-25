@@ -52,7 +52,7 @@ h2{font-size:clamp(23px,3.4vw,30px);letter-spacing:-.02em;margin:0 0 6px;line-he
 /* example profile */
 .prof{margin:0;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:18px 18px 12px;position:relative}
 .prof .ex{position:absolute;top:16px;right:16px;font-size:12px;font-weight:700;color:var(--muted);background:var(--soft);border-radius:999px;padding:2px 10px}
-.prof h3{margin:0;padding-right:84px;font-size:18px}.prof .where{margin:2px 0 12px;font-size:14px;color:var(--muted)}
+.prof h3{margin:0;padding-right:84px;font-size:18px}.prof h2.profh{margin:0;padding-right:84px;font-size:18px}.prof .where{margin:2px 0 12px;font-size:14px;color:var(--muted)}
 .score{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#1F5FCC,#2F7BEA);color:#fff;border-radius:16px;padding:12px 14px;margin:0 0 6px}
 .score b{font-size:30px;line-height:1}.score span{font-size:14px;line-height:1.35}
 .rows{list-style:none;padding:0;margin:0}
@@ -129,15 +129,15 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
 <section class="hero" aria-labelledby="pro-h">
   <div>
     <span class="kick">Sanivius Pro · coming soon</span>
-    <h1 id="pro-h">Your neighborhood’s health and safety, in depth</h1>
-    <p class="lede">Sanivius stays free for everyone. Pro adds a personal layer for you and your family: your neighborhood, the things you use, more news and AI answers.</p>
+    <h1 id="pro-h">Health and safety for your whole family, in depth</h1>
+    <p class="lede">Sanivius stays free for everyone. Pro adds a personal layer for you and the people you care for: a medicine cabinet with recall alerts, AI answers, your neighborhood in depth and alerts for the things you use.</p>
     <div class="ctas" id="heroctas"><a class="btn" href="./#pro">Join the Pro waitlist</a><a class="btn alt" href="#plans">Compare Free and Pro</a></div>
     <ul class="trust"><li>Free to join</li><li>No ads, ever</li><li>We never sell your data</li></ul>
     <nav class="jump" aria-label="On this page"><a href="#what">What you get</a><a href="#demo">Examples</a><a href="#plans">Free vs Pro</a><a href="#who">Who it’s for</a><a href="#faq">Questions</a></nav>
   </div>
   <figure class="prof" aria-label="Example of a Sanivius Pro neighborhood profile, with sample data">
     <span class="ex">Example</span>
-    <h3>Your neighborhood profile</h3>
+    <h2 class="profh">Your neighborhood profile</h2>
     <p class="where">ZIP 78704 · Travis County, Texas · sample data</p>
     <div class="score"><b>3</b><span>things to know this week<br>Updated every 30 minutes</span></div>
     <ul class="rows">
@@ -269,7 +269,7 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
 </section>
 </main>
 <div class="sticky" id="sticky" aria-hidden="true"><a class="btn" href="./#pro" tabindex="-1">Join the Pro waitlist</a></div>
-<footer class="sfoot"><div class="wrap"><p><a href="./">Home</a> · <a href="pro.html">Sanivius Pro</a> · <a href="partners.html">For organizations</a> · <a href="about.html">About</a> · <a href="methodology.html">How it works</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a><br>Not medical advice. Every story links to its original publisher.</p></div></footer>
+<footer class="sfoot"><div class="wrap"><p><a href="./">Home</a> · <a href="pro.html">Sanivius Pro</a> · <a href="partners.html">For organizations</a> · <a href="about.html">About</a> · <a href="press.html">Press</a> · <a href="methodology.html">How it works</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a><br>Not medical advice. Every story links to its original publisher.</p></div></footer>
 <script>
 (function(){var bar=document.getElementById('sticky'),hero=document.getElementById('heroctas'),fin=document.getElementById('final');if(!('IntersectionObserver' in window))return;
 var seen={hero:true,fin:false};function upd(){var on=!seen.hero&&!seen.fin;bar.classList.toggle('on',on);document.body.classList.toggle('hasbar',on)}

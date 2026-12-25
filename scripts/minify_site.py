@@ -53,4 +53,4 @@ def do_js(path):
 for name in sorted(os.listdir(ROOT)):
     p = os.path.join(ROOT, name)
     if name.endswith('.html'): do_html(p)
-    elif name in ('games.js',): do_js(p)
+    pass

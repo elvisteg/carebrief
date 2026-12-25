@@ -25,7 +25,7 @@ DO_DEFAULT = {
 }
 SHORTAGE_URL = "https://dps.fda.gov/drugshortages"
 FOOT = ('<footer class="sfoot"><div class="wrap"><p><a href="{r}">Home</a> · <a href="{r}pro.html">Sanivius Pro</a> · <a href="{r}partners.html">For organizations</a> · '
-        '<a href="{r}about.html">About</a> · <a href="{r}methodology.html">How it works</a> · <a href="{r}feeds.html">RSS feeds</a> · '
+        '<a href="{r}about.html">About</a> · <a href="{r}press.html">Press</a> · <a href="{r}methodology.html">How it works</a> · <a href="{r}feeds.html">RSS feeds</a> · '
         '<a href="{r}terms.html">Terms</a> · <a href="{r}privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a><br>'
         'Not medical advice. Every alert links to the official notice.</p></div></footer>')
 CSS = """*{box-sizing:border-box}body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#0E1A2B;background:#F7F9FC}
