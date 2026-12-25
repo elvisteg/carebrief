@@ -1,0 +1,982 @@
+{
+ "updated": "2026-12-25",
+ "count": 38,
+ "note": "Plain-language summaries of official US guidance, written by Sanivius. Not medical advice.",
+ "items": [
+  {
+   "id": "heat",
+   "title": "Extreme heat",
+   "topic": "Weather",
+   "keys": [
+    "cooling",
+    "exhaustion",
+    "heat",
+    "heat-stroke",
+    "heat-wave",
+    "heatstroke",
+    "heatwave",
+    "hot",
+    "summer",
+    "sun",
+    "temperature"
+   ],
+   "summary": "Heat is the deadliest weather in the US. Older adults, babies, people with health conditions and outdoor workers are most at risk.",
+   "steps": [
+    "Stay in air conditioning when you can; libraries and cooling centers are free.",
+    "Drink water regularly, before you feel thirsty.",
+    "Never leave a child or pet in a parked car, even for a minute.",
+    "Check on older neighbors and relatives twice a day.",
+    "Confusion, fainting or hot dry skin can mean heat stroke: call 911."
+   ],
+   "source": "Ready.gov",
+   "url": "https://www.ready.gov/heat"
+  },
+  {
+   "id": "winter",
+   "title": "Winter storms and extreme cold",
+   "topic": "Weather",
+   "keys": [
+    "blizzard",
+    "cold",
+    "freeze",
+    "freezing",
+    "frostbite",
+    "hypothermia",
+    "ice",
+    "snow",
+    "storm",
+    "wind-chill",
+    "winter"
+   ],
+   "summary": "Cold, ice and snow cause falls, crashes, hypothermia and frostbite, and power outages can leave homes without heat.",
+   "steps": [
+    "Stay indoors during the storm and dress in layers if you must go out.",
+    "Keep a kit with water, food, medicines, flashlights and blankets.",
+    "Never heat your home with an oven, grill or generator indoors.",
+    "Shivering, confusion or slurred speech can mean hypothermia: get warm and call 911."
+   ],
+   "source": "Ready.gov",
+   "url": "https://www.ready.gov/winter-weather"
+  },
+  {
+   "id": "smoke",
+   "title": "Wildfire smoke and poor air quality",
+   "topic": "Air quality",
+   "keys": [
+    "air",
+    "aqi",
+    "asthma",
+    "breathing",
+    "fire",
+    "haze",
+    "n95",
+    "pollution",
+    "quality",
+    "smoke",
+    "wildfire"
+   ],
+   "summary": "Smoke and polluted air can harm anyone, and especially children, older adults and people with heart or lung disease. Check your local air quality before going outside.",
+   "steps": [
+    "Check the Air Quality Index for your area at AirNow.gov.",
+    "Stay indoors with windows closed; use a HEPA air purifier if you have one.",
+    "If you must go out, a well-fitted N95 mask helps; cloth masks do not.",
+    "Avoid hard outdoor exercise on bad air days.",
+    "Trouble breathing or chest pain: call 911."
+   ],
+   "source": "AirNow (EPA)",
+   "url": "https://www.airnow.gov/"
+  },
+  {
+   "id": "flood",
+   "title": "Floods",
+   "topic": "Weather",
+   "keys": [
+    "flash",
+    "flood",
+    "flooding",
+    "rain",
+    "river",
+    "storm",
+    "surge",
+    "water"
+   ],
+   "summary": "Most flood deaths happen in vehicles. Just a little fast-moving water can knock you down or sweep a car away.",
+   "steps": [
+    "Turn around, don't drown: never walk or drive through flood water.",
+    "Move to higher ground if told to, or if water is rising.",
+    "Floodwater can carry sewage and chemicals; keep children out of it.",
+    "Don't use electrical appliances that got wet until checked."
+   ],
+   "source": "Ready.gov",
+   "url": "https://www.ready.gov/floods"
+  },
+  {
+   "id": "hurricane",
+   "title": "Hurricanes",
+   "topic": "Weather",
+   "keys": [
+    "cyclone",
+    "evacuate",
+    "evacuation",
+    "hurricane",
+    "storm",
+    "surge",
+    "tropical"
+   ],
+   "summary": "Hurricanes bring wind, flooding and storm surge, and power can be out for days. Most of the danger is from water.",
+   "steps": [
+    "Know your evacuation zone and leave when officials tell you to.",
+    "Have water, food, medicines and important papers ready for several days.",
+    "Run generators outdoors only, far from windows and doors.",
+    "After the storm, stay away from downed power lines and flood water."
+   ],
+   "source": "Ready.gov",
+   "url": "https://www.ready.gov/hurricanes"
+  },
+  {
+   "id": "tornado",
+   "title": "Tornadoes",
+   "topic": "Weather",
+   "keys": [
+    "funnel",
+    "shelter",
+    "tornado",
+    "twister",
+    "warning",
+    "watch"
+   ],
+   "summary": "A tornado warning means take shelter now. A watch means conditions could produce one.",
+   "steps": [
+    "Go to a basement or an inside room on the lowest floor, away from windows.",
+    "Cover your head and neck; use a mattress or heavy blankets if you can.",
+    "Mobile homes are not safe; go to a sturdy building or shelter.",
+    "Keep a phone or weather radio on for alerts."
+   ],
+   "source": "Ready.gov",
+   "url": "https://www.ready.gov/tornadoes"
+  },
+  {
+   "id": "earthquake",
+   "title": "Earthquakes",
+   "topic": "Weather",
+   "keys": [
+    "aftershock",
+    "earthquake",
+    "quake",
+    "shaking"
+   ],
+   "summary": "When the ground shakes, protect yourself where you are rather than running outside.",
+   "steps": [
+    "Drop to your hands and knees, cover your head and neck, and hold on.",
+    "Stay away from windows and things that can fall.",
+    "Expect aftershocks; check for gas leaks and damage before going back inside."
+   ],
+   "source": "Ready.gov",
+   "url": "https://www.ready.gov/earthquakes"
+  },
+  {
+   "id": "outage",
+   "title": "Power outages and food safety",
+   "topic": "Food safety",
+   "keys": [
+    "blackout",
+    "electricity",
+    "food",
+    "freezer",
+    "fridge",
+    "generator",
+    "outage",
+    "power",
+    "refrigerator",
+    "spoil"
+   ],
+   "summary": "A closed fridge keeps food safe for about 4 hours. A full freezer keeps food frozen for about 48 hours, or about 24 hours if half full.",
+   "steps": [
+    "Keep fridge and freezer doors closed as much as possible.",
+    "Throw out perishable food (meat, milk, leftovers) kept above 40°F for 2 hours or more.",
+    "When in doubt, throw it out; never taste food to check it.",
+    "Run generators outdoors only, far from windows."
+   ],
+   "source": "FoodSafety.gov",
+   "url": "https://www.foodsafety.gov/food-safety-charts/food-safety-during-power-outage"
+  },
+  {
+   "id": "kit",
+   "title": "Emergency kit and family plan",
+   "topic": "Preparedness",
+   "keys": [
+    "disaster",
+    "emergency",
+    "go-bag",
+    "kit",
+    "plan",
+    "prepare",
+    "preparedness",
+    "supplies"
+   ],
+   "summary": "A basic kit and a family plan help you get through the first days of any emergency.",
+   "steps": [
+    "Store at least one gallon of water per person per day, for several days.",
+    "Add food, a flashlight, batteries, a first aid kit, phone chargers and copies of documents.",
+    "Keep a written list of medicines and a few days' supply.",
+    "Agree where your family will meet and who to call if you're separated."
+   ],
+   "source": "Ready.gov",
+   "url": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "co",
+   "title": "Carbon monoxide",
+   "topic": "Home safety",
+   "keys": [
+    "alarm",
+    "carbon",
+    "co",
+    "detector",
+    "fumes",
+    "furnace",
+    "garage",
+    "gas",
+    "generator",
+    "heater",
+    "indoors",
+    "inside",
+    "monoxide",
+    "poisoning"
+   ],
+   "summary": "Carbon monoxide is an invisible gas from engines, generators, furnaces and grills. It can kill within minutes, and is most common during power outages and cold weather.",
+   "steps": [
+    "Put carbon monoxide alarms near bedrooms and test them monthly.",
+    "Never run a generator, grill or car in a home or garage, even with the door open.",
+    "Headache, dizziness or nausea in several people at once can be a warning sign.",
+    "If an alarm sounds or you feel sick, get outside to fresh air and call 911."
+   ],
+   "source": "CDC",
+   "url": "https://www.cdc.gov/carbon-monoxide/"
+  },
+  {
+   "id": "boil",
+   "title": "Boil water advisories",
+   "topic": "Water",
+   "keys": [
+    "advisory",
+    "boil",
+    "contaminated",
+    "drinking",
+    "notice",
+    "tap",
+    "water"
+   ],
+   "summary": "A boil water advisory means tap water may be unsafe to drink until officials say otherwise.",
+   "steps": [
+    "Bring water to a full rolling boil for 1 minute (3 minutes above 6,500 feet), then let it cool.",
+    "Use boiled or bottled water for drinking, cooking, brushing teeth, ice and baby formula.",
+    "Follow your water utility's notice for when the advisory ends."
+   ],
+   "source": "CDC",
+   "url": "https://www.cdc.gov/drinking-water/"
+  },
+  {
+   "id": "mold",
+   "title": "Mold after flooding",
+   "topic": "Home safety",
+   "keys": [
+    "cleanup",
+    "damage",
+    "damp",
+    "flood",
+    "mold",
+    "mould",
+    "water"
+   ],
+   "summary": "Mold can grow within a day or two after water damage and can trigger asthma and allergies.",
+   "steps": [
+    "Dry out the home within 24 to 48 hours if you can.",
+    "Throw away soaked items that can't be cleaned and dried.",
+    "Wear gloves, goggles and an N95 mask when cleaning mold.",
+    "People with asthma or weak immune systems should stay away from cleanup."
+   ],
+   "source": "CDC",
+   "url": "https://www.cdc.gov/mold-health/"
+  },
+  {
+   "id": "food-recall",
+   "title": "What to do about a food recall",
+   "topic": "Recalls",
+   "keys": [
+    "allergen",
+    "baby-food",
+    "coli",
+    "contaminated",
+    "food",
+    "formula",
+    "listeria",
+    "lot",
+    "recall",
+    "recalled",
+    "recalls",
+    "salmonella",
+    "snack",
+    "undeclared"
+   ],
+   "summary": "A recall means a food may be unsafe. The alert lists which brands, sizes and lot codes or dates are affected.",
+   "steps": [
+    "Check the brand, size and lot code or date on your package against the alert.",
+    "Don't eat it, even if it looks and smells fine.",
+    "Return it to the store for a refund or throw it away in a sealed bag.",
+    "Clean surfaces, containers and the fridge shelf it touched.",
+    "If someone ate it and feels sick, call their doctor."
+   ],
+   "source": "FoodSafety.gov",
+   "url": "https://www.foodsafety.gov/recalls-and-outbreaks"
+  },
+  {
+   "id": "food-safety",
+   "title": "Preventing food poisoning",
+   "topic": "Food safety",
+   "keys": [
+    "chicken",
+    "chill",
+    "clean",
+    "cook",
+    "cooking",
+    "counter",
+    "eggs",
+    "food",
+    "left",
+    "leftovers",
+    "meat",
+    "poisoning",
+    "raw",
+    "safe",
+    "separate",
+    "temperature"
+   ],
+   "summary": "Four steps prevent most food poisoning at home: clean, separate, cook and chill.",
+   "steps": [
+    "Wash hands, boards and counters after touching raw meat, poultry, seafood or eggs.",
+    "Cook poultry to 165°F, ground meat to 160°F, and whole cuts of beef or pork to 145°F with a 3-minute rest.",
+    "Keep your fridge at 40°F or below and refrigerate leftovers within 2 hours.",
+    "Get medical care for a high fever, bloody diarrhea or signs of dehydration."
+   ],
+   "source": "FoodSafety.gov",
+   "url": "https://www.foodsafety.gov/keep-food-safe/4-steps-to-food-safety"
+  },
+  {
+   "id": "listeria",
+   "title": "Listeria and who is most at risk",
+   "topic": "Food safety",
+   "keys": [
+    "cheese",
+    "deli",
+    "dogs",
+    "hot",
+    "listeria",
+    "listeriosis",
+    "pregnancy",
+    "pregnant",
+    "unpasteurized"
+   ],
+   "summary": "Listeria is rare but serious for pregnant people, newborns, adults 65 and older, and people with weak immune systems.",
+   "steps": [
+    "People at higher risk should heat deli meats and hot dogs until steaming hot.",
+    "Avoid unpasteurized (raw) milk and soft cheeses made from it.",
+    "Pregnant and had a recalled product? Tell your doctor, even if you feel well."
+   ],
+   "source": "CDC",
+   "url": "https://www.cdc.gov/listeria/"
+  },
+  {
+   "id": "allergy",
+   "title": "Food allergy alerts (undeclared allergens)",
+   "topic": "Recalls",
+   "keys": [
+    "allergen",
+    "allergic",
+    "allergy",
+    "anaphylaxis",
+    "egg",
+    "epipen",
+    "milk",
+    "nut",
+    "peanut",
+    "sesame",
+    "soy",
+    "tree",
+    "undeclared",
+    "wheat"
+   ],
+   "summary": "Many food recalls are for allergens missing from the label, such as milk, peanuts or sesame. They are dangerous only for people with that allergy.",
+   "steps": [
+    "If you or your child has that allergy, don't eat the product.",
+    "Check labels every time; recipes and factories change.",
+    "For a severe reaction, use an epinephrine auto-injector if one was prescribed and call 911."
+   ],
+   "source": "FDA",
+   "url": "https://www.fda.gov/food/food-labeling-nutrition/food-allergies"
+  },
+  {
+   "id": "drug-recall",
+   "title": "What to do about a medicine recall",
+   "topic": "Medicines",
+   "keys": [
+    "drug",
+    "lot",
+    "medication",
+    "medicine",
+    "pill",
+    "prescription",
+    "recall",
+    "recalled",
+    "recalls"
+   ],
+   "summary": "Medicine recalls usually cover specific lots. Stopping some medicines suddenly can be risky, so check before you stop.",
+   "steps": [
+    "Compare the lot number on your bottle or box with the recall notice.",
+    "Don't stop a prescription medicine on your own; call your pharmacist or doctor first.",
+    "Ask your pharmacist for a replacement from an unaffected lot or another maker.",
+    "Report side effects to FDA MedWatch."
+   ],
+   "source": "FDA",
+   "url": "https://www.fda.gov/drugs/drug-safety-and-availability/drug-recalls"
+  },
+  {
+   "id": "shortage",
+   "title": "Drug shortages",
+   "topic": "Medicines",
+   "keys": [
+    "backorder",
+    "can't",
+    "drug",
+    "find",
+    "medicine",
+    "of",
+    "out",
+    "pharmacy",
+    "shortage",
+    "shortages",
+    "stock",
+    "unavailable"
+   ],
+   "summary": "When a medicine is in short supply, other pharmacies or a similar medicine can often fill the gap.",
+   "steps": [
+    "Ask your pharmacist whether another pharmacy or another strength or form is in stock.",
+    "Ask your doctor about a safe alternative before you run out.",
+    "Don't skip doses or split pills to stretch a supply without asking your doctor.",
+    "FDA lists current shortages in its drug shortages database."
+   ],
+   "source": "FDA",
+   "url": "https://www.fda.gov/drugs/drug-safety-and-availability/drug-shortages"
+  },
+  {
+   "id": "med-list",
+   "title": "Managing medicines for a family member",
+   "topic": "Caregiving",
+   "keys": [
+    "caregiver",
+    "caregiving",
+    "elderly",
+    "grandma",
+    "grandpa",
+    "interactions",
+    "list",
+    "medicines",
+    "organizer",
+    "parent",
+    "pharmacy",
+    "pills"
+   ],
+   "summary": "Caring for someone with several medicines is easier and safer with one up-to-date list and one pharmacy.",
+   "steps": [
+    "Keep a written list of every medicine, vitamin and supplement, with why it's taken.",
+    "Use one pharmacy so the pharmacist can spot interactions.",
+    "Bring the list to every appointment and ask for a medicine review once a year.",
+    "Use a pill organizer and set reminders; ask the pharmacist before changing anything."
+   ],
+   "source": "FDA",
+   "url": "https://www.fda.gov/drugs/resources-you-drugs/tips-seniors"
+  },
+  {
+   "id": "disposal",
+   "title": "Getting rid of old medicines",
+   "topic": "Medicines",
+   "keys": [
+    "away",
+    "back",
+    "disposal",
+    "dispose",
+    "expired",
+    "medicine",
+    "medicines",
+    "old",
+    "opioid",
+    "pills",
+    "rid",
+    "take",
+    "throw",
+    "unused"
+   ],
+   "summary": "Unused medicines can poison children and pets or be misused. Take-back sites are the safest way to get rid of them.",
+   "steps": [
+    "Use a drug take-back location; many pharmacies have drop boxes.",
+    "If none is near, mix pills with coffee grounds or cat litter in a sealed bag and put it in the trash.",
+    "Only flush medicines that are on FDA's flush list."
+   ],
+   "source": "FDA",
+   "url": "https://www.fda.gov/drugs/safe-disposal-medicines/disposal-unused-medicines-what-you-should-know"
+  },
+  {
+   "id": "fake-meds",
+   "title": "Buying medicines online safely",
+   "topic": "Medicines",
+   "keys": [
+    "buy",
+    "counterfeit",
+    "fake",
+    "glp-1",
+    "internet",
+    "loss",
+    "medicine",
+    "online",
+    "pharmacy",
+    "semaglutide",
+    "weight"
+   ],
+   "summary": "Many websites sell fake or unsafe medicines, especially popular weight-loss drugs.",
+   "steps": [
+    "Buy only from state-licensed pharmacies that require a prescription.",
+    "Be wary of prices that seem too good, or sites that ship without a prescription.",
+    "FDA's BeSafeRx page explains how to check an online pharmacy."
+   ],
+   "source": "FDA",
+   "url": "https://www.fda.gov/drugs/quick-tips-buying-medicines-over-internet/besaferx-your-source-online-pharmacy-information"
+  },
+  {
+   "id": "poison",
+   "title": "Poison prevention",
+   "topic": "Home safety",
+   "keys": [
+    "battery",
+    "button",
+    "chemical",
+    "child",
+    "cleaner",
+    "ingested",
+    "magnet",
+    "pills",
+    "poison",
+    "poisoning",
+    "swallowed"
+   ],
+   "summary": "Most poisonings happen at home, often to young children. Poison Control gives free, expert help 24/7.",
+   "steps": [
+    "Save Poison Control in your phone: 1-800-222-1222.",
+    "Keep medicines, cleaners and button batteries locked up and out of sight.",
+    "Keep products in their original containers.",
+    "If someone collapses, has a seizure or can't breathe, call 911."
+   ],
+   "source": "Poison Help (HRSA)",
+   "url": "https://poisonhelp.hrsa.gov/"
+  },
+  {
+   "id": "product-recall",
+   "title": "Product recalls (toys, baby gear, appliances)",
+   "topic": "Recalls",
+   "keys": [
+    "appliance",
+    "baby",
+    "battery",
+    "charger",
+    "cpsc",
+    "crib",
+    "dresser",
+    "gear",
+    "product",
+    "recall",
+    "recalls",
+    "stroller",
+    "tip-over",
+    "toy"
+   ],
+   "summary": "CPSC recalls products that can injure people, such as toys, cribs, chargers and furniture that can tip over.",
+   "steps": [
+    "Stop using the recalled product right away.",
+    "Follow the recall's remedy: refund, repair kit or replacement.",
+    "Register new products so the maker can contact you about recalls.",
+    "Anchor dressers and TVs to the wall."
+   ],
+   "source": "CPSC",
+   "url": "https://www.cpsc.gov/Recalls"
+  },
+  {
+   "id": "car-recall",
+   "title": "Vehicle and car seat recalls",
+   "topic": "Recalls",
+   "keys": [
+    "airbag",
+    "booster",
+    "car",
+    "nhtsa",
+    "recall",
+    "seat",
+    "tire",
+    "truck",
+    "vehicle",
+    "vin"
+   ],
+   "summary": "You can check any vehicle for open safety recalls with its VIN, and recall repairs are free.",
+   "steps": [
+    "Look up your 17-character VIN at NHTSA.gov/recalls.",
+    "Call a dealer to schedule the free repair.",
+    "Register your child's car seat so you're told about recalls."
+   ],
+   "source": "NHTSA",
+   "url": "https://www.nhtsa.gov/recalls"
+  },
+  {
+   "id": "resp",
+   "title": "Flu, COVID-19 and RSV season",
+   "topic": "Respiratory illness",
+   "keys": [
+    "cold",
+    "coronavirus",
+    "cough",
+    "covid",
+    "covid-19",
+    "fever",
+    "flu",
+    "influenza",
+    "respiratory",
+    "rsv",
+    "season",
+    "sick",
+    "virus"
+   ],
+   "summary": "Flu, COVID-19 and RSV spread most in fall and winter. Older adults, babies, pregnant people and people with health conditions face the highest risk.",
+   "steps": [
+    "Ask your doctor or pharmacist which vaccines are right for you and your family.",
+    "Stay home when sick and wash hands often.",
+    "People at higher risk should call a doctor early if they get sick; treatments work best when started soon.",
+    "Trouble breathing, chest pain or confusion: call 911."
+   ],
+   "source": "CDC",
+   "url": "https://www.cdc.gov/respiratory-viruses/"
+  },
+  {
+   "id": "measles",
+   "title": "Measles",
+   "topic": "Outbreaks",
+   "keys": [
+    "contagious",
+    "exposed",
+    "exposure",
+    "measles",
+    "mmr",
+    "outbreak",
+    "rash"
+   ],
+   "summary": "Measles is one of the most contagious diseases and can be serious for young children. The MMR vaccine prevents it.",
+   "steps": [
+    "Check that you and your children are up to date on the MMR vaccine.",
+    "If you may have been exposed, call your doctor before going in so they can protect others.",
+    "Watch for fever, cough, red eyes and a rash in the 3 weeks after exposure."
+   ],
+   "source": "CDC",
+   "url": "https://www.cdc.gov/measles/"
+  },
+  {
+   "id": "birdflu",
+   "title": "Bird flu (H5N1)",
+   "topic": "Outbreaks",
+   "keys": [
+    "avian",
+    "bird",
+    "birds",
+    "cows",
+    "dairy",
+    "h5",
+    "h5n1",
+    "milk",
+    "poultry",
+    "raw"
+   ],
+   "summary": "Bird flu mostly affects birds and some farm animals. Risk to the general public has been low, with most cases in people who work with animals.",
+   "steps": [
+    "Don't touch sick or dead birds or wild animals; report them to wildlife officials.",
+    "Avoid raw (unpasteurized) milk and raw pet food.",
+    "Farm workers: use the protective gear recommended for your job."
+   ],
+   "source": "CDC",
+   "url": "https://www.cdc.gov/bird-flu/"
+  },
+  {
+   "id": "ticks",
+   "title": "Ticks and Lyme disease",
+   "topic": "Outdoors",
+   "keys": [
+    "bite",
+    "deer",
+    "hiking",
+    "lyme",
+    "tick",
+    "ticks",
+    "woods"
+   ],
+   "summary": "Ticks can spread Lyme and other diseases, mostly in spring and summer in grassy and wooded areas.",
+   "steps": [
+    "Use an EPA-registered insect repellent and wear long pants outdoors.",
+    "Check yourself, children and pets for ticks after being outside.",
+    "Remove a tick with fine tweezers, pulling straight up; then clean the bite.",
+    "See a doctor for a rash or fever in the weeks after a bite."
+   ],
+   "source": "CDC",
+   "url": "https://www.cdc.gov/ticks/"
+  },
+  {
+   "id": "mosquito",
+   "title": "Mosquitoes (West Nile, dengue)",
+   "topic": "Outdoors",
+   "keys": [
+    "bites",
+    "dengue",
+    "mosquito",
+    "mosquitoes",
+    "nile",
+    "repellent",
+    "west",
+    "zika"
+   ],
+   "summary": "Mosquitoes can spread West Nile virus and, in some areas, dengue. Most bites are preventable.",
+   "steps": [
+    "Use an EPA-registered repellent and wear long sleeves at dawn and dusk.",
+    "Empty standing water around your home weekly.",
+    "Use screens or air conditioning to keep mosquitoes out."
+   ],
+   "source": "CDC",
+   "url": "https://www.cdc.gov/mosquitoes/"
+  },
+  {
+   "id": "rabies",
+   "title": "Animal bites and rabies",
+   "topic": "Outdoors",
+   "keys": [
+    "animal",
+    "bat",
+    "bite",
+    "bitten",
+    "cat",
+    "dog",
+    "rabies",
+    "raccoon",
+    "scratch"
+   ],
+   "summary": "Rabies is almost always fatal once symptoms start, but treatment after a bite prevents it.",
+   "steps": [
+    "Wash any bite or scratch with soap and water right away.",
+    "Call your doctor or health department the same day, especially after a bat or wild animal.",
+    "Keep pets' rabies vaccines current."
+   ],
+   "source": "CDC",
+   "url": "https://www.cdc.gov/rabies/"
+  },
+  {
+   "id": "travel",
+   "title": "Travel health",
+   "topic": "Travel",
+   "keys": [
+    "abroad",
+    "destination",
+    "international",
+    "passport",
+    "travel",
+    "traveler",
+    "trip",
+    "vaccines"
+   ],
+   "summary": "Some destinations need extra vaccines or precautions. Plan at least a month ahead.",
+   "steps": [
+    "Check your destination on CDC's Travelers' Health pages.",
+    "See a doctor or travel clinic 4 to 6 weeks before you go.",
+    "Pack enough of your medicines, in original containers."
+   ],
+   "source": "CDC",
+   "url": "https://wwwnc.cdc.gov/travel"
+  },
+  {
+   "id": "vaccines",
+   "title": "Vaccines for children and adults",
+   "topic": "Prevention",
+   "keys": [
+    "booster",
+    "immunization",
+    "schedule",
+    "shots",
+    "vaccination",
+    "vaccine",
+    "vaccines"
+   ],
+   "summary": "Recommended vaccines depend on age, health and pregnancy, and recommendations can change. Your doctor or pharmacist can tell you what's right for you.",
+   "steps": [
+    "Ask your doctor or pharmacist which vaccines you or your child are due for.",
+    "Keep a copy of vaccination records.",
+    "Many pharmacies give vaccines to adults without an appointment."
+   ],
+   "source": "CDC",
+   "url": "https://www.cdc.gov/vaccines/"
+  },
+  {
+   "id": "safe-sleep",
+   "title": "Safe sleep for babies",
+   "topic": "Children",
+   "keys": [
+    "baby",
+    "bassinet",
+    "crib",
+    "infant",
+    "newborn",
+    "sids",
+    "sleep",
+    "suffocation"
+   ],
+   "summary": "Safe sleep lowers the risk of sudden infant death and suffocation.",
+   "steps": [
+    "Place babies on their back for every sleep.",
+    "Use a firm, flat crib or bassinet with only a fitted sheet.",
+    "No pillows, blankets, bumpers or toys in the sleep space.",
+    "Share the room, not the bed."
+   ],
+   "source": "NIH Safe to Sleep",
+   "url": "https://safetosleep.nichd.nih.gov/"
+  },
+  {
+   "id": "drowning",
+   "title": "Water safety and drowning",
+   "topic": "Children",
+   "keys": [
+    "beach",
+    "drowning",
+    "jacket",
+    "lake",
+    "life",
+    "pool",
+    "swim",
+    "swimming",
+    "water"
+   ],
+   "summary": "Drowning is a leading cause of death for young children, and it is often silent and fast.",
+   "steps": [
+    "Watch children closely near any water, without distractions.",
+    "Fence home pools on all four sides with a self-closing gate.",
+    "Use life jackets on boats and for weak swimmers.",
+    "Learn CPR."
+   ],
+   "source": "CDC",
+   "url": "https://www.cdc.gov/drowning/"
+  },
+  {
+   "id": "falls",
+   "title": "Preventing falls in older adults",
+   "topic": "Caregiving",
+   "keys": [
+    "balance",
+    "elderly",
+    "fall",
+    "falling",
+    "falls",
+    "grandma",
+    "grandpa",
+    "hip",
+    "older",
+    "senior",
+    "trip"
+   ],
+   "summary": "Falls are the leading cause of injury for adults 65 and older, and many are preventable.",
+   "steps": [
+    "Remove trip hazards like loose rugs and clutter; add grab bars and good lighting.",
+    "Ask the doctor to review medicines that cause dizziness.",
+    "Get a yearly eye exam and do balance or strength exercises.",
+    "After a fall, tell the doctor even if there's no injury."
+   ],
+   "source": "CDC",
+   "url": "https://www.cdc.gov/falls/"
+  },
+  {
+   "id": "lead",
+   "title": "Lead in homes and water",
+   "topic": "Home safety",
+   "keys": [
+    "1978",
+    "child",
+    "house",
+    "lead",
+    "old",
+    "paint",
+    "pipes",
+    "poisoning",
+    "water"
+   ],
+   "summary": "Lead is especially harmful to young children. Homes built before 1978 may have lead paint, and some older pipes contain lead.",
+   "steps": [
+    "Ask your child's doctor about a lead test.",
+    "Keep children away from peeling paint; renovations should use lead-safe methods.",
+    "Ask your water utility whether you have a lead service line; use cold tap water for drinking and cooking."
+   ],
+   "source": "EPA",
+   "url": "https://www.epa.gov/lead"
+  },
+  {
+   "id": "scams",
+   "title": "Health scams",
+   "topic": "Scams",
+   "keys": [
+    "call",
+    "card",
+    "crypto",
+    "fake",
+    "fraud",
+    "gift",
+    "identity",
+    "insurance",
+    "medicare",
+    "phishing",
+    "scam",
+    "scams",
+    "text"
+   ],
+   "summary": "Scammers pose as Medicare, insurers, pharmacies or health agencies to steal money or personal details.",
+   "steps": [
+    "Medicare and government agencies won't call to ask for your number or payment.",
+    "Never pay with gift cards, wire transfers or crypto.",
+    "Hang up and call the official number on your card or the agency's website.",
+    "Report scams at ReportFraud.ftc.gov."
+   ],
+   "source": "FTC",
+   "url": "https://consumer.ftc.gov/"
+  },
+  {
+   "id": "crisis",
+   "title": "Mental health crisis",
+   "topic": "Mental health",
+   "keys": [
+    "988",
+    "anxiety",
+    "crisis",
+    "depression",
+    "health",
+    "hopeless",
+    "mental",
+    "overwhelmed",
+    "suicidal",
+    "suicide"
+   ],
+   "summary": "Free, confidential help is available any time by call, text or chat.",
+   "steps": [
+    "Call or text 988 for the Suicide & Crisis Lifeline, 24/7.",
+    "If someone is in immediate danger, call 911.",
+    "Stay with the person and remove things they could use to hurt themselves."
+   ],
+   "source": "988 Lifeline",
+   "url": "https://988lifeline.org/"
+  }
+ ]
+}

@@ -1183,6 +1183,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
   html.onhome main .col>#today{grid-column:1;grid-row:1;margin:0!important}
   html.onhome main .col>#seo{grid-column:2;grid-row:1;margin:0!important}
 }
+.askguide{background:#fff;border:1px solid #E3E8EF;border-radius:12px;padding:10px 12px;margin:8px 0}.askguide p{margin:0 0 6px}.askguide ul{margin:0 0 6px;padding-left:20px}.askguide li{margin:3px 0}[data-theme=dark] .askguide{background:rgba(255,255,255,.06)}
 </style>
 </head>
 <body>
@@ -3051,7 +3052,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v72';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v73';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -6151,10 +6152,15 @@ html[data-theme=dark] .seohi{color:inherit!important}
   }
   function askSuggest() {
     var st = state.usState || '';
-    return ['Any recalls on baby formula?', st ? 'Is flu going up in ' + st + '?' : 'Is flu going up?', st ? 'What should I know in ' + st + ' this week?' : 'What are the top alerts this week?', 'Any health scams going around?'];
+    var m = new Date().getMonth(), season = m >= 10 || m <= 2 ? 'How do I stay safe in a winter storm?' : m >= 5 && m <= 8 ? 'What should I do in a heat wave?' : 'How do I get rid of old medicines?';
+    return [st ? 'What should I know in ' + st + ' this week?' : 'What are the top alerts this week?', st ? 'Is flu going up in ' + st + '?' : 'Is flu going up?', season, 'How do I keep track of a parent’s medicines?'];
   }
   function askText(t, srcs) {  // plain text; [n] becomes a link to that source
     var h = esc(t).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
+    h = h.replace(/\[G(\d)\]/g, function (m, n) {
+      var g = (srcs || []).filter(function (x) { return x.n === 'G' + n; })[0];
+      return g ? '<a class="askref" href="' + esc(g.url) + '" target="_blank" rel="noopener" aria-label="Guidance: ' + esc(g.title) + ' (' + esc(g.source) + ')">G' + n + '</a>' : '';
+    });
     h = h.replace(/\[(\d{1,2})\]/g, function (m, n) {
       var s0 = (srcs || []).filter(function (x) { return x.n === +n; })[0];
       return s0 ? '<a class="askref" href="#item=' + esc(s0.id) + '" data-askitem="i:' + esc(s0.id) + '" aria-label="Source ' + n + '">' + n + '</a>' : '';
@@ -6164,6 +6170,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
   function askMsgHtml(m) {
     if (m.role === 'user') return '<div class="askm me"><p>' + esc(m.text) + '</p></div>';
     var src = (m.sources || []).length ? (m.local ? '<ul class="asksrc askres" aria-label="Matching alerts">' : '<ol class="asksrc" aria-label="Sources">') + m.sources.map(function (s0) {
+      if (s0.guide) return '<li><a href="' + esc(s0.url) + '" target="_blank" rel="noopener">' + esc(s0.title) + '</a><span class="meta">Guidance · ' + esc(s0.source) + '</span></li>';
       var ref = s0.ref || 'i:' + s0.id;
       return '<li' + (s0.n ? ' value="' + s0.n + '"' : '') + '><a href="#' + (ref.charAt(0) === 'e' ? 'event=' : 'item=') + esc(ref.slice(2)) + '" data-askitem="' + esc(ref) + '">' + esc(s0.title) + '</a><span class="meta">' + esc(s0.meta || ((s0.source || '') + (s0.date ? ' · ' + s0.date : ''))) + '</span></li>';
     }).join('') + (m.local ? '</ul>' : '</ol>') : '';
@@ -6173,10 +6180,10 @@ html[data-theme=dark] .seohi{color:inherit!important}
     var log = $('asklog'); if (!log) return;
     var left = askLeft();
     log.innerHTML = askHist.length ? askHist.map(askMsgHtml).join('') + (askBusy ? '<div class="askm ai busy" role="status"><p><span class="askdots" aria-hidden="true"><i></i><i></i><i></i></span> Looking through Sanivius alerts…</p></div>' : '')
-      : '<div class="askintro"><p>' + (askTier() === 'pro' ? '' : 'Free and instant: ') + 'Ask about outbreaks, recalls, scams, weather and the flu, COVID-19 and RSV outlook' + (state.usState ? ' in ' + esc(state.usState) : '') + '. Answers come from Sanivius alerts, with sources.' +
+      : '<div class="askintro"><p>' + (askTier() === 'pro' ? '' : 'Free and instant: ') + 'Ask about alerts and outbreaks' + (state.usState ? ' in ' + esc(state.usState) : '') + ', recalls, the flu outlook, and everyday safety: storms, food, medicines at home and caring for family. Answers come from Sanivius alerts and official guidance, with sources.' +
         (askTier() === 'pro' ? ' <b>Pro:</b> AI answers in plain words, with trends, comparisons and a what-to-do checklist.' : '') + '</p><div class="asksug">' +
         askSuggest().map(function (q) { return '<button type="button" class="chip" data-askq="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div></div>';
-    $('askleft').textContent = left === Infinity ? 'Free, instant answers from Sanivius alerts' : left > 0 ? left + (left === 1 ? ' Pro question' : ' Pro questions') + ' left today' : 'No Pro questions left today';
+    $('askleft').textContent = left === Infinity ? 'Free, instant answers from alerts and official guidance' : left > 0 ? left + (left === 1 ? ' Pro question' : ' Pro questions') + ' left today' : 'No Pro questions left today';
     $('asktier').textContent = askTier() === 'pro' ? 'Pro AI' : 'Free'; $('asktier').className = 'asktier' + (askTier() === 'pro' ? ' pro' : '');
     $('askcode').innerHTML = askCodeHtml();
     $('askin').disabled = $('asksend').disabled = askBusy || left <= 0;
@@ -6206,12 +6213,28 @@ html[data-theme=dark] .seohi{color:inherit!important}
     if (/\b(us|u\.s\.|usa|nationwide|the country|america)\b/i.test(q)) return '';
     return state.usState || '';
   }
+  var askGuide = null, askGuideP = null;
+  function askGuideLoad() {
+    if (!askGuideP) askGuideP = fetch('guidance.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { askGuide = j; }, function () {});
+    return askGuideP;
+  }
+  function askGuidePick(q, min) {  // same scoring as the Pro relay: keyword +3, title +2, topic +1; at least 3 to count
+    if (!askGuide || !askGuide.items) return [];
+    var W = askWords(q), out = [];
+    askGuide.items.forEach(function (g) {
+      var t = (g.title || '').toLowerCase(), tp = (g.topic || '').toLowerCase(), s0 = 0;
+      W.forEach(function (w) { if ((g.keys || []).indexOf(w) >= 0) s0 += 3; else if (t.indexOf(w) >= 0) s0 += 2; else if (tp.indexOf(w) >= 0) s0 += 1; });
+      if (s0 >= (min || 3)) out.push([s0, g]);
+    });
+    out.sort(function (a, b) { return b[0] - a[0]; });
+    return out.slice(0, 2).map(function (x) { return x[1]; });
+  }
   function localAnswer(q) {
-    var st = askPlace(q), ql = q.toLowerCase(), now = Date.now(), lines = [], tips = [], srcs = [], safety = false;
-    var EMERG = /\b(can'?t breathe|trouble breathing|chest pain|stroke|unconscious|seizure|overdos\w*|poison\w*|severe bleeding)\b/i, HARM = /\b(kill myself|suicid\w*|end my life|hurt myself|self[- ]harm)\b/i;
+    var st = askPlace(q), ql = q.toLowerCase(), now = Date.now(), lines = [], tips = [], srcs = [], safety = false, dosing = false;
+    var EMERG = /\b(can'?t breathe|trouble breathing|chest pain|stroke|unconscious|seizure|overdos\w*|poison\w*|swallow\w*|ingest\w*|chok\w*|severe bleeding)\b/i, HARM = /\b(kill myself|suicid\w*|end my life|hurt myself|self[- ]harm)\b/i;
     if (HARM.test(q)) { safety = true; lines.push('<b>If you’re thinking about hurting yourself, please call or text 988</b> (Suicide & Crisis Lifeline), any time. You don’t have to go through this alone.'); }
     if (EMERG.test(q)) { safety = true; lines.push('<b>If this is an emergency, call 911 now.</b> For a poisoning, call Poison Control at 1-800-222-1222.'); }
-    if (/\b(should i take|dose|dosage|how much\b.*\btake|do i have|am i sick|is it safe to take|mix\b.*\bwith)\b/i.test(q)) { safety = true; lines.push('I can’t give medical advice. For questions about your health or a medicine, ask a doctor, nurse line or pharmacist.'); }
+    if (/\b(should i take|doses?|dosage|dosing|how (much|many)\b.*\b(take|give|tylenol|acetaminophen|ibuprofen|motrin|advil|aspirin|benadryl|medicine|medication|pills?|mg|ml|tablets?)|do i have|am i sick|is it safe to take|mix\b.*\bwith)\b/i.test(q)) { safety = dosing = true; lines.push('I can’t give medical advice. For questions about your health or a medicine, ask a doctor, nurse line or pharmacist.'); }
 
     // What is the question about? An intent picks the kind of alert; the remaining words must match the alert.
     var intent = /\brecall/.test(ql) ? 'recall' : /\b(scam|scams|fraud|phishing)\b/.test(ql) ? 'scam'
@@ -6220,6 +6243,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
     var GENERIC = ' recall recalls recalled alert alerts warning warnings advisory news health issue issues problem problems outbreak outbreaks case cases scam scams fraud weather storm storms going happening around any ';
     var W = askWords(q).filter(function (w) { return GENERIC.indexOf(' ' + w + ' ') < 0; });
     if (intent === 'weather') W = W.filter(function (w) { return !/^(weather|storm|storms|warning)$/.test(w); });
+    var gs = askGuidePick(q, dosing ? 6 : 3).filter(function (g) { return intent !== 'recall' || g.topic === 'Recalls' || g.topic === 'Medicines'; });
     var COURT = /\b(sentenced|indicted|pleads? guilty|pleaded guilty|convicts?|convicted|charged|arrested|jury|lawsuit|settles?|settlement|prison|prosecutors?)\b/i, WARN = /\b(warn(s|ing)?|alert|beware|scam (call|text)s?|recall|outbreak|shortage)\b/i;
 
     // 2-week outlook (flu, COVID-19, RSV)
@@ -6249,7 +6273,9 @@ html[data-theme=dark] .seohi{color:inherit!important}
     var KIND = { recall: /^(Recall|Drug and device safety)$/, scam: /^Scam and fraud$/, weather: /^Natural hazard$/, outbreak: /^(Outbreak notice|Early signal)$/ };
     var general = !intent && !W.length && /\b(happening|going on|alerts?|news|top|this week|today|near me|around)\b/.test(ql);
     var scored = [];
-    if ((intent && intent !== 'outbreak') || W.length || general) (state.items || []).forEach(function (i) {
+    var howto = /\b(how|what should|what do i|what to do|tips?|steps|prevent|protect|keep|should i|can i|is it safe)\b/i.test(q);
+    var skipAlerts = (safety || (gs.length && howto)) && !intent;  // a how-to or safety question gets guidance, not loosely related alerts
+    if (!skipAlerts && ((intent && intent !== 'outbreak') || W.length || general)) (state.items || []).forEach(function (i) {
       if (i.category !== 'Alerts' || i.social || !usOK(i) || muteHit(i)) return;
       var t = Date.parse(i.published); if (!(t > now - 30 * 864e5)) return;
       if (intent && KIND[intent] && !KIND[intent].test(i.kind)) return;
@@ -6260,6 +6286,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
       var title = (i.title || '').toLowerCase(), rest = ((i.summary || '') + ' ' + (i.topic || '')).toLowerCase(), hit = 0;
       W.forEach(function (w) { if (title.indexOf(w) >= 0) hit += 3; else if (rest.indexOf(w) >= 0) hit += 1; });
       if (W.length && !hit) return;                                                  // topic words must match
+      if ((gs.length || safety) && hit < 3) return;                                  // with a guidance answer or a safety reply, only clear title matches
       var sc = hit + (st && sts.indexOf(st) >= 0 ? 2 : 0) + (i.official ? 1 : 0) + (i.risk === 'High' ? 1 : 0) + Math.max(0, 2 - (now - t) / (7 * 864e5));
       scored.push([sc, i]);
     });
@@ -6275,18 +6302,27 @@ html[data-theme=dark] .seohi{color:inherit!important}
       if (found.some(function (i) { return i.kind === 'Recall'; })) tips.push('If you have a recalled item, stop using it and check the lot number in the alert. Then return it or contact the company.');
       if (intent === 'scam') tips.push('Never give personal or payment details to someone who contacts you out of the blue. Hang up and call the official number yourself.');
     }
+    var cards = '';
+    if (gs.length) {
+      cards = gs.slice(0, found.length ? 1 : 2).map(function (g) {
+        return '<div class="askguide"><p><b>' + esc(g.title) + '</b><br>' + esc(g.summary) + '</p><ul>' + g.steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+          '<p class="meta">Official guidance: <a href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(g.source) + '</a></p></div>';
+      }).join('');
+      if (!found.length && NAME[intent] && !safety) lines.push('Sanivius has no ' + NAME[intent] + ' ' + what + (st && intent !== 'recall' ? 'in ' + esc(st) + ' ' : '') + 'from the last 30 days. Here’s what official guidance says:');
+      answered = true;
+    }
     if (!answered && !safety) {
       lines.push('Sanivius has no ' + (NAME[intent] || 'alerts') + ' ' + what + (st && intent !== 'recall' ? 'in ' + esc(st) + ' ' : '') + 'from the last 30 days. ' +
         'Try other words, or browse <button type="button" class="linkbtn" data-cat="Alerts" data-askclose="1">Alerts</button>. Your state or local health department is the best source for anything else.');
     }
     var P = function (l) { return '<p>' + l + '</p>'; };
-    return { html: lines.map(P).join(''), after: tips.map(P).join(''), sources: srcs, local: true };
+    return { html: lines.map(P).join('') + (found.length ? '' : cards), after: tips.map(P).join('') + (found.length ? cards : ''), sources: srcs, local: true };
   }
   function askSend(q) {
     q = String(q || '').trim(); if (!q || askBusy) return;
     if (askTier() !== 'pro' || !SITE.askUrl) {
       askHist.push({ role: 'user', text: q }); askBusy = true; $('askin').value = ''; askRender();
-      newsGo(); newsP.then(function () {}, function () {}).then(function () {
+      newsGo(); Promise.all([newsP.then(function () {}, function () {}), askGuideLoad()]).then(function () {
         var a = state.loaded ? localAnswer(q) : { html: '<p>Couldn’t load Sanivius alerts. Check your connection and try again.</p>', sources: [] };
         if (askTier() === 'pro' && !SITE.askUrl) a.html += '<p class="meta">Pro AI answers are coming soon. This is the free answer.</p>';
         askHist.push({ role: 'ai', html: a.html, after: a.after || '', sources: a.sources, local: true }); askBusy = false; askRender(true);
@@ -6315,7 +6351,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
       askPop.innerHTML = '<div class="ibox" role="dialog" aria-modal="true" aria-labelledby="asktitle"><button type="button" class="nlx" data-askclose="1" aria-label="Close">✕</button>' +
         '<h2 class="label" id="asktitle">Ask Sanivius <span id="asktier" class="asktier">Free</span></h2>' +
         '<div id="asklog" class="asklog" role="log" aria-live="polite" aria-label="Conversation"></div>' +
-        '<form id="askform" class="askform" autocomplete="off"><label for="askin" class="sr">Your question</label><input id="askin" class="nl-input" maxlength="500" placeholder="Ask about alerts, recalls, outbreaks…"><button id="asksend" class="btn" type="submit" aria-label="Send">Ask</button></form>' +
+        '<form id="askform" class="askform" autocomplete="off"><label for="askin" class="sr">Your question</label><input id="askin" class="nl-input" maxlength="500" placeholder="Ask about alerts, safety, medicines…"><button id="asksend" class="btn" type="submit" >Ask</button></form>' +
         '<p class="meta askfoot"><span id="askleft"></span> · Not medical advice. Emergency: call 911.</p><p class="meta askcode" id="askcode"></p></div>';
       document.body.appendChild(askPop);
       askPop.addEventListener('click', function (e) {

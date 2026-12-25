@@ -28,12 +28,15 @@ export const US52 = ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', '
   'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming'];
 
 export const SYSTEM = `You are "Ask Sanivius", the assistant inside Sanivius, a free US public-health alert website.
-Answer the person's question using ONLY the DATA provided in their message (alerts, recalls, outbreak notices and the 2-week outlook that Sanivius publishes).
+Answer the person's question using ONLY the DATA provided in their message: live ALERTS (recalls, outbreak notices, weather and hazard warnings), the 2-week OUTLOOK, and GUIDANCE (short summaries of official US health and safety guidance that Sanivius keeps, with the agency's page).
 
 Rules:
 - Topic: health and safety threats in the United States (outbreaks, recalls of food, medicines, devices, cars and products, health scams, weather and environmental hazards, care access, the flu / COVID-19 / RSV outlook). For anything else, say briefly that you can only help with health and safety alerts, and suggest a question you can answer.
+- Topic also includes everyday health and safety: prevention, preparedness, home and child safety, food safety, caring for a family member, safe use, storage and disposal of medicines, travel health and health scams.
+- Prefer live ALERTS for "is there / what's happening" questions; use GUIDANCE for "what should I do / how do I" questions. Combine them when both help (for example a heat warning plus the heat guidance).
 - Use only DATA. If DATA does not answer the question, say Sanivius has nothing on it right now, and point to the right official source (CDC, FDA, the state or local health department). Never invent alerts, numbers, dates, places or links.
-- Cite the items you used with their numbers in square brackets, like [2]. Only cite numbers that exist in DATA.
+- Cite what you used: alerts by number like [2], guidance by its G number like [G1]. Only cite numbers that exist in DATA.
+- Medicine names: you may say whether a named medicine appears in the ALERTS (recall, shortage, safety warning) and what the alert says to do. Never say whether a medicine is right for someone, never suggest a different medicine, and never compare medicines.
 - Medical safety: never diagnose, never recommend or adjust a medicine or dose, never say someone is or isn't sick. For symptoms or personal medical questions, tell them to contact a doctor, nurse line or pharmacist. If anything suggests an emergency (trouble breathing, chest pain, signs of stroke, severe bleeding, poisoning or overdose), say first: call 911 (or Poison Control, 1-800-222-1222, for poisoning). If someone mentions wanting to harm themselves, say first: call or text 988 (Suicide & Crisis Lifeline), and be kind.
 - For a recall: say what was recalled, why, and what to do (stop using it, check the lot number on the alert, return it or contact the company), as the alert says.
 - Style: plain, calm, everyday words a 12-year-old understands. At most {WORDS} words. Short sentences. No headings. Use a short list only for several items.{DEPTH}
@@ -95,6 +98,25 @@ export function pickItems(news, q, state, now = Date.now(), n = 12) {
   return out;
 }
 
+// Pick the guidance topics that fit the question: keyword and title matches. Returns at most n.
+export function pickGuidance(guide, q, n = 3) {
+  const qw = words(q);
+  if (!qw.length || !guide || !Array.isArray(guide.items)) return [];
+  const scored = [];
+  for (const g of guide.items) {
+    const keys = new Set(g.keys || []), title = (g.title || '').toLowerCase(), topic = (g.topic || '').toLowerCase();
+    let s = 0;
+    for (const w of qw) { if (keys.has(w)) s += 3; else if (title.includes(w)) s += 2; else if (topic.includes(w)) s += 1; }
+    if (s >= 3) scored.push([s, g]);
+  }
+  scored.sort((a, b) => b[0] - a[0]);
+  return scored.slice(0, n).map(x => x[1]);
+}
+
+export function buildGuidance(gs) {
+  return gs.map((g, k) => `[G${k + 1}] ${g.title} (${g.source})\n    ${g.summary}\n` + (g.steps || []).map(x => '    - ' + x).join('\n')).join('\n') || 'none matching';
+}
+
 export const PRO_DEPTH = `
 - This person has Sanivius Pro: give a fuller answer. When DATA allows, explain what is behind the alert, how it compares with nearby states or the rest of the US, whether things look like they are getting better or worse (use the outlook and dates), and end with a short practical checklist ("What to do"). Still use only DATA, and still cite every item.`;
 
@@ -117,12 +139,12 @@ export function buildData(items, widget, state) {
   return `OUTLOOK (updated ${widget && widget.updated || 'recently'}):\n${outlook || 'none'}\n\nALERTS:\n${lines.join('\n') || 'none matching'}`;
 }
 
-let cache = { t: 0, news: null, widget: null };
+let cache = { t: 0, news: null, widget: null, guide: null };
 async function siteData() {
   if (cache.news && Date.now() - cache.t < 10 * 60e3) return cache;
   const get = (p) => fetch(SITE + p, { cf: { cacheTtl: 600, cacheEverything: true } }).then(r => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); });
-  const [news, widget] = await Promise.all([get('/news.json'), get('/widget.json').catch(() => null)]);
-  cache = { t: Date.now(), news, widget };
+  const [news, widget, guide] = await Promise.all([get('/news.json'), get('/widget.json').catch(() => null), get('/guidance.json').catch(() => null)]);
+  cache = { t: Date.now(), news, widget, guide };
   return cache;
 }
 
@@ -169,8 +191,10 @@ export default {
 
     let data;
     try { data = await siteData(); } catch (e) { return json({ error: 'Sanivius data is not available right now. Please try again soon.' }, 503, cors); }
-    const items = pickItems(data.news, (history.filter(m => m.role === 'user').map(m => m.content).slice(-1)[0] || '') + ' ' + q, state, Date.now(), T.items);
-    const prompt = `DATA (from Sanivius, ${new Date().toISOString().slice(0, 10)}${state ? ', the person\'s state: ' + state : ''}):\n${buildData(items, data.widget, state)}\n\nQUESTION:\n${q}`;
+    const ctx = (history.filter(m => m.role === 'user').map(m => m.content).slice(-1)[0] || '') + ' ' + q;
+    const items = pickItems(data.news, ctx, state, Date.now(), T.items);
+    const guides = pickGuidance(data.guide, q, 3).concat(pickGuidance(data.guide, ctx, 3)).filter((g, k, a) => a.indexOf(g) === k).slice(0, 3);
+    const prompt = `DATA (from Sanivius, ${new Date().toISOString().slice(0, 10)}${state ? ', the person\'s state: ' + state : ''}):\n${buildData(items, data.widget, state)}\n\nGUIDANCE:\n${buildGuidance(guides)}\n\nQUESTION:\n${q}`;
 
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -185,6 +209,8 @@ export default {
 
     const cited = [...new Set((answer.match(/\[(\d{1,2})\]/g) || []).map(x => +x.slice(1, -1)))].filter(n => n >= 1 && n <= items.length);
     const sources = cited.map(n => { const i = items[n - 1]; return { n, id: i.id, title: i.title, url: i.url, source: i.source, date: String(i.published || '').slice(0, 10) }; });
+    const gcited = [...new Set((answer.match(/\[G(\d)\]/g) || []).map(x => +x.slice(2, -1)))].filter(n => n >= 1 && n <= guides.length);
+    for (const n of gcited) { const g = guides[n - 1]; sources.push({ n: 'G' + n, guide: g.id, title: g.title, url: g.url, source: g.source }); }
     return json({ answer, sources, left: T.daily - used - 1, limit: T.daily, tier, state }, 200, cors);
   },
 };
