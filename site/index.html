@@ -15,15 +15,15 @@
 <meta name="apple-mobile-web-app-title" content="Sanivius">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-<title>Sanivius – Free health alerts for where you live</title>
+<title>Sanivius – Health and safety alerts for your family</title>
 <link rel="canonical" href="https://sanivius.com/">
 <meta property="og:url" content="https://sanivius.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://sanivius.com/#org","name":"Sanivius","url":"https://sanivius.com/","logo":"https://sanivius.com/icons/icon-512.png","email":"hello@sanivius.com"},{"@type":"WebSite","@id":"https://sanivius.com/#site","name":"Sanivius","url":"https://sanivius.com/","inLanguage":"en-US","publisher":{"@id":"https://sanivius.com/#org"},"description":"Free US health threat alerts by state: outbreaks, recalls, safety notices, weather and health scams, each labeled by how well it is confirmed."}]}</script>
-<meta name="description" content="Outbreaks, recalls, severe weather and health scams for your state, in plain words and checked against official sources. Free, no ads, no sign-up.">
+<meta name="description" content="Alerts where you live, recall alerts for your car, baby gear, pet food, allergies and medicines, and plain answers from official guidance. Free, no ads, no sign-up.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sanivius">
-<meta property="og:title" content="Sanivius – Free health alerts for where you live">
-<meta property="og:description" content="Outbreaks, recalls, severe weather and health scams for your state, in plain words. Free, no ads, no sign-up.">
+<meta property="og:title" content="Sanivius – Health and safety alerts for your family">
+<meta property="og:description" content="Alerts where you live, recalls for what you own, and answers when you’re not sure what to do. Free, no ads, no sign-up.">
 <meta property="og:image" content="https://sanivius.com/icons/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -958,7 +958,19 @@ html[data-theme=dark] .pltag.ok{background:#173D29;color:#9BE3B5}html[data-theme
 @media (max-width:640px){.updbar{bottom:calc(84px + env(safe-area-inset-bottom))}}
 .ptr{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translate(-50%,0);z-index:1200;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;box-shadow:var(--sh2);opacity:0;pointer-events:none;transition:opacity .15s}
 /* Home for families: Ask card, caregiver row, organizations line */
-html:not(.onhome) #assist,html:not(.onhome) #carerow,html:not(.onhome) #orgline{display:none!important}
+html:not(.onhome) #pillars,html:not(.onhome) #orgline{display:none!important}
+@media (min-width:1000px){html.onhome main .col>#pillars{grid-column:1/-1!important;grid-row:2!important}}
+.pillars h2{margin:0 0 10px;font-size:20px;letter-spacing:-.02em}
+.pgrid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pcard{display:flex;flex-direction:column;gap:6px;background:var(--card,#fff);border:1px solid var(--line,#E3E8EF);border-radius:18px;padding:16px;color:inherit;text-decoration:none;transition:border-color .15s}
+.pcard:hover{border-color:var(--brand,#1F5FCC)}.pcard:focus-visible{outline:3px solid var(--brand,#1F5FCC);outline-offset:2px}
+.pic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--brand2,#E8F0FD)}
+.pic svg{width:22px;height:22px;fill:none;stroke:var(--brand,#1F5FCC);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pcard b{font-size:17px;line-height:1.3}.pcard span{font-size:15px;line-height:1.45;color:var(--muted,#505E75)}
+.pcard em{font-style:normal;font-weight:800;color:var(--brand,#1F5FCC);margin-top:auto;padding-top:4px}
+.pbeta{font-style:normal;display:inline-block;vertical-align:2px;font-size:11.5px;font-weight:700;color:#8F5A05;background:#FFF1DE;border-radius:999px;padding:1px 8px;margin-left:2px}
+[data-theme=dark] .pbeta{background:#3A2A10;color:#F3C77A}
 .assist{background:var(--card,#fff);border:1px solid var(--line,#E3E8EF);border-radius:18px;padding:18px}
 .assist h2{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}.assist .meta{margin:0 0 12px}
 .assistf{display:flex;gap:8px;align-items:stretch}.assistf input{flex:1 1 auto!important;width:auto!important;min-width:0;font-size:16px;min-height:48px;margin:0!important}.assistf .btn{flex:0 0 auto!important;width:auto!important;min-height:48px;padding:0 22px!important;margin:0!important}
@@ -967,7 +979,6 @@ html:not(.onhome) #assist,html:not(.onhome) #carerow,html:not(.onhome) #orgline{
 .carerow svg{flex:0 0 22px;width:22px;height:22px;margin-top:2px;fill:none;stroke:var(--brand,#1F5FCC);stroke-width:2;stroke-linejoin:round}
 .carerow p{margin:0;font-size:15px;line-height:1.45}.carerow a,.orgline a{font-weight:700;color:var(--brand,#1F5FCC)}
 .orgline{margin:0;font-size:14px;color:var(--muted,#505E75);text-align:center}.orgline a{font-weight:700}
-@media (min-width:1000px){html.onhome main .col>#assist{grid-column:1!important;grid-row:2!important}html.onhome main .col>#seo{grid-row:1/span 2!important}}
 /* My household */
 .hh{background:var(--card,#fff);border:1px solid var(--line,#E3E8EF);border-radius:18px;padding:16px;margin-top:16px}
 .hh h2{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}.hh .hhhd .meta{margin:0 0 10px}
@@ -1112,9 +1123,12 @@ html[data-theme=dark] .seohi{color:inherit!important}
     </div>
     <section id="setup" class="setup" hidden aria-label="Get started"></section>
     <section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="tdsel" style="display:inline-block">Your area</span></span></div><h2 id="today-h" class="tdline"><i class="tddot wait" aria-hidden="true"></i>Checking the latest health alerts…</h2><div class="tdrow"><span class="tdnote">Next 2 weeks:</span></div><div class="tdstats"><span class="tdst sk"><span class="tdv">Flu</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">COVID-19</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">RSV</span><b class="tdo muted">…</b></span></div><p class="tdfoot">Outlook from CDC data</p></section>
+    <section id="pillars" class="pillars" aria-labelledby="pill-h"><h2 id="pill-h">What Sanivius does for your family</h2><div class="pgrid">
+      <a class="pcard" href="#alerts" data-cat="Alerts"><span class="pic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><b>Alerts where you live</b><span>Outbreaks, recalls, severe weather and scams for your state and county, checked every 30 minutes.</span><em>See alerts</em></a>
+      <a class="pcard" href="#check" data-cat="Check"><span class="pic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9h12v-9"/><path d="M9.5 14.5l2 2 3.5-4"/></svg></span><b>Recalls for what you own <i class="pbeta">Free in beta</i></b><span>Your car, car seat, pet food, allergies and medicines, watched for recalls twice a day.</span><em>Set up My household</em></a>
+      <a class="pcard" href="#ask" data-askopen="1"><span class="pic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9.5 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.3"/><path d="M12 14.6v.2"/></svg></span><b>Answers when you’re unsure</b><span>Ask Sanivius what to do, in plain words from official guidance, in 17 languages.</span><em>Ask a question</em></a>
+    </div></section>
     <section id="seo" class="seoinfo" aria-labelledby="seo-h"><!--SEO--><h2 id="seo-h">Health threats by state</h2><p class="meta">Outbreaks, recalls, safety notices, severe weather and health scams for every US state, updated about every 30 minutes.</p><details class="seost"><summary>Choose a state</summary><ul class="seostates"><li><a href="states/alabama/">Alabama</a></li><li><a href="states/alaska/">Alaska</a></li><li><a href="states/arizona/">Arizona</a></li><li><a href="states/arkansas/">Arkansas</a></li><li><a href="states/california/">California</a></li><li><a href="states/colorado/">Colorado</a></li><li><a href="states/connecticut/">Connecticut</a></li><li><a href="states/delaware/">Delaware</a></li><li><a href="states/district-of-columbia/">District of Columbia</a></li><li><a href="states/florida/">Florida</a></li><li><a href="states/georgia/">Georgia</a></li><li><a href="states/hawaii/">Hawaii</a></li><li><a href="states/idaho/">Idaho</a></li><li><a href="states/illinois/">Illinois</a></li><li><a href="states/indiana/">Indiana</a></li><li><a href="states/iowa/">Iowa</a></li><li><a href="states/kansas/">Kansas</a></li><li><a href="states/kentucky/">Kentucky</a></li><li><a href="states/louisiana/">Louisiana</a></li><li><a href="states/maine/">Maine</a></li><li><a href="states/maryland/">Maryland</a></li><li><a href="states/massachusetts/">Massachusetts</a></li><li><a href="states/michigan/">Michigan</a></li><li><a href="states/minnesota/">Minnesota</a></li><li><a href="states/mississippi/">Mississippi</a></li><li><a href="states/missouri/">Missouri</a></li><li><a href="states/montana/">Montana</a></li><li><a href="states/nebraska/">Nebraska</a></li><li><a href="states/nevada/">Nevada</a></li><li><a href="states/new-hampshire/">New Hampshire</a></li><li><a href="states/new-jersey/">New Jersey</a></li><li><a href="states/new-mexico/">New Mexico</a></li><li><a href="states/new-york/">New York</a></li><li><a href="states/north-carolina/">North Carolina</a></li><li><a href="states/north-dakota/">North Dakota</a></li><li><a href="states/ohio/">Ohio</a></li><li><a href="states/oklahoma/">Oklahoma</a></li><li><a href="states/oregon/">Oregon</a></li><li><a href="states/pennsylvania/">Pennsylvania</a></li><li><a href="states/puerto-rico/">Puerto Rico</a></li><li><a href="states/rhode-island/">Rhode Island</a></li><li><a href="states/south-carolina/">South Carolina</a></li><li><a href="states/south-dakota/">South Dakota</a></li><li><a href="states/tennessee/">Tennessee</a></li><li><a href="states/texas/">Texas</a></li><li><a href="states/utah/">Utah</a></li><li><a href="states/vermont/">Vermont</a></li><li><a href="states/virginia/">Virginia</a></li><li><a href="states/washington/">Washington</a></li><li><a href="states/west-virginia/">West Virginia</a></li><li><a href="states/wisconsin/">Wisconsin</a></li><li><a href="states/wyoming/">Wyoming</a></li></ul></details><!--/SEO--></section>
-    <section id="assist" class="assist" aria-labelledby="assist-h"><h2 id="assist-h">Not sure what to do? Ask Sanivius</h2><p class="meta">Plain answers from live alerts and official guidance, in your language.</p><form id="assistf" class="assistf" autocomplete="off"><label for="assistq" class="sr">Your question</label><input id="assistq" class="nl-input" maxlength="500" placeholder="Ask a health or safety question"><button class="btn" type="submit">Ask</button></form><div class="chips assistc"><button type="button" class="chip" data-askhome="Any recalls on baby formula?">Baby formula recalls</button><button type="button" class="chip" data-askhome="How do I keep track of a parent’s medicines?">A parent’s medicines</button><button type="button" class="chip" data-askhome="How do I stay safe in a winter storm?">Winter storm safety</button></div></section>
-    <section id="carerow" class="carerow" aria-label="For caregivers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><p><b>Caring for a parent, a child or a pet?</b> My household watches their medicines, car seat, pet food and allergies for recalls. Free while Pro is in beta. <a href="#check" data-cat="Check">Set up My household</a></p></section>
     <p id="orgline" class="orgline">Schools, clinics, employers and health teams: <a href="partners.html">Sanivius for organizations</a></p>
     <section id="stay" class="stay" aria-labelledby="stay-h" hidden></section>
     <section id="prorow" class="prorow" aria-label="Sanivius Pro"><a class="prob" href="pro.html" aria-hidden="true" tabindex="-1"></a><span class="prot"><a class="protl" href="pro.html"><b>Sanivius Pro is coming</b></a><span>Your neighborhood in depth, more news and AI answers.</span><a class="prolink" href="pro.html">See what Pro adds&nbsp;›</a></span><button type="button" class="prog" data-proopen="1">Join the waitlist</button></section>
@@ -1837,7 +1851,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
   function slugOf(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function stateUrl(s) { return new URL(ROOT + (s ? 'states/' + slugOf(s) + '/' : ''), location.href).href; }
   function hashState() { var m = /state=([a-z-]+)/.exec(location.hash || ''); return m ? (US52.filter(function (s) { return slugOf(s) === m[1]; })[0] || '') : ''; }
-  function setTitle() { document.title = state.country ? state.country + ' health alerts – ' + SITE.name : state.usState ? state.usState + ' health alerts – ' + SITE.name : SITE.name + ' – Free health alerts for where you live'; }
+  function setTitle() { document.title = state.country ? state.country + ' health alerts – ' + SITE.name : state.usState ? state.usState + ' health alerts – ' + SITE.name : SITE.name + ' – Health and safety alerts for your family'; }
   function shareLink(url, title) {
     if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }, function () { prompt('Copy this link', url); });
@@ -2960,7 +2974,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v75';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v76';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5637,8 +5651,8 @@ html[data-theme=dark] .seohi{color:inherit!important}
       return '<button type="button" class="tdst" data-cat="Aware" aria-label="' + esc(v.virus + ': ' + L[0]) + '"><span class="tdv">' + esc(v.virus) + '</span><b class="tdo ' + L[2] + '"><span aria-hidden="true">' + L[1] + ' </span>' + esc(SHORT[v.outlook] || L[0]) + '</b></button>';
     }).join('');
     else resp = ['Flu', 'COVID-19', 'RSV'].map(function (v) { return '<span class="tdst sk"><span class="tdv">' + v + '</span><b class="tdo muted">…</b></span>'; }).join('');
-    if (!st) return '<h2 id="today-h" class="tdline tdhead">Health alerts for your family, where you live</h2>' +
-      '<p class="tdsub">Outbreaks, recalls, severe weather and scams in plain words, and answers when you’re not sure what to do. Free, no ads, no sign-up.</p>' +
+    if (!st) return '<h2 id="today-h" class="tdline tdhead">Health and safety, watched for your family</h2>' +
+      '<p class="tdsub">Alerts where you live, recalls for what you own, and answers when you’re not sure what to do. Free, no ads, no sign-up.</p>' +
       '<label for="us-state" class="tdpl">Choose your state to start</label><select id="us-state" class="tdsel tdbig">' + (typeof placeOptions === 'function' ? placeOptions().replace('>All 52 states and territories<', '>Select your state<') : '<option value="">Select your state</option>') + '</select>' +
       '';
     return '<div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>' + place + '</span></div>' +
@@ -6105,7 +6119,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
   $('q').addEventListener('keydown', function (e) { if (e.key === 'Escape') openSearch(false); });
   $('q').addEventListener('input', function (e) { state.q = e.target.value; state.shown = 24; renderMain(); });
 
-  document.title = SITE.name + ' – Free health alerts for where you live';
+  document.title = SITE.name + ' – Health and safety alerts for your family';
   $('site-name').textContent = SITE.name;
   // Sign-up posts to Brevo's hosted form (double opt-in: Brevo emails a confirmation link first).
   (function signup() {

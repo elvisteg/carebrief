@@ -97,8 +97,8 @@ def today_html(state, wd, grades=None):
     when = _when((wd or {}).get("updated"))
     if not state:  # Home: the welcome card, same as todayHtml() before a state is chosen
         return ('<section id="today" class="today" aria-labelledby="today-h" aria-live="polite">'
-                '<h2 id="today-h" class="tdline tdhead">Health alerts for your family, where you live</h2>'
-                '<p class="tdsub">Outbreaks, recalls, severe weather and scams in plain words, and answers when you’re not sure what to do. Free, no ads, no sign-up.</p>'
+                '<h2 id="today-h" class="tdline tdhead">Health and safety, watched for your family</h2>'
+                '<p class="tdsub">Alerts where you live, recalls for what you own, and answers when you’re not sure what to do. Free, no ads, no sign-up.</p>'
                 '<p class="tdpl">Choose your state to start</p><span class="tdsel tdbig" style="display:flex;align-items:center">Select your state</span>'
                 '</section>')
     return ('<section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk">'
