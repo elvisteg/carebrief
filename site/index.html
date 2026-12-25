@@ -1163,7 +1163,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-size{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)!important}.hhs-size svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hhlinks{margin-top:4px!important}.hhlinks a{font-weight:700;color:var(--brand)}
 .hw h3:focus{outline:none}
-.qpage .qd{display:block;font-size:13.5px;font-weight:400;line-height:1.4;color:var(--muted);margin-top:2px}.qpage .ctile{min-height:88px!important;align-items:flex-start!important;text-align:left!important}.qpage .ctx{align-items:flex-start!important}@media (max-width:640px){#lead .chktab.qpage .cgrid{grid-template-columns:minmax(0,1fr)!important}#lead .chktab.qpage .ctile{min-height:72px!important;flex-direction:row!important;align-items:center!important;gap:14px!important;padding:14px!important}}
+.qpage .qd{display:block;font-size:13.5px;font-weight:400;line-height:1.4;color:var(--muted);margin-top:2px}.qpage .ctile{min-height:88px!important;align-items:flex-start!important;text-align:left!important}.qpage .ctx{align-items:flex-start!important}#lead .chktab.qpage .ctile{justify-content:flex-start!important;text-align:left!important}#lead .chktab.qpage .ctx{flex:1 1 auto;min-width:0;align-items:flex-start!important;text-align:left!important}#lead .chktab.qpage .cic{flex:none}@media (max-width:640px){#lead .chktab.qpage .cgrid{grid-template-columns:minmax(0,1fr)!important}#lead .chktab.qpage .ctile{min-height:72px!important;flex-direction:row!important;align-items:center!important;gap:14px!important;padding:14px!important}}
 .qnote{margin:4px 0 0;font-size:15px;color:var(--muted);flex:1 1 100%}.qpage{margin-bottom:12px!important}
 .psteps .pcard:hover{border-color:var(--line)}.psteps .pcard{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:start;padding:14px 16px}.psteps .pnum{grid-row:1/span 2}.psteps .pcard b{font-size:16.5px}.psteps .pcard span:not(.pnum){font-size:14.5px}.psteps{gap:10px!important}.psteps{list-style:none;margin:0;padding:0}.pnum{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--brand2);color:var(--brand);font-weight:800;font-size:16px}
 .pask{margin:12px 0 0;font-size:15px;color:var(--muted)}.linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--brand);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
@@ -3047,7 +3047,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v93';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v94';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
