@@ -91,7 +91,7 @@ BODY = STYLE + """<div class="pk">
 
 <h2>Screenshots</h2>
 <div class="shots">
-  <figure><a href="press/sanivius-home.jpg"><img src="press/sanivius-home.jpg" width="780" height="1560" loading="lazy" alt="Sanivius home screen: health and safety for the people you care for, with Add your household"></a><figcaption>Home: one place for the people you care for</figcaption></figure>
+  <figure><a href="press/sanivius-home.jpg?v=3"><img src="press/sanivius-home.jpg?v=3" width="780" height="1560" loading="lazy" alt="Sanivius home screen: health and safety for the people you care for, with Add your household"></a><figcaption>Home: one place for the people you care for</figcaption></figure>
   <figure><a href="press/sanivius-ask.jpg"><img src="press/sanivius-ask.jpg" width="780" height="1560" loading="lazy" alt="Ask Sanivius answering how to keep track of a parent's medicines"></a><figcaption>Ask Sanivius</figcaption></figure>
   <figure><a href="press/sanivius-trends.jpg"><img src="press/sanivius-trends.jpg" width="780" height="1560" loading="lazy" alt="Sanivius Trends: flu, COVID-19 and RSV outlook"></a><figcaption>Trends from CDC data</figcaption></figure>
 </div>
