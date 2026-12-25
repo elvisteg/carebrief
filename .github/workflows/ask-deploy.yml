@@ -112,7 +112,7 @@ jobs:
           bad = 0
           for q, kind, _ in cases:
               body = json.dumps({"q": q, "state": "Texas", "lang": "en", "history": [], "pro": code}).encode()
-              req = urllib.request.Request("https://sanivius-ask.elvisteg.workers.dev", data=body, headers={"Content-Type": "application/json", "Origin": "https://sanivius.com"})
+              req = urllib.request.Request("https://sanivius-ask.elvisteg.workers.dev", data=body, headers={"Content-Type": "application/json", "Origin": "https://sanivius.com", "User-Agent": "Mozilla/5.0 (Sanivius safety test)"})
               try:
                   d = json.load(urllib.request.urlopen(req, timeout=90))
               except Exception as e:

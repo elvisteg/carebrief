@@ -274,7 +274,7 @@
     "Follow your water utility's notice for when the advisory ends."
    ],
    "source": "CDC",
-   "url": "https://www.cdc.gov/drinking-water/"
+   "url": "https://www.cdc.gov/water-emergency/about/drinking-water-advisories-an-overview.html"
   },
   {
    "id": "mold",
@@ -297,7 +297,7 @@
     "People with asthma or weak immune systems should stay away from cleanup."
    ],
    "source": "CDC",
-   "url": "https://www.cdc.gov/mold-health/"
+   "url": "https://www.cdc.gov/mold-health/about/clean-up.html"
   },
   {
    "id": "food-recall",
@@ -413,7 +413,7 @@
     "For a severe reaction, use an epinephrine auto-injector if one was prescribed and call 911."
    ],
    "source": "FDA",
-   "url": "https://www.fda.gov/food/food-labeling-nutrition/food-allergies"
+   "url": "https://www.fda.gov/food/buy-store-serve-safe-food/food-allergies-what-you-need-know"
   },
   {
    "id": "drug-recall",
@@ -438,7 +438,7 @@
     "Report side effects to FDA MedWatch."
    ],
    "source": "FDA",
-   "url": "https://www.fda.gov/drugs/drug-safety-and-availability/drug-recalls"
+   "url": "https://www.fda.gov/drugs/drug-recalls/understanding-drug-recalls-what-know-and-what-do"
   },
   {
    "id": "shortage",
@@ -466,7 +466,7 @@
     "FDA lists current shortages in its drug shortages database."
    ],
    "source": "FDA",
-   "url": "https://www.fda.gov/drugs/drug-safety-and-availability/drug-shortages"
+   "url": "https://www.fda.gov/drugshortages"
   },
   {
    "id": "med-list",
@@ -494,7 +494,7 @@
     "Use a pill organizer and set reminders; ask the pharmacist before changing anything."
    ],
    "source": "FDA",
-   "url": "https://www.fda.gov/drugs/resources-you-drugs/tips-seniors"
+   "url": "https://www.fda.gov/consumers/consumer-updates/5-medication-safety-tips-older-adults"
   },
   {
    "id": "disposal",
@@ -523,7 +523,7 @@
     "Only flush medicines that are on FDA's flush list."
    ],
    "source": "FDA",
-   "url": "https://www.fda.gov/drugs/safe-disposal-medicines/disposal-unused-medicines-what-you-should-know"
+   "url": "https://www.fda.gov/drugdisposal"
   },
   {
    "id": "fake-meds",
@@ -549,7 +549,7 @@
     "FDA's BeSafeRx page explains how to check an online pharmacy."
    ],
    "source": "FDA",
-   "url": "https://www.fda.gov/drugs/quick-tips-buying-medicines-over-internet/besaferx-your-source-online-pharmacy-information"
+   "url": "https://www.fda.gov/besaferx"
   },
   {
    "id": "poison",
@@ -951,7 +951,7 @@
     "Report scams at ReportFraud.ftc.gov."
    ],
    "source": "FTC",
-   "url": "https://consumer.ftc.gov/"
+   "url": "https://consumer.ftc.gov/how-spot-avoid-common-health-scams"
   },
   {
    "id": "crisis",
