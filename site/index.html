@@ -832,7 +832,7 @@ nav{background:var(--card)}
   nav{position:static;background:transparent;border:0;padding:0!important}
   nav #tabs{display:none!important}
   nav .mnav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:block!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;background:var(--card);border-top:1px solid var(--line);max-width:none!important}
-  .bnav{display:grid!important;grid-template-columns:repeat(3,1fr);gap:2px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+  .bnav{display:grid!important;grid-template-columns:repeat(4,1fr);gap:2px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
   .bnav button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:4px 0!important;border:0!important;border-radius:14px!important;background:none!important;color:var(--muted)!important;font-size:11px!important;font-weight:600;box-shadow:none!important}
   nav .mnav .bnav button[aria-pressed=true]{color:var(--brand)!important;background:none!important}
   .bnav button[aria-pressed=true] .bni{background:var(--brand2)}
@@ -1163,6 +1163,8 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-size{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)!important}.hhs-size svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hhlinks{margin-top:4px!important}.hhlinks a{font-weight:700;color:var(--brand)}
 .hw h3:focus{outline:none}
+.qpage .qd{display:block;font-size:13.5px;font-weight:400;line-height:1.4;color:var(--muted);margin-top:2px}.qpage .ctile{min-height:88px!important;align-items:flex-start!important;text-align:left!important}.qpage .ctx{align-items:flex-start!important}@media (max-width:640px){#lead .chktab.qpage .cgrid{grid-template-columns:minmax(0,1fr)!important}#lead .chktab.qpage .ctile{min-height:72px!important;flex-direction:row!important;align-items:center!important;gap:14px!important;padding:14px!important}}
+.qnote{margin:4px 0 0;font-size:15px;color:var(--muted);flex:1 1 100%}.qpage{margin-bottom:12px!important}
 .psteps .pcard:hover{border-color:var(--line)}.psteps .pcard{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:start;padding:14px 16px}.psteps .pnum{grid-row:1/span 2}.psteps .pcard b{font-size:16.5px}.psteps .pcard span:not(.pnum){font-size:14.5px}.psteps{gap:10px!important}.psteps{list-style:none;margin:0;padding:0}.pnum{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--brand2);color:var(--brand);font-weight:800;font-size:16px}
 .pask{margin:12px 0 0;font-size:15px;color:var(--muted)}.linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--brand);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .hw-sub{margin:4px 0 8px;font-size:15px;font-weight:700}.hw-sub span{display:block;font-weight:400;font-size:13.5px;color:var(--muted)}
@@ -1375,6 +1377,7 @@ html.onhome #seo{display:none!important}
   }
   function applyHash() {
     if (/^#check\b/.test(location.hash || '')) { state.cat = 'Check'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
+    if (/^#quick\b/.test(location.hash || '')) { state.cat = 'Quick'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     if (/^#alerts\b/.test(location.hash || '')) { state.cat = 'Alerts'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     if (/^#aware\b/.test(location.hash || '')) { state.cat = 'Aware'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     var it = /item=([A-Za-z0-9]+)/.exec(location.hash || '');
@@ -1725,12 +1728,13 @@ html.onhome #seo{display:none!important}
     News: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 9h10M7 12.5h10M7 16h6"/>',
     Games: '<rect x="2.5" y="7.5" width="19" height="10" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/>',
     Check: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><circle cx="17" cy="9" r="2.4"/><path d="M16.2 14.3c2.5.1 4.2 1.8 4.8 4.4"/>',
+    Quick: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/><path d="M7.8 10.6l2 2 3.6-4"/>',
     Card: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.5 1.7-2.2 3-2.2s2.4.7 3 2.2M14 10h4.5M14 13.5h3"/>',
     Mine: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
   };
   function renderTabs() {
     var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine', news = inNews(), today = state.cat === 'All';
-    var top = [['All', 'Home', today], ['Alerts', 'Alerts', inAlerts], ['Check', '<span class="lfull">My household</span><span class="lshort">Household</span>' + (hhCount() ? '<span class="tabn" aria-label="' + hhCount() + ' new recalls">' + (hhCount() > 9 ? '9+' : hhCount()) + '</span>' : ''), state.cat === 'Check']].concat(PRO_FEED ? [['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]] : []);
+    var top = [['All', 'Home', today], ['Alerts', 'Alerts', inAlerts], ['Quick', 'Quick check', state.cat === 'Quick'], ['Check', '<span class="lfull">My household</span><span class="lshort">Household</span>' + (hhCount() ? '<span class="tabn" aria-label="' + hhCount() + ' new recalls">' + (hhCount() > 9 ? '9+' : hhCount()) + '</span>' : ''), state.cat === 'Check']].concat(PRO_FEED ? [['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]] : []);
     $('tabs').innerHTML = top.map(function (t) { return '<button class="tab" data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>'; }).join('');
     $('mnav').innerHTML = '<div class="seg seg4 seg5 bnav" role="group" aria-label="Section">' + top.map(function (t) {
       return '<button data-cat="' + t[0] + '" aria-pressed="' + t[2] + '"' + (t[2] ? ' aria-current="page"' : '') + '><svg class="bni" viewBox="0 0 24 24" aria-hidden="true">' + (TAB_ICONS[t[0]] || '') + '</svg><span class="bnl">' + t[1] + '</span></button>';
@@ -1919,7 +1923,7 @@ html.onhome #seo{display:none!important}
   function slugOf(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function stateUrl(s) { return new URL(ROOT + (s ? 'states/' + slugOf(s) + '/' : ''), location.href).href; }
   function hashState() { var m = /state=([a-z-]+)/.exec(location.hash || ''); return m ? (US52.filter(function (s) { return slugOf(s) === m[1]; })[0] || '') : ''; }
-  function setTitle() { document.title = state.country ? state.country + ' health alerts – ' + SITE.name : state.usState ? state.usState + ' health alerts – ' + SITE.name : SITE.name + ' – Health and safety alerts for your family'; }
+  function setTitle() { document.title = state.country ? state.country + ' health alerts – ' + SITE.name : state.usState ? state.usState + ' health alerts – ' + SITE.name : SITE.name + ' – Health and safety for family caregivers'; }
   function shareLink(url, title) {
     if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }, function () { prompt('Copy this link', url); });
@@ -2141,7 +2145,7 @@ html.onhome #seo{display:none!important}
     var panel = sectioned && nNew ? '<button type="button" class="awmini" data-cat="Aware" data-awjump="aw-new"><span><b>' + nNew + (nNew === 1 ? ' outbreak is' : ' outbreaks are') + ' new or rising</b> · see Trends</span><span aria-hidden="true">›</span></button>' : '';
     if (false) panel += box('Medical outbreaks', outs.length, 'From US health agencies. Symptoms or exposure? Contact your doctor or local health department.', outs, 'disease|outbreak');
     if (false) panel += box('Early signals', sigs.length, '<b>Unverified</b> leads from local media and blogs, often before an official notice. Check official sources.', sigs, 'disease|signal');
-    panel = sectioned ? '<section class="checks chktab" aria-labelledby="checks-h">' + checksHtml() + '</section>' : '';  // quick look-ups (recalls, ER, pharmacy) sit with the alerts
+    panel = '';  // quick look-ups have their own tab
     $('lead').innerHTML = panel;
     $('latest-tools').textContent = '';
     $('latest-title').textContent = (state.kind ? GROUP_NAME[state.kind] : 'Top alerts') + (here ? ' for ' + state.usState : state.usState && !state.country ? ' across the US' : '');
@@ -3043,7 +3047,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v90';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v92';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -4845,6 +4849,13 @@ html.onhome #seo{display:none!important}
     var t = ev.target.closest && ev.target.closest('[data-cat="Card"]'); if (!t) return;
     ev.preventDefault(); ev.stopImmediatePropagation(); location.href = ROOT + 'card.html';
   }, true);
+  function renderQuick() {  // Quick check: look something up right now
+    $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
+    var QD = { 'Is it recalled?': 'Type, say or scan a food, medicine, car seat or product.', 'Nearest ER': 'Emergency rooms near you.', 'Pharmacy': 'Pharmacies near you.', 'Community safety': 'Safety incidents and major events in your state.' };
+    var qh = checksHtml().replace('Type it, say it or scan it', 'Look something up right now').replace(/<b>([^<]+)<\/b>/g, function (m, t) { return QD[t] ? m + '<span class="qd">' + QD[t] + '</span>' : m; });
+    $('lead').innerHTML = '<section class="checks chktab qpage" aria-labelledby="checks-h">' + qh + '</section>' +
+      '<p class="qnote">Want us to watch something for you? <button type="button" class="linkbtn" data-hwopen="1">Add it to My household</button> and we’ll check official recall lists twice a day.</p>';
+  }
   function renderCheck() {
     $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
     $('lead').innerHTML = '<section id="hh" class="hh" aria-labelledby="hh-h">' + hhHtml() + '</section>';
@@ -5917,7 +5928,7 @@ html.onhome #seo{display:none!important}
     if (state.cat === 'Games' || inNews()) { state.cat = 'All'; renderTabs(); }  // Games and the News tab were removed; old links land on Home
     document.documentElement.classList.toggle('onhome', state.cat === 'All' && !state.q);
     document.documentElement.classList.toggle('ongames', state.cat === 'Games');
-    if (!state.loaded && state.cat !== 'All' && state.cat !== 'Games' && state.cat !== 'Check') {  // the news file is still on its way
+    if (!state.loaded && state.cat !== 'All' && state.cat !== 'Games' && state.cat !== 'Check' && state.cat !== 'Quick') {  // the news file is still on its way
       if (typeof newsGo === 'function') newsGo();
       renderStrip(); try { renderKinds(); } catch (x) {}
       $('lead').innerHTML = '<div class="empty" role="status">Loading the latest data…</div>'; if ($('grid')) $('grid').innerHTML = ''; if ($('more')) $('more').hidden = true;
@@ -5925,6 +5936,7 @@ html.onhome #seo{display:none!important}
     }
     renderStrip();
     if (state.cat === 'Check') { renderKinds(); renderCheck(); return; }
+    if (state.cat === 'Quick') { renderKinds(); renderQuick(); return; }
     if (state.cat === 'Mine') { renderKinds(); renderMine(); return; }
     if (state.cat === 'Aware') { renderKinds(); renderAware(); return; }
     if (state.cat === 'Mine' && !PRO_FEED) { state.cat = 'All'; renderTabs(); }
