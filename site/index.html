@@ -1163,6 +1163,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-size{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)!important}.hhs-size svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hhlinks{margin-top:4px!important}.hhlinks a{font-weight:700;color:var(--brand)}
 .hw h3:focus{outline:none}
+.scanname{margin:12px 0 4px}.scanname label{display:block;font-size:14.5px;font-weight:700;margin:0 0 6px}.scanname .hhrrow input{margin:0}.scanname .btn{width:auto;padding:0 18px;margin:0}.scanshort{margin:6px 0 0;padding-left:20px}.scanwatch{margin:12px 0 0!important}
 .hhsteps{margin:6px 0 12px;padding-left:22px;font-size:15px;line-height:1.5}.hhsteps li{margin:4px 0}
 .hhrestore{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.hhrestore summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}.hhrform label{display:block;font-size:14px;font-weight:600;margin:6px 0 4px}.hhrrow{display:flex;gap:8px;align-items:center}.hhrrow input{margin:0;flex:1}.hhrform .btn{margin-top:8px;width:auto;padding:0 20px}
 .hhs-restore{font-size:14.5px}
@@ -3051,7 +3052,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v99';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v100';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -4040,6 +4041,44 @@ html.onhome #seo{display:none!important}
       .catch(function () { scanSay(out, 'Could not read that photo. Try again in good light, holding the phone steady.' + retryBtn(tool)); })
       .then(function () { setTimeout(function () { URL.revokeObjectURL(url); }, 60000); });
   }
+
+  // ---------- When a scanned product isn't in any database: check recalls and shortages by its code, then ask for the name ----------
+  function codeRecalls(kind, codes, extraFields) {  // FDA recalls that mention this exact code
+    var since0 = ' AND report_date:[' + since(5) + ' TO ' + since(-1) + ']';
+    var q = function (fields) { return '(' + codes.map(function (c) { return fields.map(function (f) { return f + ':"' + c + '"'; }).join(' OR '); }).join(' OR ') + ')' + since0; };
+    var asks = [q(['product_description', 'code_info'])].concat((extraFields || []).map(function (f) { return q([f]); }));
+    return Promise.all(asks.map(function (search) { return fda('/' + kind + '/enforcement.json', { search: search, sort: 'report_date:desc', limit: 6 }).then(function (d) { return d.results || []; }, function () { return []; }); }))
+      .then(function (r) { var seen = {}, out = []; [].concat.apply([], r).forEach(function (x) { var k = x.recall_number || x.product_description; if (!seen[k]) { seen[k] = 1; out.push(x); } }); return out.slice(0, 6); });
+  }
+  function ndcShortages(forms) {  // FDA drug shortages for this exact medicine code
+    var asks = ['package_ndc', 'openfda.package_ndc'].map(function (f) { return fda('/drug/shortages.json', { search: forms.map(function (c) { return f + ':"' + c + '"'; }).join(' OR '), limit: 5 }).then(function (d) { return d.results || []; }, function () { return []; }); });
+    return Promise.all(asks).then(function (r) { var seen = {}, out = []; [].concat.apply([], r).forEach(function (x) { var k = (x.generic_name || '') + '|' + (x.company_name || '') + '|' + (x.status || ''); if (!seen[k]) { seen[k] = 1; out.push(x); } }); return out; });
+  }
+  function scanWatch(out, short) {  // every scan result ends with an honest note and a way to keep watching
+    if (!out || out.querySelector('.scanwatch')) return;
+    out.insertAdjacentHTML('beforeend', '<p class="meta scanwatch">' + (short ? '' : 'No recall found doesn’t guarantee a product is safe: always compare the label with the alert. ') + '<button type="button" class="linkbtn" data-hwopen="1">Add it to My household</button> and we’ll check for new recalls twice a day.</p>');
+  }
+  function scanUnknown(out, o) {  // o: { tool, kind: 'med'|'device'|'goods', code, label, recalls, shortages, lot, exp }
+    var nR = o.recalls.length, nS = o.shortages.length, h = '';
+    if (nR) h += '<div class="lotbox bad">⚠ <b>This exact ' + (o.kind === 'med' ? 'medicine code' : 'barcode') + ' is in ' + nR + ' FDA recall' + (nR === 1 ? '' : 's') + '.</b></div><ul class="medlist fdalist">' + o.recalls.map(recallCard).join('') + '</ul>';
+    if (nS) h += '<div class="lotbox' + (o.shortages.some(function (x) { return /current/i.test(x.status || ''); }) ? ' bad' : '') + '"><b>FDA drug shortage list:</b><ul class="scanshort">' + o.shortages.map(function (x) {
+      return '<li>' + esc(x.generic_name || 'This medicine') + (x.company_name ? ' · ' + esc(x.company_name) : '') + ' · <b>' + esc(x.status || '') + '</b>' + (x.availability ? ' · ' + esc(x.availability) : '') + '</li>'; }).join('') + '</ul><p class="meta" style="margin:4px 0 0">If you can’t get it, ask your pharmacist about other strengths or a similar medicine.</p></div>';
+    if (!nR && !nS) h += '<p class="scanmsg"><b>We couldn’t identify this product</b>, and no FDA recall' + (o.kind === 'med' ? ' or shortage' : '') + ' lists ' + (o.kind === 'med' ? 'its medicine code' : 'its barcode') + ' (' + esc(o.label) + '). That isn’t a guarantee.</p>';
+    h += '<form class="scanname" data-scanname="1"><label for="tscanname">' + (nR || nS ? 'Check other recalls by name' : 'Type the brand and product name to check recalls by name') + '</label><div class="hhrrow"><input id="tscanname" class="nl-input" autocomplete="off" placeholder="e.g. Kirkland ibuprofen 200 mg"><button type="submit" class="btn alt">Check</button></div></form>';
+    h += retryBtn(o.tool);
+    if (o.kind === 'goods' && o.code) h += '<p class="meta" style="margin:8px 0 0">Help the next person: <a href="https://world.openfoodfacts.org/product/' + esc(o.code) + '" target="_blank" rel="noopener">add this product to Open Food Facts</a>, the free database Sanivius uses.</p>';
+    out.innerHTML = h;
+    if (nR) out.insertAdjacentHTML('beforeend', nextSteps(o.kind === 'med' ? 'rx' : o.kind === 'device' ? 'device' : 'food'));
+    var lotHit = false; if (o.lot && nR) { lotNote(o.lot, o.exp)(out); lotHit = !!out.querySelector('.lothit'); }
+    scanWatch(out, !nR && !nS);
+    if (nR && !lotHit) speak('Warning. This exact product is in a recall.');
+    try { out.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (x) {}
+  }
+  document.addEventListener('submit', function (e) {
+    if (!e.target.dataset || !e.target.dataset.scanname) return; e.preventDefault();
+    var v = ($('tscanname').value || '').trim(); if (!v) { $('tscanname').focus(); return; }
+    var r = recRoute(v); recGo(r[0], r[1]);
+  }, true);
   function handleCodes(codes, tool, out, url) {
     return Promise.resolve().then(function () {
       var o = codes.map(parseCode).filter(function (c) { return c.vin || c.gtin; })[0];
@@ -4050,18 +4089,25 @@ html.onhome #seo{display:none!important}
       if (n10 && tool !== 'food' && tool !== 'product') {
         scanSay(out, '<span class="spin"></span> Barcode read. Looking up the medicine…');
         return lookupNdc(n10).then(function (m) {
-          if (!m) { scanSay(out, 'Barcode ' + esc(o.raw) + ' read, but the FDA drug directory does not list it. Try a photo of the name on the label.' + retryBtn(tool)); return; }
+          if (!m) {
+            scanSay(out, '<span class="spin"></span> Not in the FDA drug directory. Checking recalls and shortages for its medicine code…');
+            var fms = ndcForms(n10);
+            return Promise.all([codeRecalls('drug', fms.concat([n10]), ['openfda.package_ndc']), ndcShortages(fms)]).then(function (rs) { scanUnknown(out, { tool: tool, kind: 'med', code: o.gtin, label: 'NDC ' + fms[0], recalls: rs[0], shortages: rs[1], lot: o.lot, exp: o.exp }); });
+          }
           if (tool !== 'med') openDetail('t:med');
-          setTimeout(function () { toast('Found: ' + (m.brand || m.generic)); runTool('med', m.brand || m.generic, both(o.lot ? lotNote(o.lot, o.exp) : null, function (res) { scanned(res, (m.brand || m.generic) + (m.maker ? ', ' + m.maker : ''), 'NDC ' + n10); })); }, tool !== 'med' ? 80 : 0);
+          setTimeout(function () { toast('Found: ' + (m.brand || m.generic)); runTool('med', m.brand || m.generic, both(o.lot ? lotNote(o.lot, o.exp) : null, function (res) { scanWatch(res); scanned(res, (m.brand || m.generic) + (m.maker ? ', ' + m.maker : ''), 'NDC ' + n10); })); }, tool !== 'med' ? 80 : 0);
         });
       }
       if (tool === 'device' || ((tool === 'med' || tool === 'any') && /^0[1-9]/.test(o.gtin))) {
         scanSay(out, '<span class="spin"></span> Barcode read. Looking up the device…');
         return lookupUdi(o.gtin).then(function (dv) {
-          if (!dv) { scanSay(out, 'Barcode read, but the FDA device database does not list it. Try a photo of the name on the label.' + retryBtn(tool)); return; }
+          if (!dv) {
+            scanSay(out, '<span class="spin"></span> Not in the FDA device database. Checking recalls for its barcode…');
+            return codeRecalls('device', [o.gtin, o.gtin.replace(/^0+/, '')]).then(function (rs) { scanUnknown(out, { tool: tool, kind: 'device', code: o.gtin, label: o.raw, recalls: rs, shortages: [], lot: o.lot }); });
+          }
           toast('Found: ' + dv.brand + ' (' + dv.maker + ')');
-          if (tool === 'any') { recGo('device', dv.brand || dv.maker, both(o.lot ? lotNote(o.lot) : null, function (res) { scanned(res, [dv.brand, dv.model, dv.maker].filter(Boolean).join(', '), ''); })); return; }
-          runTool('device', dv.brand || dv.maker, both(o.lot ? lotNote(o.lot) : null, function (res) { scanned(res, [dv.brand, dv.model, dv.maker].filter(Boolean).join(', '), ''); }));
+          if (tool === 'any') { recGo('device', dv.brand || dv.maker, both(o.lot ? lotNote(o.lot) : null, function (res) { scanWatch(res); scanned(res, [dv.brand, dv.model, dv.maker].filter(Boolean).join(', '), ''); })); return; }
+          runTool('device', dv.brand || dv.maker, both(o.lot ? lotNote(o.lot) : null, function (res) { scanWatch(res); scanned(res, [dv.brand, dv.model, dv.maker].filter(Boolean).join(', '), ''); }));
         });
       }
       scanSay(out, '<span class="spin"></span> Barcode read. Looking up the product…');
@@ -4073,13 +4119,12 @@ html.onhome #seo{display:none!important}
           if (direct.length) speak('Warning. This exact product is in a recall.');
         };
         if (!name) {
-          if (direct.length) { scanSay(out, ''); after(out); out.insertAdjacentHTML('beforeend', nextSteps(tool === 'food' || tool === 'any' ? 'food' : 'product')); return; }
-          scanSay(out, 'Barcode ' + esc(o.raw) + ' read, but this product is not in the open product databases. Try a photo of the name on the package.' + retryBtn(tool)); return;
+          scanUnknown(out, { tool: tool, kind: 'goods', code: o.gtin.replace(/^0+(?=\d{12,13}$)/, ''), label: o.raw, recalls: direct, shortages: [], lot: o.lot }); return;
         }
         toast('Found: ' + name);
         var words = g.brand || qwords(g.name || '').filter(function (w) { return w.length > 3; }).slice(0, 2).join(' ');
-        if (tool === 'any') { recGo(g.src === 'food' || direct.length ? 'food' : 'product', words, function (res) { after(res); scanned(res, name, o.raw); }); return; }
-        runTool(tool, words, function (res) { after(res); scanned(res, name, o.raw); });
+        if (tool === 'any') { recGo(g.src === 'food' || direct.length ? 'food' : 'product', words, both(o.lot ? lotNote(o.lot) : null, function (res) { after(res); scanned(res, name, o.raw); scanWatch(res); })); return; }
+        runTool(tool, words, both(o.lot ? lotNote(o.lot) : null, function (res) { after(res); scanned(res, name, o.raw); scanWatch(res); }));
       });
     });
   }
