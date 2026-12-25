@@ -32,13 +32,13 @@ STYLE = """<style>
 
 BODY = STYLE + """<div class="pk">
 <h1>Sanivius press kit</h1>
-<p class="lede">Sanivius is a free US health and safety alert service and assistant for families, caregivers and the organizations that look after them.</p>
+<p class="lede">Sanivius is a free app that watches health and safety for the people you care for: medicine reminders, recall alerts for what a family uses, and local health alerts, in one place a family can share. It is built for America’s 63 million family caregivers.</p>
 
 <h2>The problem</h2>
 <div class="grid">
+  <div class="box"><p class="big">63 million</p><p>Americans are family caregivers, up 45% in ten years, keeping track of someone else’s medicines, appointments and safety. <span class="note">AARP and National Alliance for Caregiving, 2025.</span></p></div>
   <div class="box"><p class="big">Dozens</p><p>of agencies publish health threats separately: outbreaks (CDC and state health departments), food and medicine recalls (FDA, USDA), product and car recalls (CPSC, NHTSA), severe weather (NWS) and scams (FTC). Few people can follow them all.</p></div>
   <div class="box"><p class="big">36%</p><p>of US adults get health information from social media at least sometimes, where accuracy is hard to judge. <span class="note">Pew Research Center, survey of Oct. 2025.</span></p></div>
-  <div class="box"><p class="big">63 million</p><p>Americans are family caregivers, often keeping track of someone else’s medicines, appointments and safety. <span class="note">AARP and National Alliance for Caregiving, 2025.</span></p></div>
 </div>
 
 <h2>What Sanivius does</h2>
@@ -52,11 +52,8 @@ BODY = STYLE + """<div class="pk">
 <p class="note">Free, no ads, no tracking, no sign-up. Every alert links to its official source.</p>
 
 <h2>Who it serves</h2>
-<ul>
-  <li><b>Families and caregivers:</b> parents, adult children caring for a parent, pet owners, people with food allergies or chronic conditions.</li>
-  <li><b>Organizations that look after people:</b> schools, senior living, home care, clinics, pharmacies and employers.</li>
-  <li><b>Health and data teams:</b> health brands, pharmacies, insurers, public health and research teams.</li>
-</ul>
+<p><b>Family caregivers.</b> Adults looking after a parent, a partner, children or themselves: 63 million Americans, nearly 1 in 4 adults. 29% are in the “sandwich generation,” caring for children and adults at the same time, and caregivers spend about $7,200 a year of their own money on care. <span class="note">AARP and National Alliance for Caregiving, Caregiving in the US 2025.</span></p>
+<p>Organizations that serve caregivers (senior living, home care, clinics, pharmacies and employers) and health data teams are later channels, not the focus.</p>
 
 <h2>Business model</h2>
 <table>
@@ -69,18 +66,20 @@ BODY = STYLE + """<div class="pk">
 </table>
 
 <h2>Market size</h2>
-<p>Sanivius estimates its US serviceable market at <b>about $1.6 to 1.8 billion a year</b>:</p>
+<p>The core market is family caregivers. Sanivius estimates it at <b>about $1.3 billion a year</b> in subscriptions, inside a total of about $4.5 billion if every caregiver paid for Pro:</p>
 <table>
-  <tr><th>Segment</th><th>Basis</th><th>Per year</th></tr>
-  <tr><td><b>Caregivers</b></td><td>About 15 million intensive caregivers (63 million family caregivers, nearly 1 in 4 giving 40+ hours of care a week) × Pro at $71.88 a year</td><td class="n">≈ $1.08B</td></tr>
-  <tr><td><b>Pro Family</b></td><td>If 1 in 3 of those caregivers choose Pro Family ($119.88 a year, up to 6 people in 2 homes): 5 million × $48 more a year</td><td class="n">≈ $240M</td></tr>
-  <tr><td><b>Pet owners</b></td><td>95 million households with a pet; 2% choosing Pro for pet food and treat recalls: 1.9 million × $71.88</td><td class="n">≈ $135M</td></tr>
-  <tr><td><b>Food allergies</b></td><td>33 million people with a food allergy; 5% choosing Pro for undeclared-allergen recalls: 1.65 million × $71.88</td><td class="n">≈ $120M</td></tr>
-  <tr><td><b>Organizations</b></td><td>10,000 to 20,000 likely buyers among schools, senior living, clinics, pharmacies and employers × $1,000 to $5,000 a year</td><td class="n">$10–100M</td></tr>
-  <tr><td><b>Sanivius Data</b></td><td>A few thousand health brands, pharma, insurers and public health teams × $10,000 to $50,000 a year</td><td class="n">$50–150M</td></tr>
-  <tr class="tot"><td>Total</td><td>Serviceable market (estimate)</td><td class="n">≈ $1.6–1.8B</td></tr>
+  <tr><th>Market</th><th>Basis</th><th>Per year</th></tr>
+  <tr><td><b>Total (TAM)</b></td><td>63 million family caregivers × Pro at $71.88 a year</td><td class="n">≈ $4.5B</td></tr>
+  <tr class="tot"><td>Core (SAM)</td><td>About 15 million intensive caregivers (nearly 1 in 4 give 40+ hours of care a week) × $71.88, plus 1 in 3 of them on Pro Family: 5 million × $48 more a year</td><td class="n">≈ $1.3B</td></tr>
 </table>
-<p class="note">Every household with a car, car seat or crib is also reachable through recall alerts for the things they own. Context: the US mobile health app market was estimated at $12.3 billion in 2024 (Grand View Research), and digital epidemiology and outbreak monitoring at $4.9 billion worldwide in 2025 (HTF Market Intelligence). Sources: AARP and National Alliance for Caregiving, Caregiving in the US 2025; American Pet Products Association, 2026 State of the Industry; FARE (Food Allergy Research &amp; Education). Adoption rates, segment sizes for organizations and data, and prices are Sanivius estimates, not revenue forecasts. Segments can overlap.</p>
+<p>Later growth on top of the core, not counted above:</p>
+<table>
+  <tr><th>Channel</th><th>Basis</th><th>Per year</th></tr>
+  <tr><td><b>Pet owners and food allergies</b></td><td>2% of 95 million pet households and 5% of 33 million people with food allergies choosing Pro</td><td class="n">≈ $255M</td></tr>
+  <tr><td><b>Organizations</b></td><td>10,000 to 20,000 senior living, home care, clinic, pharmacy and employer buyers × $1,000 to $5,000</td><td class="n">$10–100M</td></tr>
+  <tr><td><b>Sanivius Data</b></td><td>A few thousand health brands, pharma, insurers and public health teams × $10,000 to $50,000</td><td class="n">$50–150M</td></tr>
+</table>
+<p class="note">Context: the US mobile health app market was estimated at $12.3 billion in 2024 (Grand View Research), and digital epidemiology and outbreak monitoring at $4.9 billion worldwide in 2025 (HTF Market Intelligence). Sources: AARP and National Alliance for Caregiving, Caregiving in the US 2025; American Pet Products Association, 2026 State of the Industry; FARE (Food Allergy Research &amp; Education). Adoption rates, segment sizes for organizations and data, and prices are Sanivius estimates, not revenue forecasts. Segments can overlap.</p>
 
 <h2>Fast facts</h2>
 <div class="grid">
@@ -92,7 +91,7 @@ BODY = STYLE + """<div class="pk">
 
 <h2>Screenshots</h2>
 <div class="shots">
-  <figure><a href="press/sanivius-home.jpg"><img src="press/sanivius-home.jpg" width="780" height="1560" loading="lazy" alt="Sanivius home screen: health alerts and the 2-week outlook for Texas"></a><figcaption>Alerts and outlook for your state</figcaption></figure>
+  <figure><a href="press/sanivius-home.jpg"><img src="press/sanivius-home.jpg" width="780" height="1560" loading="lazy" alt="Sanivius home screen: health and safety for the people you care for, with Add your household"></a><figcaption>Home: one place for the people you care for</figcaption></figure>
   <figure><a href="press/sanivius-ask.jpg"><img src="press/sanivius-ask.jpg" width="780" height="1560" loading="lazy" alt="Ask Sanivius answering how to keep track of a parent's medicines"></a><figcaption>Ask Sanivius</figcaption></figure>
   <figure><a href="press/sanivius-trends.jpg"><img src="press/sanivius-trends.jpg" width="780" height="1560" loading="lazy" alt="Sanivius Trends: flu, COVID-19 and RSV outlook"></a><figcaption>Trends from CDC data</figcaption></figure>
 </div>
@@ -101,12 +100,12 @@ BODY = STYLE + """<div class="pk">
 <div class="logo-row"><img src="icons/icon-512.png" width="72" height="72" alt="Sanivius app icon"><p><a href="icons/icon-512.png" download>App icon (PNG, 512 × 512)</a><br><span class="note">Please don’t change the colors or add effects.</span></p></div>
 
 <h2>About Sanivius (to copy)</h2>
-<p class="copy">Sanivius is a free US health and safety alert service and assistant. It brings outbreaks, recalls, severe weather and health scams from official agencies and trusted news into one place, by state and county, updated every 30 minutes, with a 2-week flu, COVID-19 and RSV outlook from CDC data. Ask Sanivius answers everyday safety questions from live alerts and official guidance in 17 languages. Sanivius has no ads and does not track its visitors. Learn more at sanivius.com.</p>
+<p class="copy">Sanivius is a free app for family caregivers. It watches health and safety for the people you look after: medicine reminders, recall alerts for the medicines, car, baby gear, pet food and allergens in a family’s life from FDA, CPSC and NHTSA, and local health alerts where each person lives. Families can share one encrypted list. Sanivius has no ads, does not track its visitors and keeps medicine lists on the phone. Learn more at sanivius.com.</p>
 </div>"""
 
 
 def main():
-    html = _page("press.html", "Press kit", "Sanivius press kit: the problem, the product, the market and the business model, with screenshots, logo and a short description to copy.",
+    html = _page("press.html", "Press kit", "Sanivius for investors and press: family caregivers, the problem, the product, the market and the business model, with screenshots, logo and a short description to copy.",
                  BODY, [("Sanivius", ""), ("Press kit", None)],
                  {"@context": "https://schema.org", "@type": "Organization", "name": "Sanivius", "url": "https://sanivius.com/", "email": "hello@sanivius.com",
                   "logo": "https://sanivius.com/icons/icon-512.png"}, "")

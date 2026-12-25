@@ -1157,6 +1157,16 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-size{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)!important}.hhs-size svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hhlinks{margin-top:4px!important}.hhlinks a{font-weight:700;color:var(--brand)}
 .hw h3:focus{outline:none}
+.psteps .pcard:hover{border-color:var(--line)}.psteps{list-style:none;margin:0;padding:0}.pnum{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--brand2);color:var(--brand);font-weight:800;font-size:16px}
+.pask{margin:12px 0 0;font-size:15px;color:var(--muted)}.linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--brand);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.hw-sub{margin:4px 0 8px;font-size:15px;font-weight:700}.hw-sub span{display:block;font-weight:400;font-size:13.5px;color:var(--muted)}
+.hw-add{display:flex;gap:8px;margin:0 0 14px}.hw-add input{flex:1}.hw-add .hhs-sec{flex:none}
+.hw-med{border:1px solid var(--line);border-radius:16px;padding:14px 14px 4px;margin:0 0 10px}
+.hw-med .hw-chips{margin-bottom:10px}.hw-more{width:100%;margin-bottom:6px}
+.hw-list li span{display:flex;flex-direction:column;min-width:0}.hw-list li span i{font-style:normal;font-size:13px;color:var(--muted)}
+.hhs-away{display:flex;flex-wrap:wrap;gap:8px}.hhs-away .hhs-sec{display:inline-flex;align-items:center;gap:6px}.hhs-away svg{width:18px;height:18px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.hhset #pillars{display:none!important}
+
 </style>
 </head>
 <body>
@@ -1180,11 +1190,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
     <section id="setup" class="setup" hidden aria-label="Get started"></section>
     <section id="hhstart" class="hhstart" aria-labelledby="hhst-h"></section>
     <section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="tdsel" style="display:inline-block">Your area</span></span></div><h2 id="today-h" class="tdline"><i class="tddot wait" aria-hidden="true"></i>Checking the latest health alerts…</h2><div class="tdrow"><span class="tdnote">Next 2 weeks:</span></div><div class="tdstats"><span class="tdst sk"><span class="tdv">Flu</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">COVID-19</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">RSV</span><b class="tdo muted">…</b></span></div><p class="tdfoot">Outlook from CDC data</p></section>
-    <section id="pillars" class="pillars" aria-labelledby="pill-h"><h2 id="pill-h">How Sanivius helps</h2><div class="pgrid">
-      <a class="pcard" href="#alerts" data-cat="Alerts"><span class="pic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><b>Alerts where you live</b><span>Outbreaks, recalls, severe weather and scams for your state and county, checked every 30 minutes.</span><em>See alerts</em></a>
-      <a class="pcard" href="#check" data-hwopen="1"><span class="pic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9h12v-9"/><path d="M9.5 14.5l2 2 3.5-4"/></svg></span><b>Recalls for what you own <i class="pbeta">Free in beta</i></b><span>Your car, car seat, pet food, allergies and medicines, watched for recalls twice a day.</span><em>Set up My household</em></a>
-      <a class="pcard" href="#ask" data-askopen="1"><span class="pic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9.5 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.3"/><path d="M12 14.6v.2"/></svg></span><b>Answers when you’re unsure</b><span>Ask Sanivius what to do, in plain words from official guidance, in 17 languages.</span><em>Ask a question</em></a>
-    </div></section>
+    <section id="pillars" class="pillars" aria-labelledby="pill-h"><h2 id="pill-h">How Sanivius works</h2><ol class="pgrid psteps"><li class="pcard"><span class="pnum" aria-hidden="true">1</span><b>Tell us who you look after</b><span>Add the people, medicines and things in your family’s life. It stays on your phone.</span></li><li class="pcard"><span class="pnum" aria-hidden="true">2</span><b>We watch the official sources</b><span>FDA, CPSC and NHTSA recalls twice a day, and health alerts where each person lives every 30 minutes.</span></li><li class="pcard"><span class="pnum" aria-hidden="true">3</span><b>You hear about what matters</b><span>Medicine reminders and recall alerts on your phone, shared with family if you choose.</span></li></ol><p class="pask">Not sure what to do about an alert? <button type="button" class="linkbtn" data-askopen="1">Ask Sanivius</button>, answers from official guidance in 17 languages.</p></section>
     <section id="seo" class="seoinfo" aria-labelledby="seo-h"><!--SEO--><h2 id="seo-h">Health threats by state</h2><p class="meta">Outbreaks, recalls, safety notices, severe weather and health scams for every US state, updated about every 30 minutes.</p><details class="seost"><summary>Choose a state</summary><ul class="seostates"><li><a href="states/alabama/">Alabama</a></li><li><a href="states/alaska/">Alaska</a></li><li><a href="states/arizona/">Arizona</a></li><li><a href="states/arkansas/">Arkansas</a></li><li><a href="states/california/">California</a></li><li><a href="states/colorado/">Colorado</a></li><li><a href="states/connecticut/">Connecticut</a></li><li><a href="states/delaware/">Delaware</a></li><li><a href="states/district-of-columbia/">District of Columbia</a></li><li><a href="states/florida/">Florida</a></li><li><a href="states/georgia/">Georgia</a></li><li><a href="states/hawaii/">Hawaii</a></li><li><a href="states/idaho/">Idaho</a></li><li><a href="states/illinois/">Illinois</a></li><li><a href="states/indiana/">Indiana</a></li><li><a href="states/iowa/">Iowa</a></li><li><a href="states/kansas/">Kansas</a></li><li><a href="states/kentucky/">Kentucky</a></li><li><a href="states/louisiana/">Louisiana</a></li><li><a href="states/maine/">Maine</a></li><li><a href="states/maryland/">Maryland</a></li><li><a href="states/massachusetts/">Massachusetts</a></li><li><a href="states/michigan/">Michigan</a></li><li><a href="states/minnesota/">Minnesota</a></li><li><a href="states/mississippi/">Mississippi</a></li><li><a href="states/missouri/">Missouri</a></li><li><a href="states/montana/">Montana</a></li><li><a href="states/nebraska/">Nebraska</a></li><li><a href="states/nevada/">Nevada</a></li><li><a href="states/new-hampshire/">New Hampshire</a></li><li><a href="states/new-jersey/">New Jersey</a></li><li><a href="states/new-mexico/">New Mexico</a></li><li><a href="states/new-york/">New York</a></li><li><a href="states/north-carolina/">North Carolina</a></li><li><a href="states/north-dakota/">North Dakota</a></li><li><a href="states/ohio/">Ohio</a></li><li><a href="states/oklahoma/">Oklahoma</a></li><li><a href="states/oregon/">Oregon</a></li><li><a href="states/pennsylvania/">Pennsylvania</a></li><li><a href="states/puerto-rico/">Puerto Rico</a></li><li><a href="states/rhode-island/">Rhode Island</a></li><li><a href="states/south-carolina/">South Carolina</a></li><li><a href="states/south-dakota/">South Dakota</a></li><li><a href="states/tennessee/">Tennessee</a></li><li><a href="states/texas/">Texas</a></li><li><a href="states/utah/">Utah</a></li><li><a href="states/vermont/">Vermont</a></li><li><a href="states/virginia/">Virginia</a></li><li><a href="states/washington/">Washington</a></li><li><a href="states/west-virginia/">West Virginia</a></li><li><a href="states/wisconsin/">Wisconsin</a></li><li><a href="states/wyoming/">Wyoming</a></li></ul></details><!--/SEO--></section>
     <section id="stay" class="stay" aria-labelledby="stay-h" hidden></section>
     <script>if(location.hash.length<2)document.documentElement.classList.add("onhome");if(location.hash.length>1){document.getElementById("today").hidden=document.getElementById("seo").hidden=document.getElementById("stay").hidden=true}</script>
@@ -3030,7 +3036,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v81';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v83';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5095,35 +5101,44 @@ html[data-theme=dark] .seohi{color:inherit!important}
 
   // ---------- Home: who we are + 30-second household setup ----------
   var HW_IC = {
-    med: '<rect x="4" y="9" width="16" height="7" rx="3.5"/><path d="M12 9v7"/>',
-    car: HH_TYPES.car.ic, gear: HH_TYPES.gear.ic, pet: HH_TYPES.pet.ic, allergy: HH_TYPES.allergy.ic,
+    med: HH_TYPES.med.ic, car: HH_TYPES.car.ic, gear: HH_TYPES.gear.ic, pet: HH_TYPES.pet.ic, allergy: HH_TYPES.allergy.ic,
     alert: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     fam: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.6 0 4.4 1.5 5 4"/>'
   };
   function hwSvg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + HW_IC[k] + '</svg>'; }
-  var HW_PICK = [['car', 'Car', 'Safety recalls'], ['gear', 'Baby gear', 'Car seat, crib, stroller'], ['pet', 'Pet food', 'Dog and cat food recalls'], ['allergy', 'Food allergies', 'Undeclared allergens']];
+  var HW_PICK = [['med', 'Medicines', 'Reminders, recalls, shortages'], ['car', 'Car', 'Safety recalls'], ['gear', 'Baby gear', 'Car seat, crib, stroller'], ['pet', 'Pet food', 'Dog and cat food recalls'], ['allergy', 'Food allergies', 'Undeclared allergens']];
+  var HW_WHO = ['Me', 'Partner', 'Mom', 'Dad', 'Kids', 'Baby', 'Grandparent'];
+  var HW_AWAY = { Mom: 1, Dad: 1, Grandparent: 1 };  // people who often live somewhere else
   var HW_GEAR = ['Car seat', 'Crib', 'Stroller', 'High chair', 'Baby monitor', 'Bassinet', 'Play yard'];
   var HW_MAKES = ['Toyota', 'Ford', 'Chevrolet', 'Honda', 'Nissan', 'Hyundai', 'Kia', 'Jeep', 'Subaru', 'Ram', 'GMC', 'Tesla', 'Volkswagen', 'BMW', 'Mercedes-Benz', 'Mazda', 'Lexus', 'Dodge', 'Audi', 'Buick', 'Cadillac', 'Chrysler', 'Acura', 'Volvo', 'Mitsubishi', 'Lincoln', 'Infiniti'];
   var hw = null;
+  function hwStates(sel) { return Object.keys(POSTAL).sort().map(function (n) { return '<option' + (n === sel ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join(''); }
+  function hwJoin(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function hhStartPaint() {
     var el = $('hhstart'); if (!el) return;
-    var h = hhLoad(), n = h.items.length, nw = hhCount(), busy = Object.keys(hhBusy).length;
+    var h = hhLoad(), n = h.items.length, nw = hhCount(), busy = h.items.some(function (x) { return hhBusy[x.id]; });
+    document.documentElement.classList.toggle('hhset', !!n);
     if (!n) {
-      el.innerHTML = '<h2 id="hhst-h">Sanivius watches health and safety for the people you care for</h2>' +
-        '<p>One free app for your family’s medicine reminders, recalls on what you own and local health alerts. Share it with your family.</p>' +
-        '<p>Recalls and health alerts are spread across the CDC, FDA, CPSC and NHTSA. Nobody puts them together for your family, and medicine apps don’t cover the rest.</p>' +
+      el.innerHTML = '<h2 id="hhst-h">Health and safety for the people you care for</h2>' +
+        '<p>Sanivius puts medicine reminders, recall alerts for what your family uses and local health alerts in one free app you can share. Today they’re scattered across the CDC, FDA, CPSC and NHTSA.</p>' +
         '<ul class="hhs-what" aria-label="What Sanivius watches"><li>' + hwSvg('med') + 'Medicines</li><li>' + hwSvg('car') + 'Car</li><li>' + hwSvg('gear') + 'Baby gear</li><li>' + hwSvg('pet') + 'Pet food</li><li>' + hwSvg('allergy') + 'Allergies</li><li>' + hwSvg('alert') + 'Local alerts</li></ul>' +
-        '<p class="hhs-size">' + hwSvg('fam') + 'Built for America’s 63 million family caregivers.</p>' +
-        '<div class="hhs-act"><button type="button" class="hhs-go" data-hwopen="1">Add your household</button><span class="hhs-note meta">Free · about 30 seconds · kept on your phone</span></div>';
+        '<p class="hhs-size">' + hwSvg('fam') + 'Built for America’s 63 million family caregivers</p>' +
+        '<div class="hhs-act"><button type="button" class="hhs-go" data-hwopen="1">Add your household</button><span class="hhs-note meta">Free · about a minute · kept on your phone</span></div>';
       return;
     }
-    var stat = busy ? '<span class="hhs-dot wait" aria-hidden="true"></span>Checking for recalls…' : nw ? '<span class="hhs-dot hi" aria-hidden="true"></span>' + (nw === 1 ? '1 new recall' : nw + ' new recalls') + ' for your household' : '<span class="hhs-dot" aria-hidden="true"></span>No new recalls';
+    var stat = busy ? '<span class="hhs-dot wait" aria-hidden="true"></span>Checking for recalls…' : nw ? '<span class="hhs-dot hi" aria-hidden="true"></span>' + (nw === 1 ? '1 new recall' : nw + ' new recalls') + ' to look at' : '<span class="hhs-dot" aria-hidden="true"></span>No new recalls';
+    var meds = h.items.filter(function (x) { return x.type === 'med'; }).length, things = n - meds;
+    var what = [meds ? meds + (meds === 1 ? ' medicine' : ' medicines') : '', things ? things + (things === 1 ? ' thing' : ' things') : ''].filter(Boolean).join(' and ');
+    var where = h.where || {}, away = h.people.filter(function (p) { return where[p] && where[p] !== state.usState; });
     el.innerHTML = '<h2 id="hhst-h">My household</h2><p class="hhs-stat" aria-live="polite">' + stat + '</p>' +
-      '<p>Watching ' + n + (n === 1 ? ' thing' : ' things') + ' for recalls twice a day' + (h.people.length > 1 ? ' for ' + h.people.length + ' people' : '') + '.</p>' +
+      '<p>Watching ' + what + ' for ' + esc(hwJoin(h.people.map(function (p) { return p === 'Me' ? 'you' : p; }))) + '. Checked twice a day.</p>' +
+      (away.length ? '<div class="hhs-away">' + away.map(function (p) { return '<button type="button" class="hhs-sec" data-hwstate="' + esc(where[p]) + '">' + hwSvg('alert') + esc(where[p]) + ' alerts for ' + esc(p) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="hhs-act"><button type="button" class="hhs-go" data-cat="Check">' + (nw ? 'See the recalls' : 'Open My household') + '</button><button type="button" class="hhs-sec" data-hwopen="1">Add more</button></div>';
   }
   function hwOpen() {
-    hw = { step: 0, pick: {}, gear: {}, items: [], ret: document.activeElement };
+    var h = hhLoad(), first = !h.items.length;
+    hw = { step: 0, who: {}, where: JSON.parse(JSON.stringify(h.where || {})), other: '', pick: {}, gear: {}, al: {}, meds: [{ name: '', who: 'Me', times: {} }], items: [], first: first, ret: document.activeElement };
+    h.people.forEach(function (p) { hw.who[p] = true; }); if (!first) hw.skipWho = true;
     var box = $('hw'); if (!box) { box = document.createElement('div'); box.id = 'hw'; box.className = 'hw'; document.body.appendChild(box); }
     box.hidden = false; document.documentElement.style.overflow = 'hidden'; hwPaint();
   }
@@ -5131,124 +5146,178 @@ html[data-theme=dark] .seohi{color:inherit!important}
     var box = $('hw'); if (box) box.hidden = true; document.documentElement.style.overflow = '';
     var r = hw && hw.ret; hw = null; hhStartPaint(); if (r && r.focus && document.contains(r)) r.focus(); else { var g = document.querySelector('#hhstart button'); if (g) g.focus(); }
   }
-  function hwSteps() { return ['pick'].concat(HW_PICK.map(function (x) { return x[0]; }).filter(function (k) { return hw.pick[k]; })).concat(['done']); }
+  function hwPeople() { var l = HW_WHO.filter(function (p) { return hw.who[p]; }); Object.keys(hw.who).forEach(function (p) { if (hw.who[p] && l.indexOf(p) < 0) l.push(p); }); if (l.indexOf('Me') < 0) l.unshift('Me'); else { l.splice(l.indexOf('Me'), 1); l.unshift('Me'); } return l.slice(0, 6); }
+  function hwSteps() { return (hw.skipWho ? [] : ['who']).concat(['pick']).concat(HW_PICK.map(function (x) { return x[0]; }).filter(function (k) { return hw.pick[k]; })).concat(['done']); }
+  function hwWhoSel(id, def) { var ps = hwPeople(); if (ps.length < 2) return ''; return '<label class="hwf"><span>For</span><select ' + id + '>' + ps.map(function (p) { return '<option' + (p === def ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></label>'; }
+  function hwSync() {  // keep typed values when the step repaints
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hwbrand]'), function (i) { hw.gear[i.dataset.hwbrand] = i.value; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hwmedname]'), function (i) { hw.meds[+i.dataset.hwmedname].name = i.value; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hwmedwho]'), function (i) { hw.meds[+i.dataset.hwmedwho].who = i.value; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hwwhere]'), function (i) { if (i.value) hw.where[i.dataset.hwwhere] = i.value; else delete hw.where[i.dataset.hwwhere]; });
+    var o = $('hw-other'); if (o) hw.other = o.value;
+  }
   function hwPaint() {
     var box = $('hw'); if (!box || !hw) return;
     var steps = hwSteps(), k = steps[hw.step], last = steps.length - 1, body = '', nav = '';
     var back = hw.step > 0 && k !== 'done' ? '<button type="button" class="hhs-sec" data-hwback="1">Back</button>' : '';
-    if (k === 'pick') {
-      body = '<h3 id="hw-h">What should we watch?</h3><p class="meta">Pick everything that applies. You can add medicines and more later.</p><div class="hw-tiles">' +
+    var next = function (label) { return back + '<button type="button" class="hhs-go" data-hwnext="1">' + (label || (hw.step === last - 1 ? 'Start watching' : 'Next')) + '</button>'; };
+    if (k === 'who') {
+      var ps = hwPeople(), away = ps.filter(function (p) { return p !== 'Me' && (HW_AWAY[p] || HW_WHO.indexOf(p) < 0); });
+      body = '<h3 id="hw-h">Who do you look after?</h3><p class="meta">Tap everyone, including yourself. We use this to tag medicines and alerts by person.</p><div class="hw-chips">' +
+        HW_WHO.map(function (p) { return '<button type="button" class="hw-chip" data-hwwho="' + p + '" aria-pressed="' + !!hw.who[p] + '">' + (p === 'Me' ? 'Me' : p) + '</button>'; }).join('') +
+        Object.keys(hw.who).filter(function (p) { return HW_WHO.indexOf(p) < 0 && hw.who[p]; }).map(function (p) { return '<button type="button" class="hw-chip" data-hwwho="' + esc(p) + '" aria-pressed="true">' + esc(p) + '</button>'; }).join('') + '</div>' +
+        '<div class="hw-add"><label class="sr" for="hw-other">Someone else’s name</label><input id="hw-other" maxlength="24" placeholder="Someone else, e.g. Aunt Rosa" value="' + esc(hw.other) + '"><button type="button" class="hhs-sec" data-hwaddp="1">Add</button></div>' +
+        (away.length ? '<div class="hw-where"><p class="hw-sub">Where do they live? <span>We’ll show health alerts there too.</span></p>' + away.map(function (p) { return '<label class="hwf"><span>' + esc(p) + '</span><select data-hwwhere="' + esc(p) + '"><option value="">Same state as me</option>' + hwStates(hw.where[p]) + '</select></label>'; }).join('') + '</div>' : '');
+      nav = next('Next');
+    } else if (k === 'pick') {
+      body = '<h3 id="hw-h">What should we watch?</h3><p class="meta">Pick everything that applies. You can add more anytime.</p><div class="hw-tiles">' +
         HW_PICK.map(function (x) { return '<button type="button" class="hw-tile" data-hwpick="' + x[0] + '" aria-pressed="' + !!hw.pick[x[0]] + '">' + hwSvg(x[0]) + x[1] + '<span>' + x[2] + '</span></button>'; }).join('') + '</div>';
-      nav = '<button type="button" class="hhs-go" data-hwnext="1">Next</button>';
+      nav = next('Next');
+    } else if (k === 'med') {
+      body = '<h3 id="hw-h">Medicines</h3><p class="meta">Add a name and when it’s taken. We remind you on time and flag recalls and shortages. You can add doses and refills later.</p>' +
+        hw.meds.map(function (m, i) {
+          return '<fieldset class="hw-med"><legend class="sr">Medicine ' + (i + 1) + '</legend><label class="hwf"><span>Medicine name</span><input data-hwmedname="' + i + '" value="' + esc(m.name) + '" autocomplete="off" placeholder="e.g. Lisinopril"></label>' + hwWhoSel('data-hwmedwho="' + i + '"', m.who) +
+            '<div class="hw-chips" role="group" aria-label="When it’s taken">' + MED_SLOTS.map(function (sl) { return '<button type="button" class="hw-chip" data-hwmedt="' + i + '|' + sl[0] + '" aria-pressed="' + !!m.times[sl[0]] + '">' + sl[1] + '</button>'; }).join('') + '</div></fieldset>';
+        }).join('') + (hw.meds.length < 6 ? '<button type="button" class="hhs-sec hw-more" data-hwmedadd="1">+ Add another medicine</button>' : '');
+      nav = next();
     } else if (k === 'car') {
       var yrs = ''; for (var y = new Date().getFullYear() + 1; y >= 1995; y--) yrs += '<option>' + y + '</option>';
       body = '<h3 id="hw-h">Your car</h3><p class="meta">We check NHTSA safety recalls for this model.</p>' +
         '<div class="hw-row"><label class="hwf"><span>Year</span><select id="hw-yr"><option value="">Year</option>' + yrs + '</select></label>' +
         '<label class="hwf"><span>Make</span><input id="hw-make" list="hw-makes" autocomplete="off" placeholder="e.g. Toyota"></label></div>' +
         '<datalist id="hw-makes">' + HW_MAKES.map(function (m) { return '<option value="' + m + '">'; }).join('') + '</datalist>' +
-        '<label class="hwf"><span>Model</span><input id="hw-model" autocomplete="off" placeholder="e.g. RAV4"></label>';
-      nav = back + '<button type="button" class="hhs-go" data-hwnext="1">Next</button>';
+        '<label class="hwf"><span>Model</span><input id="hw-model" autocomplete="off" placeholder="e.g. RAV4"></label>' + hwWhoSel('id="hw-carwho"', 'Me');
+      nav = next();
     } else if (k === 'gear') {
       body = '<h3 id="hw-h">Baby gear</h3><p class="meta">Tap what you have. Adding the brand gives closer matches.</p><div class="hw-chips">' +
         HW_GEAR.map(function (g) { return '<button type="button" class="hw-chip" data-hwgear="' + g + '" aria-pressed="' + (g in hw.gear) + '">' + g + '</button>'; }).join('') + '</div>' +
-        '<div class="hw-brands">' + Object.keys(hw.gear).map(function (g, i) { return '<label class="hwf" style="margin:0"><span>' + esc(g) + ' brand (optional)</span><input data-hwbrand="' + esc(g) + '" value="' + esc(hw.gear[g]) + '" autocomplete="off" placeholder="e.g. Graco"></label>'; }).join('') + '</div>';
-      nav = back + '<button type="button" class="hhs-go" data-hwnext="1">Next</button>';
+        '<div class="hw-brands">' + Object.keys(hw.gear).map(function (g) { return '<label class="hwf" style="margin:0"><span>' + esc(g) + ' brand (optional)</span><input data-hwbrand="' + esc(g) + '" value="' + esc(hw.gear[g]) + '" autocomplete="off" placeholder="e.g. Graco"></label>'; }).join('') + '</div>';
+      nav = next();
     } else if (k === 'pet') {
       body = '<h3 id="hw-h">Your pet</h3><p class="meta">We check FDA pet food recalls for this brand.</p>' +
         '<div class="hw-chips" role="group" aria-label="Pet">' + ['Dog', 'Cat'].map(function (sp) { return '<button type="button" class="hw-chip" data-hwsp="' + sp + '" aria-pressed="' + ((hw.sp || 'Dog') === sp) + '">' + sp + '</button>'; }).join('') + '</div>' +
         '<label class="hwf"><span>Food brand</span><input id="hw-pbrand" autocomplete="off" placeholder="e.g. Purina"></label>' +
         '<label class="hwf"><span>Pet’s name (optional)</span><input id="hw-pname" autocomplete="off" maxlength="24"></label>';
-      nav = back + '<button type="button" class="hhs-go" data-hwnext="1">Next</button>';
+      nav = next();
     } else if (k === 'allergy') {
-      hw.al = hw.al || {};
-      body = '<h3 id="hw-h">Food allergies</h3><p class="meta">We flag FDA recalls for foods with an undeclared allergen.</p><div class="hw-chips">' +
-        HH_ALLERGENS.map(function (a) { return '<button type="button" class="hw-chip" data-hwal="' + a + '" aria-pressed="' + !!hw.al[a] + '">' + a + '</button>'; }).join('') + '</div>';
-      nav = back + '<button type="button" class="hhs-go" data-hwnext="1">' + (hw.step === last - 1 ? 'Start watching' : 'Next') + '</button>';
+      body = '<h3 id="hw-h">Food allergies</h3><p class="meta">We flag FDA recalls of foods with an allergen missing from the label.</p><div class="hw-chips">' +
+        HH_ALLERGENS.map(function (a) { return '<button type="button" class="hw-chip" data-hwal="' + a + '" aria-pressed="' + !!hw.al[a] + '">' + a + '</button>'; }).join('') + '</div>' + hwWhoSel('id="hw-alwho"', hw.alwho || 'Me');
+      nav = next();
     } else {
       var h = hhLoad(), mine = h.items.filter(function (x) { return hw.items.indexOf(x.id) >= 0; }), busy = mine.some(function (x) { return hhBusy[x.id]; });
-      body = '<h3 id="hw-h">' + (busy ? 'Checking for recalls…' : 'You’re set') + '</h3><p class="meta" aria-live="polite">' + (busy ? 'Looking up official US recall lists now.' : 'Open My household to see whether any recalls apply to yours. We’ll check again twice a day and flag only new ones.') + '</p>' +
+      var carRecall = mine.some(function (x) { return x.type === 'car' && x.last && x.last.rows.length; });
+      body = '<h3 id="hw-h">' + (busy ? 'Checking official recall lists…' : 'You’re set') + '</h3><p class="meta" aria-live="polite">' + (busy ? 'This takes a few seconds.' : 'We’ll check again twice a day and tell you only about new recalls.' + (carRecall ? ' Your car model has recalls on file: ask a dealer whether yours was fixed. The repair is free.' : '')) + '</p>' +
         '<ul class="hw-list">' + mine.map(function (x) {
-          var n = (x.last && x.last.rows || []).length;
-          return '<li><b>' + esc(x.label) + '</b><em' + (n && !hhBusy[x.id] ? ' class="hi"' : '') + '>' + (hhBusy[x.id] ? 'Checking' : x.err && !x.last ? 'Try again later' : n ? (n === 1 ? '1 recall found' : n + ' recalls found') : 'No recalls') + '</em></li>';
+          var n = (x.last && x.last.rows || []).length, st, cls = '';
+          if (hhBusy[x.id]) st = 'Checking';
+          else if (x.err && !x.last) st = 'We’ll try again later';
+          else if (x.type === 'car' && n) { st = n === 1 ? '1 recall on file' : n + ' recalls on file'; cls = ' class="hi"'; }
+          else if (x.type === 'med') st = (x.data.times || []).length ? 'Reminders: ' + x.data.times.map(medTimeName).join(', ') : 'Watching';
+          else st = 'Watching';
+          return '<li><span><b>' + esc(x.label) + '</b>' + (x.who && x.who !== 'Me' ? '<i>' + esc(x.who) + '</i>' : '') + '</span><em' + cls + '>' + esc(st) + '</em></li>';
         }).join('') + '</ul>' +
-        '<div class="hw-next"><button type="button" class="hhs-sec" data-hwmed="1">Add medicines and reminders</button><button type="button" class="hhs-sec" data-hwfam="1">Share with family</button></div>';
+        '<div class="hw-next"><button type="button" class="hhs-sec" data-hwgoto="hha-h">Turn on phone alerts and reminders</button><button type="button" class="hhs-sec" data-hwgoto="hhs-h">Share with family</button></div>';
       nav = '<button type="button" class="hhs-go" data-hwdone="1">Done</button>';
     }
     var shown = Math.min(hw.step, last);
-    box.innerHTML = '<div class="hw-box" role="dialog" aria-modal="true" aria-labelledby="hw-h"><div class="hw-top"><span class="hw-step">' + (k === 'done' ? 'Done' : k === 'pick' ? 'Step 1' : 'Step ' + (shown + 1) + ' of ' + last) + '</span><button type="button" class="hw-x" data-hwclose="1" aria-label="Close">×</button></div>' +
-      '<div class="hw-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (shown + (k === 'done' ? 1 : 0)) / last) + '%"></i></div>' + body + '<p class="hw-msg" id="hw-msg" aria-live="polite"></p><div class="hw-nav">' + nav + '</div></div>';
-    if (hw.lastK !== k) { hw.lastK = k; var f = box.querySelector(k === 'pick' || k === 'done' ? 'h3' : 'input,select'); if (f) { if (f.tagName === 'H3') { f.tabIndex = -1; } f.focus(); } }
+    box.innerHTML = '<div class="hw-box" role="dialog" aria-modal="true" aria-labelledby="hw-h"><div class="hw-top"><span class="hw-step">' + (k === 'done' ? 'Done' : k === 'who' || k === 'pick' ? 'Step ' + (shown + 1) : 'Step ' + (shown + 1) + ' of ' + last) + '</span><button type="button" class="hw-x" data-hwclose="1" aria-label="Close">×</button></div>' +
+      '<div class="hw-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (shown + (k === 'done' ? 1 : 0)) / Math.max(last, 3)) + '%"></i></div>' + body + '<p class="hw-msg" id="hw-msg" aria-live="polite"></p><div class="hw-nav">' + nav + '</div></div>';
+    if (hw.lastK !== k) { hw.lastK = k; var f = box.querySelector(k === 'pick' || k === 'done' || k === 'who' ? 'h3' : 'input,select'); if (f) { if (f.tagName === 'H3') f.tabIndex = -1; f.focus(); } }
   }
+  function hwMk(type, label, data, who) { return { id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type: type, label: label, who: who || 'Me', data: data, seen: null, u: Date.now() }; }
   function hwCollect(k) {  // returns items to add, or a message
-    var who = 'Me', mk = function (type, label, data) { return { id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type: type, label: label, who: who, data: data, seen: null, u: Date.now() }; };
+    if (k === 'med') {
+      hwSync();
+      var ms = hw.meds.filter(function (m) { return m.name.trim(); }); if (!ms.length) return 'Type at least one medicine name.';
+      return ms.map(function (m) { return hwMk('med', cap1(m.name.trim().slice(0, 60)), { name: m.name.trim().slice(0, 60), dose: '', times: Object.keys(m.times).filter(function (t) { return m.times[t]; }).sort(), left: null, perDose: 1, expires: '' }, m.who); });
+    }
     if (k === 'car') {
-      var yr = $('hw-yr').value, mke = ($('hw-make').value || '').trim(), mdl = ($('hw-model').value || '').trim();
+      var yr = $('hw-yr').value, mke = ($('hw-make').value || '').trim(), mdl = ($('hw-model').value || '').trim(), cw = $('hw-carwho');
       if (!yr || !mke || !mdl) return 'Pick the year, and type the make and model.';
-      return [mk('car', yr + ' ' + titleCase(mke) + ' ' + (mdl.length <= 4 ? mdl.toUpperCase() : titleCase(mdl)), { year: yr, make: mke, model: mdl })];
+      return [hwMk('car', yr + ' ' + titleCase(mke) + ' ' + (mdl.length <= 4 ? mdl.toUpperCase() : titleCase(mdl)), { year: yr, make: mke, model: mdl }, cw ? cw.value : 'Me')];
     }
     if (k === 'gear') {
-      var gs = Object.keys(hw.gear); if (!gs.length) return 'Tap at least one item.';
-      return gs.map(function (g) { var br = (hw.gear[g] || '').trim(); return mk('gear', br ? titleCase(br) + ' ' + g.toLowerCase() : g, { product: g, brand: br }); });
+      hwSync(); var gs = Object.keys(hw.gear); if (!gs.length) return 'Tap at least one item.';
+      var kid = hwPeople().filter(function (p) { return p === 'Baby' || p === 'Kids'; })[0] || 'Me';
+      return gs.map(function (g) { var br = (hw.gear[g] || '').trim(); return hwMk('gear', br ? titleCase(br) + ' ' + g.toLowerCase() : g, { product: g, brand: br }, kid); });
     }
     if (k === 'pet') {
       var pb = ($('hw-pbrand').value || '').trim(), pn = ($('hw-pname').value || '').trim() || 'My pet', sp = hw.sp || 'Dog';
       if (!pb) return 'Type the food brand so we can match recalls.';
-      return [mk('pet', pn + ' (' + sp.toLowerCase() + ')', { name: pn, species: sp, brand: pb })];
+      return [hwMk('pet', pn + ' (' + sp.toLowerCase() + ')', { name: pn, species: sp, brand: pb })];
     }
     if (k === 'allergy') {
-      var al = Object.keys(hw.al || {}).filter(function (a) { return hw.al[a]; }); if (!al.length) return 'Tap at least one allergen.';
-      var h = hhLoad();
-      return al.filter(function (a) { return !h.items.some(function (x) { return x.type === 'allergy' && x.data.allergen === a; }); }).map(function (a) { return mk('allergy', a + ' allergy', { allergen: a }); });
+      var al = Object.keys(hw.al).filter(function (a) { return hw.al[a]; }); if (!al.length) return 'Tap at least one allergen.';
+      var aw = $('hw-alwho'), who = aw ? aw.value : 'Me', h = hhLoad();
+      return al.filter(function (a) { return !h.items.some(function (x) { return x.type === 'allergy' && x.data.allergen === a && x.who === who; }); }).map(function (a) { return hwMk('allergy', a + ' allergy', { allergen: a }, who); });
     }
     return [];
   }
   function hwNext() {
     var steps = hwSteps(), k = steps[hw.step], msg = $('hw-msg');
+    if (k === 'who') {
+      hwSync(); if (hw.other.trim()) { hw.who[hw.other.trim().slice(0, 24)] = true; hw.other = ''; }
+      var ps = hwPeople();
+      if (!hw.prefilled) { hw.prefilled = 1; if (ps.some(function (p) { return p !== 'Me' && p !== 'Kids' && p !== 'Baby' && p !== 'Partner'; }) || ps.length === 1) hw.pick.med = true; if (hw.who.Baby || hw.who.Kids) hw.pick.gear = true; }
+      hw.step++; hwPaint(); return;
+    }
     if (k === 'pick') { if (!Object.keys(hw.pick).some(function (x) { return hw.pick[x]; })) { msg.textContent = 'Pick at least one.'; return; } hw.step++; hwPaint(); return; }
     var add = hwCollect(k); if (typeof add === 'string') { msg.textContent = add; return; }
     hw['add_' + k] = add; hw.step++;
     if (steps[hw.step] === 'done') {
       var h = hhLoad(), all = [];
+      if (!hw.skipWho) { hwPeople().forEach(function (p) { if (h.people.indexOf(p) < 0 && h.people.length < 6) h.people.push(p); }); h.where = {}; Object.keys(hw.where).forEach(function (p) { if (h.people.indexOf(p) >= 0 && POSTAL[hw.where[p]]) h.where[p] = hw.where[p]; }); }
       HW_PICK.forEach(function (x) { if (hw.pick[x[0]] && hw['add_' + x[0]]) all = all.concat(hw['add_' + x[0]]); });
       if (h.items.length + all.length > 40) all = all.slice(0, Math.max(0, 40 - h.items.length));
       h.items = all.concat(h.items); hw.items = all.map(function (x) { return x.id; }); hhChange(h);
-      all.forEach(function (x) { hhBusy[x.id] = 1; });
-      hwPaint(); hhStartPaint();
-      all.forEach(function (x) { delete hhBusy[x.id]; });
+      all.forEach(function (x) { hhBusy[x.id] = 1; }); hwPaint(); hhStartPaint(); all.forEach(function (x) { delete hhBusy[x.id]; });
       hhRun(true, hw.items).then(function () { if (hw) hwPaint(); hhStartPaint(); renderTabs(); });
       return;
     }
     hwPaint();
   }
+  function hwGoState(st) {
+    if (!POSTAL[st]) return;
+    if (PAGE_STATE) { location.href = stateUrl(st); return; }
+    var who = Object.keys((hhLoad().where) || {}).filter(function (p) { return hhLoad().where[p] === st; });
+    state.country = ''; state.usState = st;  // just for this visit: your own state stays saved
+    state.cat = 'Alerts'; state.kind = ''; renderTabs(); setTitle(); renderMain(); window.scrollTo(0, 0);
+    toast('Showing ' + st + (who.length ? ', where ' + hwJoin(who) + (who.length > 1 ? ' live' : ' lives') : '') + '. Your own state is unchanged.');
+  }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-hwopen],[data-hwclose],[data-hwnext],[data-hwback],[data-hwpick],[data-hwgear],[data-hwsp],[data-hwal],[data-hwdone],[data-hwmed],[data-hwfam]');
+    var t = e.target.closest && e.target.closest('[data-hwopen],[data-hwclose],[data-hwnext],[data-hwback],[data-hwpick],[data-hwgear],[data-hwsp],[data-hwal],[data-hwdone],[data-hwgoto],[data-hwwho],[data-hwaddp],[data-hwmedt],[data-hwmedadd],[data-hwstate]');
     if (!t) { if (hw && e.target.id === 'hw') hwClose(); return; }
     var d = t.dataset;
     if (d.hwopen) { e.preventDefault(); hwOpen(); return; }
+    if (d.hwstate) { hwGoState(d.hwstate); return; }
     if (!hw) return;
     if (d.hwclose || d.hwdone) { hwClose(); return; }
     if (d.hwnext) { hwNext(); return; }
-    if (d.hwback) { hw.step = Math.max(0, hw.step - 1); hwPaint(); return; }
+    if (d.hwback) { hwSync(); hw.step = Math.max(0, hw.step - 1); hwPaint(); return; }
     if (d.hwpick) { hw.pick[d.hwpick] = !hw.pick[d.hwpick]; t.setAttribute('aria-pressed', hw.pick[d.hwpick]); $('hw-msg').textContent = ''; return; }
-    if (d.hwgear) { Array.prototype.forEach.call(document.querySelectorAll('[data-hwbrand]'), function (i) { hw.gear[i.dataset.hwbrand] = i.value; }); if (d.hwgear in hw.gear) delete hw.gear[d.hwgear]; else hw.gear[d.hwgear] = ''; hwPaint(); var bi = document.querySelector('[data-hwbrand="' + d.hwgear + '"]'); var c = document.querySelector('[data-hwgear="' + d.hwgear + '"]'); (c || bi).focus(); return; }
+    if (d.hwwho) { hwSync(); if (d.hwwho !== 'Me') { hw.who[d.hwwho] = !hw.who[d.hwwho]; if (!hw.who[d.hwwho]) delete hw.where[d.hwwho]; } else hw.who.Me = true; hwPaint(); var c0 = document.querySelector('[data-hwwho="' + d.hwwho + '"]'); if (c0) c0.focus(); return; }
+    if (d.hwaddp) { hwSync(); var nm = hw.other.trim().slice(0, 24); if (!nm) { $('hw-msg').textContent = 'Type a name first.'; return; } if (hwPeople().length >= 6) { $('hw-msg').textContent = 'Up to 6 people.'; return; } hw.who[nm] = true; hw.other = ''; hwPaint(); var oi = $('hw-other'); if (oi) oi.focus(); return; }
+    if (d.hwgear) { hwSync(); if (d.hwgear in hw.gear) delete hw.gear[d.hwgear]; else hw.gear[d.hwgear] = ''; hwPaint(); var c = document.querySelector('[data-hwgear="' + d.hwgear + '"]'); if (c) c.focus(); return; }
     if (d.hwsp) { hw.sp = d.hwsp; Array.prototype.forEach.call(document.querySelectorAll('[data-hwsp]'), function (b) { b.setAttribute('aria-pressed', b.dataset.hwsp === hw.sp); }); return; }
-    if (d.hwal) { hw.al[d.hwal] = !hw.al[d.hwal]; t.setAttribute('aria-pressed', hw.al[d.hwal]); $('hw-msg').textContent = ''; return; }
-    if (d.hwmed || d.hwfam) { var med = !!d.hwmed; hwClose(); state.cat = 'Check'; hhForm = med ? 'med' : ''; renderTabs(); renderMain(); setTimeout(function () { var x = med ? $('hhform') : $('hhs-h'); var tg = x || $('hh'); if (tg) { tg.scrollIntoView({ block: 'start' }); var i0 = med && x ? x.querySelector('input') : null; if (i0) i0.focus(); } }, 60); return; }
+    if (d.hwal) { hw.al[d.hwal] = !hw.al[d.hwal]; t.setAttribute('aria-pressed', hw.al[d.hwal]); $('hw-msg').textContent = ''; var aw = $('hw-alwho'); if (aw) hw.alwho = aw.value; return; }
+    if (d.hwmedt) { var pr = d.hwmedt.split('|'), m = hw.meds[+pr[0]]; m.times[pr[1]] = !m.times[pr[1]]; t.setAttribute('aria-pressed', !!m.times[pr[1]]); return; }
+    if (d.hwmedadd) { hwSync(); var lw = hw.meds[hw.meds.length - 1].who; hw.meds.push({ name: '', who: lw, times: {} }); hwPaint(); var ins = document.querySelectorAll('[data-hwmedname]'); if (ins.length) ins[ins.length - 1].focus(); return; }
+    if (d.hwgoto) { var id = d.hwgoto; hwClose(); state.cat = 'Check'; hhForm = ''; renderTabs(); renderMain(); setTimeout(function () { var x = $(id) || $('hh'); if (x) x.scrollIntoView({ block: 'start' }); }, 80); return; }
   });
-  document.addEventListener('input', function (e) { if (hw && e.target.dataset && e.target.dataset.hwbrand != null) hw.gear[e.target.dataset.hwbrand] = e.target.value; });
   document.addEventListener('keydown', function (e) {
     if (!hw) return;
     if (e.key === 'Escape') { hwClose(); return; }
-    if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); hwNext(); return; }
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); if (e.target.id === 'hw-other') { var b = document.querySelector('[data-hwaddp]'); if (b) b.click(); } else hwNext(); return; }
     if (e.key === 'Tab') { var f = Array.prototype.filter.call($('hw').querySelectorAll('button,input,select'), function (x) { return x.offsetParent; }); if (!f.length) return; var a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
   });
-  function famDoc(h) { return { people: h.people, del: h.del || {}, items: h.items.map(function (it) { return { id: it.id, type: it.type, label: it.label, who: it.who, data: it.data, u: it.u || 0 }; }) }; }
+  function famDoc(h) { return { people: h.people, where: h.where || {}, del: h.del || {}, items: h.items.map(function (it) { return { id: it.id, type: it.type, label: it.label, who: it.who, data: it.data, u: it.u || 0 }; }) }; }
   function famMerge(h, doc) {  // newest change wins for each item; removals travel as tombstones
     var del = h.del || {}; Object.keys(doc.del || {}).forEach(function (id) { del[id] = Math.max(del[id] || 0, doc.del[id]); });
     var byId = {}; h.items.forEach(function (it) { byId[it.id] = it; });
     (doc.items || []).forEach(function (r) { var mine = byId[r.id]; if (!mine) byId[r.id] = { id: r.id, type: r.type, label: r.label, who: r.who, data: r.data, u: r.u, seen: null }; else if ((r.u || 0) > (mine.u || 0)) { mine.label = r.label; mine.who = r.who; mine.data = r.data; mine.u = r.u; } });
     h.items = Object.keys(byId).map(function (id) { return byId[id]; }).filter(function (it) { return !(del[it.id] && del[it.id] >= (it.u || 0)); }).sort(function (a, b) { return (b.u || 0) - (a.u || 0); }).slice(0, 40);
     (doc.people || []).forEach(function (p) { if (h.people.indexOf(p) < 0 && h.people.length < 6) h.people.push(p); });
+    if (doc.where && typeof doc.where === 'object') { h.where = h.where || {}; Object.keys(doc.where).forEach(function (p) { if (POSTAL[doc.where[p]] && !h.where[p]) h.where[p] = doc.where[p]; }); }
     h.del = del; return h;
   }
   var famT = null, famState = '';
@@ -6035,7 +6104,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
   function gradeChip() {
     loadGrades();
     var v = GR && state.usState && GR.states[state.usState];
-    return v && v.grade ? '<button type="button" class="tdgrade" data-detail="t:grade" aria-label="Health threat grade ' + v.grade + ', ' + RC_WORD[v.grade].toLowerCase() + '. See why"><b class="rcg rc' + v.grade + '" aria-hidden="true">' + v.grade + '</b>Health grade</button>' : '';
+    return v && v.grade ? '<button type="button" class="tdgrade" data-detail="t:grade"><b class="rcg rc' + v.grade + '" aria-hidden="true">' + v.grade + '</b>Health grade<span class="sr"> ' + v.grade + ', ' + RC_WORD[v.grade].toLowerCase() + '. See why</span></button>' : '';
   }
   function todayHtml() {
     var st = state.usState, a = todayAlerts(), gAt = state.wd ? state.wd.updated : state.generatedAt, gen = gAt ? new Date(gAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
@@ -6049,7 +6118,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
       : todayOut && todayOut.states && st ? todayOut.states[st] : todayOut && todayOut.national;
     if (o && o.resp) resp = o.resp.slice(0, 3).map(function (v) {
       var L = OUT_LABEL[v.outlook] || OUT_LABEL.steady, SHORT = { rise: 'Rising', may_rise: 'May rise', peak: 'Peaking', steady: 'Steady', ease: 'Easing' };
-      return '<button type="button" class="tdst" data-cat="Aware" aria-label="' + esc(v.virus + ': ' + L[0]) + '"><span class="tdv">' + esc(v.virus) + '</span><b class="tdo ' + L[2] + '"><span aria-hidden="true">' + L[1] + ' </span>' + esc(SHORT[v.outlook] || L[0]) + '</b></button>';
+      return '<button type="button" class="tdst" data-cat="Aware" aria-label="' + esc(v.virus + ' ' + (SHORT[v.outlook] || L[0]) + (SHORT[v.outlook] && SHORT[v.outlook] !== L[0] ? ': ' + L[0] : '')) + '"><span class="tdv">' + esc(v.virus) + '</span><b class="tdo ' + L[2] + '"><span aria-hidden="true">' + L[1] + ' </span>' + esc(SHORT[v.outlook] || L[0]) + '</b></button>';
     }).join('');
     else resp = ['Flu', 'COVID-19', 'RSV'].map(function (v) { return '<span class="tdst sk"><span class="tdv">' + v + '</span><b class="tdo muted">…</b></span>'; }).join('');
     if (!st) return '<h2 id="today-h" class="tdline tdhead">Health and safety, watched for your family</h2>' +
