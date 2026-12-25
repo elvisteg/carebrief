@@ -24,11 +24,11 @@ DO_DEFAULT = {
     "Care access": "Call ahead before you go, and ask your doctor or pharmacy about other places to get care.",
 }
 SHORTAGE_URL = "https://dps.fda.gov/drugshortages"
-FOOT = ('<footer class="sfoot"><div class="wrap"><p><a href="{r}">Home</a> · <a href="{r}pro.html">Sanivius Pro</a> · <a href="{r}partners.html">For organizations</a> · '
-        '<a href="{r}about.html">About</a> · <a href="{r}press.html">Press</a> · <a href="{r}methodology.html">How it works</a> · <a href="{r}feeds.html">RSS feeds</a> · '
-        '<a href="{r}terms.html">Terms</a> · <a href="{r}privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a><br>'
-        'Not medical advice. Every alert links to the official notice.</p></div></footer>')
-CSS = """*{box-sizing:border-box}body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#0E1A2B;background:#F7F9FC}
+FOOT = ('<footer class="sfoot"><div class="wrap"><p><a href=\"{r}./\">Home</a> · <a href=\"{r}pro.html\">Sanivius Pro</a> · <a href=\"{r}partners.html\">For organizations</a> · <a href=\"{r}about.html\">About</a> · <a href=\"{r}press.html\">Press</a> · <a href=\"{r}methodology.html\">How it works</a> · <a href=\"{r}feeds.html\">RSS feeds</a> · <a href=\"{r}display.html\">Lobby display</a> · <a href=\"{r}terms.html\">Terms</a> · <a href=\"{r}privacy.html\">Privacy</a> · <a href=\"mailto:hello@sanivius.com\">hello@sanivius.com</a><br>'
+        'Not medical advice. Every alert links to its source.</p></div></footer>')
+ZOOM = '<script>try{var t=localStorage.getItem("sanivius.theme");t=t?JSON.parse(t):(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");var z=+JSON.parse(localStorage.getItem("sanivius.size"));document.documentElement.style.setProperty("--zoom",z>=1.3?1.35:z>=1.2?1.25:1.15)}catch(e){}</script><style>body{zoom:var(--zoom,1.15)}</style>'  # same text size as the rest of the site (A/A button)
+CSS = """footer.sfoot .wrap{max-width:1122px!important;width:calc(100% - 36px)!important;margin:0 auto!important;padding:0!important;box-sizing:border-box!important}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#0E1A2B;background:#F7F9FC}
 a{color:#1F5FCC}.wrap{max-width:760px;margin:0 auto;padding:0 18px}
 header{background:#fff;border-bottom:1px solid #E3E8EF}header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px}
 .logo{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:#0E1A2B;text-decoration:none}.logo i{width:18px;height:18px;border-radius:50%;background:#2F6FDB;box-shadow:0 0 0 5px #D6E2F8}
@@ -60,7 +60,7 @@ def _page(path, title, desc, body, crumbs, ld, root):
             f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="article">'
             f'<meta property="og:image" content="{SITE_URL}icons/og.png"><meta name="twitter:card" content="summary_large_image">'
             f'<link rel="icon" href="{root}icons/favicon-32.png"><link rel="apple-touch-icon" href="{root}icons/apple-touch-icon.png">'
-            f'<style>{CSS}</style>' + "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in lds) +
+            f'<style>{CSS}</style>' + ZOOM + "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in lds) +
             f'</head><body><header><div class="wrap"><a class="logo" href="{root}"><i aria-hidden="true"></i>Sanivius</a><a class="open" href="{root}">Open Sanivius</a></div></header>'
             f'<main><div class="wrap"><p class="crumbs">{crumb_html}</p>{body}</div></main>{FOOT.format(r=root)}</body></html>\n')
 
