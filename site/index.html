@@ -1109,7 +1109,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
 }
 .askguide{background:#fff;border:1px solid #E3E8EF;border-radius:12px;padding:10px 12px;margin:8px 0}.askguide p{margin:0 0 6px}.askguide ul{margin:0 0 6px;padding-left:20px}.askguide li{margin:3px 0}[data-theme=dark] .askguide{background:rgba(255,255,255,.06)}
 </style>
-<style>/* footer: same look as Home */footer.sfoot{border-top:1px solid #E3E8EF!important;border-left:0!important;border-right:0!important;border-bottom:0!important;background:transparent!important;padding:20px 0!important;font-size:13px!important;line-height:1.9!important;color:#586577!important}footer.sfoot p{margin:0;font-size:13px;color:inherit!important;line-height:inherit!important}footer.sfoot a{color:inherit!important;text-decoration:underline!important;font-weight:400!important}footer.sfoot .wrap{max-width:1122px!important;width:calc(100% - 36px)!important;margin:0 auto!important;padding:0!important;box-sizing:border-box!important}[data-theme=dark] footer.sfoot{border-top-color:#22304A!important;color:#A3B1C8!important}</style></head>
+<style>/* footer: same look as Home */footer.sfoot{border-top:1px solid #E3E8EF!important;border-left:0!important;border-right:0!important;border-bottom:0!important;background:transparent!important;padding:20px 0!important;font-size:13px!important;line-height:1.9!important;color:#586577!important}footer.sfoot p{margin:0;font-size:13px;color:inherit!important;line-height:inherit!important}footer.sfoot a{color:inherit!important;text-decoration:underline!important;font-weight:400!important}footer.sfoot .wrap{max-width:1040px!important;width:auto!important;margin:0 auto!important;padding:0 32px!important;box-sizing:border-box!important}@media (max-width:640px){footer.sfoot .wrap{padding:0 16px!important}}@media (max-width:380px){footer.sfoot .wrap{padding:0 10px!important}}[data-theme=dark] footer.sfoot{border-top-color:#22304A!important;color:#A3B1C8!important}</style></head>
 <body>
 <a class="skip" href="#lead">Skip to stories</a>
 <header><div class="wrap top">
@@ -2653,6 +2653,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
   var lastBadge = -1;
   function appBadge(n) {
     if (n === lastBadge) return; lastBadge = n;
+    try { save('sanivius.unread', n); } catch (e) {}  // the other pages' bell shows the same count
     try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {}); } catch (e) {}
     try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ sanivius: 'badge', n: n }); } catch (e) {}
   }
@@ -2981,7 +2982,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v79';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v80';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -6304,6 +6305,13 @@ html[data-theme=dark] .seohi{color:inherit!important}
   })();
   mailBtnState();
   if (location.hash === '#alert-signup') setTimeout(openSignup, 400);
+  (function headerLinks() {  // buttons in the other pages' header open these on Home
+    var go = function () {
+      var h = location.hash, act = { '#notify': function () { openPanel(true); }, '#language': function () { var b = $('langbtn'); if (b) b.click(); }, '#textsize': function () { var b = $('sizebtn'); if (b) b.click(); } }[h];
+      if (!act) return; try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} setTimeout(act, 500);
+    };
+    go(); window.addEventListener('hashchange', go);
+  })();
   window.addEventListener('hashchange', function () { if (location.hash === '#alert-signup') openSignup(); });
   window.addEventListener('hashchange', applyHash);
   $('wf').addEventListener('submit', function (e) { e.preventDefault(); addWatchTerm($('wi').value); $('wi').value = ''; });
