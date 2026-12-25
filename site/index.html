@@ -959,7 +959,7 @@ html[data-theme=dark] .pltag.ok{background:#173D29;color:#9BE3B5}html[data-theme
 .ptr{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translate(-50%,0);z-index:1200;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;box-shadow:var(--sh2);opacity:0;pointer-events:none;transition:opacity .15s}
 /* Home for families: Ask card, caregiver row, organizations line */
 html:not(.onhome) #pillars,html:not(.onhome) #orgline,html:not(.onhome) #hhstart{display:none!important}
-@media (min-width:1000px){html.onhome main .col>#pillars{grid-column:1/-1!important;grid-row:3!important}}
+
 .pillars h2{margin:0 0 10px;font-size:20px;letter-spacing:-.02em}
 .pgrid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:760px){.pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -1107,6 +1107,9 @@ html[data-theme=dark] .seohi{color:inherit!important}
   html.onhome main .col>#hhstart{grid-column:1/-1;grid-row:1;margin:0!important}
   html.onhome main .col>#today{grid-column:1;grid-row:2;margin:0!important}
   html.onhome main .col>#seo{grid-column:2;grid-row:2;margin:0!important}
+  html.onhome:not(.hhset) main .col>#pillars{grid-column:2!important;grid-row:2!important;margin:0!important}
+  html.onhome:not(.hhset) main .col>#seo{grid-column:1/-1;grid-row:3}
+  html.onhome:not(.hhset) .psteps{grid-template-columns:minmax(0,1fr)!important}
 }
 .askguide{background:#fff;border:1px solid #E3E8EF;border-radius:12px;padding:10px 12px;margin:8px 0}.askguide p{margin:0 0 6px}.askguide ul{margin:0 0 6px;padding-left:20px}.askguide li{margin:3px 0}[data-theme=dark] .askguide{background:rgba(255,255,255,.06)}
 </style>
@@ -1125,7 +1128,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-note{font-size:13.5px!important}
 .hhs-stat{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700}
 .hhs-dot{width:12px;height:12px;border-radius:50%;background:var(--lo);flex:none}.hhs-dot.hi{background:var(--hi)}.hhs-dot.wait{background:var(--muted)}
-@media (min-width:760px){.hhstart{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:32px;padding:26px 30px}.hhstart>*{grid-column:1;max-width:640px}.hhstart .hhs-act{grid-column:2;grid-row:1/span 6;flex-direction:column;align-items:stretch;text-align:center;max-width:none}.hhstart h2{font-size:27px}}
+@media (min-width:760px){.hhstart{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:32px;padding:26px 30px}.hhstart>*{grid-column:1;max-width:640px}.hhstart .hhs-act{grid-column:2;grid-row:1/span 3;flex-direction:column;align-items:stretch;text-align:center;max-width:none}.hhstart h2{font-size:27px}}
 .hw{position:fixed;inset:0;z-index:300;background:rgba(10,18,32,.55);display:flex;align-items:flex-end;justify-content:center}
 .hw[hidden]{display:none}
 .hw-box{background:var(--card);color:var(--ink);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 20px 24px;box-sizing:border-box}
@@ -1157,7 +1160,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-size{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)!important}.hhs-size svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hhlinks{margin-top:4px!important}.hhlinks a{font-weight:700;color:var(--brand)}
 .hw h3:focus{outline:none}
-.psteps .pcard:hover{border-color:var(--line)}.psteps{list-style:none;margin:0;padding:0}.pnum{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--brand2);color:var(--brand);font-weight:800;font-size:16px}
+.psteps .pcard:hover{border-color:var(--line)}.psteps .pcard{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:start;padding:14px 16px}.psteps .pnum{grid-row:1/span 2}.psteps .pcard b{font-size:16.5px}.psteps .pcard span:not(.pnum){font-size:14.5px}.psteps{gap:10px!important}.psteps{list-style:none;margin:0;padding:0}.pnum{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--brand2);color:var(--brand);font-weight:800;font-size:16px}
 .pask{margin:12px 0 0;font-size:15px;color:var(--muted)}.linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--brand);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .hw-sub{margin:4px 0 8px;font-size:15px;font-weight:700}.hw-sub span{display:block;font-weight:400;font-size:13.5px;color:var(--muted)}
 .hw-add{display:flex;gap:8px;margin:0 0 14px}.hw-add input{flex:1}.hw-add .hhs-sec{flex:none}
@@ -1166,6 +1169,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hw-list li span{display:flex;flex-direction:column;min-width:0}.hw-list li span i{font-style:normal;font-size:13px;color:var(--muted)}
 .hhs-away{display:flex;flex-wrap:wrap;gap:8px}.hhs-away .hhs-sec{display:inline-flex;align-items:center;gap:6px}.hhs-away svg{width:18px;height:18px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.hhset #pillars{display:none!important}
+html.onhome #seo:has(> details.seost){display:none!important}
 
 </style>
 </head>
@@ -1190,7 +1194,7 @@ html.hhset #pillars{display:none!important}
     <section id="setup" class="setup" hidden aria-label="Get started"></section>
     <section id="hhstart" class="hhstart" aria-labelledby="hhst-h"></section>
     <section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="tdsel" style="display:inline-block">Your area</span></span></div><h2 id="today-h" class="tdline"><i class="tddot wait" aria-hidden="true"></i>Checking the latest health alerts…</h2><div class="tdrow"><span class="tdnote">Next 2 weeks:</span></div><div class="tdstats"><span class="tdst sk"><span class="tdv">Flu</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">COVID-19</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">RSV</span><b class="tdo muted">…</b></span></div><p class="tdfoot">Outlook from CDC data</p></section>
-    <section id="pillars" class="pillars" aria-labelledby="pill-h"><h2 id="pill-h">How Sanivius works</h2><ol class="pgrid psteps"><li class="pcard"><span class="pnum" aria-hidden="true">1</span><b>Tell us who you look after</b><span>Add the people, medicines and things in your family’s life. It stays on your phone.</span></li><li class="pcard"><span class="pnum" aria-hidden="true">2</span><b>We watch the official sources</b><span>FDA, CPSC and NHTSA recalls twice a day, and health alerts where each person lives every 30 minutes.</span></li><li class="pcard"><span class="pnum" aria-hidden="true">3</span><b>You hear about what matters</b><span>Medicine reminders and recall alerts on your phone, shared with family if you choose.</span></li></ol><p class="pask">Not sure what to do about an alert? <button type="button" class="linkbtn" data-askopen="1">Ask Sanivius</button>, answers from official guidance in 17 languages.</p></section>
+    <section id="pillars" class="pillars" aria-labelledby="pill-h"><h2 id="pill-h">How Sanivius works</h2><ol class="pgrid psteps"><li class="pcard"><span class="pnum" aria-hidden="true">1</span><b>Tell us who you look after</b><span>Add the people, medicines and things in your family’s life. It stays on your phone.</span></li><li class="pcard"><span class="pnum" aria-hidden="true">2</span><b>We watch the official sources</b><span>FDA, CPSC and NHTSA recalls twice a day, and health alerts where each person lives every 30 minutes.</span></li><li class="pcard"><span class="pnum" aria-hidden="true">3</span><b>You hear about what matters</b><span>Medicine reminders and recall alerts on your phone, shared with family if you choose.</span></li></ol></section>
     <section id="seo" class="seoinfo" aria-labelledby="seo-h"><!--SEO--><h2 id="seo-h">Health threats by state</h2><p class="meta">Outbreaks, recalls, safety notices, severe weather and health scams for every US state, updated about every 30 minutes.</p><details class="seost"><summary>Choose a state</summary><ul class="seostates"><li><a href="states/alabama/">Alabama</a></li><li><a href="states/alaska/">Alaska</a></li><li><a href="states/arizona/">Arizona</a></li><li><a href="states/arkansas/">Arkansas</a></li><li><a href="states/california/">California</a></li><li><a href="states/colorado/">Colorado</a></li><li><a href="states/connecticut/">Connecticut</a></li><li><a href="states/delaware/">Delaware</a></li><li><a href="states/district-of-columbia/">District of Columbia</a></li><li><a href="states/florida/">Florida</a></li><li><a href="states/georgia/">Georgia</a></li><li><a href="states/hawaii/">Hawaii</a></li><li><a href="states/idaho/">Idaho</a></li><li><a href="states/illinois/">Illinois</a></li><li><a href="states/indiana/">Indiana</a></li><li><a href="states/iowa/">Iowa</a></li><li><a href="states/kansas/">Kansas</a></li><li><a href="states/kentucky/">Kentucky</a></li><li><a href="states/louisiana/">Louisiana</a></li><li><a href="states/maine/">Maine</a></li><li><a href="states/maryland/">Maryland</a></li><li><a href="states/massachusetts/">Massachusetts</a></li><li><a href="states/michigan/">Michigan</a></li><li><a href="states/minnesota/">Minnesota</a></li><li><a href="states/mississippi/">Mississippi</a></li><li><a href="states/missouri/">Missouri</a></li><li><a href="states/montana/">Montana</a></li><li><a href="states/nebraska/">Nebraska</a></li><li><a href="states/nevada/">Nevada</a></li><li><a href="states/new-hampshire/">New Hampshire</a></li><li><a href="states/new-jersey/">New Jersey</a></li><li><a href="states/new-mexico/">New Mexico</a></li><li><a href="states/new-york/">New York</a></li><li><a href="states/north-carolina/">North Carolina</a></li><li><a href="states/north-dakota/">North Dakota</a></li><li><a href="states/ohio/">Ohio</a></li><li><a href="states/oklahoma/">Oklahoma</a></li><li><a href="states/oregon/">Oregon</a></li><li><a href="states/pennsylvania/">Pennsylvania</a></li><li><a href="states/puerto-rico/">Puerto Rico</a></li><li><a href="states/rhode-island/">Rhode Island</a></li><li><a href="states/south-carolina/">South Carolina</a></li><li><a href="states/south-dakota/">South Dakota</a></li><li><a href="states/tennessee/">Tennessee</a></li><li><a href="states/texas/">Texas</a></li><li><a href="states/utah/">Utah</a></li><li><a href="states/vermont/">Vermont</a></li><li><a href="states/virginia/">Virginia</a></li><li><a href="states/washington/">Washington</a></li><li><a href="states/west-virginia/">West Virginia</a></li><li><a href="states/wisconsin/">Wisconsin</a></li><li><a href="states/wyoming/">Wyoming</a></li></ul></details><!--/SEO--></section>
     <section id="stay" class="stay" aria-labelledby="stay-h" hidden></section>
     <script>if(location.hash.length<2)document.documentElement.classList.add("onhome");if(location.hash.length>1){document.getElementById("today").hidden=document.getElementById("seo").hidden=document.getElementById("stay").hidden=true}</script>
@@ -1243,7 +1247,7 @@ html.hhset #pillars{display:none!important}
     <div id="trending" hidden></div>
   </aside>
 </main>
-<footer class="sfoot"><div class="wrap"><p><a href="./">Home</a> · <a href="pro.html">Sanivius Pro</a> · <a href="partners.html">For organizations</a> · <a href="about.html">About</a> · <a href="press.html">Investors and press</a> · <a href="methodology.html">How it works</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a> · <button id="shareapp" class="linkbtn footlink" type="button">Share</button> · <a href="#" data-foottheme="1">Light or dark</a><span id="installbtn" hidden> · <button class="linkbtn footlink" type="button">Install the app</button></span><br>Not medical advice. Every alert links to its source.</p></div></footer>
+<footer class="sfoot"><div class="wrap"><p><a href="./">Home</a> · <a href="pro.html">Sanivius Pro</a> · <a href="partners.html">For organizations</a> · <a href="about.html">About</a> · <a href="press.html">Investors and press</a> · <a href="methodology.html">Sources and methods</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a> · <button id="shareapp" class="linkbtn footlink" type="button">Share</button> · <a href="#" data-foottheme="1">Light or dark</a><span id="installbtn" hidden> · <button class="linkbtn footlink" type="button">Install the app</button></span><br>Not medical advice. Every alert links to its source.</p></div></footer>
 
 <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">
 <script>
@@ -3036,7 +3040,7 @@ html.hhset #pillars{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v83';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v84';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3298,7 +3302,8 @@ html.hhset #pillars{display:none!important}
     var open = !!el.querySelector('details[open]');
     var why = !!el.querySelector('.rcmore[open]');
     var bx = $('seotick'), keepTop = bx ? bx.scrollTop : 0;
-    el.innerHTML = homeSeoHtml(); tickSize(); if ($('seotick')) $('seotick').scrollTop = keepTop; if (why && el.querySelector('.rcmore')) el.querySelector('.rcmore').open = true;
+    if (!homeAlerts().length) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false; el.innerHTML = homeSeoHtml(); tickSize(); if ($('seotick')) $('seotick').scrollTop = keepTop; if (why && el.querySelector('.rcmore')) el.querySelector('.rcmore').open = true;
   }
   function renderStrip() {
     var su = $('setup'); if (su) su.hidden = true;  // 'Make Sanivius yours' lives in My feed
@@ -5121,7 +5126,6 @@ html.hhset #pillars{display:none!important}
     if (!n) {
       el.innerHTML = '<h2 id="hhst-h">Health and safety for the people you care for</h2>' +
         '<p>Sanivius puts medicine reminders, recall alerts for what your family uses and local health alerts in one free app you can share. Today they’re scattered across the CDC, FDA, CPSC and NHTSA.</p>' +
-        '<ul class="hhs-what" aria-label="What Sanivius watches"><li>' + hwSvg('med') + 'Medicines</li><li>' + hwSvg('car') + 'Car</li><li>' + hwSvg('gear') + 'Baby gear</li><li>' + hwSvg('pet') + 'Pet food</li><li>' + hwSvg('allergy') + 'Allergies</li><li>' + hwSvg('alert') + 'Local alerts</li></ul>' +
         '<p class="hhs-size">' + hwSvg('fam') + 'Built for America’s 63 million family caregivers</p>' +
         '<div class="hhs-act"><button type="button" class="hhs-go" data-hwopen="1">Add your household</button><span class="hhs-note meta">Free · about a minute · kept on your phone</span></div>';
       return;
