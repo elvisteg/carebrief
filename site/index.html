@@ -1085,7 +1085,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
 .seopause{flex:none;margin-left:auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:11px;letter-spacing:-1px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .seopause:hover{border-color:#1F5FCC}
 .chktab{flex:1 1 100%;min-width:0}
-.lshort{display:none}
+.lshort{display:none}@media (max-width:640px){html[data-textsize=l] .bnav .lfull,html[data-textsize=xl] .bnav .lfull{display:none}html[data-textsize=l] .bnav .lshort,html[data-textsize=xl] .bnav .lshort{display:inline}}@media (max-width:380px){html[data-textsize] .bnav .lfull{display:none}html[data-textsize] .bnav .lshort{display:inline}}
 .footlinks{gap:6px 22px}
 /* Plain, single-color look: no picture icons; icon boxes are neutral */
 .su-ic:empty,.mf-arico:empty,.prob:empty{display:none}
@@ -1734,7 +1734,7 @@ html.onhome #seo{display:none!important}
   };
   function renderTabs() {
     var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine', news = inNews(), today = state.cat === 'All';
-    var top = [['All', 'Home', today], ['Alerts', 'Alerts', inAlerts], ['Quick', 'Quick check', state.cat === 'Quick'], ['Check', '<span class="lfull">My household</span><span class="lshort">Household</span>' + (hhCount() ? '<span class="tabn" aria-label="' + hhCount() + ' new recalls">' + (hhCount() > 9 ? '9+' : hhCount()) + '</span>' : ''), state.cat === 'Check']].concat(PRO_FEED ? [['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]] : []);
+    var top = [['All', 'Home', today], ['Alerts', 'Alerts', inAlerts], ['Quick', '<span class="lfull">Quick check</span><span class="lshort">Check</span>', state.cat === 'Quick'], ['Check', '<span class="lfull">My household</span><span class="lshort">Household</span>' + (hhCount() ? '<span class="tabn" aria-label="' + hhCount() + ' new recalls">' + (hhCount() > 9 ? '9+' : hhCount()) + '</span>' : ''), state.cat === 'Check']].concat(PRO_FEED ? [['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]] : []);
     $('tabs').innerHTML = top.map(function (t) { return '<button class="tab" data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>'; }).join('');
     $('mnav').innerHTML = '<div class="seg seg4 seg5 bnav" role="group" aria-label="Section">' + top.map(function (t) {
       return '<button data-cat="' + t[0] + '" aria-pressed="' + t[2] + '"' + (t[2] ? ' aria-current="page"' : '') + '><svg class="bni" viewBox="0 0 24 24" aria-hidden="true">' + (TAB_ICONS[t[0]] || '') + '</svg><span class="bnl">' + t[1] + '</span></button>';
@@ -3047,7 +3047,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v92';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v93';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
