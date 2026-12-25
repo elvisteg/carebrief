@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sanivius Pro: your neighborhood's health and safety, in depth</title>
+<title>Sanivius Pro: look after your whole family’s health and safety</title>
 <link rel="canonical" href="https://sanivius.com/pro.html">
-<meta property="og:title" content="Sanivius Pro: your neighborhood's health and safety, in depth">
+<meta property="og:title" content="Sanivius Pro: look after your whole family’s health and safety">
 <meta property="og:url" content="https://sanivius.com/pro.html">
 <meta property="og:image" content="https://sanivius.com/icons/og.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Sanivius">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-<meta name="description" content="Sanivius stays free. Pro adds My household recall alerts for your car, baby gear, pets, allergies and medicines, a medicine cabinet, AI answers and a neighborhood profile. $5.99 a month, or $9.99 for Pro Family.">
+<meta name="description" content="Sanivius stays free. Pro watches what’s yours: recall alerts for your car, baby gear, pets, allergies and medicines, a medicine cabinet, in-depth AI answers and your places in depth. $5.99 a month, or $9.99 for Pro Family.">
 <script>try{var t=localStorage.getItem("sanivius.theme");t=t?JSON.parse(t):(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");var z=+JSON.parse(localStorage.getItem("sanivius.size"));document.documentElement.style.setProperty("--zoom",z>=1.3?1.35:z>=1.2?1.25:1.15)}catch(e){}</script>
 <style>
 :root{--bg:#F6F8FB;--card:#fff;--ink:#14223D;--muted:#505E75;--line:#E3E8EF;--soft:#EEF3FA;--brand:#1F5FCC;--brand2:#E6EEFB;--gold:#8A5A00;--goldbg:#FFF4D6;--sh:0 18px 40px rgba(14,26,43,.10)}
@@ -68,6 +68,8 @@ h2{font-size:clamp(23px,3.4vw,30px);letter-spacing:-.02em;margin:0 0 6px;line-he
 .feat h3{margin:1px 0 4px;font-size:17px;line-height:1.3}.feat p{margin:0;font-size:15px;color:var(--muted)}
 .feat .eg{margin:8px 0 0;font-size:13.5px;color:var(--muted);font-style:italic}
 .feat li.top{grid-column:1/-1;border-color:color-mix(in srgb,#1F5FCC 35%,var(--line));background:linear-gradient(135deg,var(--brand2),var(--card) 70%)}
+@media (min-width:760px){#what .feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.feat .new.soon{color:var(--muted);background:var(--soft)}
 .feat .new{display:inline-block;font-size:11px;font-weight:800;color:var(--gold);background:var(--goldbg);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;font-style:normal}
 /* example phones */
 .phones{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));margin:18px 0 0}
@@ -129,53 +131,47 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
 <section class="hero" aria-labelledby="pro-h">
   <div>
     <span class="kick">Sanivius Pro · coming soon</span>
-    <h1 id="pro-h">Health and safety for your whole family, in depth</h1>
-    <p class="lede">Sanivius stays free for everyone. Pro adds a personal layer for you and the people you care for: a medicine cabinet with recall alerts, AI answers, your neighborhood in depth and alerts for the things you use.</p>
-    <div class="ctas" id="heroctas"><a class="btn" href="./#pro">Join the Pro waitlist</a><a class="btn alt" href="#plans">Compare Free and Pro</a></div>
-    <ul class="trust"><li>Free to join</li><li>No ads, ever</li><li>We never sell your data</li></ul>
-    <nav class="jump" aria-label="On this page"><a href="#what">What you get</a><a href="#demo">Examples</a><a href="#plans">Free vs Pro</a><a href="#who">Who it’s for</a><a href="#faq">Questions</a></nav>
+    <h1 id="pro-h">Look after your whole family’s health and safety, in one place</h1>
+    <p class="lede">Free Sanivius tells you what’s happening where you live. Pro watches what’s <b>yours</b>: your family’s medicines, your car and baby gear, your pets and allergies. It tells you the moment something needs your attention.</p>
+    <div class="ctas" id="heroctas"><a class="btn" href="./#pro">Join the Pro waitlist</a><a class="btn alt" href="./#check">Try My household free</a></div>
+    <ul class="trust"><li>$5.99 a month, or $9.99 for the family</li><li>No ads, ever</li><li>Your lists stay on your phone</li></ul>
   </div>
-  <figure class="prof" aria-label="Example of a Sanivius Pro neighborhood profile, with sample data">
+  <figure class="prof" aria-label="Example of a family's household in Sanivius Pro, with sample data">
     <span class="ex">Example</span>
-    <h2 class="profh">Your neighborhood profile</h2>
-    <p class="where">ZIP 78704 · Travis County, Texas · sample data</p>
-    <div class="score"><b>3</b><span>things to know this week<br>Updated every 30 minutes</span></div>
+    <h2 class="profh">The Rivera household</h2>
+    <p class="where">5 people · 2 homes · sample data</p>
+    <div class="score"><b>2</b><span>things need attention<br>Checked twice a day</span></div>
     <ul class="rows">
-      <li><span class="t">Flu in Travis County<small>Wastewater up 40% in 2 weeks</small></span><span class="tag up">Rising</span></li>
-      <li><span class="t">1 recall on your watch list<small>Peanut butter, lot 2417 (matches your pantry)</small></span><span class="tag watch">Check</span></li>
-      <li><span class="t">Air quality<small>Good all week; ozone watch Thursday</small></span><span class="tag ok">OK</span></li>
-      <li><span class="t">Care nearby<small>3 ERs within 5 miles · 2 pharmacies open 24 hours</small></span><span class="tag ok">OK</span></li>
-      <li><span class="t">Safety and roads<small>2 closures on routes to the nearest ER</small></span><span class="tag watch">Plan</span></li>
+      <li><span class="t">Mom’s metformin<small>In short supply in Florida. Ask for a refill early.</small></span><span class="tag up">Act</span></li>
+      <li><span class="t">2018 Honda Civic<small>New air bag recall. The repair is free.</small></span><span class="tag watch">Recall</span></li>
+      <li><span class="t">Baby’s car seat<small>No open recalls</small></span><span class="tag ok">OK</span></li>
+      <li><span class="t">Luna’s dog food<small>No open recalls</small></span><span class="tag ok">OK</span></li>
+      <li><span class="t">Sesame allergy<small>No new allergen recalls this week</small></span><span class="tag ok">OK</span></li>
     </ul>
   </figure>
 </section>
 
 <section id="what" aria-labelledby="what-h">
-  <h2 id="what-h">What you get with Pro</h2>
-  <p class="sub">Everything in free Sanivius, plus:</p>
+  <h2 id="what-h">What Pro adds</h2>
+  <p class="sub">Four things, on top of everything in free Sanivius.</p>
   <ul class="feat">
-    <li class="top"><div><h3>A health and safety profile of your neighborhood</h3><p>One page for your ZIP code or county: outbreaks and illness trends, air, water and weather risks, nearby ERs and pharmacies, and safety news, with what changed since last week.</p></div></li>
-    <li><div><h3>My medicine cabinet</h3><p>Keep every medicine for you, your kids or a grandparent in one list: add it by typing, speaking or scanning the label. Get refill and dose reminders, a heads-up before medicines expire, and an alert the moment one is recalled, runs short or gets a new FDA safety warning. Print a clean list for the doctor or the ER in one tap.</p><p class="eg">For example: “Grandpa’s metformin is in short supply. Ask the pharmacy about refilling early.”</p></div></li>
-    <li><div><h3>Check any place before you move</h3><p>Renting, buying a home or choosing a college? Look up any address, city, ZIP code or campus: nearest ERs and pharmacies, weather risks, illness and outbreaks. Compare two places side by side.</p><p class="eg">For example, Austin vs. Denver for a new job.</p></div></li>
-    <li class="top"><div><h3>My household: recalls for everything you own</h3><p>Add your car (by VIN), car seat, crib and other baby gear, appliances, your pets and their food, food allergies and medicines. Sanivius checks NHTSA, CPSC and FDA twice a day and tells you the moment something new matches. Saved only on your phone.</p><p class="eg">“New recall for your 2018 Honda Civic: the passenger air bag may not deploy. The repair is free.” <a href="./#check">Try it now in the Check tab</a>, free during the beta.</p></div></li>
-    <li><div><h3>More news, in your own feed</h3><p>More sources, such as local news and county health departments, filtered to your places and topics, with a longer history to search and a private RSS feed.</p><p class="eg">For example, recent stories about measles in your county, in one feed.</p></div></li>
-    <li><div><h3>Ask Sanivius, your health and safety assistant</h3><p>AI answers in plain words, built on live alerts and official guidance: what an alert means for you, whether things are getting better or worse, and a checklist of what to do. Storms, food safety, medicines at home, caring for family. In your language.</p><p class="eg">“Is it safe to visit my grandmother’s nursing home this week?”</p></div></li>
-    <li><div><h3>Pro Family: up to 6 people in 2 homes</h3><p>One plan for you, your kids and a parent who lives elsewhere. Tag medicines, allergies, car seats and pets by person, and follow each home’s county and alerts.</p><p class="eg">“Mom’s blood pressure medicine is in shortage. Ask for a refill early.”</p></div></li>
-    <li><div><h3>County forecasts</h3><p>The 2-week flu, COVID-19 and RSV outlook for your county, not just your state.</p></div></li>
-    <li><div><h3>A regular personal summary</h3><p>A short summary of what changed for your neighborhood, watch list and family, easy to share with a caregiver.</p></div></li>
+    <li><div><h3>1. Recall alerts for what you own <span class="new">Try it now</span></h3><p>Add your car (by VIN), car seat, crib and other baby gear, your pets’ food, food allergies and medicines. Sanivius checks NHTSA, CPSC and FDA twice a day and flags anything new.</p><p class="eg">“New recall for your 2018 Honda Civic: the passenger air bag may not deploy. The repair is free.” Free in the <a href="./#check">Check tab</a> while Pro is in beta.</p></div></li>
+    <li><div><h3>2. A medicine cabinet for the people you care for <span class="new soon">Coming in Pro</span></h3><p>One list per person, added by typing, speaking or scanning the label. Refill and dose reminders, a heads-up before medicines expire, and a printable list for the doctor or the ER.</p><p class="eg">“Grandpa’s metformin is in short supply. Ask the pharmacy about refilling early.”</p></div></li>
+    <li><div><h3>3. Ask Sanivius, in depth <span class="new soon">Coming in Pro</span></h3><p>Free answers come straight from official guidance. Pro adds AI answers built on live alerts: what an alert means for your family, whether things are getting better or worse, and a checklist of what to do.</p><p class="eg">“Is it safe to visit my grandmother’s nursing home this week?”</p></div></li>
+    <li><div><h3>4. Your places in depth <span class="new soon">Coming in Pro</span></h3><p>The 2-week flu, COVID-19 and RSV outlook for your county, a profile of each home in your family, and a side-by-side check of any place before you move or travel.</p><p class="eg">For example, your home in Austin and Mom’s in Tampa, on one screen.</p></div></li>
   </ul>
 </section>
 
 <section id="demo" aria-labelledby="demo-h">
-  <h2 id="demo-h">See it in action</h2>
-  <p class="sub">Examples with sample data, to show how Pro could look on your phone.</p>
+  <h2 id="demo-h">How it looks</h2>
+  <p class="sub">Examples with sample data.</p>
   <div class="phones">
-    <figure class="phone" aria-label="Example: an alert for something on your watch list">
-      <figcaption><b>An alert for something you use</b><span>Your watch list checks every recall for you.</span></figcaption>
+    <figure class="phone" aria-label="Example: a recall alert for something you own">
+      <figcaption><b>A recall for something you own</b><span>My household checks recalls for you.</span></figcaption>
       <div class="screen lock">
         <p class="ltime" aria-hidden="true">9:41</p><p class="ldate" aria-hidden="true">Tuesday, March 10</p>
         <div class="notif"><div class="nhead"><span class="napp"><i></i>Sanivius</span><span class="nwhen">now</span></div>
-          <p class="nt">Recall matches your watch list</p><p class="nb">Creamy peanut butter, lot 2417 (in your pantry). Stop eating it and check the label. Tap for what to do.</p></div>
+          <p class="nt">Recall for something in your home</p><p class="nb">Creamy peanut butter, lot 2417 (in your pantry). Stop eating it and check the label. Tap for what to do.</p></div>
         <div class="notif dim"><div class="nhead"><span class="napp"><i></i>Sanivius</span><span class="nwhen">2h ago</span></div>
           <p class="nt">Your blood pressure medicine</p><p class="nb">It’s in short supply in your state. Ask for your refill a few days early.</p></div>
         <span class="exb">Example</span>
@@ -195,19 +191,6 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
         <span class="exb">Example</span>
       </div>
     </figure>
-    <figure class="phone" aria-label="Example: family and place profiles">
-      <figcaption><b>The people and places you care about</b><span>One glance at everyone you look after.</span></figcaption>
-      <div class="screen">
-        <p class="sh">My people and places</p>
-        <ul class="fam">
-          <li><span class="ft"><b>Mom</b><small>Tampa, Florida</small></span><span class="fs ok">All clear</span></li>
-          <li><span class="ft"><b>Lincoln Elementary</b><small>Austin, Texas</small></span><span class="fs up">Flu rising</span></li>
-          <li><span class="ft"><b>Home</b><small>ZIP 78704</small></span><span class="fs watch">1 recall</span></li>
-          <li><span class="ft"><b>Ski trip</b><small>Denver, Colorado</small></span><span class="fs watch">Wind alert</span></li>
-        </ul>
-        <span class="exb">Example</span>
-      </div>
-    </figure>
     <figure class="phone" aria-label="Example: an in-depth answer from Ask Sanivius">
       <figcaption><b>Answers in plain words</b><span>Ask Sanivius explains what an alert means for you.</span></figcaption>
       <div class="screen chat">
@@ -223,17 +206,17 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
 </section>
 
 <section id="plans" aria-labelledby="plans-h">
-  <h2 id="plans-h">Free vs Pro</h2>
-  <p class="sub">Safety alerts stay free for everyone. Pro is still being built, so features and details may change before it opens.</p>
+  <h2 id="plans-h">Plans</h2>
+  <p class="sub">Safety alerts stay free for everyone. Pro is still being built, so details may change before it opens.</p>
   <div class="plans">
     <div class="plan"><h3>Free</h3><p class="price">Always free</p>
-      <ul><li>Top alerts for your state: outbreaks, recalls, scams</li><li>Health threat report card for your state</li><li>Quick check: recalls, nearest ER, pharmacies, community safety</li><li>Emergency health card, saved only on your phone</li><li>Daily email and phone notifications</li><li>2-week flu, COVID-19 and RSV outlook for your state</li><li>Ask Sanivius: instant answers</li><li>Top national and state news</li></ul>
+      <ul><li>Alerts where you live: outbreaks, recalls, severe weather, scams</li><li>2-week flu, COVID-19 and RSV outlook for your state</li><li>Quick checks: is it recalled, nearest ER, pharmacies</li><li>Ask Sanivius: instant answers from official guidance</li><li>Emergency health card, saved on your phone</li><li>Daily email and phone notifications</li></ul>
       <a class="btn alt" href="./">Use Sanivius free</a></div>
     <div class="plan pro"><h3>Pro</h3><p class="price"><b class="amt">$5.99</b> per month · cancel anytime</p>
-      <ul><li>Everything in Free</li><li class="plus">Neighborhood health and safety profile</li><li class="plus">Check and compare any place</li><li class="plus">My medicine cabinet: reminders, refills, recalls and shortages</li><li class="plus">My household: recalls for your car, baby gear, pets, allergies and medicines</li><li class="plus">More news sources and a longer history</li><li class="plus">Your own feed and private RSS feeds</li><li class="plus">Ask Sanivius with AI, in depth</li><li class="plus">Family and place profiles</li><li class="plus">County forecasts</li><li class="plus">A regular personal summary</li></ul>
+      <ul><li>Everything in Free</li><li class="plus">Recall alerts for what you own</li><li class="plus">Medicine cabinet with reminders and refills</li><li class="plus">Ask Sanivius in depth, with AI</li><li class="plus">Your county and places in depth</li></ul>
       <a class="btn" href="./#pro">Join the Pro waitlist</a></div>
     <div class="plan pro"><h3>Pro Family</h3><p class="price"><b class="amt">$9.99</b> per month · cancel anytime</p>
-      <ul><li>Everything in Pro</li><li class="plus">Up to 6 people in 2 homes</li><li class="plus">Medicines, allergies, car seats and pets tagged by person</li><li class="plus">Each home’s county outlook and alerts</li><li class="plus">One shared watch list for the whole family</li></ul>
+      <ul><li>Everything in Pro, for up to 6 people</li><li class="plus">2 homes, such as yours and a parent’s</li><li class="plus">Medicines, allergies, car seats and pets tagged by person</li><li class="plus">One view of everyone you look after</li></ul>
       <a class="btn" href="./#pro">Join the Pro waitlist</a></div>
   </div>
 </section>
@@ -241,13 +224,10 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
 <section id="who" aria-labelledby="who-h">
   <h2 id="who-h">Who Pro is for</h2>
   <ul class="who">
-    <li><b>People moving, renting or choosing a college</b>Check and compare places before you sign a lease, buy a home or pick a campus.</li>
-    <li><b>Parents and caregivers</b>Formula, food and toy recalls, school-area outbreaks and the nearest open ER, in one place.</li>
+    <li><b>Adult children caring for a parent</b>Their medicines, refills and recalls, and their county’s alerts, from wherever you live.</li>
+    <li><b>Parents of young children</b>Car seat, crib, formula and toy recalls, and what’s going around nearby.</li>
+    <li><b>Pet owners and people with food allergies</b>Recalls for your pet’s food and for allergens missing from labels.</li>
     <li><b>People who rely on medicines or devices</b>Early shortage warnings and recalls for exactly what you take or use.</li>
-    <li><b>Families of older relatives</b>Keep track of their medicines, refills and recalls, and follow their county and nursing-home news from wherever you live.</li>
-    <li><b>Pet owners</b>Recalls for your pet’s food and treats, the moment they’re announced.</li>
-    <li><b>People with food allergies</b>Alerts when a food is recalled for an allergen missing from its label.</li>
-    <li><b>Travelers</b>Check a destination’s health and safety picture before you go.</li>
   </ul>
 </section>
 
@@ -260,7 +240,7 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
   <h2 id="faq-h">Questions</h2>
   <details><summary>How much will Pro cost?</summary><p>$5.99 a month for one person, or $9.99 a month for Pro Family (up to 6 people in 2 homes). You can cancel anytime. Joining the waitlist is free, and people on it hear first when Pro opens.</p></details>
   <details><summary>When does Pro open?</summary><p>We’re building it now and don’t have a date yet. People on the waitlist hear first, and may get to try features early.</p></details>
-  <details><summary>What happens to my watch list and profiles?</summary><p>They’re used only to send you your alerts and reports. We never sell them or use them for ads. See our <a href="privacy.html">privacy page</a>.</p></details>
+  <details><summary>What can I use now?</summary><p>Recall alerts for what you own are free to try in the <a href="./#check">Check tab</a> while Pro is in beta. The rest of Pro is being built, and people on the waitlist hear first.</p></details>
   <details><summary>Is my medicine list private?</summary><p>Yes. We’re building the medicine cabinet so your list stays on your phone, not on our servers. Sanivius sends reminders and safety alerts but doesn’t give medical advice: always check doses and combinations with your pharmacist or doctor.</p></details>
   <details><summary>Can I cancel?</summary><p>Yes, at any time, and you keep everything that’s free.</p></details>
   <details><summary>Is Sanivius medical advice?</summary><p>No. Sanivius gathers public information and labels how well each item is confirmed. For your own health, talk to a doctor, nurse line or pharmacist. In an emergency, call 911. See <a href="terms.html#medical">Terms</a>.</p></details>
