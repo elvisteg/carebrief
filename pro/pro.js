@@ -1,0 +1,240 @@
+// Sanivius Pro server (Cloudflare Worker "sanivius-pro"). Deployed by .github/workflows/pro-deploy.yml.
+//
+// What it stores (and nothing else):
+//   w:<subscription>  the labels a phone watches for recalls: cars (year, make, model), baby gear and products,
+//                     pet food brands and food allergens. Never medicines. Keyed by the phone's push subscription ID,
+//                     which is a random ID from the push service, not a name, email or phone number.
+//   i:<item>          one shared record per watched thing: what to look up, which phones watch it, recalls already seen.
+//   r:<subscription>  medicine reminder TIMES and the phone's time zone. Never medicine names.
+//   f:<family id>     a family's list, encrypted on the phone with a key the server never sees.
+// Recall checks call NHTSA, CPSC and openFDA. Alerts go out through OneSignal to the watching phones only.
+
+const ORIGINS = ['https://sanivius.com', 'https://www.sanivius.com', 'https://elvisteg.github.io'];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const FAMILY_ID = /^[A-Za-z0-9_-]{16,32}$/;
+const ALLERGENS = { milk: ['milk'], eggs: ['egg'], peanuts: ['peanut'], 'tree nuts': ['almond', 'cashew', 'walnut', 'pecan', 'pistachio', 'hazelnut', 'tree nut'], soy: ['soy'], wheat: ['wheat'], fish: ['fish', 'anchov', 'tuna', 'cod', 'salmon'], shellfish: ['shellfish', 'shrimp', 'crab', 'lobster'], sesame: ['sesame'] };
+const PET_RE = /\b(dog|dogs|cat|cats|pet|pets|canine|feline|kibble|puppy|kitten|animal food|pet food|treats?)\b/i;
+const MAX_ITEMS = 30, MAX_BLOB = 96 * 1024, CHECK_EVERY = 6 * 3600e3, PER_RUN = 25;
+
+const clean = (s, n = 60) => String(s || '').replace(/[\u0000-\u001f<>"]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+const low = (s) => clean(s).toLowerCase();
+
+// One normalized watch item, or null if it isn't valid. Medicines are refused.
+export function normItem(x) {
+  if (!x || typeof x !== 'object') return null;
+  const label = clean(x.label, 70);
+  if (x.t === 'car') {
+    const year = String(x.year || '').trim(), make = low(x.make), model = low(x.model);
+    if (!/^(19|20)\d\d$/.test(year) || !make || !model) return null;
+    return { key: `car|${year}|${make}|${model}`, t: 'car', year, make, model, label: label || `${year} ${make} ${model}` };
+  }
+  if (x.t === 'gear') {
+    const product = low(x.product), brand = low(x.brand);
+    if (!product) return null;
+    return { key: `gear|${product}|${brand}`, t: 'gear', product, brand, label: label || product };
+  }
+  if (x.t === 'pet') {
+    const brand = low(x.brand);
+    if (!brand) return null;  // without a brand there is nothing specific to watch
+    return { key: `pet|${brand}`, t: 'pet', brand, label: label || `${brand} pet food` };
+  }
+  if (x.t === 'allergy') {
+    const a = low(x.allergen);
+    if (!ALLERGENS[a]) return null;
+    return { key: `allergy|${a}`, t: 'allergy', allergen: a, label: label || `${a} allergy` };
+  }
+  return null;
+}
+
+const since = (days) => new Date(Date.now() - days * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+const fdaTerm = (w) => '"' + String(w).replace(/["\\]/g, ' ').trim() + '"';
+const nhtsaDate = (s) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
+
+async function getJSON(url) {
+  const r = await fetch(url, { headers: { 'User-Agent': 'Sanivius recall check (hello@sanivius.com)', Accept: 'application/json' } });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+// Current recalls for an item: [{id, title}]
+export async function checkItem(it) {
+  if (it.t === 'car') {
+    const j = await getJSON(`https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encodeURIComponent(it.make)}&model=${encodeURIComponent(it.model)}&modelYear=${it.year}`);
+    return ((j && j.results) || []).map((r) => ({ id: 'n:' + r.NHTSACampaignNumber, title: clean(r.Component || 'Safety recall', 60).toLowerCase(), date: nhtsaDate(r.ReportReceivedDate) }));
+  }
+  if (it.t === 'gear') {
+    const start = new Date(Date.now() - 3 * 365 * 864e5).toISOString().slice(0, 10);
+    const j = await getJSON(`https://www.saferproducts.gov/RestWebServices/Recall?format=json&ProductName=${encodeURIComponent(it.product)}&RecallDateStart=${start}`);
+    return (Array.isArray(j) ? j : []).filter((r) => !it.brand || JSON.stringify([r.Title, r.Description, r.Manufacturers, r.Products]).toLowerCase().includes(it.brand))
+      .map((r) => ({ id: 'c:' + r.RecallID, title: clean(r.Title, 120) }));
+  }
+  if (it.t === 'pet') {
+    const q = `(product_description:${fdaTerm(it.brand)} OR recalling_firm:${fdaTerm(it.brand)}) AND report_date:[${since(730)} TO ${since(-1)}]`;
+    const j = await getJSON(`https://api.fda.gov/food/enforcement.json?search=${encodeURIComponent(q)}&limit=20`);
+    return ((j && j.results) || []).filter((r) => r.status !== 'Terminated' && PET_RE.test((r.product_description || '') + ' ' + (r.reason_for_recall || '')))
+      .map((r) => ({ id: 'f:' + r.recall_number, title: clean(r.reason_for_recall, 120) }));
+  }
+  if (it.t === 'allergy') {
+    const q = '(' + ALLERGENS[it.allergen].map((t) => 'reason_for_recall:' + fdaTerm('undeclared ' + t)).join(' OR ') + `) AND report_date:[${since(90)} TO ${since(-1)}]`;
+    const j = await getJSON(`https://api.fda.gov/food/enforcement.json?search=${encodeURIComponent(q)}&limit=20&sort=report_date:desc`);
+    return ((j && j.results) || []).filter((r) => r.status !== 'Terminated').map((r) => ({ id: 'f:' + r.recall_number, title: clean(r.product_description, 100) }));
+  }
+  return [];
+}
+
+export function alertText(it, rec) {
+  if (it.t === 'car') return { title: `Recall for your ${it.label}`, body: `New safety recall (${rec.title}). The repair is free at any dealer. Tap for details.` };
+  if (it.t === 'gear') return { title: `Recall: ${it.label}`, body: `${rec.title}. Stop using it and check the recall. Tap for details.` };
+  if (it.t === 'pet') return { title: `Pet food recall: ${it.label}`, body: `${rec.title}. Check the bag against the recall. Tap for details.` };
+  if (it.t === 'allergy') return { title: `Allergy alert: undeclared ${it.allergen}`, body: `${rec.title} was recalled for ${it.allergen} missing from the label. Tap for details.` };
+  return { title: 'New recall', body: rec.title };
+}
+
+const SLOTS = [[5, 11, 'morning'], [11, 15, 'midday'], [15, 20, 'evening'], [20, 24, 'bedtime'], [0, 5, 'bedtime']];
+export function slotName(hhmm) { const h = +hhmm.slice(0, 2); return (SLOTS.find(([a, b]) => h >= a && h < b) || [0, 0, ''])[2]; }
+export function localNow(tz, d = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, hhmm: `${p.hour === '24' ? '00' : p.hour}:${p.minute}` };
+}
+// The reminder times due now (within the last 15 minutes) that were not sent yet today.
+export function dueTimes(meta, d = new Date()) {
+  let now; try { now = localNow(meta.tz, d); } catch { return []; }
+  const toMin = (s) => +s.slice(0, 2) * 60 + +s.slice(3, 5), n = toMin(now.hhmm);
+  return (meta.times || []).filter((t) => { const m = toMin(t); return n >= m && n - m < 15 && !(meta.sent || []).includes(now.date + ' ' + t); }).map((t) => ({ t, key: now.date + ' ' + t }));
+}
+
+async function push(env, subs, msg) {
+  if (!subs.length || !env.ONESIGNAL_API_KEY || !env.ONESIGNAL_APP_ID) return false;
+  const r = await fetch('https://api.onesignal.com/notifications', {
+    method: 'POST', headers: { Authorization: 'Key ' + env.ONESIGNAL_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ app_id: env.ONESIGNAL_APP_ID, target_channel: 'push', include_subscription_ids: subs.slice(0, 2000), headings: { en: msg.title }, contents: { en: msg.body }, url: msg.url || 'https://sanivius.com/#check', ttl: msg.ttl || 86400 }),
+  });
+  return r.ok;
+}
+
+function json(body, status, cors) { return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...cors } }); }
+
+async function limited(env, ip, what, max) {
+  const k = `rl:${what}:${ip}:${Math.floor(Date.now() / 60000)}`;
+  const n = +(await env.PRO_KV.get(k)) || 0;
+  if (n >= max) return true;
+  await env.PRO_KV.put(k, String(n + 1), { expirationTtl: 120 });
+  return false;
+}
+
+async function setWatch(env, sub, raw) {
+  const items = (Array.isArray(raw) ? raw : []).map(normItem).filter(Boolean).filter((x, i, a) => a.findIndex((y) => y.key === x.key) === i).slice(0, MAX_ITEMS);
+  const prev = JSON.parse((await env.PRO_KV.get('w:' + sub)) || '[]');
+  const keys = items.map((x) => x.key);
+  for (const k of prev.filter((k) => !keys.includes(k))) {  // stopped watching
+    const rec = JSON.parse((await env.PRO_KV.get('i:' + k)) || 'null'); if (!rec) continue;
+    rec.subs = rec.subs.filter((s) => s !== sub);
+    if (rec.subs.length) await env.PRO_KV.put('i:' + k, JSON.stringify(rec)); else await env.PRO_KV.delete('i:' + k);
+  }
+  for (const it of items) {
+    const rec = JSON.parse((await env.PRO_KV.get('i:' + it.key)) || 'null') || { it: { ...it, label: undefined }, subs: [], labels: {}, seen: null, last: 0 };
+    if (!rec.subs.includes(sub)) rec.subs.push(sub);
+    rec.labels = rec.labels || {}; rec.labels[sub] = it.label;
+    await env.PRO_KV.put('i:' + it.key, JSON.stringify(rec));
+  }
+  if (keys.length) await env.PRO_KV.put('w:' + sub, JSON.stringify(keys)); else await env.PRO_KV.delete('w:' + sub);
+  return keys.length;
+}
+
+// Check watched items that are due; push new recalls to the phones that watch them.
+export async function runWatch(env, now = Date.now()) {
+  let checked = 0, sent = 0, cursor;
+  do {
+    const page = await env.PRO_KV.list({ prefix: 'i:', cursor, limit: 500 });
+    for (const k of page.keys) {
+      if (checked >= PER_RUN) return { checked, sent };
+      const rec = JSON.parse((await env.PRO_KV.get(k.name)) || 'null');
+      if (!rec || now - (rec.last || 0) < CHECK_EVERY) continue;
+      checked++;
+      let rows;
+      try { rows = await checkItem(rec.it); } catch { rec.last = now - CHECK_EVERY + 3600e3; await env.PRO_KV.put(k.name, JSON.stringify(rec)); continue; }  // try again in an hour
+      const fresh = rec.seen ? rows.filter((r) => !rec.seen.includes(r.id)) : [];
+      rec.seen = rows.map((r) => r.id).concat(rec.seen || []).filter((x, i, a) => a.indexOf(x) === i).slice(0, 300);
+      rec.last = now;
+      await env.PRO_KV.put(k.name, JSON.stringify(rec));
+      for (const r of fresh.slice(0, 2)) {
+        const groups = {};  // same text for phones that gave the same label
+        for (const s of rec.subs) { const lab = (rec.labels || {})[s] || rec.it.key; (groups[lab] = groups[lab] || []).push(s); }
+        for (const [lab, subs] of Object.entries(groups)) { if (await push(env, subs, alertText({ ...rec.it, label: lab }, r))) sent++; }
+      }
+    }
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  return { checked, sent };
+}
+
+export async function runReminders(env, d = new Date()) {
+  const groups = {}; let cursor;
+  do {
+    const page = await env.PRO_KV.list({ prefix: 'r:', cursor, limit: 1000 });
+    for (const k of page.keys) {
+      const meta = k.metadata || {}; const due = dueTimes(meta, d); if (!due.length) continue;
+      const sub = k.name.slice(2);
+      for (const x of due) { const nm = slotName(x.t); (groups[nm] = groups[nm] || []).push(sub); }
+      meta.sent = (meta.sent || []).concat(due.map((x) => x.key)).slice(-12);
+      await env.PRO_KV.put(k.name, '', { metadata: meta });
+    }
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  let sent = 0;
+  for (const [nm, subs] of Object.entries(groups)) {
+    if (await push(env, subs, { title: 'Sanivius reminder', body: `Time for your ${nm} medicines.`, url: 'https://sanivius.com/#check', ttl: 3600 })) sent += subs.length;
+  }
+  return { sent };
+}
+
+export default {
+  async fetch(req, env) {
+    const origin = req.headers.get('Origin') || '', url = new URL(req.url);
+    const cors = ORIGINS.includes(origin) ? { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS', 'access-control-allow-headers': 'content-type', vary: 'Origin' } : {};
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    if (url.pathname === '/' || url.pathname === '/health') return json({ ok: true, service: 'sanivius-pro' }, 200, cors);
+    if (!cors['access-control-allow-origin']) return json({ error: 'Not allowed from this site' }, 403, cors);
+    const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+    if (await limited(env, ip, 'all', 60)) return json({ error: 'Too many requests. Try again in a minute.' }, 429, cors);
+    let body = {};
+    if (req.method === 'POST' || req.method === 'PUT') {
+      const text = await req.text(); if (text.length > MAX_BLOB + 4096) return json({ error: 'Too large' }, 413, cors);
+      try { body = JSON.parse(text || '{}'); } catch { return json({ error: 'Bad request' }, 400, cors); }
+    }
+
+    if (url.pathname === '/watch' && req.method === 'POST') {
+      const sub = String(body.sub || ''); if (!UUID.test(sub)) return json({ error: 'Turn on notifications first' }, 400, cors);
+      const n = await setWatch(env, sub, body.items);
+      return json({ ok: true, watching: n }, 200, cors);
+    }
+    if (url.pathname === '/remind' && req.method === 'POST') {
+      const sub = String(body.sub || ''); if (!UUID.test(sub)) return json({ error: 'Turn on notifications first' }, 400, cors);
+      const tz = String(body.tz || ''); try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); } catch { return json({ error: 'Bad time zone' }, 400, cors); }
+      const times = (Array.isArray(body.times) ? body.times : []).map(String).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)).filter((t, i, a) => a.indexOf(t) === i).sort().slice(0, 8);
+      if (!times.length) { await env.PRO_KV.delete('r:' + sub); return json({ ok: true, reminders: 0 }, 200, cors); }
+      await env.PRO_KV.put('r:' + sub, '', { metadata: { tz, times, sent: [] } });
+      return json({ ok: true, reminders: times.length }, 200, cors);
+    }
+    const fm = /^\/family\/([A-Za-z0-9_-]+)$/.exec(url.pathname);
+    if (fm) {
+      const id = fm[1]; if (!FAMILY_ID.test(id)) return json({ error: 'Bad family code' }, 400, cors);
+      const cur = JSON.parse((await env.PRO_KV.get('f:' + id)) || 'null');
+      if (req.method === 'GET') return cur ? json({ v: cur.v, blob: cur.blob }, 200, cors) : json({ error: 'Not found' }, 404, cors);
+      if (req.method === 'PUT') {
+        if (await limited(env, ip, 'fam', 20)) return json({ error: 'Too many changes. Try again in a minute.' }, 429, cors);
+        const blob = String(body.blob || ''); if (!blob || blob.length > MAX_BLOB || !/^[A-Za-z0-9+/=._-]+$/.test(blob)) return json({ error: 'Bad data' }, 400, cors);
+        const v = +body.v || 0;
+        if (cur && cur.v !== v - 1) return json({ error: 'conflict', v: cur.v, blob: cur.blob }, 409, cors);
+        await env.PRO_KV.put('f:' + id, JSON.stringify({ v, blob, t: Date.now() }), { expirationTtl: 400 * 86400 });
+        return json({ ok: true, v }, 200, cors);
+      }
+      if (req.method === 'DELETE') { await env.PRO_KV.delete('f:' + id); return json({ ok: true }, 200, cors); }
+    }
+    return json({ error: 'Not found' }, 404, cors);
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil((async () => { await runReminders(env); await runWatch(env); })());
+  },
+};

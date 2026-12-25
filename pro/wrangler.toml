@@ -1,0 +1,12 @@
+# Sanivius Pro server. Deployed by .github/workflows/pro-deploy.yml (the KV id is filled in there).
+name = "sanivius-pro"
+main = "pro.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[kv_namespaces]]
+binding = "PRO_KV"
+id = "KV_ID"

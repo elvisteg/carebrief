@@ -980,6 +980,13 @@ html:not(.onhome) #pillars,html:not(.onhome) #orgline{display:none!important}
 .carerow p{margin:0;font-size:15px;line-height:1.45}.carerow a,.orgline a{font-weight:700;color:var(--brand,#1F5FCC)}
 .orgline{margin:0;font-size:14px;color:var(--muted,#505E75);text-align:center}.orgline a{font-weight:700}
 /* My household */
+.hhsec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line,#E3E8EF)}.hhsec h3{margin:0 0 6px;font-size:16px}.hhsec .meta{margin:0 0 8px}
+.hhtog{display:flex;gap:10px;align-items:flex-start;min-height:40px;padding:6px 0;font-size:15px;cursor:pointer}.hhtog input{width:20px;height:20px;margin-top:2px;flex:0 0 auto}
+.hhpriv{font-size:13px!important;margin-top:8px!important}.hhfor{max-width:280px;margin:4px 0}
+.hhinvite{background:var(--brand2,#E8F0FD);border-radius:14px;padding:12px 14px;margin-bottom:10px}.hhinvite .meta{margin:4px 0 0}
+.medcab{margin:0 0 8px}.hhtimes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hhtimes .chip.done{background:#E3F4EA;color:#1E7A4C;font-weight:700}
+[data-theme=dark] .hhtimes .chip.done{background:#163826;color:#7FD3A2}
+.hhst.warn{color:#8F5A05}[data-theme=dark] .hhst.warn{color:#F3C77A}
 .hh{background:var(--card,#fff);border:1px solid var(--line,#E3E8EF);border-radius:18px;padding:16px;margin-top:16px}
 .hh h2{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}.hh .hhhd .meta{margin:0 0 10px}
 .hhpro{display:inline-block;vertical-align:middle;font-size:12px;font-weight:700;color:#8F5A05;background:#FFF1DE;border-radius:999px;padding:2px 9px;margin-left:4px;letter-spacing:0}
@@ -2974,7 +2981,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v77';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v78';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -4778,7 +4785,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
   function renderCheck() {
     $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
     $('lead').innerHTML = '<section class="checks chktab" aria-labelledby="checks-h">' + checksHtml() + '</section><section id="hh" class="hh" aria-labelledby="hh-h">' + hhHtml() + '</section>';
-    hhRun(false);
+    hhRun(false); famPull();
   }
   // ---------- My household: cars, baby gear and products, pets, allergies and medicines, watched for recalls ----------
   // Everything is kept on this device only. Checks go straight from the phone to NHTSA, CPSC and openFDA (all allow browser calls).
@@ -4795,6 +4802,8 @@ html[data-theme=dark] .seohi{color:inherit!important}
   var hhForm = '', hhBusy = {};
   function hhLoad() { var h = load('sanivius.home'); h = h && typeof h === 'object' ? h : {}; h.people = Array.isArray(h.people) && h.people.length ? h.people.slice(0, 6) : ['Me']; h.items = Array.isArray(h.items) ? h.items.slice(0, 40) : []; return h; }
   function hhSave(h) { save('sanivius.home', h); }
+  function hhChange(h) { save('sanivius.home', h); try { famPush(); hhSyncAlerts(); } catch (x) {} }
+  var hhEditId = '';
   function hhNew(it) { var r = (it.last && it.last.rows) || [], seen = it.seen || []; return r.filter(function (x) { return seen.indexOf(x.id) < 0; }).length; }
   function hhCount() { try { return hhLoad().items.reduce(function (n, it) { return n + hhNew(it); }, 0); } catch (x) { return 0; } }
   function hhDate(d) { var t = Date.parse(d && d.length === 10 ? d + 'T12:00:00' : d); return isNaN(t) ? '' : new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }); }
@@ -4895,8 +4904,8 @@ html[data-theme=dark] .seohi{color:inherit!important}
   function hhRowHtml(it, h) {
     var T = HH_TYPES[it.type], rows = (it.last && it.last.rows) || [], seen = it.seen || [], open = hhOpen === it.id;
     return '<li class="hhit' + (hhNew(it) ? ' isnew' : '') + '"><button type="button" class="hhhead" data-hhopen="' + esc(it.id) + '" aria-expanded="' + open + '"><svg class="hhic" viewBox="0 0 24 24" aria-hidden="true">' + T.ic + '</svg>' +
-      '<span class="hhtx"><b>' + esc(it.label) + '</b><span class="meta">' + esc(T.name) + (h.people.length > 1 && it.who ? ' · ' + esc(it.who) : '') + '</span></span>' + hhStatus(it) + '</button>' +
-      (open ? '<div class="hhbody">' + (rows.length ? '<ul class="medlist">' + rows.map(function (r) {
+      '<span class="hhtx"><b>' + esc(it.label) + '</b><span class="meta">' + esc(it.type === 'med' && it.data.dose ? it.data.dose : T.name) + (h.people.length > 1 && it.who ? ' · ' + esc(it.who) : '') + '</span></span>' + ((it.type === 'med' && hhMedStatus(it)) || hhStatus(it)) + '</button>' +
+      (open ? '<div class="hhbody">' + (it.type === 'med' ? medBodyHtml(it) : '') + (rows.length ? '<ul class="medlist">' + rows.map(function (r) {
         return '<li' + (seen.indexOf(r.id) < 0 ? ' class="hhnew"' : '') + '>' + (seen.indexOf(r.id) < 0 ? '<span class="abadge rk-High">New</span> ' : '') + (r.park ? '<span class="abadge rk-High">Park it outside</span> ' : '') +
           '<a href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.title) + '</a> <span class="meta" style="margin:0">' + esc(r.src) + (r.date ? ', ' + esc(hhDate(r.date)) : '') + '</span>' + (r.note ? '<br><span class="meta" style="margin:0">' + esc(r.note) + '</span>' : '') + '</li>';
       }).join('') + '</ul>' : '<p class="meta" style="margin:0 0 8px">' + (it.last ? 'No open recalls found' + (it.type === 'allergy' ? ' in the last 3 months' : '') + '. Sanivius checks again twice a day.' : 'Not checked yet.') + '</p>') +
@@ -4912,23 +4921,24 @@ html[data-theme=dark] .seohi{color:inherit!important}
       gear: '<label class="hhf"><span>What is it?</span><input id="hhprod" class="nl-input" placeholder="crib, stroller, car seat, high chair, space heater"></label><label class="hhf"><span>Brand (optional)</span><input id="hhbrand" class="nl-input" placeholder="Graco"></label>',
       pet: '<div class="hhrow3"><label class="hhf"><span>Name</span><input id="hhpname" class="nl-input" placeholder="Luna"></label><label class="hhf"><span>Pet</span><select id="hhspecies"><option>Dog</option><option>Cat</option><option>Other</option></select></label></div><label class="hhf"><span>Food or treat brand (optional)</span><input id="hhpbrand" class="nl-input" placeholder="the brand on the bag"></label>',
       allergy: '<div class="hhchips" role="group" aria-label="Allergens">' + HH_ALLERGENS.map(function (a) { return '<label class="hhchk"><input type="checkbox" value="' + esc(a) + '"> ' + esc(a) + '</label>'; }).join('') + '</div>',
-      med: '<label class="hhf"><span>Medicine</span><input id="hhmed" class="nl-input" list="medopts3" autocomplete="off" placeholder="Brand or generic name"><datalist id="medopts3">' + Object.keys(BRANDS).map(cap1).concat(COMMON_MEDS).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></label>'
+      med: medFormHtml(hhEditId ? h.items.filter(function (x) { return x.id === hhEditId; })[0] : null)
     }[type];
-    return '<form id="hhform" class="hhform" data-type="' + type + '"><b>Add ' + esc(HH_TYPES[type].name.toLowerCase()) + '</b>' + f + who + '<div class="hhacts"><button class="btn" type="submit">Add and check</button><button type="button" class="linkbtn" data-hhcancel="1">Cancel</button></div><p id="hhmsg" class="meta" role="status" style="margin:0"></p></form>';
+    if (hhEditId && h.people.length > 1) { var ei = h.items.filter(function (x) { return x.id === hhEditId; })[0]; if (ei) who = who.replace('<option>' + esc(ei.who) + '</option>', '<option selected>' + esc(ei.who) + '</option>'); }
+    return '<form id="hhform" class="hhform" data-type="' + type + '"><b>' + (hhEditId ? 'Edit medicine' : 'Add ' + esc(HH_TYPES[type].name.toLowerCase())) + '</b>' + f + who + '<div class="hhacts"><button class="btn" type="submit">' + (hhEditId ? 'Save' : 'Add and check') + '</button><button type="button" class="linkbtn" data-hhcancel="1">Cancel</button></div><p id="hhmsg" class="meta" role="status" style="margin:0"></p></form>';
   }
   function hhHtml() {
     var h = hhLoad(), n = h.items.length;
-    return '<div class="hhhd"><div><h2 id="hh-h">My household <span class="hhpro">Pro preview · free during beta</span></h2><p class="meta">Sanivius watches your cars, baby gear, pets, allergies and medicines for recalls and tells you when something new comes up. Saved only on this phone.</p></div></div>' +
+    return '<div class="hhhd"><div><h2 id="hh-h">My household <span class="hhpro">Pro preview · free during beta</span></h2><p class="meta">Your cars, baby gear, pets, allergies and medicines, watched for recalls, plus a medicine cabinet with reminders. Saved on this phone, and shared only if you choose. <a href="privacy.html#household">Privacy</a></p></div></div>' +
       (n ? '<ul class="hhlist">' + h.items.map(function (it) { return hhRowHtml(it, h); }).join('') + '</ul>' : '') +
       (hhForm ? hhFormHtml(hhForm, h) : '<div class="hhadd" role="group" aria-label="Add to My household"><span class="meta" style="margin:0">' + (n ? 'Add more:' : 'Start with:') + '</span>' + Object.keys(HH_TYPES).map(function (k) { return '<button type="button" class="chip" data-hhadd="' + k + '">+ ' + esc(HH_TYPES[k].name) + '</button>'; }).join('') + '</div>') +
       '<details class="hhpeople"><summary>People in this household (' + h.people.length + ')</summary><div class="hhpl">' + h.people.map(function (p, k) { return '<span class="chip">' + esc(p) + (k ? ' <button type="button" class="hhx" data-hhpdel="' + k + '" aria-label="Remove ' + esc(p) + '">✕</button>' : '') + '</span>'; }).join('') +
       (h.people.length < 6 ? '<form id="hhpform" class="hhpform"><label class="sr" for="hhpin">Name</label><input id="hhpin" class="nl-input" maxlength="24" placeholder="Add a person, e.g. Mom"><button class="btn" type="submit">Add</button></form>' : '') +
-      '</div><p class="meta" style="margin:6px 0 0">Tag things by person, like Mom’s medicines or the baby’s car seat. Pro Family will cover up to 6 people in 2 homes.</p></details>';
+      '</div><p class="meta" style="margin:6px 0 0">Tag things by person, like Mom’s medicines or the baby’s car seat. Pro Family will cover up to 6 people in 2 homes.</p></details>' + proPanelsHtml(h);
   }
   function hhPaint() { var el = $('hh'); if (el && state.cat === 'Check') el.innerHTML = hhHtml(); }
   function hhAdd(type, form) {
     var h = hhLoad(), msg = $('hhmsg'), whoEl = $('hhwho'), who = whoEl ? whoEl.value : 'Me', add = [];
-    var mk = function (label, data) { return { id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type: type, label: label, who: who, data: data, seen: null }; };
+    var mk = function (label, data) { return { id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type: type, label: label, who: who, data: data, seen: null, u: Date.now() }; };
     if (type === 'car') {
       var vin = ($('hhvin').value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), yr = ($('hhyear').value || '').trim(), mke = ($('hhmake').value || '').trim(), mdl = ($('hhmodel').value || '').trim();
       if (vin) {
@@ -4938,7 +4948,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
           var r = (j && j.Results && j.Results[0]) || {};
           if (!r.Make || !r.Model || !r.ModelYear) { msg.textContent = 'That VIN didn’t match a vehicle. Enter the year, make and model instead.'; return; }
           var it = mk(r.ModelYear + ' ' + titleCase(r.Make) + ' ' + r.Model, { vin: vin, year: r.ModelYear, make: r.Make, model: r.Model });
-          var h2 = hhLoad(); h2.items.unshift(it); hhSave(h2); hhForm = ''; hhOpen = it.id; hhPaint(); hhRun(true, [it.id]);
+          var h2 = hhLoad(); h2.items.unshift(it); hhChange(h2); hhForm = ''; hhOpen = it.id; hhPaint(); hhRun(true, [it.id]);
         }, function () { msg.textContent = 'Couldn’t reach NHTSA to look up the VIN. Enter the year, make and model instead.'; });
         return;
       }
@@ -4956,32 +4966,224 @@ html[data-theme=dark] .seohi{color:inherit!important}
       if (!picked.length) { msg.textContent = 'Pick at least one allergen.'; return; }
       picked.forEach(function (a) { if (!h.items.some(function (x) { return x.type === 'allergy' && x.data.allergen === a && x.who === who; })) add.push(mk(a + ' allergy', { allergen: a })); });
     } else if (type === 'med') {
-      var md = ($('hhmed').value || '').trim(); if (!md) { msg.textContent = 'Type the medicine’s name.'; return; }
-      add.push(mk(cap1(md), { name: md }));
+      var md = medRead(form); if (!md.name) { msg.textContent = 'Type the medicine’s name.'; return; }
+      if (hhEditId) {
+        var ed = h.items.filter(function (x) { return x.id === hhEditId; })[0];
+        if (ed) { var renamed = (ed.data.name || '').toLowerCase() !== md.name.toLowerCase(); ed.data = md; ed.label = cap1(md.name); ed.who = who; ed.u = Date.now(); if (renamed) { ed.last = null; ed.seen = null; } hhChange(h); hhForm = ''; hhOpen = ed.id; hhEditId = ''; hhPaint(); if (renamed) hhRun(true, [ed.id]); }
+        return;
+      }
+      add.push(mk(cap1(md.name), md));
     }
     if (h.items.length + add.length > 40) { msg.textContent = 'My household holds up to 40 things.'; return; }
-    h.items = add.concat(h.items); hhSave(h); hhForm = ''; hhOpen = add.length === 1 ? add[0].id : ''; hhPaint();
+    h.items = add.concat(h.items); hhChange(h); hhForm = ''; hhOpen = add.length === 1 ? add[0].id : ''; hhPaint();
     hhRun(true, add.map(function (x) { return x.id; }));
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-hhadd],[data-hhcancel],[data-hhopen],[data-hhdel],[data-hhrecheck],[data-hhpdel]'); if (!t) return;
     var h = hhLoad();
     if (t.dataset.hhadd) { hhForm = t.dataset.hhadd; hhPaint(); var f = $('hhform'); var i0 = f && f.querySelector('input'); if (i0) i0.focus(); return; }
-    if (t.dataset.hhcancel) { hhForm = ''; hhPaint(); return; }
+    if (t.dataset.hhcancel) { hhForm = ''; hhEditId = ''; hhPaint(); return; }
     if (t.dataset.hhopen) {
       var id = t.dataset.hhopen; hhOpen = hhOpen === id ? '' : id; hhPaint();  // 'New' marks stay visible while it is open
       if (hhOpen) { var it = h.items.filter(function (x) { return x.id === id; })[0]; if (it && it.last) { it.seen = it.last.rows.map(function (r) { return r.id; }).concat(it.seen || []).slice(0, 200); hhSave(h); renderTabs(); } }
       return;
     }
-    if (t.dataset.hhdel) { h.items = h.items.filter(function (x) { return x.id !== t.dataset.hhdel; }); hhSave(h); hhPaint(); renderTabs(); return; }
+    if (t.dataset.hhdel) { h.del = h.del || {}; h.del[t.dataset.hhdel] = Date.now(); h.items = h.items.filter(function (x) { return x.id !== t.dataset.hhdel; }); hhChange(h); hhPaint(); renderTabs(); return; }
     if (t.dataset.hhrecheck) { hhRun(true, [t.dataset.hhrecheck]); return; }
-    if (t.dataset.hhpdel) { var k = +t.dataset.hhpdel, name = h.people[k]; if (k > 0) { h.people.splice(k, 1); h.items.forEach(function (x) { if (x.who === name) x.who = 'Me'; }); hhSave(h); hhPaint(); } }
+    if (t.dataset.hhpdel) { var k = +t.dataset.hhpdel, name = h.people[k]; if (k > 0) { h.people.splice(k, 1); h.items.forEach(function (x) { if (x.who === name) { x.who = 'Me'; x.u = Date.now(); } }); hhChange(h); hhPaint(); } }
   });
   document.addEventListener('submit', function (e) {
     if (e.target.id === 'hhform') { e.preventDefault(); hhAdd(e.target.dataset.type, e.target); return; }
-    if (e.target.id === 'hhpform') { e.preventDefault(); var v = ($('hhpin').value || '').trim().slice(0, 24), h = hhLoad(); if (!v || h.people.indexOf(v) >= 0 || h.people.length >= 6) return; h.people.push(v); hhSave(h); hhPaint(); var d = document.querySelector('.hhpeople'); if (d) d.open = true; }
+    if (e.target.id === 'hhpform') { e.preventDefault(); var v = ($('hhpin').value || '').trim().slice(0, 24), h = hhLoad(); if (!v || h.people.indexOf(v) >= 0 || h.people.length >= 6) return; h.people.push(v); hhChange(h); hhPaint(); var d = document.querySelector('.hhpeople'); if (d) d.open = true; }
   });
   setTimeout(function () { try { if (hhLoad().items.length) hhRun(false); } catch (x) {} }, 6000);  // background check, twice a day at most
+  // ---------- Pro: medicine cabinet, phone alerts and family sharing for My household ----------
+  var PRO_API = 'https://sanivius-pro.elvisteg.workers.dev';
+  var MED_SLOTS = [['08:00', 'Morning'], ['12:00', 'Midday'], ['18:00', 'Evening'], ['21:00', 'Bedtime']];
+  function medTimeName(t) { var s = MED_SLOTS.filter(function (x) { return x[0] === t; })[0]; if (s) return s[1]; var h = +t.slice(0, 2), m = t.slice(3); return ((h % 12) || 12) + (m !== '00' ? ':' + m : '') + (h < 12 ? ' AM' : ' PM'); }
+  function todayKey() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function takenLoad() { var t = load('sanivius.taken'); return t && t.day === todayKey() ? t : { day: todayKey(), ids: {} }; }
+  function medInfo(it) {  // refill and expiry hints from what the person entered
+    var d = it.data || {}, per = (d.times || []).length * (+d.perDose || 1), out = {};
+    if (d.left !== '' && d.left != null && per > 0) { out.days = Math.floor(+d.left / per); }
+    if (/^\d{4}-\d{2}$/.test(d.expires || '')) { var e = new Date(+d.expires.slice(0, 4), +d.expires.slice(5, 7), 0); out.expDays = Math.ceil((e - Date.now()) / 864e5); }
+    return out;
+  }
+  function hhAlerts() { var a = load('sanivius.hhalerts'); return a && typeof a === 'object' ? a : { recalls: false, reminders: false, remindFor: 'all' }; }
+  function pushIsOn() { return load('sanivius.push') === 'on' && window.Notification && Notification.permission === 'granted'; }
+  function pushSubId() {
+    var ps = load(PUSH_SUB); if (ps && ps.sid) return Promise.resolve(ps.sid);
+    return oneSignal().then(function (OS) { var s = OS.User.PushSubscription; return s && s.id ? s.id : Promise.reject(new Error('no subscription')); });
+  }
+  function proPost(path, body) {
+    var ctl = window.AbortController ? new AbortController() : null; if (ctl) setTimeout(function () { ctl.abort(); }, 15000);
+    return fetch(PRO_API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); });
+  }
+  var hhSyncT = null, hhSyncMsg = '';
+  function hhSyncAlerts(now) {  // tell the Pro server what this phone watches (never medicines) and its reminder times
+    clearTimeout(hhSyncT);
+    hhSyncT = setTimeout(function () {
+      var a = hhAlerts(); if (!pushIsOn() || (!a.recalls && !a.reminders && !a.wasOn)) return;
+      var h = hhLoad(), tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (x) {}
+      var watch = a.recalls ? h.items.filter(function (it) { return it.type !== 'med'; }).map(function (it) {
+        var d = it.data || {};
+        return it.type === 'car' ? { t: 'car', year: d.year, make: d.make, model: d.model, label: it.label } : it.type === 'gear' ? { t: 'gear', product: d.product, brand: d.brand, label: it.label }
+          : it.type === 'pet' ? { t: 'pet', brand: d.brand, label: (d.name ? d.name + '’s food' : it.label) } : { t: 'allergy', allergen: d.allergen, label: it.label };
+      }).filter(function (x) { return x.t !== 'pet' || x.brand; }) : [];
+      var times = a.reminders ? h.items.filter(function (it) { return it.type === 'med' && (a.remindFor === 'all' || it.who === a.remindFor); }).reduce(function (acc, it) { return acc.concat((it.data && it.data.times) || []); }, []) : [];
+      pushSubId().then(function (sub) {
+        return Promise.all([proPost('/watch', { sub: sub, items: watch }), proPost('/remind', { sub: sub, tz: tz, times: times })]);
+      }).then(function (r) { hhSyncMsg = 'Watching ' + r[0].watching + (r[0].watching === 1 ? ' thing' : ' things') + (r[1].reminders ? ' · ' + r[1].reminders + (r[1].reminders === 1 ? ' reminder' : ' reminders') : ''); a.wasOn = a.recalls || a.reminders; save('sanivius.hhalerts', a); hhPaint(); },
+        function () { hhSyncMsg = 'Couldn’t reach Sanivius to set up phone alerts. It will try again.'; hhPaint(); });
+    }, now ? 0 : 1500);
+  }
+  // Family sharing: the list is encrypted on the phone (AES-GCM) with a key that lives only in the family link.
+  function b64u(buf) { var s = '', b = new Uint8Array(buf); for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unb64u(s) { var b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function famKey(k) { return crypto.subtle.importKey('raw', unb64u(k), 'AES-GCM', false, ['encrypt', 'decrypt']); }
+  function famSeal(fam, doc) { var iv = crypto.getRandomValues(new Uint8Array(12)); return famKey(fam.key).then(function (key) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(doc))); }).then(function (ct) { return b64u(iv) + '.' + b64u(ct); }); }
+  function famOpen(fam, blob) { var p = String(blob).split('.'); return famKey(fam.key).then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64u(p[0]) }, key, unb64u(p[1])); }).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); }); }
+  function famDoc(h) { return { people: h.people, del: h.del || {}, items: h.items.map(function (it) { return { id: it.id, type: it.type, label: it.label, who: it.who, data: it.data, u: it.u || 0 }; }) }; }
+  function famMerge(h, doc) {  // newest change wins for each item; removals travel as tombstones
+    var del = h.del || {}; Object.keys(doc.del || {}).forEach(function (id) { del[id] = Math.max(del[id] || 0, doc.del[id]); });
+    var byId = {}; h.items.forEach(function (it) { byId[it.id] = it; });
+    (doc.items || []).forEach(function (r) { var mine = byId[r.id]; if (!mine) byId[r.id] = { id: r.id, type: r.type, label: r.label, who: r.who, data: r.data, u: r.u, seen: null }; else if ((r.u || 0) > (mine.u || 0)) { mine.label = r.label; mine.who = r.who; mine.data = r.data; mine.u = r.u; } });
+    h.items = Object.keys(byId).map(function (id) { return byId[id]; }).filter(function (it) { return !(del[it.id] && del[it.id] >= (it.u || 0)); }).sort(function (a, b) { return (b.u || 0) - (a.u || 0); }).slice(0, 40);
+    (doc.people || []).forEach(function (p) { if (h.people.indexOf(p) < 0 && h.people.length < 6) h.people.push(p); });
+    h.del = del; return h;
+  }
+  var famT = null, famState = '';
+  function famLoad() { var f = load('sanivius.family'); return f && f.id && f.key ? f : null; }
+  function famGet(fam) { return fetch(PRO_API + '/family/' + fam.id).then(function (r) { if (r.status === 404) return null; if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  function famPull() {
+    var fam = famLoad(); if (!fam) return Promise.resolve();
+    return famGet(fam).then(function (j) {
+      if (!j || j.v <= (fam.v || 0)) return;
+      return famOpen(fam, j.blob).then(function (doc) { var h = famMerge(hhLoad(), doc); save('sanivius.home', h); fam.v = j.v; fam.t = Date.now(); save('sanivius.family', fam); hhPaint(); renderTabs(); hhRun(false); hhSyncAlerts(); });
+    }).then(function () { famState = ''; }, function () { famState = 'Couldn’t reach the family list just now.'; });
+  }
+  function famPush(retry) {
+    var fam = famLoad(); if (!fam) return;
+    clearTimeout(famT);
+    famT = setTimeout(function () {
+      var h = hhLoad();
+      famSeal(fam, famDoc(h)).then(function (blob) {
+        return fetch(PRO_API + '/family/' + fam.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: (fam.v || 0) + 1, blob: blob }) });
+      }).then(function (r) {
+        return r.json().then(function (j) {
+          if (r.status === 409 && !retry) return famOpen(fam, j.blob).then(function (doc) { save('sanivius.home', famMerge(hhLoad(), doc)); fam.v = j.v; save('sanivius.family', fam); hhPaint(); famPush(true); });
+          if (!r.ok) throw new Error(j.error || r.status);
+          fam.v = j.v; fam.t = Date.now(); save('sanivius.family', fam); famState = ''; hhPaint();
+        });
+      }).catch(function () { famState = 'Couldn’t save to the family list. It will try again.'; hhPaint(); });
+    }, retry ? 0 : 1200);
+  }
+  function famLink(fam) { return location.origin + location.pathname.replace(/[^/]*$/, '') + '#family=' + fam.id + '.' + fam.key; }
+  function famCreate() {
+    var fam = { id: b64u(crypto.getRandomValues(new Uint8Array(16))), key: b64u(crypto.getRandomValues(new Uint8Array(32))), v: 0, t: 0 };
+    save('sanivius.family', fam); famPush(true); hhPaint();
+  }
+  var famInvite = null;
+  function famCheckHash() {
+    var m = /#family=([A-Za-z0-9_-]{16,32})\.([A-Za-z0-9_-]{40,50})/.exec(location.hash || ''); if (!m) return false;
+    famInvite = { id: m[1], key: m[2] };
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {}
+    state.cat = 'Check'; renderTabs(); renderMain(); return true;
+  }
+  function famJoin() {
+    var inv = famInvite; if (!inv) return; famInvite = null;
+    var fam = { id: inv.id, key: inv.key, v: 0, t: 0 };
+    famGet(fam).then(function (j) {
+      if (!j) { toast('That family link has expired or was removed.'); hhPaint(); return; }
+      return famOpen(fam, j.blob).then(function (doc) { save('sanivius.home', famMerge(hhLoad(), doc)); fam.v = j.v; fam.t = Date.now(); save('sanivius.family', fam); toast('You joined the family list'); hhPaint(); renderTabs(); hhRun(true); famPush(); hhSyncAlerts(); });
+    }).catch(function () { toast('Couldn’t open that family link. Check it was copied in full.'); hhPaint(); });
+  }
+  function proPanelsHtml(h) {
+    var a = hhAlerts(), fam = famLoad(), on = pushIsOn(), hasMeds = h.items.some(function (it) { return it.type === 'med'; });
+    var alerts = '<section class="hhsec" aria-labelledby="hha-h"><h3 id="hha-h">Phone alerts</h3>' + (!on ? '<p class="meta">Get a phone alert when something you own is recalled, and medicine reminders at the times you set.</p><button type="button" class="btn alt" data-hhpush="1">Turn on notifications</button>'
+      : '<label class="hhtog"><input type="checkbox" data-hhalert="recalls"' + (a.recalls ? ' checked' : '') + '> Recall alerts for cars, baby gear, pets and allergies</label>' +
+        '<label class="hhtog"><input type="checkbox" data-hhalert="reminders"' + (a.reminders ? ' checked' : '') + (hasMeds ? '' : ' disabled') + '> Medicine reminders' + (hasMeds ? '' : ' (add a medicine with times first)') + '</label>' +
+        (a.reminders && h.people.length > 1 ? '<label class="hhf hhfor"><span>Remind on this phone for</span><select data-hhremindfor="1"><option value="all"' + (a.remindFor === 'all' ? ' selected' : '') + '>Everyone</option>' + h.people.map(function (p) { return '<option' + (a.remindFor === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></label>' : '') +
+        (hhSyncMsg ? '<p class="meta" role="status" style="margin:6px 0 0">' + esc(hhSyncMsg) + '</p>' : '')) +
+      '<p class="meta hhpriv">Medicine names never leave your phone. Sanivius’s server only sees the cars, gear, pet food brands and allergens above, and your reminder times.</p></section>';
+    var share = '<section class="hhsec" aria-labelledby="hhs-h"><h3 id="hhs-h">Share with family</h3>' + (famInvite ? '<div class="hhinvite"><b>Join a family list?</b><p class="meta">Its people, medicines and things will be added to this phone, and changes will sync both ways.</p><div class="hhacts"><button type="button" class="btn" data-hhjoin="1">Join</button><button type="button" class="linkbtn" data-hhjoinno="1">Not now</button></div></div>' : '') +
+      (!fam ? '<p class="meta">Keep one list across family members’ phones, like yours, a sibling’s and a parent’s. It’s encrypted on your phone; Sanivius can’t read it.</p><button type="button" class="btn alt" data-hhfam="create">Create a family link</button>'
+        : '<p class="meta">Shared with your family' + (fam.t ? ' · synced ' + ago(new Date(fam.t).toISOString()) : ' · syncing…') + '. Anyone with the link can see and change this list.</p><div class="hhacts"><button type="button" class="btn alt" data-hhfam="share">Share the link</button><button type="button" class="linkbtn" data-hhfam="copy">Copy link</button><button type="button" class="linkbtn" data-hhfam="leave">Stop sharing on this phone</button></div>') +
+      (famState ? '<p class="meta" role="status">' + esc(famState) + '</p>' : '') + '</section>';
+    var print = hasMeds ? '<div class="hhacts"><button type="button" class="linkbtn" data-hhprint="1">Print a medicine list for the doctor or ER</button></div>' : '';
+    return print + alerts + share;
+  }
+  function medBodyHtml(it) {
+    var d = it.data || {}, mi = medInfo(it), tk = (takenLoad().ids[it.id] || []);
+    return '<div class="medcab">' + (d.dose ? '<p style="margin:0"><b>' + esc(d.dose) + '</b>' + (d.note ? ' · ' + esc(d.note) : '') + '</p>' : '') +
+      ((d.times || []).length ? '<div class="hhtimes" role="group" aria-label="Today">' + d.times.map(function (t) { var done = tk.indexOf(t) >= 0; return '<button type="button" class="chip' + (done ? ' done' : '') + '" data-medtaken="' + esc(it.id) + '|' + t + '" aria-pressed="' + done + '">' + (done ? '✓ ' : '') + esc(medTimeName(t)) + '</button>'; }).join('') + '</div><p class="meta" style="margin:2px 0 0">Tap a time when it’s taken today.</p>' : '<p class="meta" style="margin:0">No times set.</p>') +
+      (mi.days != null ? '<p class="meta" style="margin:6px 0 0">' + d.left + ' left · about ' + mi.days + (mi.days === 1 ? ' day' : ' days') + (mi.days <= 5 ? ' · <b>ask for a refill</b>' : '') + '</p>' : '') +
+      (mi.expDays != null ? '<p class="meta" style="margin:2px 0 0">' + (mi.expDays < 0 ? '<b>Expired</b>' : 'Expires ' + esc(d.expires)) + '</p>' : '') +
+      '<div class="hhacts"><button type="button" class="linkbtn" data-mededit="' + esc(it.id) + '">Edit dose, times and supply</button></div></div>';
+  }
+  function hhMedStatus(it) {
+    var mi = medInfo(it), rows = (it.last && it.last.rows) || [];
+    if (rows.length) return null;  // a recall or shortage wins
+    if (mi.expDays != null && mi.expDays < 0) return '<span class="hhst bad">Expired</span>';
+    if (mi.days != null && mi.days <= 5) return '<span class="hhst warn">Refill in ' + mi.days + (mi.days === 1 ? ' day' : ' days') + '</span>';
+    if (mi.expDays != null && mi.expDays <= 30) return '<span class="hhst warn">Expires soon</span>';
+    return null;
+  }
+  function medFormHtml(it) {
+    var d = (it && it.data) || {}, times = d.times || [];
+    var custom = times.filter(function (t) { return !MED_SLOTS.some(function (s) { return s[0] === t; }); });
+    return '<label class="hhf"><span>Medicine</span><input id="hhmed" class="nl-input" list="medopts3" autocomplete="off" placeholder="Brand or generic name" value="' + esc(d.name || '') + '"><datalist id="medopts3">' + Object.keys(BRANDS).map(cap1).concat(COMMON_MEDS).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></label>' +
+      '<label class="hhf"><span>Dose (as on the label)</span><input id="hhdose" class="nl-input" maxlength="40" placeholder="e.g. 10 mg, 1 tablet" value="' + esc(d.dose || '') + '"></label>' +
+      '<div class="hhf"><span>When</span><div class="hhchips">' + MED_SLOTS.map(function (s) { return '<label class="hhchk"><input type="checkbox" name="medt" value="' + s[0] + '"' + (times.indexOf(s[0]) >= 0 ? ' checked' : '') + '> ' + s[1] + '</label>'; }).join('') + '</div>' +
+      '<label class="hhf" style="margin-top:6px"><span>Other time (optional)</span><input id="hhtime" type="time" class="nl-input" value="' + esc(custom[0] || '') + '"></label></div>' +
+      '<div class="hhrow3"><label class="hhf"><span>Pills left</span><input id="hhleft" class="nl-input" inputmode="numeric" maxlength="4" value="' + esc(d.left != null ? d.left : '') + '"></label><label class="hhf"><span>Per dose</span><input id="hhper" class="nl-input" inputmode="numeric" maxlength="2" value="' + esc(d.perDose || 1) + '"></label><label class="hhf"><span>Expires</span><input id="hhexp" type="month" class="nl-input" value="' + esc(d.expires || '') + '"></label></div>' +
+      '<p class="meta" style="margin:0">Sanivius doesn’t check doses or combinations. Ask your pharmacist or doctor about those.</p>';
+  }
+  function medRead(form) {
+    var times = Array.prototype.map.call(form.querySelectorAll('input[name=medt]:checked'), function (c) { return c.value; });
+    var ot = ($('hhtime') || {}).value || ''; if (/^\d{2}:\d{2}$/.test(ot) && times.indexOf(ot) < 0) times.push(ot);
+    var left = ($('hhleft').value || '').replace(/\D/g, ''), per = +($('hhper').value || '').replace(/\D/g, '') || 1;
+    return { name: ($('hhmed').value || '').trim(), dose: ($('hhdose').value || '').trim().slice(0, 40), times: times.sort(), left: left === '' ? null : +left, perDose: per, expires: ($('hhexp').value || '').slice(0, 7) };
+  }
+  function printMeds() {
+    var h = hhLoad(), meds = h.items.filter(function (it) { return it.type === 'med'; }); if (!meds.length) return;
+    var by = {}; meds.forEach(function (it) { var w = it.who || 'Me'; (by[w] = by[w] || []).push(it); });
+    var e = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Medicine list</title><style>body{font:15px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#000;margin:28px}h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:22px 0 6px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:6px 8px;text-align:left;vertical-align:top}th{background:#eee}p{margin:0 0 6px}</style></head><body>' +
+      '<h1>Medicine list</h1><p>Printed ' + e(new Date().toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' })) + ' from Sanivius. Confirm with the pharmacy label.</p>' +
+      Object.keys(by).map(function (w) { return (Object.keys(by).length > 1 || w !== 'Me' ? '<h2>' + e(w) + '</h2>' : '') + '<table><tr><th>Medicine</th><th>Dose</th><th>When</th></tr>' + by[w].map(function (it) { var d = it.data || {}; return '<tr><td>' + e(d.name || it.label) + '</td><td>' + e(d.dose) + '</td><td>' + e((d.times || []).map(medTimeName).join(', ')) + '</td></tr>'; }).join('') + '</table>'; }).join('') +
+      '<script>window.onload=function(){window.print()}<\/script></body></html>';
+    var w = window.open('', '_blank'); if (!w) { toast('Allow pop-ups to print the list.'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-medtaken],[data-mededit],[data-hhpush],[data-hhfam],[data-hhjoin],[data-hhjoinno],[data-hhprint]'); if (!t) return;
+    if (t.dataset.medtaken) {
+      var p = t.dataset.medtaken.split('|'), tk = takenLoad(), arr = tk.ids[p[0]] || [], was = arr.indexOf(p[1]) >= 0;
+      tk.ids[p[0]] = was ? arr.filter(function (x) { return x !== p[1]; }) : arr.concat([p[1]]); save('sanivius.taken', tk);
+      var h = hhLoad(), it = h.items.filter(function (x) { return x.id === p[0]; })[0];
+      if (it && it.data && it.data.left != null) { it.data.left = Math.max(0, it.data.left + (was ? 1 : -1) * (+it.data.perDose || 1)); it.u = Date.now(); hhSave(h); }
+      hhPaint(); return;
+    }
+    if (t.dataset.mededit) { hhForm = 'med'; hhEditId = t.dataset.mededit; hhPaint(); var f = $('hhform'); if (f) f.scrollIntoView({ block: 'center' }); return; }
+    if (t.dataset.hhpush) { openPanel(true); return; }
+    if (t.dataset.hhprint) { printMeds(); return; }
+    if (t.dataset.hhjoin) { famJoin(); return; }
+    if (t.dataset.hhjoinno) { famInvite = null; hhPaint(); return; }
+    var fam = famLoad(), a = t.dataset.hhfam;
+    if (a === 'create') { famCreate(); return; }
+    if (a === 'copy' && fam) { var link = famLink(fam); (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { toast('Family link copied. Send it only to family.'); }, function () { prompt('Copy this family link:', link); }); return; }
+    if (a === 'share' && fam) { var l2 = famLink(fam); if (navigator.share) navigator.share({ title: 'Our family list on Sanivius', text: 'Join our family list on Sanivius. Keep this link private.', url: l2 }).catch(function () {}); else { (navigator.clipboard ? navigator.clipboard.writeText(l2) : Promise.reject()).then(function () { toast('Family link copied. Send it only to family.'); }, function () { prompt('Copy this family link:', l2); }); } return; }
+    if (a === 'leave' && fam) { save('sanivius.family', null); famState = ''; toast('This phone stopped sharing. Your list stays here.'); hhPaint(); return; }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.dataset && t.dataset.hhalert) { var a = hhAlerts(); a[t.dataset.hhalert] = t.checked; save('sanivius.hhalerts', a); hhSyncMsg = 'Saving…'; hhPaint(); hhSyncAlerts(true); return; }
+    if (t.dataset && t.dataset.hhremindfor) { var b = hhAlerts(); b.remindFor = t.value; save('sanivius.hhalerts', b); hhSyncAlerts(true); }
+  });
+  setTimeout(function () { try { famPull(); } catch (x) {} }, 3000);
+  window.addEventListener('hashchange', famCheckHash);
+  setTimeout(famCheckHash, 0);
 
   function quickBar() {
     return '<div class="qbar" role="group" aria-label="Quick checks"><span class="qlab">Quick checks</span>' +
