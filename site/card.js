@@ -58,7 +58,7 @@
   function privacy() {
     return '<div class="priv noprint"><p><b>Private by design.</b> Your card is saved only in this browser on this device. Sanivius never receives it, and this page is blocked from sending data anywhere. It isn’t backed up: if you clear your browser data or change phones, it’s gone, so print a copy for your wallet.</p>' +
       '<p>Also set up your phone’s own emergency card so responders can see it on the lock screen: iPhone <b>Health → Medical ID</b>; Android <b>Settings → Safety and emergency → Medical information</b>.</p>' +
-      '<p><a href="privacy.html#health-card">Privacy details</a> · <a href="./">← Back to Sanivius Home</a></p></div>';
+      '<p><a href="privacy.html#health-card">Privacy details</a></p></div>';
   }
   function render() {
     var c = read(), m = $('main');
