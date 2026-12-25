@@ -126,7 +126,7 @@ def run(pw, name, vp, mobile):
             for sel, opener in (("#tfoodin", "[data-detail='t:food']"),):
                 try:
                     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
-                    # Quick check lives on the Check tab now; open the food check directly, as a tap would
+                    # Quick check lives on the Alerts tab now; open the food check directly, as a tap would
                     pg.evaluate("(()=>{const b=document.createElement('button');b.dataset.detail='t:food';document.body.appendChild(b);b.click();b.remove()})()"); pg.wait_for_timeout(1200)
                     pg.click(sel, timeout=5000); pg.wait_for_timeout(800)
                     pg.keyboard.type("pump", delay=50); pg.wait_for_timeout(300)

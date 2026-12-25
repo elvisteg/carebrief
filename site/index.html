@@ -1724,7 +1724,7 @@ html.onhome #seo{display:none!important}
     Alerts: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5"/><path d="M12 17.2v.3"/>',
     News: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 9h10M7 12.5h10M7 16h6"/>',
     Games: '<rect x="2.5" y="7.5" width="19" height="10" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/>',
-    Check: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/><path d="M7.8 10.6l2 2 3.6-4"/>',
+    Check: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><circle cx="17" cy="9" r="2.4"/><path d="M16.2 14.3c2.5.1 4.2 1.8 4.8 4.4"/>',
     Card: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.5 1.7-2.2 3-2.2s2.4.7 3 2.2M14 10h4.5M14 13.5h3"/>',
     Mine: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
   };
@@ -2141,7 +2141,7 @@ html.onhome #seo{display:none!important}
     var panel = sectioned && nNew ? '<button type="button" class="awmini" data-cat="Aware" data-awjump="aw-new"><span><b>' + nNew + (nNew === 1 ? ' outbreak is' : ' outbreaks are') + ' new or rising</b> · see Trends</span><span aria-hidden="true">›</span></button>' : '';
     if (false) panel += box('Medical outbreaks', outs.length, 'From US health agencies. Symptoms or exposure? Contact your doctor or local health department.', outs, 'disease|outbreak');
     if (false) panel += box('Early signals', sigs.length, '<b>Unverified</b> leads from local media and blogs, often before an official notice. Check official sources.', sigs, 'disease|signal');
-    panel = '';  // outbreaks and hospital numbers are on Trends
+    panel = sectioned ? '<section class="checks chktab" aria-labelledby="checks-h">' + checksHtml() + '</section>' : '';  // quick look-ups (recalls, ER, pharmacy) sit with the alerts
     $('lead').innerHTML = panel;
     $('latest-tools').textContent = '';
     $('latest-title').textContent = (state.kind ? GROUP_NAME[state.kind] : 'Top alerts') + (here ? ' for ' + state.usState : state.usState && !state.country ? ' across the US' : '');
@@ -3043,7 +3043,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v88';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v90';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -4847,7 +4847,7 @@ html.onhome #seo{display:none!important}
   }, true);
   function renderCheck() {
     $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
-    $('lead').innerHTML = '<section class="checks chktab" aria-labelledby="checks-h">' + checksHtml() + '</section><section id="hh" class="hh" aria-labelledby="hh-h">' + hhHtml() + '</section>';
+    $('lead').innerHTML = '<section id="hh" class="hh" aria-labelledby="hh-h">' + hhHtml() + '</section>';
     hhRun(false); famPull();
   }
   // ---------- My household: cars, baby gear and products, pets, allergies and medicines, watched for recalls ----------
