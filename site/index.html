@@ -3094,7 +3094,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v114';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v115';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5169,7 +5169,7 @@ html.onhome #seo{display:none!important}
       (hhForm ? hhFormHtml(hhForm, h) : '<div class="hhadd" role="group" aria-label="Add to My household"><span class="meta" style="margin:0">' + (n ? 'Add more:' : 'Or add one thing:') + '</span>' + Object.keys(HH_TYPES).map(function (k) { return '<button type="button" class="chip" data-hhadd="' + k + '">+ ' + esc(HH_TYPES[k].name) + '</button>'; }).join('') + '</div>') +
       '<details class="hhpeople"><summary>People in this household (' + h.people.length + ')</summary><div class="hhpl">' + h.people.map(function (p, k) { return '<span class="chip">' + esc(p) + (k ? ' <button type="button" class="hhx" data-hhpdel="' + k + '" aria-label="Remove ' + esc(p) + '">✕</button>' : '') + '</span>'; }).join('') +
       (h.people.length < 6 ? '<form id="hhpform" class="hhpform"><label class="sr" for="hhpin">Name</label><input id="hhpin" class="nl-input" maxlength="24" placeholder="Add a person, e.g. Mom"><button class="btn" type="submit">Add</button></form>' : '') +
-      '</div><p class="meta" style="margin:6px 0 0">Tag things by person, like Mom’s medicines or the baby’s car seat. Pro Family will cover up to 6 people in 2 homes.</p></details>' + proPanelsHtml(h);
+      '</div><p class="meta" style="margin:6px 0 0">Tag things by person, like Mom’s medicines or the baby’s car seat. Pro covers your whole family: up to 6 people in 2 homes.</p></details>' + proPanelsHtml(h);
   }
   function hhPaint() { var el = $('hh'); if (el && state.cat === 'Check') el.innerHTML = hhHtml(); try { hhStartPaint(); if (hw && hwSteps()[hw.step] === 'done') hwPaint(); } catch (x) {} }
   function hhAdd(type, form) {
@@ -6899,7 +6899,7 @@ html.onhome #seo{display:none!important}
       proPop = document.createElement('div'); proPop.className = 'isheet nlpop'; proPop.id = 'propop'; proPop.hidden = true;
       proPop.innerHTML = '<div class="ibox" role="dialog" aria-modal="true" aria-labelledby="protitle"><button type="button" class="nlx" data-proclose="1" aria-label="Close">✕</button>' +
         '<h2 class="label" id="protitle">Tell me when plans start</h2>' +
-        '<p class="meta" style="font-size:15px;margin:4px 0 10px">Safety alerts stay free. Pro features are free during the beta. We’ll email you once before plans start ($5.99 a month, or $9.99 for the family). Pro includes:</p>' +
+        '<p class="meta" style="font-size:15px;margin:4px 0 10px">Safety alerts stay free. Pro features are free during the beta. We’ll email you once before plans start ($5.99 a month for the whole family). Pro includes:</p>' +
         '<ul class="prol"><li>Recall alerts for your car, baby gear, pet food and allergies</li><li>A medicine cabinet with reminders and refills</li><li>Backup and family sharing for up to 6 people</li><li>In-depth AI answers and your places in depth (coming soon)</li></ul><p class="meta" style="margin:0 0 6px"><a href="pro.html">See everything Pro adds</a></p>' +
         '<form id="proform" method="post" target="pro-frame" novalidate>' +
         '<label for="pro-email" class="meta" style="display:block;margin:10px 0 2px">Email address</label><input id="pro-email" class="nl-input" name="EMAIL" type="email" autocomplete="email" placeholder="you@example.com">' +
