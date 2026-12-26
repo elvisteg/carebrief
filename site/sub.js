@@ -2,12 +2,14 @@
 (function () {
   try {
     var get = function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+    var markZ = function (n) { document.documentElement.setAttribute('data-svz', n >= 1.3 ? 'xl' : n >= 1.2 ? 'l' : 'm'); };
+    markZ(+get('sanivius.size') || 1.15);
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('[data-svsize]'); if (!a) return;
       e.preventDefault();
       var cur = +get('sanivius.size') || 1.15, nx = cur >= 1.3 ? 1.15 : cur >= 1.2 ? 1.35 : 1.25;
       localStorage.setItem('sanivius.size', JSON.stringify(nx));
-      document.documentElement.style.setProperty('--zoom', nx);
+      document.documentElement.style.setProperty('--zoom', nx); markZ(nx);
       a.setAttribute('aria-label', 'Text size: ' + (nx >= 1.3 ? 'largest' : nx >= 1.2 ? 'larger' : 'standard') + '. Tap to change');
     });
     var ready = function () {

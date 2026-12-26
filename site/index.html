@@ -1173,6 +1173,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-size{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)!important}.hhs-size svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hhlinks{margin-top:4px!important}.hhlinks a{font-weight:700;color:var(--brand)}
 .hw h3:focus{outline:none}
+html{scroll-padding-bottom:110px}@media (max-width:640px){html{scroll-padding-bottom:170px}body footer.sfoot{padding-bottom:70px!important}}
 .hhhd .meta a{color:var(--brand);font-weight:600;text-decoration:underline;text-underline-offset:2px}.hhstartbtn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:12px 0 14px}.hhstartbtn .meta{margin:0}
 .bnav button,.tab,.hhs-go,.hhs-sec,.ctile,.hw-tile,.hw-chip,.askfab{-webkit-tap-highlight-color:transparent}@media (display-mode:standalone){.bnav,.tabs,.hw-top,.dbar{-webkit-user-select:none;user-select:none}}
 .hhs-trust{list-style:none;margin:2px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:8px}.hhs-trust li{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.4;color:var(--muted)}.hhs-trust svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--lo,#1E7A4C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
@@ -3068,7 +3069,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v104';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v106';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
