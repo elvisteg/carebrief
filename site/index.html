@@ -3094,7 +3094,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v117';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v118';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -4091,9 +4091,20 @@ html.onhome #seo{display:none!important}
   }
   var lastScan = { tool: 'any' };
   function scanned(out, what, code) { out.insertAdjacentHTML('afterbegin', '<p class="meta scanned">Scanned: <b>' + esc(what) + '</b>' + (code ? ' <span style="opacity:.7">(' + esc(code) + ')</span>' : '') + ' <button type="button" class="linkbtn" data-scanfix="' + esc(what) + '">Not this product?</button></p>'); }
-  function markMatches(out, g) {  // results come from a brand search: keep the ones that name this exact product, fold the rest
+  function markMatches(out, g, kind) {  // after a scan, show only this product: recalls that name it, or a clear "none found"
     var keys = qwords(String(g.name || '').replace(/[^\w ]+/g, ' ')).filter(function (w) { return w.length > 3 && (!g.brand || g.brand.toLowerCase().indexOf(w) < 0) && !STOPW.test(w); }).slice(0, 4);
-    focusResults(out, keys, g.brand || 'this brand', 'your product');
+    scanOnly(out, keys, [g.brand, g.name].filter(Boolean).join(' ') || 'this product', g.brand, kind || 'food');
+  }
+  function scanOnly(out, keys, label, brand, kind) {
+    keys = (keys || []).map(function (k) { return String(k).toLowerCase(); }).filter(Boolean);
+    var cards = Array.prototype.slice.call(out.querySelectorAll('ul.medlist > li')).filter(function (li) { return !li.closest('.lotbox') && li.innerText.length > 30; });
+    var need = Math.min(keys.length, 2), hit = keys.length ? cards.filter(function (li) { var t = li.innerText.toLowerCase(); return keys.filter(function (k) { return t.indexOf(k) >= 0; }).length >= need; }) : [];  // most of the product's own words must appear
+    var h = hit.length
+      ? '<div class="lotbox bad">⚠ <b>' + (hit.length === 1 ? '1 recall names' : hit.length + ' recalls name') + ' ' + esc(label) + '.</b> Compare the size and the lot or best-by date with the package.<ul class="medlist fdalist">' + hit.map(function (li) { return li.outerHTML; }).join('') + '</ul></div>' + (NEXT[kind] ? nextSteps(kind) : '')
+      : '<div class="lotbox ok">✓ <b>No recalls found for ' + esc(label) + '.</b></div>';
+    if (brand) h += '<p class="meta" style="margin:10px 0 0"><button type="button" class="linkbtn" data-recheck="' + esc(kind + '|' + brand) + '">See all recalls from ' + esc(brand) + '</button></p>';
+    out.innerHTML = h;
+    if (hit.length) speak('Warning. A recall names this product.');
   }
   function focusResults(out, keys, label, what, quiet) {
     keys = (keys || []).map(function (k) { return String(k).toLowerCase().trim(); }).filter(Boolean);
@@ -4209,8 +4220,8 @@ html.onhome #seo{display:none!important}
             return codeRecalls('device', [o.gtin, o.gtin.replace(/^0+/, '')]).then(function (rs) { scanUnknown(out, { tool: tool, kind: 'device', code: o.gtin, label: o.raw, recalls: rs, shortages: [], lot: o.lot }); });
           }
           toast('Found: ' + dv.brand + ' (' + dv.maker + ')');
-          if (tool === 'any') { recGo('device', dv.brand || dv.maker, both(o.lot ? lotNote(o.lot) : null, function (res) { if (dv.model && dv.model.length > 2) focusResults(res, [dv.model], dv.brand || dv.maker, 'model ' + dv.model); scanWatch(res); scanned(res, [dv.brand, dv.model, dv.maker].filter(Boolean).join(', '), ''); })); return; }
-          runTool('device', dv.brand || dv.maker, both(o.lot ? lotNote(o.lot) : null, function (res) { if (dv.model && dv.model.length > 2) focusResults(res, [dv.model], dv.brand || dv.maker, 'model ' + dv.model); scanWatch(res); scanned(res, [dv.brand, dv.model, dv.maker].filter(Boolean).join(', '), ''); }));
+          if (tool === 'any') { recGo('device', dv.brand || dv.maker, both(o.lot ? lotNote(o.lot) : null, function (res) { if (dv.model && dv.model.length > 2) scanOnly(res, [dv.model], [dv.brand, dv.model].filter(Boolean).join(' '), dv.brand || dv.maker, 'device'); scanWatch(res); scanned(res, [dv.brand, dv.model, dv.maker].filter(Boolean).join(', '), ''); })); return; }
+          runTool('device', dv.brand || dv.maker, both(o.lot ? lotNote(o.lot) : null, function (res) { if (dv.model && dv.model.length > 2) scanOnly(res, [dv.model], [dv.brand, dv.model].filter(Boolean).join(' '), dv.brand || dv.maker, 'device'); scanWatch(res); scanned(res, [dv.brand, dv.model, dv.maker].filter(Boolean).join(', '), ''); }));
         });
       }
       scanSay(out, '<span class="spin"></span> Barcode read. Looking up the product…');
@@ -4226,8 +4237,8 @@ html.onhome #seo{display:none!important}
         }
         toast('Found: ' + name); lastScan.name = name;
         var words = g.brand || qwords(g.name || '').filter(function (w) { return w.length > 3; }).slice(0, 2).join(' ');
-        if (tool === 'any') { recGo(g.src === 'food' || direct.length ? 'food' : 'product', words, both(o.lot ? lotNote(o.lot) : null, function (res) { markMatches(res, g); after(res); scanned(res, name, o.raw); scanWatch(res); })); return; }
-        runTool(tool, words, both(o.lot ? lotNote(o.lot) : null, function (res) { markMatches(res, g); after(res); scanned(res, name, o.raw); scanWatch(res); }));
+        if (tool === 'any') { recGo(g.src === 'food' || direct.length ? 'food' : 'product', words, both(o.lot ? lotNote(o.lot) : null, function (res) { markMatches(res, g, g.src === 'food' || direct.length ? 'food' : 'product'); after(res); scanned(res, name, o.raw); scanWatch(res); })); return; }
+        runTool(tool, words, both(o.lot ? lotNote(o.lot) : null, function (res) { markMatches(res, g, tool === 'product' ? 'product' : 'food'); after(res); scanned(res, name, o.raw); scanWatch(res); }));
       });
     });
   }
