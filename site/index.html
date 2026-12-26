@@ -3094,7 +3094,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v118';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v119';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -4106,6 +4106,15 @@ html.onhome #seo{display:none!important}
     out.innerHTML = h;
     if (hit.length) speak('Warning. A recall names this product.');
   }
+  function medOnly(out, brand) {  // a medicine scan keeps only recalls of this exact package (shown above) or this brand; other makers are removed
+    var b = String(brand || '').toLowerCase(), gone = 0;
+    Array.prototype.forEach.call(out.querySelectorAll('ul.medlist > li'), function (li) { if (li.closest('.lotbox')) return; if (!b || li.innerText.toLowerCase().indexOf(b) < 0) { li.remove(); gone++; } });
+    Array.prototype.forEach.call(out.querySelectorAll('ul.medlist'), function (u) { if (!u.children.length) u.remove(); });
+    Array.prototype.forEach.call(out.querySelectorAll('details.fold'), function (d) { if (!d.closest('.lotbox') && !d.querySelector('li') && /recall/i.test(d.innerText)) d.remove(); });
+    Array.prototype.forEach.call(out.querySelectorAll('span,b,p'), function (e) { if (!e.closest('.lotbox') && e.children.length === 0 && /^\d+\+? open recalls? in the last year$/.test(e.textContent.trim())) e.remove(); });
+    Array.prototype.forEach.call(out.querySelectorAll('h3.subh'), function (h) { var n = h.nextElementSibling; if (/recall/i.test(h.textContent) && !(n && n.querySelector && (n.matches('ul') ? n.children.length : n.querySelector('li')))) h.remove(); });
+    if (gone) out.insertAdjacentHTML('afterbegin', '<p class="meta scannote">Showing recalls for this medicine only.</p>');
+  }
   function focusResults(out, keys, label, what, quiet) {
     keys = (keys || []).map(function (k) { return String(k).toLowerCase().trim(); }).filter(Boolean);
     if (!keys.length || out.querySelector('.scanmore')) return;
@@ -4209,7 +4218,7 @@ html.onhome #seo{display:none!important}
           if (tool !== 'med') openDetail('t:med');
           lastScan = { tool: 'med', name: m.brand || m.generic };
           var exact = codeRecalls('drug', ndcForms(n10).concat([n10]), ['openfda.package_ndc']).catch(function () { return []; });
-          setTimeout(function () { toast('Found: ' + (m.brand || m.generic)); runTool('med', m.brand || m.generic, both(o.lot ? lotNote(o.lot, o.exp) : null, function (res) { exact.then(function (ex) { exactBox(res, ex, 'NDC ' + ndcForms(n10)[0]); if (m.brand && m.generic && m.brand.toLowerCase() !== m.generic.toLowerCase()) focusResults(res, [m.brand], 'other brands and makers of ' + m.generic.toLowerCase(), m.brand, ex.length > 0); }); scanWatch(res); scanned(res, (m.brand || m.generic) + (m.maker ? ', ' + m.maker : ''), 'NDC ' + n10); })); }, tool !== 'med' ? 80 : 0);
+          setTimeout(function () { toast('Found: ' + (m.brand || m.generic)); runTool('med', m.brand || m.generic, both(o.lot ? lotNote(o.lot, o.exp) : null, function (res) { exact.then(function (ex) { exactBox(res, ex, 'NDC ' + ndcForms(n10)[0]); medOnly(res, m.brand && m.generic && m.brand.toLowerCase() !== m.generic.toLowerCase() ? m.brand : ''); }); scanWatch(res); scanned(res, (m.brand || m.generic) + (m.maker ? ', ' + m.maker : ''), 'NDC ' + n10); })); }, tool !== 'med' ? 80 : 0);
         });
       }
       if (tool === 'device' || ((tool === 'med' || tool === 'any') && /^0[1-9]/.test(o.gtin))) {
@@ -4220,8 +4229,8 @@ html.onhome #seo{display:none!important}
             return codeRecalls('device', [o.gtin, o.gtin.replace(/^0+/, '')]).then(function (rs) { scanUnknown(out, { tool: tool, kind: 'device', code: o.gtin, label: o.raw, recalls: rs, shortages: [], lot: o.lot }); });
           }
           toast('Found: ' + dv.brand + ' (' + dv.maker + ')');
-          if (tool === 'any') { recGo('device', dv.brand || dv.maker, both(o.lot ? lotNote(o.lot) : null, function (res) { if (dv.model && dv.model.length > 2) scanOnly(res, [dv.model], [dv.brand, dv.model].filter(Boolean).join(' '), dv.brand || dv.maker, 'device'); scanWatch(res); scanned(res, [dv.brand, dv.model, dv.maker].filter(Boolean).join(', '), ''); })); return; }
-          runTool('device', dv.brand || dv.maker, both(o.lot ? lotNote(o.lot) : null, function (res) { if (dv.model && dv.model.length > 2) scanOnly(res, [dv.model], [dv.brand, dv.model].filter(Boolean).join(' '), dv.brand || dv.maker, 'device'); scanWatch(res); scanned(res, [dv.brand, dv.model, dv.maker].filter(Boolean).join(', '), ''); }));
+          if (tool === 'any') { recGo('device', dv.brand || dv.maker, both(null, function (res) { if (dv.model && dv.model.length > 2) scanOnly(res, [dv.model], [dv.brand, dv.model].filter(Boolean).join(' '), dv.brand || dv.maker, 'device'); if (o.lot) lotNote(o.lot)(res); scanWatch(res); scanned(res, [dv.brand, dv.model, dv.maker].filter(Boolean).join(', '), ''); })); return; }
+          runTool('device', dv.brand || dv.maker, both(null, function (res) { if (dv.model && dv.model.length > 2) scanOnly(res, [dv.model], [dv.brand, dv.model].filter(Boolean).join(' '), dv.brand || dv.maker, 'device'); if (o.lot) lotNote(o.lot)(res); scanWatch(res); scanned(res, [dv.brand, dv.model, dv.maker].filter(Boolean).join(', '), ''); }));
         });
       }
       scanSay(out, '<span class="spin"></span> Barcode read. Looking up the product…');
@@ -4237,8 +4246,8 @@ html.onhome #seo{display:none!important}
         }
         toast('Found: ' + name); lastScan.name = name;
         var words = g.brand || qwords(g.name || '').filter(function (w) { return w.length > 3; }).slice(0, 2).join(' ');
-        if (tool === 'any') { recGo(g.src === 'food' || direct.length ? 'food' : 'product', words, both(o.lot ? lotNote(o.lot) : null, function (res) { markMatches(res, g, g.src === 'food' || direct.length ? 'food' : 'product'); after(res); scanned(res, name, o.raw); scanWatch(res); })); return; }
-        runTool(tool, words, both(o.lot ? lotNote(o.lot) : null, function (res) { markMatches(res, g, tool === 'product' ? 'product' : 'food'); after(res); scanned(res, name, o.raw); scanWatch(res); }));
+        if (tool === 'any') { recGo(g.src === 'food' || direct.length ? 'food' : 'product', words, both(null, function (res) { markMatches(res, g, g.src === 'food' || direct.length ? 'food' : 'product'); if (o.lot) lotNote(o.lot)(res); after(res); scanned(res, name, o.raw); scanWatch(res); })); return; }
+        runTool(tool, words, both(null, function (res) { markMatches(res, g, tool === 'product' ? 'product' : 'food'); if (o.lot) lotNote(o.lot)(res); after(res); scanned(res, name, o.raw); scanWatch(res); }));
       });
     });
   }
