@@ -1297,7 +1297,7 @@ html.onhome #seo{display:none!important}
     <div id="trending" hidden></div>
   </aside>
 </main>
-<footer class="sfoot"><div class="wrap"><p><a href="./">Home</a> · <a href="pro.html">Sanivius Pro</a> · <a href="partners.html">For organizations</a> · <a href="about.html">About</a> · <a href="press.html">Investors and press</a> · <a href="methodology.html">Sources and methods</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a> · <button id="shareapp" class="linkbtn footlink" type="button">Share</button> · <a href="#" data-foottheme="1">Light or dark</a><span id="installbtn" hidden> · <button class="linkbtn footlink" type="button">Install the app</button></span><br>Not medical advice. Every alert links to its source.</p></div></footer>
+<footer class="sfoot"><div class="wrap"><p><a href="./">Home</a> · <a href="guides/">Guides</a> · <a href="pro.html">Sanivius Pro</a> · <a href="partners.html">For organizations</a> · <a href="about.html">About</a> · <a href="press.html">Investors and press</a> · <a href="methodology.html">Sources and methods</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a> · <button id="shareapp" class="linkbtn footlink" type="button">Share</button> · <a href="#" data-foottheme="1">Light or dark</a><span id="installbtn" hidden> · <button class="linkbtn footlink" type="button">Install the app</button></span><br>Not medical advice. Every alert links to its source.</p></div></footer>
 
 <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">
 <script>
@@ -3094,7 +3094,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v120';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v121';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3870,7 +3870,8 @@ html.onhome #seo{display:none!important}
       '<b>Get the free remedy</b>: the recall notice says whether it is a refund, repair or replacement and how to contact the company. Recalled food should be thrown away or returned, not eaten.',
       '<b>Report an injury or a dangerous product</b> at <a href="https://www.saferproducts.gov/" target="_blank" rel="noopener">SaferProducts.gov</a> (or the FDA, for food).']
   };
-  function nextSteps(kind) { return '<div class="nextbox"><h3>What to do next</h3><ol>' + NEXT[kind].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div>'; }
+  var GUIDE_FOR = { food: ['check-food-recall', 'How to find out if food in your kitchen is recalled'], product: ['safe-sleep-baby-product-recalls', 'Safe sleep: crib, bassinet and baby product recalls'], rx: ['medicine-shortage-what-to-do', 'What to do when your medicine is in short supply'], otc: ['medicine-shortage-what-to-do', 'What to do when your medicine is in short supply'], medicine: ['manage-parent-medicines-long-distance', 'Managing a parent’s medicines from another state'] };
+  function nextSteps(kind) { var gd = GUIDE_FOR[kind]; return '<div class="nextbox"><h3>What to do next</h3><ol>' + NEXT[kind].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' + (gd ? '<p class="meta" style="margin:8px 0 0">Guide: <a href="' + ROOT + 'guides/' + gd[0] + '/">' + gd[1] + '</a></p>' : '') + '</div>'; }
   function loadingNote(out, what) { out.innerHTML = '<p class="meta" aria-live="polite">Checking ' + what + '…</p>'; }
   function offlineNote2(where) { return '<p class="meta">Could not reach the FDA right now. Try again in a minute, or search the <a href="' + where + '" target="_blank" rel="noopener">FDA database</a> directly.</p>'; }
 
@@ -5034,7 +5035,7 @@ html.onhome #seo{display:none!important}
     var QD = { 'Is it recalled?': 'Type, say or scan a food, medicine, car seat or product.', 'Nearest ER': 'Emergency rooms near you.', 'Pharmacy': 'Pharmacies near you.', 'Community safety': 'Safety incidents and major events in your state.' };
     var qh = checksHtml().replace('Type it, say it or scan it', 'Look something up right now').replace(/<b>([^<]+)<\/b>/g, function (m, t) { return QD[t] ? m + '<span class="qd">' + QD[t] + '</span>' : m; });
     $('lead').innerHTML = '<section class="checks chktab qpage" aria-labelledby="checks-h">' + qh + '</section>' +
-      '<p class="qnote">Want us to watch something for you? <button type="button" class="linkbtn" data-hwopen="1">Add it to My household</button> and we’ll check official recall lists twice a day.</p>';
+      '<p class="qnote">Want us to watch something for you? <button type="button" class="linkbtn" data-hwopen="1">Add it to My household</button> and we’ll check official recall lists twice a day.</p><p class="qnote">How-to help: <a href="' + ROOT + 'guides/">Family safety guides</a> on checking car seat, car, food and pet food recalls, medicine shortages, heat and scams.</p>';
   }
   function renderCheck() {
     $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';

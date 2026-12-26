@@ -27,7 +27,7 @@ DO_DEFAULT = {
     "Care access": "Call ahead before you go, and ask your doctor or pharmacy about other places to get care.",
 }
 SHORTAGE_URL = "https://dps.fda.gov/drugshortages"
-FOOT = ('<footer class="sfoot"><div class="wrap"><p><a href=\"{r}./\">Home</a> · <a href=\"{r}pro.html\">Sanivius Pro</a> · <a href=\"{r}partners.html\">For organizations</a> · <a href=\"{r}about.html\">About</a> · <a href=\"{r}press.html\">Investors and press</a> · <a href=\"{r}methodology.html\">Sources and methods</a> · <a href=\"{r}feeds.html\">RSS feeds</a> · <a href=\"{r}display.html\">Lobby display</a> · <a href=\"{r}terms.html\">Terms</a> · <a href=\"{r}privacy.html\">Privacy</a> · <a href=\"mailto:hello@sanivius.com\">hello@sanivius.com</a><br>'
+FOOT = ('<footer class="sfoot"><div class="wrap"><p><a href=\"{r}./\">Home</a> · <a href=\"{r}guides/\">Guides</a> · <a href=\"{r}pro.html\">Sanivius Pro</a> · <a href=\"{r}partners.html\">For organizations</a> · <a href=\"{r}about.html\">About</a> · <a href=\"{r}press.html\">Investors and press</a> · <a href=\"{r}methodology.html\">Sources and methods</a> · <a href=\"{r}feeds.html\">RSS feeds</a> · <a href=\"{r}display.html\">Lobby display</a> · <a href=\"{r}terms.html\">Terms</a> · <a href=\"{r}privacy.html\">Privacy</a> · <a href=\"mailto:hello@sanivius.com\">hello@sanivius.com</a><br>'
         'Not medical advice. Every alert links to its source.</p></div></footer>')
 ZOOM = '<script>try{var t=localStorage.getItem("sanivius.theme");t=t?JSON.parse(t):(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");var z=+JSON.parse(localStorage.getItem("sanivius.size"));document.documentElement.style.setProperty("--zoom",z>=1.3?1.35:z>=1.2?1.25:1.15)}catch(e){}</script><style>body{zoom:var(--zoom,1.15)}</style>'  # same text size as the rest of the site (A/A button)
 CSS = """footer.sfoot .wrap{max-width:1040px!important;width:auto!important;margin:0 auto!important;padding:0 32px!important;box-sizing:border-box!important}@media (max-width:640px){footer.sfoot .wrap{padding:0 16px!important}}@media (max-width:380px){footer.sfoot .wrap{padding:0 10px!important}}
@@ -232,6 +232,15 @@ def write_all(site, now=None):
     daily = now.hour == 11 and now.minute < 30  # hubs, shortages and outbreaks: one ping a day is plenty
     if daily:
         fresh += [u for u in urls if "/alerts/" not in u]
+    gj = site / "guides" / "urls.json"
+    if gj.exists():  # guides: announce on the day they're published or reviewed, and the day after
+        try:
+            g = json.loads(gj.read_text())
+            age = (now.date() - datetime.fromisoformat(g["reviewed"]).date()).days
+            if daily and 0 <= age <= 1:
+                fresh += g["urls"]
+        except (ValueError, KeyError, TypeError):
+            pass
     _add_to_sitemap(site, urls)
     _link_from_state_pages(site, groups)
     (site / "indexnow.json").write_text(json.dumps({"generated": now.isoformat(), "urls": fresh}))
@@ -256,7 +265,7 @@ def _link_from_state_pages(site, groups):
         mine = [g for g in groups if st in g["states"]]
         links = '<p class="meta">' + " · ".join(
             [f'<a href="../../outbreaks/{slug(g["disease"])}/">{e(g["disease"])} in the US</a>' for g in mine[:6]]
-            + ['<a href="../../recalls/">Recalls this week</a>', '<a href="../../shortages/">Drug shortages</a>', '<a href="../../outbreaks/">All outbreaks</a>']) + "</p>"
+            + ['<a href="../../recalls/">Recalls this week</a>', '<a href="../../shortages/">Drug shortages</a>', '<a href="../../outbreaks/">All outbreaks</a>', '<a href="../../guides/">Family safety guides</a>']) + "</p>"
         html = f.read_text()
         if "<!--/SEO-->" in html:
             f.write_text(html.replace("<!--/SEO-->", links + "<!--/SEO-->", 1))
