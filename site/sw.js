@@ -2,7 +2,7 @@
 // Icons and other files: saved copy first. Other websites (fonts, story images) are not stored.
 // Phone notifications are delivered by OneSignal's worker code, loaded into this one service worker.
 try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) { /* offline or blocked: the site still works */ }
-var CACHE = 'sanivius-v109';
+var CACHE = 'sanivius-v110';
 
 // Number on the app icon (iPhone and Android home screen apps, desktop Chrome/Edge apps): each phone notification adds one;
 // opening Sanivius sets it to the unread count shown on the bell. Kept in IndexedDB because a worker has no localStorage.
@@ -55,6 +55,7 @@ self.addEventListener('message', function (e) {
 self.addEventListener('fetch', function (e) {
   var req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (url.pathname.indexOf('/video/') >= 0) return;  // videos stream straight from the site (range requests), never stored here
   var fresh = req.mode === 'navigate' || /\.(html|json|xml)$/.test(url.pathname) || url.pathname.endsWith('/');
   if (fresh) {
     e.respondWith(fetch(req).then(function (res) {
