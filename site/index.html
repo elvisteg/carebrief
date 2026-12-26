@@ -14,6 +14,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sanivius">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-750x1334.png">
 
 <title>Sanivius – Health and safety for family caregivers</title>
 <link rel="canonical" href="https://sanivius.com/">
@@ -1163,6 +1173,10 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-size{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)!important}.hhs-size svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hhlinks{margin-top:4px!important}.hhlinks a{font-weight:700;color:var(--brand)}
 .hw h3:focus{outline:none}
+.bnav button,.tab,.hhs-go,.hhs-sec,.ctile,.hw-tile,.hw-chip,.askfab{-webkit-tap-highlight-color:transparent}@media (display-mode:standalone){.bnav,.tabs,.hw-top,.dbar{-webkit-user-select:none;user-select:none}}
+.hhs-trust{list-style:none;margin:2px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:8px}.hhs-trust li{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.4;color:var(--muted)}.hhs-trust svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--lo,#1E7A4C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+@media (min-width:760px){.hhstart .hhs-trust{grid-column:1/-1!important;max-width:none!important;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:20px}}
+.dbar .listenbtn[hidden]{display:none!important}.dbar .listenbtn[hidden]+[data-dclose]{margin-left:auto}
 .scanname{margin:12px 0 4px}.scanname label{display:block;font-size:14.5px;font-weight:700;margin:0 0 6px}.scanname .hhrrow input{margin:0}.scanname .btn{width:auto;padding:0 18px;margin:0}.scanshort{margin:6px 0 0;padding-left:20px}.scanwatch{margin:12px 0 0!important}
 .hhsteps{margin:6px 0 12px;padding-left:22px;font-size:15px;line-height:1.5}.hhsteps li{margin:4px 0}
 .hhrestore{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.hhrestore summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}.hhrform label{display:block;font-size:14px;font-weight:600;margin:6px 0 4px}.hhrrow{display:flex;gap:8px;align-items:center}.hhrrow input{margin:0;flex:1}.hhrform .btn{margin-top:8px;width:auto;padding:0 20px}
@@ -1620,6 +1634,7 @@ html.onhome #seo{display:none!important}
     var prev = dstack[dstack.length - 2], pt = prev ? (prev.type === 't' ? 'Quick checks' : prev.type === 'i' ? (findItem(prev.id) || {}).title : (function (e) { return e ? e.disease + ' in ' + evPlace(e) : ''; })(findEvent(prev.id))) : '';
     sh.querySelector('.dcrumb').textContent = prev ? 'Back to: ' + (pt || 'previous') : '';
     stopSpeak(); sh.querySelector('.dbody').innerHTML = detailHtml(cur); annotateWarnings(sh.querySelector('.dbody'));
+    var dl = sh.querySelector('[data-listen="detail"]'); if (dl) dl.hidden = cur.type === 't' && cur.id !== 'community';  // tools have their own microphone; one voice button is enough
     if (cur.type === 't' && cur.id === 'community') setTimeout(csRender, 0);
     sh.querySelector('.dpanel').scrollTop = 0;
     sh.querySelector('[data-dclose]').focus({ preventScroll: true });
@@ -3038,7 +3053,7 @@ html.onhome #seo{display:none!important}
     if (isStandalone() || load('sanivius.installhint') || !$('installbar')) return;
     if (!load('sanivius.returning')) return;  // only offer it to people who come back
     $('installbar').innerHTML = '<img src="' + ROOT + 'icons/icon-192.png" alt=""><p><b>Install Sanivius</b><br>' +
-      (installEvt ? 'Get it on your home screen like an app. Works offline.' : 'Tap <b>Share</b> <svg width="14" height="16" viewBox="0 0 14 18" aria-hidden="true" style="vertical-align:-2px"><path d="M7 1v10M3.5 4.5 7 1l3.5 3.5M2 8H1v9h12V8h-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>, then <b>Add to Home Screen</b>.') + '</p>' +
+      (installEvt ? 'Get medicine reminders and recall alerts on your phone, like an app.' : 'Tap <b>Share</b> <svg width="14" height="16" viewBox="0 0 14 18" aria-hidden="true" style="vertical-align:-2px"><path d="M7 1v10M3.5 4.5 7 1l3.5 3.5M2 8H1v9h12V8h-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>, then <b>Add to Home Screen</b>.') + '</p>' +
       '<button class="btn" data-install="1">' + (installEvt ? 'Install' : 'Show me') + '</button><button class="x" data-installx="1" aria-label="Not now">×</button>';
     $('installbar').hidden = false;
   }
@@ -3052,7 +3067,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v100';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v102';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3118,7 +3133,7 @@ html.onhome #seo{display:none!important}
         : ipad ? 'Tap the <span class="ikey">' + SHARE_SVG + '</span> <b>Share</b> button at the top right.'
         : newSafari ? 'Tap <span class="ikey">⋯</span> at the bottom right, then <span class="ikey">' + SHARE_SVG + ' Share</span>.'
         : 'Tap the <span class="ikey">' + SHARE_SVG + '</span> <b>Share</b> button at the bottom of the screen.';
-      sheet(head('Takes 10 seconds. Opens full screen and works offline.') +
+      sheet(head('Takes 10 seconds. Then Sanivius opens like an app and can send medicine reminders and recall alerts.') +
         step(1, first) +
         step(2, 'Scroll down and tap:<div class="imock" style="margin-top:6px"><span>Add to Home Screen</span>' + ADD_SVG + '</div>') +
         step(3, 'Tap <span class="ikey">Add</span> at the top right. Done!'),
@@ -5172,6 +5187,9 @@ html.onhome #seo{display:none!important}
   var HW_IC = {
     med: HH_TYPES.med.ic, car: HH_TYPES.car.ic, gear: HH_TYPES.gear.ic, pet: HH_TYPES.pet.ic, allergy: HH_TYPES.allergy.ic,
     alert: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    check: '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+    noad: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
     fam: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.6 0 4.4 1.5 5 4"/>'
   };
   function hwSvg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + HW_IC[k] + '</svg>'; }
@@ -5192,7 +5210,8 @@ html.onhome #seo{display:none!important}
         '<p>Sanivius puts medicine reminders, recall alerts for what your family uses and local health alerts in one free app you can share. Today they’re scattered across the CDC, FDA, CPSC and NHTSA.</p>' +
         '<ul class="hhs-what" aria-label="What Sanivius watches"><li>' + hwSvg('med') + 'Medicines</li><li>' + hwSvg('car') + 'Car</li><li>' + hwSvg('gear') + 'Baby gear</li><li>' + hwSvg('pet') + 'Pet food</li><li>' + hwSvg('allergy') + 'Allergies</li><li>' + hwSvg('alert') + 'Local alerts</li></ul>' +
         '<p class="hhs-size">' + hwSvg('fam') + 'Built for America’s 63 million family caregivers</p>' +
-        '<div class="hhs-act"><button type="button" class="hhs-go" data-hwopen="1">Add your household</button><span class="hhs-note meta">Free · about a minute · kept on your phone</span>' + (isStandalone() || load('sanivius.iosready') ? '<button type="button" class="linkbtn hhs-restore" data-cat="Check">Already set up? Restore your list</button>' : '') + '</div>';
+        '<div class="hhs-act"><button type="button" class="hhs-go" data-hwopen="1">Add your household</button><span class="hhs-note meta">Free during the beta · about a minute</span>' + (isStandalone() || load('sanivius.iosready') ? '<button type="button" class="linkbtn hhs-restore" data-cat="Check">Already set up? Restore your list</button>' : '') + '</div>' +
+        '<ul class="hhs-trust" aria-label="Why you can trust Sanivius"><li>' + hwSvg('check') + 'Every alert links to its official source: FDA, CPSC, NHTSA, CDC</li><li>' + hwSvg('lock') + 'Medicine lists stay on your phone</li><li>' + hwSvg('noad') + 'No ads, and we don’t track you</li></ul>';
       return;
     }
     var stat = busy ? '<span class="hhs-dot wait" aria-hidden="true"></span>Checking for recalls…' : nw ? '<span class="hhs-dot hi" aria-hidden="true"></span>' + (nw === 1 ? '1 new recall' : nw + ' new recalls') + ' to look at' : '<span class="hhs-dot" aria-hidden="true"></span>No new recalls';

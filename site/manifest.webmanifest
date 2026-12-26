@@ -1,17 +1,89 @@
 {
   "id": "./",
-  "name": "Sanivius – Free health alerts for where you live",
+  "name": "Sanivius – Health and safety for the people you care for",
   "short_name": "Sanivius",
-  "description": "Outbreaks, recalls, severe weather and health scams for your state, in plain words. Free, no ads, no sign-up.",
+  "description": "Medicine reminders, recall alerts for what your family uses, and local health alerts, in one free app you can share with family. No ads, no tracking.",
   "start_url": "./?source=app",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F5F8FD",
   "theme_color": "#ffffff",
-  "categories": ["health", "news", "medical"],
+  "categories": [
+    "health",
+    "medical",
+    "lifestyle"
+  ],
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add your household",
+      "short_name": "Add household",
+      "url": "./#setup",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Ask Sanivius",
+      "short_name": "Ask",
+      "url": "./#ask",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Quick check",
+      "short_name": "Quick check",
+      "url": "./#quick",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "My household",
+      "short_name": "Household",
+      "url": "./#check",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "press/sanivius-home.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Health and safety for the people you care for"
+    }
   ]
 }
