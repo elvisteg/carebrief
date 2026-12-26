@@ -1173,6 +1173,14 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-size{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)!important}.hhs-size svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hhlinks{margin-top:4px!important}.hhlinks a{font-weight:700;color:var(--brand)}
 .hw h3:focus{outline:none}
+.fpgrid{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}@media (min-width:700px){.fpgrid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+.fpcard{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.fptop{display:flex;justify-content:space-between;align-items:center;gap:8px}.fpwho{font-size:13.5px;font-weight:700;color:var(--muted)}.fpnew{font-size:12.5px;font-weight:800;color:#fff;background:var(--hi,#C0392B);border-radius:999px;padding:2px 9px}
+.fpst{margin:0;font-size:19px;display:flex;align-items:center;gap:8px}.fpline{margin:0;font-size:15px;font-weight:600}
+.fpal{list-style:none;margin:2px 0;padding:0;display:grid;gap:6px}.fpal li{display:flex;flex-direction:column;gap:1px}.fpitem{background:none;border:0;padding:0;text-align:left;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--line)}.fpal .meta{font-size:12.5px;margin:0}
+.fpout{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.fpo{display:inline-flex;gap:6px;align-items:center;font-size:13px;background:var(--soft);border-radius:999px;padding:4px 10px}.fpo b{font-weight:700}.fpv.hi{color:#B42318}.fpv.mid{color:#8A4B00}.fpv.muted{color:var(--ink)}[data-theme=dark] .fpv.hi{color:#FFB4A8}[data-theme=dark] .fpv.mid{color:#F5C46B}
+.fpgo{align-self:flex-start;margin-top:2px;font-size:14.5px}
+.fpadd{margin-top:10px}.fpadd summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;gap:8px;color:var(--brand);list-style:none}.fpadd summary::-webkit-details-marker{display:none}.fpadd summary::before{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}.fpadd[open] summary::before{transform:rotate(45deg)}@media (prefers-reduced-motion:reduce){.fpadd summary::before{transition:none}}.fpform{display:grid;gap:6px;max-width:420px}.fpform label{font-size:14px;font-weight:600}.fpform select{height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px}.fpform .btn{justify-self:start;margin-top:4px;padding:0 20px}
 #mailbtn.mailon{position:relative}#mailbtn.mailon::after{content:'';position:absolute;right:6px;bottom:7px;width:9px;height:9px;border-radius:50%;background:var(--lo,#1E7A4C);box-shadow:0 0 0 2px var(--card,#fff)}.nlsubbed{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#E8F5EE;color:#14532D;font-size:14.5px;line-height:1.45}[data-theme=dark] .nlsubbed{background:#123524;color:#CDEFD9}
 html{scroll-padding-bottom:110px}@media (max-width:640px){html{scroll-padding-bottom:170px}body footer.sfoot{padding-bottom:70px!important}}
 .hhhd .meta a{color:var(--brand);font-weight:600;text-decoration:underline;text-underline-offset:2px}.hhstartbtn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:12px 0 14px}.hhstartbtn .meta{margin:0}
@@ -3070,7 +3078,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v107';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v108';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5072,6 +5080,7 @@ html.onhome #seo{display:none!important}
     var h = hhLoad(), n = h.items.length;
     return '<div class="hhhd"><div><h2 id="hh-h">My household <span class="hhpro">Free during the beta</span></h2><p class="meta">Medicines with reminders and refills, plus the car, baby gear, pet food and allergies in your family’s life, watched for recalls twice a day. Saved on this phone, and shared only if you choose. <a href="privacy.html#household">How we protect your privacy</a></p><p class="meta hhlinks"><a href="card.html">Emergency health card</a> · <a href="pro.html">What Pro adds</a></p></div></div>' +
       (n ? '<ul class="hhlist">' + h.items.map(function (it) { return hhRowHtml(it, h); }).join('') + '</ul>' : '') +
+      (n || h.people.length > 1 ? famPlacesHtml(h) : '') +
       (!n && !hhForm ? '<div class="hhstartbtn"><button type="button" class="hhs-go" data-hwopen="1">Set up in about a minute</button><span class="meta">We’ll ask who you look after and what to watch.</span></div>' : '') +
       (hhForm ? hhFormHtml(hhForm, h) : '<div class="hhadd" role="group" aria-label="Add to My household"><span class="meta" style="margin:0">' + (n ? 'Add more:' : 'Or add one thing:') + '</span>' + Object.keys(HH_TYPES).map(function (k) { return '<button type="button" class="chip" data-hhadd="' + k + '">+ ' + esc(HH_TYPES[k].name) + '</button>'; }).join('') + '</div>') +
       '<details class="hhpeople"><summary>People in this household (' + h.people.length + ')</summary><div class="hhpl">' + h.people.map(function (p, k) { return '<span class="chip">' + esc(p) + (k ? ' <button type="button" class="hhx" data-hhpdel="' + k + '" aria-label="Remove ' + esc(p) + '">✕</button>' : '') + '</span>'; }).join('') +
@@ -5224,7 +5233,7 @@ html.onhome #seo{display:none!important}
     var where = h.where || {}, away = h.people.filter(function (p) { return where[p] && where[p] !== state.usState; });
     el.innerHTML = '<h2 id="hhst-h">My household</h2><p class="hhs-stat" aria-live="polite">' + stat + '</p>' +
       '<p>Watching ' + what + ' for ' + esc(hwJoin(h.people.map(function (p) { return p === 'Me' ? 'you' : p; }))) + '. Checked twice a day.</p>' +
-      (away.length ? '<div class="hhs-away">' + away.map(function (p) { return '<button type="button" class="hhs-sec" data-hwstate="' + esc(where[p]) + '">' + hwSvg('alert') + esc(where[p]) + ' alerts for ' + esc(p) + '</button>'; }).join('') + '</div>' : '') +
+      (away.length ? '<div class="hhs-away"><button type="button" class="hhs-sec" data-fpgo="1">' + hwSvg('alert') + 'Family places: ' + esc(hwJoin(famPlaces(h).map(function (p) { return p.st; }))) + '</button></div>' : '') +
       '<div class="hhs-act"><button type="button" class="hhs-go" data-cat="Check">' + (nw ? 'See the recalls' : 'Open My household') + '</button><button type="button" class="hhs-sec" data-hwopen="1">Add more</button></div>';
   }
   function hwOpen() {
@@ -5377,11 +5386,12 @@ html.onhome #seo{display:none!important}
     toast('Showing ' + st + (who.length ? ', where ' + hwJoin(who) + (who.length > 1 ? ' live' : ' lives') : '') + '. Your own state is unchanged.');
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-hwopen],[data-hwclose],[data-hwnext],[data-hwback],[data-hwpick],[data-hwgear],[data-hwsp],[data-hwal],[data-hwdone],[data-hwgoto],[data-hwwho],[data-hwaddp],[data-hwmedt],[data-hwmedadd],[data-hwstate]');
+    var t = e.target.closest && e.target.closest('[data-hwopen],[data-hwclose],[data-hwnext],[data-hwback],[data-hwpick],[data-hwgear],[data-hwsp],[data-hwal],[data-hwdone],[data-hwgoto],[data-hwwho],[data-hwaddp],[data-hwmedt],[data-hwmedadd],[data-hwstate],[data-fpgo]');
     if (!t) { if (hw && e.target.id === 'hw') hwClose(); return; }
     var d = t.dataset;
     if (d.hwopen) { e.preventDefault(); hwOpen(); return; }
     if (d.hwstate) { hwGoState(d.hwstate); return; }
+    if (d.fpgo) { state.cat = 'Check'; hhForm = ''; renderTabs(); renderMain(); setTimeout(function () { var x = $('fp-h'); if (x) x.scrollIntoView({ block: 'start' }); }, 80); return; }
     if (!hw) return;
     if (d.hwclose || d.hwdone) { hwClose(); return; }
     if (d.hwnext) { hwNext(); return; }
@@ -5401,6 +5411,63 @@ html.onhome #seo{display:none!important}
     if (e.key === 'Escape') { hwClose(); return; }
     if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); if (e.target.id === 'hw-other') { var b = document.querySelector('[data-hwaddp]'); if (b) b.click(); } else hwNext(); return; }
     if (e.key === 'Tab') { var f = Array.prototype.filter.call($('hw').querySelectorAll('button,input,select'), function (x) { return x.offsetParent; }); if (!f.length) return; var a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+  });
+
+  // ---------- Family places: each family home side by side (state alerts this week + 2-week outlook) ----------
+  function homeState() { var s0 = load('sanivius.state'); return POSTAL[s0] ? s0 : (POSTAL[state.usState] ? state.usState : ''); }
+  function famPlaces(h) {  // [{ st, who: [names] }], your home first
+    var mine = homeState(), map = {}, order = [];
+    var add = function (st, who) { if (!POSTAL[st]) return; if (!map[st]) { map[st] = []; order.push(st); } if (who && map[st].indexOf(who) < 0) map[st].push(who); };
+    if (mine) add(mine, 'You');
+    var where = h.where || {};
+    h.people.forEach(function (p) { if (p !== 'Me' && where[p]) add(where[p], p); });
+    return order.map(function (st) { return { st: st, who: map[st] }; });
+  }
+  function placeAlerts(st) {  // same rules as the Alerts tab, last 7 days, alerts tagged with this state
+    if (!state.loaded) return null;
+    var keep = [state.cat, state.kind, state.when, state.q, state.usState]; state.cat = 'Alerts'; state.kind = ''; state.when = 'week'; state.q = ''; state.usState = st;
+    var l = []; try { l = oneEach(filtered()); } catch (e) {}
+    state.cat = keep[0]; state.kind = keep[1]; state.when = keep[2]; state.q = keep[3]; state.usState = keep[4];
+    l = l.filter(function (i) { return (i.states || []).indexOf(st) >= 0; });
+    var rk = { High: 0, Medium: 1, Low: 2 };
+    l.sort(function (a, b) { return ((rk[a.risk] != null ? rk[a.risk] : 3) - (rk[b.risk] != null ? rk[b.risk] : 3)) || (new Date(b.published) - new Date(a.published)); });
+    return l;
+  }
+  function placeOutlook(st) {
+    var o = state.wd && state.wd.states && state.wd.states[st] && state.wd.states[st].resp && state.wd.states[st].resp.length ? state.wd.states[st] : todayOut && todayOut.states ? todayOut.states[st] : null;
+    return o && o.resp ? o.resp.slice(0, 3) : null;
+  }
+  function famPlacesHtml(h) {
+    var pl = famPlaces(h), seen = load('sanivius.placeseen') || {}, SHORT = { rise: 'Rising', may_rise: 'May rise', peak: 'Peaking', steady: 'Steady', ease: 'Easing' };
+    if (!todayOut && !state.wd) loadOutlook().then(function (d) { todayOut = d || { national: null }; hhPaint(); });
+    var away = h.people.filter(function (p) { return p !== 'Me' && !(h.where || {})[p]; });
+    var addForm = h.people.length > 1 ? '<details class="fpadd"' + (pl.length < 2 ? ' open' : '') + '><summary>' + (pl.length < 2 ? 'Add where a family member lives' : 'Add or change a family home') + '</summary><form class="fpform" data-fpform="1"><label for="fpwho">Person</label><select id="fpwho">' +
+      h.people.filter(function (p) { return p !== 'Me'; }).map(function (p) { return '<option' + (away.indexOf(p) === 0 ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select><label for="fpst">State</label><select id="fpst"><option value="">Same state as me</option>' +
+      Object.keys(POSTAL).sort().map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select><button type="submit" class="btn alt">Save</button></form></details>'
+      : '<p class="meta">Add the people you look after (below), then where they live, to see each home here.</p>';
+    if (!pl.length) return '<section class="hhsec fplaces" aria-labelledby="fp-h"><h3 id="fp-h">Family places</h3><p class="meta">Choose your state on Home to see health alerts where you live.</p></section>';
+    var cards = pl.map(function (p) {
+      var al = placeAlerts(p.st), out = placeOutlook(p.st), ids = al ? al.map(function (i) { return i.id; }) : [], was = seen[p.st], nw = al && was ? ids.filter(function (id) { return was.indexOf(id) < 0; }).length : 0;
+      var hi = al ? al.filter(function (i) { return i.risk === 'High'; }).length : 0;
+      var tone = !al ? 'wait' : hi ? 'alert' : al.length ? 'watch' : 'calm';
+      var whoTxt = p.who.map(function (w) { return w === 'You' ? 'You' : esc(w); }).join(', ');
+      return '<li class="fpcard"><div class="fptop"><span class="fpwho">' + whoTxt + '</span>' + (nw ? '<span class="fpnew">' + nw + ' new</span>' : '') + '</div>' +
+        '<h4 class="fpst"><i class="tddot ' + tone + '" aria-hidden="true"></i>' + esc(p.st) + '</h4>' +
+        '<p class="fpline">' + (!al ? 'Checking alerts…' : al.length ? al.length + (al.length === 1 ? ' alert' : ' alerts') + ' this week' + (hi ? ', ' + hi + ' high-risk' : '') : 'No alerts this week') + '</p>' +
+        (al && al.length ? '<ul class="fpal">' + al.slice(0, 3).map(function (i) { return '<li><button type="button" class="fpitem" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</button><span class="meta">' + (i.risk ? esc(i.risk) + ' risk · ' : '') + esc(ago(i.published)) + '</span></li>'; }).join('') + '</ul>' : '') +
+        '<div class="fpout" aria-label="Two-week outlook">' + (out ? out.map(function (v) { var L = OUT_LABEL[v.outlook] || OUT_LABEL.steady; return '<span class="fpo"><span>' + esc(v.virus) + '</span><b class="fpv ' + L[2] + '">' + esc(SHORT[v.outlook] || L[0]) + '</b></span>'; }).join('') : '<span class="meta">Outlook loading…</span>') + '</div>' +
+        '<button type="button" class="linkbtn fpgo" data-hwstate="' + esc(p.st) + '">All ' + esc(p.st) + ' alerts</button></li>';
+    }).join('');
+    // remember what was shown, so "new" means new since you last looked
+    if (state.loaded && state.cat === 'Check') { var nx = {}; pl.forEach(function (p) { var al = placeAlerts(p.st); if (al) nx[p.st] = al.map(function (i) { return i.id; }).slice(0, 60); }); setTimeout(function () { save('sanivius.placeseen', nx); }, 4000); }
+    return '<section class="hhsec fplaces" aria-labelledby="fp-h"><h3 id="fp-h">Family places</h3><p class="meta">Health alerts and the two-week flu, COVID-19 and RSV outlook where each of you lives.</p><ul class="fpgrid">' + cards + '</ul>' + addForm + '</section>';
+  }
+  document.addEventListener('submit', function (e) {
+    if (!e.target.dataset || !e.target.dataset.fpform) return; e.preventDefault();
+    var who = $('fpwho').value, st = $('fpst').value, h = hhLoad(); h.where = h.where || {};
+    if (st && POSTAL[st]) h.where[who] = st; else delete h.where[who];
+    hhChange(h); hhPaint(); toast(st ? who + ': ' + st : who + ' lives in your state');
+    setTimeout(function () { var x = $('fp-h'); if (x) x.scrollIntoView({ block: 'start' }); }, 50);
   });
   function famDoc(h) { return { people: h.people, where: h.where || {}, del: h.del || {}, items: h.items.map(function (it) { return { id: it.id, type: it.type, label: it.label, who: it.who, data: it.data, u: it.u || 0 }; }) }; }
   function famMerge(h, doc) {  // newest change wins for each item; removals travel as tombstones
@@ -6233,8 +6300,8 @@ html.onhome #seo{display:none!important}
       return '<button type="button" class="tdst" data-cat="Aware" aria-label="' + esc(v.virus + ' ' + (SHORT[v.outlook] || L[0]) + (SHORT[v.outlook] && SHORT[v.outlook] !== L[0] ? ': ' + L[0] : '')) + '"><span class="tdv">' + esc(v.virus) + '</span><b class="tdo ' + L[2] + '"><span aria-hidden="true">' + L[1] + ' </span>' + esc(SHORT[v.outlook] || L[0]) + '</b></button>';
     }).join('');
     else resp = ['Flu', 'COVID-19', 'RSV'].map(function (v) { return '<span class="tdst sk"><span class="tdv">' + v + '</span><b class="tdo muted">…</b></span>'; }).join('');
-    if (!st) return '<h2 id="today-h" class="tdline tdhead">Health and safety, watched for your family</h2>' +
-      '<p class="tdsub">Alerts where you live, recalls for what you own, and answers when you’re not sure what to do. Free, no ads, no sign-up.</p>' +
+    if (!st) return '<h2 id="today-h" class="tdline tdhead">Health alerts where you live</h2>' +
+      '<p class="tdsub">Choose your state to see today’s health alerts and the two-week flu, COVID-19 and RSV outlook where you live.</p>' +
       '<label for="us-state" class="tdpl">Choose your state to start</label><select id="us-state" class="tdsel tdbig">' + (typeof placeOptions === 'function' ? placeOptions().replace('>All 52 states and territories<', '>Select your state<') : '<option value="">Select your state</option>') + '</select>' +
       '';
     return '<div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>' + place + '</span></div>' +
