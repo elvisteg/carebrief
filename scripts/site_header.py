@@ -20,6 +20,7 @@ CSS = ('<style>/* site header: same as Home */'
        '@media (max-width:380px){.sv-in{padding:0 10px 0 10px}.sv-logo{font-size:20px;gap:5px}.sv-tool{width:36px}}'
        'html{scroll-padding-bottom:110px}body footer.sfoot{padding-bottom:92px!important}iframe:focus,iframe:focus-visible{outline:3px solid #1F5FCC;outline-offset:2px}main input[type=checkbox],main input[type=radio]{width:24px;height:24px}'
        '@media (max-width:400px){html[data-svz=xl] .sv-in{padding:0 8px;gap:4px}html[data-svz=xl] .sv-logo{font-size:18px;gap:4px}html[data-svz=xl] .sv-tool{width:28px}html[data-svz=l] .sv-tool{width:32px}}'
+       '.sv-tool.sv-on::after{content:"";position:absolute;right:7px;bottom:8px;width:9px;height:9px;border-radius:50%;background:#1E7A4C;box-shadow:0 0 0 2px #fff}'
        '.sv-ask{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:55;display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:999px;background:#1F5FCC!important;color:#fff!important;font:700 14.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;text-decoration:none!important;box-shadow:0 6px 20px rgba(14,26,43,.28);transition:transform .25s ease,opacity .25s ease}'
        '.sv-ask:focus-visible{outline:3px solid #0E1A2B;outline-offset:2px}.sv-ask.sv-away{transform:translateY(140%);opacity:0;pointer-events:none}@media (prefers-reduced-motion:reduce){.sv-ask{transition:none}}@media (max-width:640px){.sv-ask{right:12px}}@media print{.sv-ask{display:none}}'
        '</style>')

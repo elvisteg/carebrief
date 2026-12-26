@@ -15,7 +15,7 @@
     var ready = function () {
       var n = +get('sanivius.unread') || 0, b = document.querySelector('.sv-badge');
       if (b && n > 0) { b.textContent = n > 9 ? '9+' : String(n); b.hidden = false; var bell = b.parentNode; bell.setAttribute('aria-label', 'Notifications, ' + n + ' new'); }
-      if (get('sanivius.emailed') === 'confirmed') { var m = document.querySelector('[data-svmail]'); if (m) m.hidden = true; }
+      if (get('sanivius.emailed') === 'confirmed') { var m = document.querySelector('[data-svmail]'); if (m) { m.classList.add('sv-on'); m.setAttribute('aria-label', 'Daily email: you’re subscribed'); m.title = 'Daily email: subscribed'; } }
     };
     var askBtn = function () {  // the same Ask button as Home; it opens Ask on Home and comes back here when closed
       if (document.querySelector('.sv-ask')) return;

@@ -1173,6 +1173,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-size{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)!important}.hhs-size svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hhlinks{margin-top:4px!important}.hhlinks a{font-weight:700;color:var(--brand)}
 .hw h3:focus{outline:none}
+#mailbtn.mailon{position:relative}#mailbtn.mailon::after{content:'';position:absolute;right:6px;bottom:7px;width:9px;height:9px;border-radius:50%;background:var(--lo,#1E7A4C);box-shadow:0 0 0 2px var(--card,#fff)}.nlsubbed{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#E8F5EE;color:#14532D;font-size:14.5px;line-height:1.45}[data-theme=dark] .nlsubbed{background:#123524;color:#CDEFD9}
 html{scroll-padding-bottom:110px}@media (max-width:640px){html{scroll-padding-bottom:170px}body footer.sfoot{padding-bottom:70px!important}}
 .hhhd .meta a{color:var(--brand);font-weight:600;text-decoration:underline;text-underline-offset:2px}.hhstartbtn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:12px 0 14px}.hhstartbtn .meta{margin:0}
 .bnav button,.tab,.hhs-go,.hhs-sec,.ctile,.hw-tile,.hw-chip,.askfab{-webkit-tap-highlight-color:transparent}@media (display-mode:standalone){.bnav,.tabs,.hw-top,.dbar{-webkit-user-select:none;user-select:none}}
@@ -1253,7 +1254,7 @@ html.onhome #seo{display:none!important}
           <label class="chk"><input type="checkbox" data-topic="social"> Social and environmental risks</label>
           <label class="chk"><input type="checkbox" data-topic="providers"> Provider and facility safety</label>
         </fieldset></details>
-        <label class="chk" style="margin:0 0 8px"><input type="checkbox" data-topic="pro"><span>Tell me when <b>Sanivius Pro</b> opens</span></label>
+        <label class="chk" style="margin:0 0 8px"><input type="checkbox" data-topic="pro"><span>Tell me before <b>Sanivius Pro</b> plans start</span></label>
         <input type="hidden" name="TOPICS" id="al-topics" value="">
         <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
         <input type="hidden" name="locale" value="en">
@@ -3069,7 +3070,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v106';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v107';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -6690,6 +6691,8 @@ html.onhome #seo{display:none!important}
   }
   function openSignup() {
     var p = nlBuild(); if (!p) return;
+    var sub = load('sanivius.emailed') === 'confirmed', note = p.querySelector('.nlsubbed');  // already subscribed on this phone: say so, and still allow another address
+    if (sub && !note) { var box = p.querySelector('.ibox') || p.firstElementChild; if (box) { var h0 = box.querySelector('h2'); var d = document.createElement('p'); d.className = 'nlsubbed'; d.innerHTML = '<b>✓ You’re subscribed to the daily email.</b> To stop it, tap Unsubscribe at the bottom of any email. You can also sign up another address below.'; if (h0) h0.parentNode.insertBefore(d, h0.nextSibling); else box.insertBefore(d, box.firstChild); } }
     closeInstall(); if ($('npanel') && !$('npanel').hidden) $('npanel').hidden = true; nlOpener = document.activeElement; p.hidden = false; document.body.classList.add('nlopen-body');
     setTimeout(function () { var em = $('al-email'); if (em) em.focus({ preventScroll: true }); }, 60);
   }
@@ -6698,7 +6701,7 @@ html.onhome #seo{display:none!important}
     var o = nlOpener; nlOpener = null; if (o && document.contains(o)) try { o.focus({ preventScroll: true }); } catch (x) {}
   }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#nlfoot,#mailbtn')) { e.preventDefault(); openSignup(); } });
-  function mailBtnState() { var b = $('mailbtn'); if (b) b.hidden = load('sanivius.emailed') === 'confirmed'; }
+  function mailBtnState() { var b = $('mailbtn'); if (!b) return; b.hidden = false; var on = load('sanivius.emailed') === 'confirmed'; b.classList.toggle('mailon', on); b.setAttribute('aria-label', on ? 'Daily email: you’re subscribed' : 'Get the daily email'); b.title = on ? 'Daily email: subscribed' : 'Daily email'; }
   (function confirmedReturn() {  // Brevo sends people here after they tap the link in the confirmation email
     var q = new URLSearchParams(location.search);
     if (q.get('subscribed') !== '1' && location.hash !== '#subscribed') return;
