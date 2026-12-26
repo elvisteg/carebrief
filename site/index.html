@@ -1203,7 +1203,7 @@ html{scroll-padding-bottom:110px}@media (max-width:640px){html{scroll-padding-bo
 .bnav button,.tab,.hhs-go,.hhs-sec,.ctile,.hw-tile,.hw-chip,.askfab{-webkit-tap-highlight-color:transparent}@media (display-mode:standalone){.bnav,.tabs,.hw-top,.dbar{-webkit-user-select:none;user-select:none}}
 .hhs-trust{list-style:none;margin:2px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:8px}.hhs-trust li{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.4;color:var(--muted)}.hhs-trust svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--lo,#1E7A4C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
 @media (min-width:760px){.hhstart .hhs-trust{grid-column:1/-1!important;max-width:none!important;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:20px}}
-.dbar .listenbtn[hidden]{display:none!important}.dbar .listenbtn[hidden]+[data-dclose]{margin-left:auto}
+.dbar .listenbtn[hidden]{display:none!important}@media(max-width:420px){.dbar .listenbtn::before{content:none!important;display:none!important}.dbar .listenbtn{display:inline-flex;align-items:center;justify-content:center}.dbar .listenbtn svg{vertical-align:0!important;margin:0!important}}.dbar .listenbtn[hidden]+[data-dclose]{margin-left:auto}
 .scanname{margin:12px 0 4px}.scanname label{display:block;font-size:14.5px;font-weight:700;margin:0 0 6px}.scanname .hhrrow input{margin:0}.scanname .btn{width:auto;padding:0 18px;margin:0}.scanshort{margin:6px 0 0;padding-left:20px}.scanwatch{margin:12px 0 0!important}
 .hhsteps{margin:6px 0 12px;padding-left:22px;font-size:15px;line-height:1.5}.hhsteps li{margin:4px 0}
 .hhrestore{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.hhrestore summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}.hhrform label{display:block;font-size:14px;font-weight:600;margin:6px 0 4px}.hhrrow{display:flex;gap:8px;align-items:center}.hhrrow input{margin:0;flex:1}.hhrform .btn{margin-top:8px;width:auto;padding:0 20px}
@@ -3094,7 +3094,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v119';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v120';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
