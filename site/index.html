@@ -1139,6 +1139,10 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-go:hover{filter:brightness(1.08)}.hhs-go:focus-visible,.hhs-sec:focus-visible,.hw-tile:focus-visible,.hw-chip:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .hhs-sec{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
 .hhs-note{font-size:13.5px!important}
+.hhscan{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.hhscan .hhs-sec{display:inline-flex;align-items:center;gap:8px}
+.hhrow2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}@media (max-width:520px){.hhrow2{grid-template-columns:minmax(0,1fr)}}.hhrow2 input{width:100%;min-width:0;box-sizing:border-box}
+.hhmedsug{font-size:14.5px;margin:-4px 0 0}.hhmedsug:empty{display:none}
+.hhform .nl-input.hhfilled{border-color:#2E7D4F;box-shadow:0 0 0 1px #2E7D4F}
 .scanhit{outline:2px solid var(--accent,#1F5FD0);outline-offset:-2px;border-radius:10px}.scanhit-tag{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:999px;background:#E3ECFA;color:#123F8C;font-size:13px;font-weight:700}
 .scanfix{margin:4px 0 12px}.scanfix label{display:block;font-size:14px;margin-bottom:6px;color:var(--muted)}.scanfix-row{display:flex;gap:8px}.scanfix-row input{flex:1;min-width:0}
 .scanned .linkbtn{font-size:inherit;margin-left:4px}
@@ -3090,7 +3094,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v113';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v114';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -4001,7 +4005,7 @@ html.onhome #seo{display:none!important}
   function lookupNdc(n10, dashed) {
     var forms = dashed ? [dashed] : ndcForms(n10);
     return fda('/drug/ndc.json', { search: forms.map(function (f) { return 'packaging.package_ndc:"' + f + '"'; }).join(' OR '), limit: 1 })
-      .then(function (d) { var r = (d.results || [])[0]; return r ? { brand: r.brand_name, generic: r.generic_name, maker: r.labeler_name } : null; }).catch(function () { return null; });
+      .then(function (d) { var r = (d.results || [])[0]; if (!r) return null; var st = (r.active_ingredients || []).map(function (a) { return String(a.strength || '').replace(/\s*\/\s*1\s*$/, '').toLowerCase().trim(); }).filter(Boolean).join(' + '); return { brand: r.brand_name, generic: r.generic_name, maker: r.labeler_name, strength: st, form: String(r.dosage_form || '').split(',')[0].toLowerCase().trim() }; }).catch(function () { return null; });
   }
   function lookupUdi(g) {
     return fda('/device/udi.json', { search: 'identifiers.id:"' + g + '" OR identifiers.id:"' + g.replace(/^0/, '') + '"', limit: 1 })
@@ -4265,7 +4269,7 @@ html.onhome #seo{display:none!important}
     document.body.style.overflow = '';
     cam = null;
   }
-  function openCam(tool) {
+  function openCam(tool, onCode) {
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { var f = $('scanfile'); if (f) { f.value = ''; f.click(); } return; }
     stopCam(); stopSpeak();
     var ov = document.createElement('div'); ov.id = 'camov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Barcode scanner');
@@ -4273,7 +4277,7 @@ html.onhome #seo{display:none!important}
       '<p class="camtip" aria-live="polite">Point the camera at the barcode. Hold it 10–20 cm (4–8 in) away, in good light.</p>' +
       '<div class="cambtns"><button type="button" class="btn" data-camphoto="1">Take a photo of the label instead</button><button type="button" class="btn camx" data-camclose="1">Cancel</button></div>';
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
-    cam = { tool: tool }; var my = cam, video = $('camvid');
+    cam = { tool: tool, onCode: onCode }; var my = cam, video = $('camvid');
     var found = function (raw) {
       if (cam !== my || my.done) return;
       if (retail1D(raw)) {  // shop barcodes: only accept a read that passes its check digit and repeats, so a blurry frame can't pick the wrong product
@@ -4283,6 +4287,7 @@ html.onhome #seo{display:none!important}
       my.done = true;
       if (navigator.vibrate) navigator.vibrate(80);
       stopCam();
+      if (my.onCode) { my.onCode(raw); return; }
       var out = $('tres'); if (!out) return;
       scanSay(out, '<span class="spin"></span> Barcode read. Looking it up…');
       handleCodes([raw], tool, out, null);
@@ -4319,6 +4324,7 @@ html.onhome #seo{display:none!important}
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('[data-camclose]')) { stopCam(); return; }
     var ph = e.target.closest && e.target.closest('[data-camphoto]');
+    if (ph && cam && cam.onCode) { stopCam(); var mf = $('hhmedfile'); if (mf) { mf.value = ''; mf.click(); } return; }
     if (ph) { if (ph.dataset.tool) scanTool = ph.dataset.tool; else if (cam) scanTool = cam.tool; stopCam(); var f = $('scanfile'); if (f) { f.value = ''; f.click(); } }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cam) { e.stopPropagation(); stopCam(); } }, true);
@@ -5682,11 +5688,15 @@ html.onhome #seo{display:none!important}
   function medFormHtml(it) {
     var d = (it && it.data) || {}, times = d.times || [];
     var custom = times.filter(function (t) { return !MED_SLOTS.some(function (s) { return s[0] === t; }); });
-    return '<label class="hhf"><span>Medicine</span><input id="hhmed" class="nl-input" list="medopts3" autocomplete="off" placeholder="Brand or generic name" value="' + esc(d.name || '') + '"><datalist id="medopts3">' + Object.keys(BRANDS).map(cap1).concat(COMMON_MEDS).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></label>' +
-      '<label class="hhf"><span>Dose (as on the label)</span><input id="hhdose" class="nl-input" maxlength="40" placeholder="e.g. 10 mg, 1 tablet" value="' + esc(d.dose || '') + '"></label>' +
+    var sug = medSuggest(d.name || '');
+    return '<div class="hhscan"><button type="button" class="hhs-sec" data-medscan="cam"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M7 9v6M10 9v6M13 9v6M17 9v6"/></svg>Scan the box or bottle</button><button type="button" class="linkbtn" data-medscan="photo">Use a photo of the label</button><input type="file" id="hhmedfile" accept="image/*" hidden></div>' +
+      '<p class="meta" style="margin:0">Fills in the name, dose and expiration date for you. The photo is read on this phone and isn’t uploaded.</p>' +
+      '<label class="hhf"><span>Medicine</span><input id="hhmed" class="nl-input" list="medopts3" autocomplete="off" placeholder="Brand or generic name" value="' + esc(d.name || '') + '"><datalist id="medopts3">' + Object.keys(BRANDS).map(cap1).concat(COMMON_MEDS).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></label>' +
+      '<div id="hhmedsug" class="hhmedsug" aria-live="polite">' + medSugHtml(sug) + '</div>' +
+      '<div class="hhrow2"><label class="hhf"><span>Dose (as on the label)</span><input id="hhdose" class="nl-input" maxlength="40" placeholder="e.g. 10 mg, 1 tablet" value="' + esc(d.dose || '') + '"></label><label class="hhf"><span>Expires</span><input id="hhexp" type="month" class="nl-input" value="' + esc(d.expires || '') + '"></label></div>' +
       '<div class="hhf"><span>When</span><div class="hhchips">' + MED_SLOTS.map(function (s) { return '<label class="hhchk"><input type="checkbox" name="medt" value="' + s[0] + '"' + (times.indexOf(s[0]) >= 0 ? ' checked' : '') + '> ' + s[1] + '</label>'; }).join('') + '</div>' +
       '<label class="hhf" style="margin-top:6px"><span>Other time (optional)</span><input id="hhtime" type="time" class="nl-input" value="' + esc(custom[0] || '') + '"></label></div>' +
-      '<div class="hhrow3"><label class="hhf"><span>Pills left</span><input id="hhleft" class="nl-input" inputmode="numeric" maxlength="4" value="' + esc(d.left != null ? d.left : '') + '"></label><label class="hhf"><span>Per dose</span><input id="hhper" class="nl-input" inputmode="numeric" maxlength="2" value="' + esc(d.perDose || 1) + '"></label><label class="hhf"><span>Expires</span><input id="hhexp" type="month" class="nl-input" value="' + esc(d.expires || '') + '"></label></div>' +
+      '<div class="hhrow3"><label class="hhf"><span>Pills left</span><input id="hhleft" class="nl-input" inputmode="numeric" maxlength="4" value="' + esc(d.left != null ? d.left : '') + '"></label><label class="hhf"><span>Per dose</span><input id="hhper" class="nl-input" inputmode="numeric" maxlength="2" value="' + esc(d.perDose || 1) + '"></label></div>' +
       '<p class="meta" style="margin:0">Sanivius doesn’t check doses or combinations. Ask your pharmacist or doctor about those.</p>';
   }
   function medRead(form) {
@@ -5695,6 +5705,85 @@ html.onhome #seo{display:none!important}
     var left = ($('hhleft').value || '').replace(/\D/g, ''), per = +($('hhper').value || '').replace(/\D/g, '') || 1;
     return { name: ($('hhmed').value || '').trim(), dose: ($('hhdose').value || '').trim().slice(0, 40), times: times.sort(), left: left === '' ? null : +left, perDose: per, expires: ($('hhexp').value || '').slice(0, 7) };
   }
+  // Spelling check: "Theynol" → Tylenol. Only suggests; never changes what people typed.
+  function lev(a, b) {
+    var m = a.length, n = b.length, d = [], i, j; for (i = 0; i <= m; i++) d[i] = [i]; for (j = 1; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  }
+  var MED_EXTRA = ['aspirin', 'ibuprofen', 'naproxen', 'acetaminophen', 'loratadine', 'cetirizine', 'fexofenadine', 'diphenhydramine', 'omeprazole', 'famotidine', 'insulin', 'prednisone', 'warfarin', 'levothyroxine', 'metoprolol', 'losartan', 'gabapentin', 'sertraline', 'tylenol', 'advil', 'motrin', 'aleve', 'claritin', 'zyrtec', 'benadryl', 'prilosec', 'pepcid'];
+  var SUPPLEMENTS = /^(vitamin|vitamins|multivitamin|multi|fish|omega|calcium|magnesium|iron|zinc|melatonin|probiotic|probiotics|biotin|folic|turmeric|elderberry|collagen|fiber|potassium|b12|coq10)$/;
+  function medSuggest(v) {
+    var w = String(v || '').toLowerCase().trim().split(/\s+/)[0].replace(/[^a-z-]/g, ''); if (w.length < 4) return '';
+    var names = Object.keys(BRANDS).concat(COMMON_MEDS.map(function (x) { return x.toLowerCase(); })).concat(Object.keys(BRANDS).map(function (k) { return BRANDS[k]; })).concat(MED_EXTRA);
+    if (names.indexOf(w) >= 0 || SUPPLEMENTS.test(w)) return '';
+    var best = '', bd = 99;
+    names.forEach(function (n) {
+      if (Math.abs(n.length - w.length) > 3) return; var d = lev(w, n);
+      var ok = d <= 1 || (d <= 2 && w.length >= 5 && n[0] === w[0]) || (d <= 3 && w.length >= 6 && n[0] === w[0] && n.slice(-3) === w.slice(-3));
+      if (ok && d < bd) { bd = d; best = n; }
+    });
+    return best ? cap1(best) : '';
+  }
+  function medSugHtml(sg) { return sg ? 'Did you mean <b>' + esc(sg) + '</b>? <button type="button" class="linkbtn" data-medsug="' + esc(sg) + '">Use ' + esc(sg) + '</button>' : ''; }
+  var medSugT = 0;
+  document.addEventListener('input', function (e) { if (e.target.id !== 'hhmed') return; clearTimeout(medSugT); var v = e.target.value; medSugT = setTimeout(function () { var b = $('hhmedsug'); if (b) b.innerHTML = medSugHtml(medSuggest(v)); }, 450); });
+  // Fill the medicine form from the package: barcode (FDA drug code, and expiry on pharmacy boxes) and the words on the label.
+  function titleIf(s) { s = String(s || '').trim(); return s && s === s.toUpperCase() ? s.toLowerCase().replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }) : s; }
+  function medFromCode(raw) {
+    var o = parseCode(raw), r = {};
+    if (o.exp && /^\d{6}$/.test(o.exp)) r.exp = '20' + o.exp.slice(0, 2) + '-' + o.exp.slice(2, 4);
+    if (!o.gtin) return Promise.resolve(r);
+    var n10 = ndcFromGtin(o.gtin);
+    if (n10) return lookupNdc(n10).then(function (m) { if (m) { r.name = titleIf(m.brand || m.generic); r.dose = [m.strength, m.form].filter(Boolean).join(' '); } return r; });
+    return lookupGoods(o.gtin).then(function (g) { if (g && g.name) r.name = titleIf([g.brand, g.name].filter(Boolean).join(' ')); return r; }).catch(function () { return r; });
+  }
+  var MONTHS = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 };
+  function expFromText(up) {
+    var t = up.replace(/[|]/g, '1'), m, mo, yr;
+    if ((m = /\bEXP\w*\.?\s*(?:DATE)?[\s:.]*(20\d\d)\s*[\/\-.]\s*([01]?\d)\b/.exec(t))) { yr = +m[1]; mo = +m[2]; }
+    else if ((m = /\bEXP\w*\.?\s*(?:DATE)?[\s:.]*([01]?\d)\s*[\/\-. ]\s*(\d{4}|\d{2})\b/.exec(t))) { mo = +m[1]; yr = +m[2]; }
+    else if ((m = /\bEXP\w*\.?\s*(?:DATE)?[\s:.]*(?:\d{1,2}\s*)?(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\w*[\s\/\-.]*(\d{4}|\d{2})\b/.exec(t))) { mo = MONTHS[m[1]]; yr = +m[2]; }
+    else return '';
+    if (yr < 100) yr += 2000;
+    return mo >= 1 && mo <= 12 && yr >= 2020 && yr <= 2045 ? yr + '-' + ('0' + mo).slice(-2) : '';
+  }
+  function medFromText(text) {
+    var up = text.toUpperCase(), low = ' ' + text.toLowerCase().replace(/[^a-z]+/g, ' ') + ' ', r = {};
+    var names = Object.keys(BRANDS).concat(COMMON_MEDS.map(function (x) { return x.toLowerCase(); }));
+    var found = names.filter(function (n) { return n.length > 3 && low.indexOf(' ' + n + ' ') >= 0; });
+    if (found.length) r.name = cap1(found.filter(function (n) { return BRANDS[n]; })[0] || found[0]);
+    var dm = /(\d+(?:\.\d+)?)\s?(MG|MCG|ML|IU|G)\b/.exec(up); if (dm) r.dose = dm[1] + ' ' + dm[2].toLowerCase().replace('iu', 'IU');
+    r.exp = expFromText(up);
+    return r;
+  }
+  function medMsg(h) { var m = $('hhmsg'); if (m) m.innerHTML = h; }
+  function medFill(r) {
+    var got = [], set = function (id, v, label) { var el = $(id); if (el && v) { el.value = v; el.classList.add('hhfilled'); got.push(label); } };
+    set('hhmed', r.name, 'name'); set('hhdose', r.dose, 'dose'); set('hhexp', r.exp, 'expiration date');
+    var b = $('hhmedsug'); if (b) b.innerHTML = medSugHtml(medSuggest(($('hhmed') || {}).value));
+    if (!got.length) { medMsg('Couldn’t read the package. Try a closer photo of the front label in good light, or type it in.'); return; }
+    medMsg('Filled in the ' + hwJoin(got) + ' from the package. Please check ' + (got.length > 1 ? 'them' : 'it') + ' against the label before saving.' + (r.exp ? '' : ' To add the expiration date, take a photo where it says EXP, or type it in.'));
+    var f = $(r.name ? 'hhmed' : r.dose ? 'hhdose' : 'hhexp'); if (f) f.focus();
+  }
+  function medFromPhoto(file) {
+    var url = URL.createObjectURL(file);
+    medMsg('<span class="spin"></span> Reading the package…');
+    readBarcodes(file, url).then(function (codes) { return codes.length ? medFromCode(codes[0]) : {}; }).catch(function () { return {}; }).then(function (r) {
+      if (r.name && r.dose && r.exp) return r;
+      medMsg('<span class="spin"></span> Reading the words on the label… (the first time takes a few seconds)');
+      return loadLib('Tesseract', 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js').then(function (T) { return T.recognize(url, 'eng'); })
+        .then(function (o) { var t = medFromText((o && o.data && o.data.text) || ''); return { name: r.name || t.name, dose: r.dose || t.dose, exp: r.exp || t.exp }; }, function () { return r; });
+    }).then(medFill).then(function () { setTimeout(function () { URL.revokeObjectURL(url); }, 30000); });
+  }
+  document.addEventListener('click', function (e) {
+    var sb = e.target.closest && e.target.closest('[data-medsug]');
+    if (sb) { var i = $('hhmed'); if (i) { i.value = sb.dataset.medsug; i.focus(); } var b = $('hhmedsug'); if (b) b.innerHTML = ''; return; }
+    var ms = e.target.closest && e.target.closest('[data-medscan]'); if (!ms) return;
+    if (ms.dataset.medscan === 'photo') { var f = $('hhmedfile'); if (f) { f.value = ''; f.click(); } return; }
+    openCam('med', function (raw) { medMsg('<span class="spin"></span> Barcode read. Looking it up…'); medFromCode(raw).then(function (r) { if (!r.name && !r.exp) { medMsg('That barcode isn’t in the FDA drug directory. Take a photo of the label instead, or type the name.'); return; } medFill(r); }, function () { medMsg('Couldn’t look that up. Check your connection, or take a photo of the label.'); }); });
+  });
+  document.addEventListener('change', function (e) { if (e.target.id === 'hhmedfile' && e.target.files && e.target.files[0]) medFromPhoto(e.target.files[0]); });
   function printMeds() {
     var h = hhLoad(), meds = h.items.filter(function (it) { return it.type === 'med'; }); if (!meds.length) return;
     var by = {}; meds.forEach(function (it) { var w = it.who || 'Me'; (by[w] = by[w] || []).push(it); });
