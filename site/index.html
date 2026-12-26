@@ -1139,6 +1139,9 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-go:hover{filter:brightness(1.08)}.hhs-go:focus-visible,.hhs-sec:focus-visible,.hw-tile:focus-visible,.hw-chip:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .hhs-sec{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
 .hhs-note{font-size:13.5px!important}
+.scanhit{outline:2px solid var(--accent,#1F5FD0);outline-offset:-2px;border-radius:10px}.scanhit-tag{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:999px;background:#E3ECFA;color:#123F8C;font-size:13px;font-weight:700}
+.scanfix{margin:4px 0 12px}.scanfix label{display:block;font-size:14px;margin-bottom:6px;color:var(--muted)}.scanfix-row{display:flex;gap:8px}.scanfix-row input{flex:1;min-width:0}
+.scanned .linkbtn{font-size:inherit;margin-left:4px}
 .hhs-vid{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:4px 14px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 15px Public Sans,system-ui,sans-serif;cursor:pointer;text-align:left}.hhs-vid:hover{border-color:var(--accent,#1F5FD0)}
 .hhs-vthumb{position:relative;width:38px;height:38px;border-radius:50%;flex:none;background:#1F5FD0}.hhs-vthumb svg{position:absolute;inset:0;margin:auto;width:22px;height:22px;fill:#fff}
 @media (min-width:760px){.hhstart .hhs-vid{justify-content:center}}
@@ -3087,7 +3090,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v111';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v112';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3973,9 +3976,26 @@ html.onhome #seo{display:none!important}
       o.gtin = o.ai01; o.lot = o.ai10; o.exp = o.ai17; return o;
     }
     var d = s.replace(/\D/g, '');
-    if (d.length === s.length && /^(8|12|13|14)$/.test(String(d.length))) o.gtin = ('00000000000000' + d).slice(-14);
+    if (d.length === s.length && /^(8|12|13|14)$/.test(String(d.length))) {
+      if (d.length === 8 && /^[01]/.test(d) && gs1Ok(upcE2A(d))) d = upcE2A(d);  // small-package UPC-E: expand to the full 12-digit code
+      if (gs1Ok(d)) o.gtin = ('00000000000000' + d).slice(-14); else o.bad = d;  // a wrong check digit means a misread
+    }
     return o;
   }
+  function gs1Ok(d) {  // the last digit of every UPC/EAN/GTIN checks the others
+    if (!/^\d{8,14}$/.test(d)) return false;
+    var sum = 0; for (var i = d.length - 2, w = 3; i >= 0; i--, w = 4 - w) sum += +d[i] * w;
+    return (10 - sum % 10) % 10 === +d[d.length - 1];
+  }
+  function upcE2A(e) {
+    var n = e[0], x = e.slice(1, 7), c = e[7], l = x[5], m;
+    if (l < '3') m = x.slice(0, 2) + l + '0000' + x.slice(2, 5);
+    else if (l === '3') m = x.slice(0, 3) + '00000' + x.slice(3, 5);
+    else if (l === '4') m = x.slice(0, 4) + '00000' + x[4];
+    else m = x.slice(0, 5) + '0000' + l;
+    return n + m + c;
+  }
+  function retail1D(raw) { var d = String(raw || '').trim(); return /^\d{8}$|^\d{12,14}$/.test(d); }
   function ndcFromGtin(g) { return g && /^003\d{11}$/.test(g) ? g.slice(3, 13) : ''; }
   function ndcForms(n10) { return [n10.slice(0, 4) + '-' + n10.slice(4, 8) + '-' + n10.slice(8), n10.slice(0, 5) + '-' + n10.slice(5, 8) + '-' + n10.slice(8), n10.slice(0, 5) + '-' + n10.slice(5, 9) + '-' + n10.slice(9)]; }
   function lookupNdc(n10, dashed) {
@@ -4065,7 +4085,33 @@ html.onhome #seo{display:none!important}
       if (hit.length) speak('Warning. Your lot ' + lot.split('').join(' ') + ' is in a recall.');
     };
   }
-  function scanned(out, what, code) { out.insertAdjacentHTML('afterbegin', '<p class="meta scanned">Scanned: <b>' + esc(what) + '</b>' + (code ? ' <span style="opacity:.7">(' + esc(code) + ')</span>' : '') + '</p>'); }
+  var lastScan = { tool: 'any' };
+  function scanned(out, what, code) { out.insertAdjacentHTML('afterbegin', '<p class="meta scanned">Scanned: <b>' + esc(what) + '</b>' + (code ? ' <span style="opacity:.7">(' + esc(code) + ')</span>' : '') + ' <button type="button" class="linkbtn" data-scanfix="' + esc(what) + '">Not this product?</button></p>'); }
+  function markMatches(out, g) {  // results come from a brand search: show which ones name this exact product
+    var keys = qwords(String(g.name || '').replace(/[^\w ]+/g, ' ')).filter(function (w) { return w.length > 3 && (!g.brand || g.brand.toLowerCase().indexOf(w) < 0) && !STOPW.test(w); }).slice(0, 4);
+    var cards = Array.prototype.slice.call(out.querySelectorAll('li')).filter(function (li) { return li.innerText.length > 40; });
+    if (!keys.length || !cards.length) return;
+    var hit = cards.filter(function (li) { var t = li.innerText.toLowerCase(); return keys.every(function (k) { return t.indexOf(k) >= 0; }); });
+    hit.forEach(function (li) { li.classList.add('scanhit'); li.insertAdjacentHTML('afterbegin', '<span class="scanhit-tag">Names your product</span>'); if (li.parentNode) li.parentNode.insertBefore(li, li.parentNode.firstChild); });
+    out.insertAdjacentHTML('afterbegin', '<p class="meta scannote">' + (hit.length ? hit.length + ' of these recalls ' + (hit.length === 1 ? 'names' : 'name') + ' your product. The others are from the same brand: compare the product name, size and lot number.' : 'None of these recalls names your exact product. They’re from the same brand, so compare the product name and size to be sure.') + '</p>');
+  }
+  function exactBox(out, ex, label) {
+    if (!out.isConnected) return;
+    out.insertAdjacentHTML('afterbegin', ex.length ? '<div class="lotbox bad">⚠ <b>Your exact package (' + esc(label) + ') is in ' + ex.length + ' FDA recall' + (ex.length === 1 ? '' : 's') + '.</b><ul class="medlist fdalist">' + ex.map(recallCard).join('') + '</ul></div>' : '<p class="meta scannote">No recall lists your exact package code (' + esc(label) + '). Recalls below are for the same medicine from any maker, and some apply only to certain lots.</p>');
+    if (ex.length) speak('Warning. Your exact package is in a recall.');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-scanfix]'); if (!b) return;
+    var p = b.closest('.scanned'); if (!p) return;
+    p.outerHTML = '<form class="scanfix" data-form="scanfix"><label for="scanfixin">Type the brand and product name as it appears on the package</label><div class="scanfix-row"><input id="scanfixin" class="nl-input" maxlength="80" value="' + esc(b.dataset.scanfix) + '"><button class="btn" type="submit">Check</button></div></form>';
+    var i = $('scanfixin'); if (i) { i.focus(); i.select(); }
+  });
+  document.addEventListener('submit', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('scanfix')) return; e.preventDefault();
+    var v = ($('scanfixin').value || '').trim(); if (!v) return;
+    var t = lastScan.tool;
+    if (t === 'any') { var r = recRoute(v); recGo(r[0], r[1], function (res) { scanWatch(res); }); } else runTool(t, v, function (res) { scanWatch(res); });
+  });
   function both(a, b) { return function (out) { if (a) a(out); if (b) b(out); }; }
   function scanSay(out, html) { out.innerHTML = '<div class="scanmsg" aria-live="polite">' + html + '</div>'; }
   function processScan(file, tool) {
@@ -4116,7 +4162,9 @@ html.onhome #seo{display:none!important}
   }, true);
   function handleCodes(codes, tool, out, url) {
     return Promise.resolve().then(function () {
-      var o = codes.map(parseCode).filter(function (c) { return c.vin || c.gtin; })[0];
+      var all = codes.map(parseCode), o = all.filter(function (c) { return c.vin || c.gtin; })[0];
+      lastScan = { tool: tool };
+      if (!o && !url && all.some(function (c) { return c.bad; })) { scanSay(out, 'The barcode didn’t read cleanly, so I didn’t look it up. Hold the phone steady, a little further away, and try again.' + retryBtn(tool)); return; }
       if (!o && url) return ocrScan(url, tool, out);
       if (!o) { scanSay(out, 'That code is not a product barcode. Try the barcode with numbers under it, or take a photo of the label.' + retryBtn(tool)); return; }
       if (o.vin) { if (tool === 'car') runTool('car', o.vin); else if (tool === 'any') recGo('car', o.vin); else scanSay(out, 'That looks like a car VIN: ' + esc(o.vin) + '. <button class="chip" data-detail="t:car">Check my car</button>'); return; }
@@ -4130,7 +4178,9 @@ html.onhome #seo{display:none!important}
             return Promise.all([codeRecalls('drug', fms.concat([n10]), ['openfda.package_ndc']), ndcShortages(fms)]).then(function (rs) { scanUnknown(out, { tool: tool, kind: 'med', code: o.gtin, label: 'NDC ' + fms[0], recalls: rs[0], shortages: rs[1], lot: o.lot, exp: o.exp }); });
           }
           if (tool !== 'med') openDetail('t:med');
-          setTimeout(function () { toast('Found: ' + (m.brand || m.generic)); runTool('med', m.brand || m.generic, both(o.lot ? lotNote(o.lot, o.exp) : null, function (res) { scanWatch(res); scanned(res, (m.brand || m.generic) + (m.maker ? ', ' + m.maker : ''), 'NDC ' + n10); })); }, tool !== 'med' ? 80 : 0);
+          lastScan = { tool: 'med', name: m.brand || m.generic };
+          var exact = codeRecalls('drug', ndcForms(n10).concat([n10]), ['openfda.package_ndc']).catch(function () { return []; });
+          setTimeout(function () { toast('Found: ' + (m.brand || m.generic)); runTool('med', m.brand || m.generic, both(o.lot ? lotNote(o.lot, o.exp) : null, function (res) { exact.then(function (ex) { exactBox(res, ex, 'NDC ' + ndcForms(n10)[0]); }); scanWatch(res); scanned(res, (m.brand || m.generic) + (m.maker ? ', ' + m.maker : ''), 'NDC ' + n10); })); }, tool !== 'med' ? 80 : 0);
         });
       }
       if (tool === 'device' || ((tool === 'med' || tool === 'any') && /^0[1-9]/.test(o.gtin))) {
@@ -4156,10 +4206,10 @@ html.onhome #seo{display:none!important}
         if (!name) {
           scanUnknown(out, { tool: tool, kind: 'goods', code: o.gtin.replace(/^0+(?=\d{12,13}$)/, ''), label: o.raw, recalls: direct, shortages: [], lot: o.lot }); return;
         }
-        toast('Found: ' + name);
+        toast('Found: ' + name); lastScan.name = name;
         var words = g.brand || qwords(g.name || '').filter(function (w) { return w.length > 3; }).slice(0, 2).join(' ');
-        if (tool === 'any') { recGo(g.src === 'food' || direct.length ? 'food' : 'product', words, both(o.lot ? lotNote(o.lot) : null, function (res) { after(res); scanned(res, name, o.raw); scanWatch(res); })); return; }
-        runTool(tool, words, both(o.lot ? lotNote(o.lot) : null, function (res) { after(res); scanned(res, name, o.raw); scanWatch(res); }));
+        if (tool === 'any') { recGo(g.src === 'food' || direct.length ? 'food' : 'product', words, both(o.lot ? lotNote(o.lot) : null, function (res) { markMatches(res, g); after(res); scanned(res, name, o.raw); scanWatch(res); })); return; }
+        runTool(tool, words, both(o.lot ? lotNote(o.lot) : null, function (res) { markMatches(res, g); after(res); scanned(res, name, o.raw); scanWatch(res); }));
       });
     });
   }
@@ -4211,7 +4261,12 @@ html.onhome #seo{display:none!important}
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     cam = { tool: tool }; var my = cam, video = $('camvid');
     var found = function (raw) {
-      if (cam !== my || my.done) return; my.done = true;
+      if (cam !== my || my.done) return;
+      if (retail1D(raw)) {  // shop barcodes: only accept a read that passes its check digit and repeats, so a blurry frame can't pick the wrong product
+        var pc = parseCode(raw); if (!pc.gtin) return;
+        if (my.last !== raw) { my.last = raw; return; }
+      }
+      my.done = true;
       if (navigator.vibrate) navigator.vibrate(80);
       stopCam();
       var out = $('tres'); if (!out) return;
