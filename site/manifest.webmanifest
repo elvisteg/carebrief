@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Sanivius – Health and safety for the people you care for",
   "short_name": "Sanivius",
-  "description": "Medicine reminders, recall alerts for what your family uses, and local health alerts, in one free app you can share with family. No ads, no tracking.",
+  "description": "Medicine reminders, recall alerts for what your family uses, and local health alerts, in one app you can share with family. No ads, no tracking.",
   "start_url": "./?source=app",
   "scope": "./",
   "display": "standalone",

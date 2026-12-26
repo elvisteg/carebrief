@@ -28,12 +28,12 @@
 <title>Sanivius – Health and safety for family caregivers</title>
 <link rel="canonical" href="https://sanivius.com/">
 <meta property="og:url" content="https://sanivius.com/">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://sanivius.com/#org","name":"Sanivius","url":"https://sanivius.com/","logo":"https://sanivius.com/icons/icon-512.png","email":"hello@sanivius.com"},{"@type":"WebSite","@id":"https://sanivius.com/#site","name":"Sanivius","url":"https://sanivius.com/","inLanguage":"en-US","publisher":{"@id":"https://sanivius.com/#org"},"description":"Free US health threat alerts by state: outbreaks, recalls, safety notices, weather and health scams, each labeled by how well it is confirmed."}]}</script>
-<meta name="description" content="One free app for family caregivers: medicine reminders, recalls on your car, baby gear, pet food, allergies and medicines, and local health alerts. Share it with your family. No ads, no sign-up.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://sanivius.com/#org","name":"Sanivius","url":"https://sanivius.com/","logo":"https://sanivius.com/icons/icon-512.png","email":"hello@sanivius.com"},{"@type":"WebSite","@id":"https://sanivius.com/#site","name":"Sanivius","url":"https://sanivius.com/","inLanguage":"en-US","publisher":{"@id":"https://sanivius.com/#org"},"description":"US health threat alerts by state: outbreaks, recalls, safety notices, weather and health scams, each labeled by how well it is confirmed."}]}</script>
+<meta name="description" content="One app for family caregivers: medicine reminders, recalls on your car, baby gear, pet food, allergies and medicines, and local health alerts. Share it with your family. No ads, no sign-up.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sanivius">
 <meta property="og:title" content="Sanivius – Health and safety for family caregivers">
-<meta property="og:description" content="Medicine reminders, recalls on what you own and local health alerts, in one free app for family caregivers. No ads, no sign-up.">
+<meta property="og:description" content="Medicine reminders, recalls on what you own and local health alerts, in one app for family caregivers. No ads, no sign-up.">
 <meta property="og:image" content="https://sanivius.com/icons/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -3087,7 +3087,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v110';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v111';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5229,7 +5229,7 @@ html.onhome #seo{display:none!important}
     document.documentElement.classList.toggle('hhset', !!n);
     if (!n) {
       el.innerHTML = '<h2 id="hhst-h">Health and safety for the people you care for</h2>' +
-        '<p>Sanivius puts medicine reminders, recall alerts for what your family uses and local health alerts in one free app you can share. Today they’re scattered across the CDC, FDA, CPSC and NHTSA.</p>' +
+        '<p>Sanivius puts medicine reminders, recall alerts for what your family uses and local health alerts in one app you can share. Today they’re scattered across the CDC, FDA, CPSC and NHTSA.</p>' +
         '<ul class="hhs-what" aria-label="What Sanivius watches"><li>' + hwSvg('med') + 'Medicines</li><li>' + hwSvg('car') + 'Car</li><li>' + hwSvg('gear') + 'Baby gear</li><li>' + hwSvg('pet') + 'Pet food</li><li>' + hwSvg('allergy') + 'Allergies</li><li>' + hwSvg('alert') + 'Local alerts</li></ul>' +
         '<p class="hhs-size">' + hwSvg('fam') + 'Built for America’s 63 million family caregivers</p>' +
         '<div class="hhs-act"><button type="button" class="hhs-go" data-hwopen="1">Add your household</button><span class="hhs-note meta">Free during the beta · about a minute</span><button type="button" class="hhs-vid" data-vidopen="1"><span class="hhs-vthumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"/></svg></span>Watch the 1-minute video</button>' + (isStandalone() || load('sanivius.iosready') ? '<button type="button" class="linkbtn hhs-restore" data-cat="Check">Already set up? Restore your list</button>' : '') + '</div>' +

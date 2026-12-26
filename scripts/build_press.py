@@ -32,7 +32,7 @@ STYLE = """<style>
 
 BODY = STYLE + """<div class="pk">
 <h1>Sanivius press kit</h1>
-<p class="lede">Sanivius is a free app that watches health and safety for the people you care for: medicine reminders, recall alerts for what a family uses, and local health alerts, in one place a family can share. It is built for America’s 63 million family caregivers.</p>
+<p class="lede">Sanivius is an app that watches health and safety for the people you care for: medicine reminders, recall alerts for what a family uses, and local health alerts, in one place a family can share. It is built for America’s 63 million family caregivers.</p>
 
 <h2>The problem</h2>
 <div class="grid">
@@ -100,7 +100,7 @@ BODY = STYLE + """<div class="pk">
 <div class="logo-row"><img src="icons/icon-512.png" width="72" height="72" alt="Sanivius app icon"><p><a href="icons/icon-512.png" download>App icon (PNG, 512 × 512)</a><br><span class="note">Please don’t change the colors or add effects.</span></p></div>
 
 <h2>About Sanivius (to copy)</h2>
-<p class="copy">Sanivius is a free app for family caregivers. It watches health and safety for the people you look after: medicine reminders, recall alerts for the medicines, car, baby gear, pet food and allergens in a family’s life from FDA, CPSC and NHTSA, and local health alerts where each person lives. Families can share one encrypted list. Sanivius has no ads, does not track its visitors and keeps medicine lists on the phone. Learn more at sanivius.com.</p>
+<p class="copy">Sanivius is an app for family caregivers. It watches health and safety for the people you look after: medicine reminders, recall alerts for the medicines, car, baby gear, pet food and allergens in a family’s life from FDA, CPSC and NHTSA, and local health alerts where each person lives. Families can share one encrypted list. Sanivius has no ads, does not track its visitors and keeps medicine lists on the phone. Learn more at sanivius.com.</p>
 </div>"""
 
 
