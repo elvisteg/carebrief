@@ -1173,6 +1173,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-size{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)!important}.hhs-size svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hhlinks{margin-top:4px!important}.hhlinks a{font-weight:700;color:var(--brand)}
 .hw h3:focus{outline:none}
+.hhhd .meta a{color:var(--brand);font-weight:600;text-decoration:underline;text-underline-offset:2px}.hhstartbtn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:12px 0 14px}.hhstartbtn .meta{margin:0}
 .bnav button,.tab,.hhs-go,.hhs-sec,.ctile,.hw-tile,.hw-chip,.askfab{-webkit-tap-highlight-color:transparent}@media (display-mode:standalone){.bnav,.tabs,.hw-top,.dbar{-webkit-user-select:none;user-select:none}}
 .hhs-trust{list-style:none;margin:2px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:8px}.hhs-trust li{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.4;color:var(--muted)}.hhs-trust svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--lo,#1E7A4C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
 @media (min-width:760px){.hhstart .hhs-trust{grid-column:1/-1!important;max-width:none!important;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:20px}}
@@ -3067,7 +3068,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v102';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v104';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -4929,11 +4930,11 @@ html.onhome #seo{display:none!important}
   // ---------- My household: cars, baby gear and products, pets, allergies and medicines, watched for recalls ----------
   // Everything is kept on this device only. Checks go straight from the phone to NHTSA, CPSC and openFDA (all allow browser calls).
   var HH_TYPES = {
+    med: { name: 'Medicine', ic: '<rect x="4" y="9" width="16" height="7" rx="3.5"/><path d="M12 9v7"/>', src: 'FDA' },
     car: { name: 'Car', ic: '<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="16.5" r="1.5"/><circle cx="16.5" cy="16.5" r="1.5"/>', src: 'NHTSA' },
     gear: { name: 'Baby gear or product', ic: '<path d="M6 10h12l-1.5 8h-9z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>', src: 'CPSC and NHTSA' },
     pet: { name: 'Pet', ic: '<circle cx="7" cy="9" r="1.6"/><circle cx="12" cy="6.5" r="1.6"/><circle cx="17" cy="9" r="1.6"/><path d="M8 16c0-2.5 1.8-4.5 4-4.5s4 2 4 4.5c0 1.6-1.6 2.5-4 2.5s-4-.9-4-2.5z"/>', src: 'FDA' },
-    allergy: { name: 'Allergy', ic: '<path d="M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z"/><path d="M9.5 14h5"/>', src: 'FDA' },
-    med: { name: 'Medicine', ic: '<rect x="4" y="9" width="16" height="7" rx="3.5"/><path d="M12 9v7"/>', src: 'FDA' }
+    allergy: { name: 'Allergy', ic: '<path d="M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z"/><path d="M9.5 14h5"/>', src: 'FDA' }
   };
   var HH_ALLERGENS = ['Milk', 'Eggs', 'Peanuts', 'Tree nuts', 'Soy', 'Wheat', 'Fish', 'Shellfish', 'Sesame'];
   var HH_ALLERGEN_TERMS = { 'Milk': ['milk'], 'Eggs': ['egg'], 'Peanuts': ['peanut'], 'Tree nuts': ['almond', 'cashew', 'walnut', 'pecan', 'pistachio', 'hazelnut', 'tree nut'], 'Soy': ['soy'], 'Wheat': ['wheat'], 'Fish': ['fish', 'anchov', 'tuna', 'cod', 'salmon'], 'Shellfish': ['shellfish', 'shrimp', 'crab', 'lobster'], 'Sesame': ['sesame'] };
@@ -5067,9 +5068,10 @@ html.onhome #seo{display:none!important}
   }
   function hhHtml() {
     var h = hhLoad(), n = h.items.length;
-    return '<div class="hhhd"><div><h2 id="hh-h">My household <span class="hhpro">Free during the beta</span></h2><p class="meta">Your cars, baby gear, pets, allergies and medicines, watched for recalls, plus a medicine cabinet with reminders. Saved on this phone, and shared only if you choose. <a href="privacy.html#household">Privacy</a></p><p class="meta hhlinks"><a href="card.html">Emergency health card</a> · <a href="pro.html">What Pro adds</a></p></div></div>' +
+    return '<div class="hhhd"><div><h2 id="hh-h">My household <span class="hhpro">Free during the beta</span></h2><p class="meta">Medicines with reminders and refills, plus the car, baby gear, pet food and allergies in your family’s life, watched for recalls twice a day. Saved on this phone, and shared only if you choose. <a href="privacy.html#household">How we protect your privacy</a></p><p class="meta hhlinks"><a href="card.html">Emergency health card</a> · <a href="pro.html">What Pro adds</a></p></div></div>' +
       (n ? '<ul class="hhlist">' + h.items.map(function (it) { return hhRowHtml(it, h); }).join('') + '</ul>' : '') +
-      (hhForm ? hhFormHtml(hhForm, h) : '<div class="hhadd" role="group" aria-label="Add to My household"><span class="meta" style="margin:0">' + (n ? 'Add more:' : 'Start with:') + '</span>' + Object.keys(HH_TYPES).map(function (k) { return '<button type="button" class="chip" data-hhadd="' + k + '">+ ' + esc(HH_TYPES[k].name) + '</button>'; }).join('') + '</div>') +
+      (!n && !hhForm ? '<div class="hhstartbtn"><button type="button" class="hhs-go" data-hwopen="1">Set up in about a minute</button><span class="meta">We’ll ask who you look after and what to watch.</span></div>' : '') +
+      (hhForm ? hhFormHtml(hhForm, h) : '<div class="hhadd" role="group" aria-label="Add to My household"><span class="meta" style="margin:0">' + (n ? 'Add more:' : 'Or add one thing:') + '</span>' + Object.keys(HH_TYPES).map(function (k) { return '<button type="button" class="chip" data-hhadd="' + k + '">+ ' + esc(HH_TYPES[k].name) + '</button>'; }).join('') + '</div>') +
       '<details class="hhpeople"><summary>People in this household (' + h.people.length + ')</summary><div class="hhpl">' + h.people.map(function (p, k) { return '<span class="chip">' + esc(p) + (k ? ' <button type="button" class="hhx" data-hhpdel="' + k + '" aria-label="Remove ' + esc(p) + '">✕</button>' : '') + '</span>'; }).join('') +
       (h.people.length < 6 ? '<form id="hhpform" class="hhpform"><label class="sr" for="hhpin">Name</label><input id="hhpin" class="nl-input" maxlength="24" placeholder="Add a person, e.g. Mom"><button class="btn" type="submit">Add</button></form>' : '') +
       '</div><p class="meta" style="margin:6px 0 0">Tag things by person, like Mom’s medicines or the baby’s car seat. Pro Family will cover up to 6 people in 2 homes.</p></details>' + proPanelsHtml(h);
