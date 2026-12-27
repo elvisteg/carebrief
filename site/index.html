@@ -1219,8 +1219,9 @@ html[data-theme=dark] .seohi{color:inherit!important}
 html{scroll-padding-bottom:110px}@media (max-width:640px){html{scroll-padding-bottom:170px}body footer.sfoot{padding-bottom:70px!important}}
 .hhhd .meta a{color:var(--brand);font-weight:600;text-decoration:underline;text-underline-offset:2px}.hhstartbtn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:12px 0 14px}.hhstartbtn .meta{margin:0}
 .bnav button,.tab,.hhs-go,.hhs-sec,.ctile,.hw-tile,.hw-chip,.askfab{-webkit-tap-highlight-color:transparent}@media (display-mode:standalone){.bnav,.tabs,.hw-top,.dbar{-webkit-user-select:none;user-select:none}}
+.hhs-why{margin:2px 0 0;padding:16px 0 0;border-top:1px solid var(--line);grid-column:1/-1}.hhs-why h3{margin:0 0 10px;font-size:17px;color:var(--ink)}.hhs-why .hhs-trust{border-top:0;padding-top:0}.hhs-trust b{color:var(--ink);font-weight:700}.hhs-whymore{margin:12px 0 0!important;font-size:14px!important}.hhs-whymore a{color:var(--brand);text-decoration:underline;text-underline-offset:2px;font-weight:600}
 .hhs-trust{list-style:none;margin:2px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:8px}.hhs-trust li{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.4;color:var(--muted)}.hhs-trust svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--lo,#1E7A4C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
-@media (min-width:760px){.hhstart .hhs-trust{grid-column:1/-1!important;max-width:none!important;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:20px}}
+@media (min-width:760px){.hhstart .hhs-trust{grid-column:1/-1!important;max-width:none!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:12px}}
 .dbar .listenbtn[hidden]{display:none!important}@media(max-width:420px){.dbar .listenbtn::before{content:none!important;display:none!important}.dbar .listenbtn{display:inline-flex;align-items:center;justify-content:center}.dbar .listenbtn svg{vertical-align:0!important;margin:0!important}}.dbar .listenbtn[hidden]+[data-dclose]{margin-left:auto}
 .scanname{margin:12px 0 4px}.scanname label{display:block;font-size:14.5px;font-weight:700;margin:0 0 6px}.scanname .hhrrow input{margin:0}.scanname .btn{width:auto;padding:0 18px;margin:0}.scanshort{margin:6px 0 0;padding-left:20px}.scanwatch{margin:12px 0 0!important}
 .hhsteps{margin:6px 0 12px;padding-left:22px;font-size:15px;line-height:1.5}.hhsteps li{margin:4px 0}
@@ -3113,7 +3114,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v130';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v131';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5349,7 +5350,12 @@ html.onhome #seo{display:none!important}
         '<ul class="hhs-what" aria-label="What Sanivius watches"><li>' + hwSvg('med') + 'Medicines</li><li>' + hwSvg('car') + 'Car</li><li>' + hwSvg('gear') + 'Baby gear</li><li>' + hwSvg('pet') + 'Pet food</li><li>' + hwSvg('allergy') + 'Allergies</li><li>' + hwSvg('alert') + 'Local alerts</li></ul>' +
         '<p class="hhs-size">' + hwSvg('fam') + 'Built for America’s 63 million family caregivers</p>' +
         '<div class="hhs-act"><button type="button" class="hhs-go" data-hwopen="1">Add your household</button><span class="hhs-note meta">Free during the beta · about a minute</span><button type="button" class="hhs-vid" data-vidopen="1"><span class="hhs-vthumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"/></svg></span>Watch the 1-minute video</button>' + (isStandalone() || load('sanivius.iosready') ? '<button type="button" class="linkbtn hhs-restore" data-cat="Check">Already set up? Restore your list</button>' : '') + '</div>' +
-        '<ul class="hhs-trust" aria-label="Why you can trust Sanivius"><li>' + hwSvg('check') + 'Hundreds of different sources, and every alert says how sure it is</li><li>' + hwSvg('lock') + 'Medicine lists stay on your phone</li><li>' + hwSvg('noad') + 'No ads, and we don’t track you</li></ul>' + (PAGE_STATE && POSTAL[PAGE_STATE] && !load('sanivius.emailed') && !mailSnoozed() ? mailCardHtml(PAGE_STATE, '', 'A daily safety email for ' + PAGE_STATE, PAGE_STATE) : '');
+        '<section class="hhs-why" aria-labelledby="hhs-why-h"><h3 id="hhs-why-h">Why families trust Sanivius</h3><ul class="hhs-trust">' +
+        '<li>' + hwSvg('lock') + '<span><b>Your medicines stay on your phone.</b> We can’t see them. If you turn on backup or family sharing, they’re encrypted on your phone first.</span></li>' +
+        '<li>' + hwSvg('noad') + '<span><b>We never sell your data.</b> No ads, no tracking, no cookies and no account needed.</span></li>' +
+        '<li>' + hwSvg('check') + '<span><b>Every alert says how sure it is.</b> Hundreds of different sources, checked around the clock, each alert linked to where it came from.</span></li>' +
+        '<li>' + hwSvg('fam') + '<span><b>Honest pricing.</b> Free during the beta. No surprise charges, and what’s free today stays free.</span></li>' +
+        '</ul><p class="hhs-whymore"><a href="' + ROOT + 'privacy.html">How we protect your family’s information</a></p></section>' + (PAGE_STATE && POSTAL[PAGE_STATE] && !load('sanivius.emailed') && !mailSnoozed() ? mailCardHtml(PAGE_STATE, '', 'A daily safety email for ' + PAGE_STATE, PAGE_STATE) : '');
       return;
     }
     var stat = busy ? '<span class="hhs-dot wait" aria-hidden="true"></span>Checking for recalls…' : nw ? '<span class="hhs-dot hi" aria-hidden="true"></span>' + (nw === 1 ? '1 new recall' : nw + ' new recalls') + ' to look at' : '<span class="hhs-dot" aria-hidden="true"></span>No new recalls';
