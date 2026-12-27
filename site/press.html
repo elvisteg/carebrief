@@ -23,6 +23,8 @@ footer.sfoot{border-top:1px solid #E3E8EF;padding:20px 0;font-size:13px;line-hei
 .pk th,.pk td{text-align:left;padding:10px 12px;border-bottom:1px solid #E3E8EF;vertical-align:top}.pk th{background:#F1F5FB;font-size:14px}
 .pk tr:last-child td{border-bottom:0}.pk td.n{white-space:nowrap;font-weight:700}
 .pk .tot td{background:#EEF4FF;font-weight:800}
+.pk .comp .tot td{font-weight:400}.pk .comp .tot td:first-child{font-weight:800}.pk .comp td,.pk .comp th{vertical-align:top}
+@media (max-width:640px){.pk .comp td[data-l]::before{content:attr(data-l) ': ';font-weight:700;color:#0F2A55}}
 .pk .note{font-size:13.5px;color:#505E75}
 .pk .shots{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .pk .shots figure{margin:0}.pk .shots img{width:100%;height:auto;border-radius:18px;border:1px solid #E3E8EF;display:block}
@@ -52,6 +54,22 @@ footer.sfoot{border-top:1px solid #E3E8EF;padding:20px 0;font-size:13px;line-hei
   <div class="box"><h3>For organizations</h3><p>A free website card and lobby display, a branded Partner edition, and Sanivius Data, a feed of illness trends, alerts and outbreaks for teams’ own tools.</p></div>
 </div>
 <p class="note">Free, no ads, no tracking, no sign-up. Every alert shows its source and how sure it is.</p>
+
+<h2>Where Sanivius fits</h2>
+<p>Each of these companies covers one part of family health and safety. None brings outbreaks, recalls, medicines and severe weather together for the places each family member lives.</p>
+<table class="comp">
+  <tr><th>Company</th><th>What it covers</th><th>Built for</th><th>What it doesn’t cover</th></tr>
+  <tr class="tot"><td>Sanivius</td><td data-l="Covers">Outbreaks, food, medicine, product and car recalls, medicine shortages and reminders, severe weather and scams, for each place family lives, with how sure each alert is</td><td data-l="Built for">Family caregivers</td><td data-l="Doesn’t cover">Crime, location tracking</td></tr>
+  <tr><td><b>American Red Cross Emergency</b></td><td data-l="Covers">Weather and disaster alerts, including for family members’ locations</td><td data-l="Built for">Everyone</td><td data-l="Doesn’t cover">Health threats, recalls, medicines</td></tr>
+  <tr><td><b>FEMA app</b></td><td data-l="Covers">Disaster alerts, shelters and preparedness</td><td data-l="Built for">Everyone</td><td data-l="Doesn’t cover">Health threats, recalls, medicines</td></tr>
+  <tr><td><b>Watch Duty</b></td><td data-l="Covers">Wildfires and floods, verified by trained professionals</td><td data-l="Built for">People in fire and flood areas</td><td data-l="Doesn’t cover">Health threats, recalls, medicines</td></tr>
+  <tr><td><b>Citizen</b></td><td data-l="Covers">Crime and 911 incidents nearby</td><td data-l="Built for">City residents</td><td data-l="Doesn’t cover">Health threats, recalls, medicines</td></tr>
+  <tr><td><b>NewsBreak</b></td><td data-l="Covers">Local news, weather and crime alerts</td><td data-l="Built for">Local news readers</td><td data-l="Doesn’t cover">Medicine and product recall tracking</td></tr>
+  <tr><td><b>BlueDot</b></td><td data-l="Covers">Infectious disease early warning</td><td data-l="Built for">Governments and companies</td><td data-l="Doesn’t cover">No consumer app</td></tr>
+  <tr><td><b>Medisafe</b></td><td data-l="Covers">Medicine reminders and adherence</td><td data-l="Built for">Patients and drug makers</td><td data-l="Doesn’t cover">Outbreaks, recalls of things families own, weather</td></tr>
+  <tr><td><b>Caring Village</b></td><td data-l="Covers">Care coordination among family members</td><td data-l="Built for">Family caregivers</td><td data-l="Doesn’t cover">Safety alerts and early warnings</td></tr>
+</table>
+<p class="note">Based on each company’s public app listing and website, December 2026.</p>
 
 <h2>Who it serves</h2>
 <p><b>Family caregivers.</b> Adults looking after a parent, a partner, children or themselves: 63 million Americans, nearly 1 in 4 adults. 29% are in the “sandwich generation,” caring for children and adults at the same time, and caregivers spend about $7,200 a year of their own money on care. <span class="note">AARP and National Alliance for Caregiving, Caregiving in the US 2025.</span></p>
