@@ -3112,7 +3112,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v125';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v126';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5369,7 +5369,7 @@ html.onhome #seo{display:none!important}
     var t = keep ? v.currentTime : 0, play = keep && !v.paused;
     v.dataset.k = k; v.className = 'vid-' + k;
     v.poster = k === 'tall' ? 'video/poster.jpg' : 'video/poster-wide.jpg';
-    v.src = k === 'tall' ? 'video/sanivius-why.mp4?v=5' : 'video/sanivius-why-wide.mp4?v=5';
+    v.src = k === 'tall' ? 'video/sanivius-why.mp4?v=6' : 'video/sanivius-why-wide.mp4?v=6';
     if (t) v.addEventListener('loadedmetadata', function f() { v.removeEventListener('loadedmetadata', f); try { v.currentTime = t; } catch (e) {} if (play) v.play().catch(function () {}); });
     else if (play) v.play().catch(function () {});
   }
