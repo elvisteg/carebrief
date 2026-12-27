@@ -5,7 +5,8 @@
 //                     pet food brands and food allergens. Never medicines. Keyed by the phone's push subscription ID,
 //                     which is a random ID from the push service, not a name, email or phone number.
 //   i:<item>          one shared record per watched thing: what to look up, which phones watch it, recalls already seen.
-//   r:<subscription>  medicine reminder TIMES and the phone's time zone. Never medicine names.
+//   r:<subscription>  medicine reminder TIMES, the phone's time zone, and the DATES its medicines are expected to run out
+//                     (for refill alerts at 7 and 3 days). Never medicine names.
 //   f:<family id>     a family's list, encrypted on the phone with a key the server never sees.
 //   p:<subscription>  the family places a phone wants early warnings for: state codes and counties or cities only
 //                     ("FL", "FL|Miami-Dade County"), never names or addresses; and its time zone, for quiet hours.
@@ -107,6 +108,27 @@ export function dueTimes(meta, d = new Date()) {
   let now; try { now = localNow(meta.tz, d); } catch { return []; }
   const toMin = (s) => +s.slice(0, 2) * 60 + +s.slice(3, 5), n = toMin(now.hhmm);
   return (meta.times || []).filter((t) => { const m = toMin(t); return n >= m && n - m < 15 && !(meta.sent || []).includes(now.date + ' ' + t); }).map((t) => ({ t, key: now.date + ' ' + t }));
+}
+
+// Refill alerts: the phone sends only the dates its medicines are expected to run out. One alert at 7 days left and one at
+// 3 days left (or as soon as we learn of it, if later), sent between 9 am and 9 pm local time.
+export const REFILL_AT = [7, 3];
+export function refillDue(meta, d = new Date()) {
+  let now; try { now = localNow(meta.tz, d); } catch { return []; }
+  const hr = +now.hhmm.slice(0, 2); if (hr < 9 || hr >= 21) return [];
+  const today = Date.UTC(+now.date.slice(0, 4), +now.date.slice(5, 7) - 1, +now.date.slice(8, 10)), out = [];
+  for (const day of meta.refills || []) {
+    const left = Math.round((Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) - today) / 864e5);
+    if (left < 0) continue;
+    const at = REFILL_AT.filter((n) => left <= n).pop(); if (at == null) continue;
+    const key = day + '|' + at;
+    if (!(meta.rsent || []).includes(key)) out.push({ key, left });
+  }
+  return out;
+}
+export function refillText(left) {
+  return { title: 'Medicine running low', body: left === 0 ? 'One of your family’s medicines may run out today. Open Sanivius to see which one.'
+    : `One of your family’s medicines has about ${left} ${left === 1 ? 'day' : 'days'} left. Open Sanivius to see which one, and ask for a refill.`, url: 'https://sanivius.com/#check', ttl: 6 * 3600 };
 }
 
 // ---- Early warnings for family places (built by early_warning.py into warnings.json) ----
@@ -245,14 +267,16 @@ export async function runWatch(env, now = Date.now()) {
 }
 
 export async function runReminders(env, d = new Date()) {
-  const groups = {}; let cursor;
+  const groups = {}, refill = {}; let cursor;
   do {
     const page = await env.PRO_KV.list({ prefix: 'r:', cursor, limit: 1000 });
     for (const k of page.keys) {
-      const meta = k.metadata || {}; const due = dueTimes(meta, d); if (!due.length) continue;
+      const meta = k.metadata || {}; const due = dueTimes(meta, d), low = refillDue(meta, d); if (!due.length && !low.length) continue;
       const sub = k.name.slice(2);
       for (const x of due) { const nm = slotName(x.t); (groups[nm] = groups[nm] || []).push(sub); }
+      if (low.length) { const n = Math.min(...low.map((x) => x.left)); (refill[n] = refill[n] || []).push(sub); }
       meta.sent = (meta.sent || []).concat(due.map((x) => x.key)).slice(-12);
+      meta.rsent = (meta.rsent || []).concat(low.map((x) => x.key)).slice(-12);
       await env.PRO_KV.put(k.name, '', { metadata: meta });
     }
     cursor = page.list_complete ? null : page.cursor;
@@ -261,6 +285,7 @@ export async function runReminders(env, d = new Date()) {
   for (const [nm, subs] of Object.entries(groups)) {
     if (await push(env, subs, { title: 'Sanivius reminder', body: `Time for your ${nm} medicines.`, url: 'https://sanivius.com/#check', ttl: 3600 })) sent += subs.length;
   }
+  for (const [n, subs] of Object.entries(refill)) { if (await push(env, subs, refillText(+n))) sent += subs.length; }
   return { sent };
 }
 
@@ -288,9 +313,11 @@ export default {
       const sub = String(body.sub || ''); if (!UUID.test(sub)) return json({ error: 'Turn on notifications first' }, 400, cors);
       const tz = String(body.tz || ''); try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); } catch { return json({ error: 'Bad time zone' }, 400, cors); }
       const times = (Array.isArray(body.times) ? body.times : []).map(String).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)).filter((t, i, a) => a.indexOf(t) === i).sort().slice(0, 8);
-      if (!times.length) { await env.PRO_KV.delete('r:' + sub); return json({ ok: true, reminders: 0 }, 200, cors); }
-      await env.PRO_KV.put('r:' + sub, '', { metadata: { tz, times, sent: [] } });
-      return json({ ok: true, reminders: times.length }, 200, cors);
+      const refills = (Array.isArray(body.refills) ? body.refills : []).map(String).filter((t) => /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(t)).filter((t, i, a) => a.indexOf(t) === i).sort().slice(0, 12);
+      if (!times.length && !refills.length) { await env.PRO_KV.delete('r:' + sub); return json({ ok: true, reminders: 0, refills: 0 }, 200, cors); }
+      const old = (await env.PRO_KV.getWithMetadata('r:' + sub)).metadata || {};
+      await env.PRO_KV.put('r:' + sub, '', { metadata: { tz, times, sent: old.sent || [], refills, rsent: (old.rsent || []).filter((k) => refills.includes(k.slice(0, 10))) } });
+      return json({ ok: true, reminders: times.length, refills: refills.length }, 200, cors);
     }
     if (url.pathname === '/places' && req.method === 'POST') {
       const sub = String(body.sub || ''); if (!UUID.test(sub)) return json({ error: 'Turn on notifications first' }, 400, cors);

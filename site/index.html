@@ -3114,7 +3114,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v132';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v133';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5280,9 +5280,29 @@ html.onhome #seo{display:none!important}
   function medTimeName(t) { var s = MED_SLOTS.filter(function (x) { return x[0] === t; })[0]; if (s) return s[1]; var h = +t.slice(0, 2), m = t.slice(3); return ((h % 12) || 12) + (m !== '00' ? ':' + m : '') + (h < 12 ? ' AM' : ' PM'); }
   function todayKey() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function takenLoad() { var t = load('sanivius.taken'); return t && t.day === todayKey() ? t : { day: todayKey(), ids: {} }; }
+  // Supply: the count entered, minus the doses scheduled since then (so it stays right even when doses aren't tapped),
+  // stopping at the last day of a set course. Nothing about it leaves the phone except the run-out date, for refill alerts.
+  function medDayEnd(ymd) { return new Date(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10), 23, 59, 59).getTime(); }
+  function medDoses(d, from, to) {
+    var times = d.times || []; if (!times.length || !(to > from)) return 0;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d.until || '')) to = Math.min(to, medDayEnd(d.until));
+    var n = 0, day = new Date(from); day.setHours(0, 0, 0, 0);
+    for (var k = 0; k < 800 && day.getTime() <= to; k++) {
+      times.forEach(function (t) { var x = new Date(day.getTime()); x.setHours(+t.slice(0, 2), +t.slice(3, 5), 0, 0); if (x.getTime() > from && x.getTime() <= to) n++; });
+      day.setDate(day.getDate() + 1);
+    }
+    return n * (+d.perDose || 1);
+  }
+  function medLeft(it) { var d = it.data || {}; if (d.left === '' || d.left == null) return null; return Math.max(0, +d.left - medDoses(d, d.leftAt || it.u || Date.now(), Date.now())); }
+  function medDone(it) { var d = it.data || {}; return /^\d{4}-\d{2}-\d{2}$/.test(d.until || '') && d.until < todayKey(); }
   function medInfo(it) {  // refill and expiry hints from what the person entered
-    var d = it.data || {}, per = (d.times || []).length * (+d.perDose || 1), out = {};
-    if (d.left !== '' && d.left != null && per > 0) { out.days = Math.floor(+d.left / per); }
+    var d = it.data || {}, per = (d.times || []).length * (+d.perDose || 1), out = {}, left = medLeft(it);
+    if (left != null) out.left = left;
+    if (left != null && per > 0 && !medDone(it)) {
+      var days = Math.floor(left / per);
+      if (d.until) { var t0 = new Date(); t0.setHours(0, 0, 0, 0); if (days > Math.round((medDayEnd(d.until) - t0.getTime()) / 864e5)) out.enough = true; }
+      if (!out.enough) { out.days = days; var o = new Date(); o.setDate(o.getDate() + days); out.out = o.getFullYear() + '-' + ('0' + (o.getMonth() + 1)).slice(-2) + '-' + ('0' + o.getDate()).slice(-2); }
+    }
     if (/^\d{4}-\d{2}$/.test(d.expires || '')) { var e = new Date(+d.expires.slice(0, 4), +d.expires.slice(5, 7), 0); out.expDays = Math.ceil((e - Date.now()) / 864e5); }
     return out;
   }
@@ -5300,18 +5320,19 @@ html.onhome #seo{display:none!important}
   function hhSyncAlerts(now) {  // tell the Pro server what this phone watches (never medicines) and its reminder times
     clearTimeout(hhSyncT);
     hhSyncT = setTimeout(function () {
-      var a = hhAlerts(); if (!pushIsOn() || (!a.recalls && !a.reminders && a.warnings === false && !a.wasOn)) return;
+      var a = hhAlerts(); if (!pushIsOn() || (!a.recalls && !a.reminders && a.warnings === false && a.refills === false && !a.wasOn)) return;
       var h = hhLoad(), tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (x) {}
       var watch = a.recalls ? h.items.filter(function (it) { return it.type !== 'med'; }).map(function (it) {
         var d = it.data || {};
         return it.type === 'car' ? { t: 'car', year: d.year, make: d.make, model: d.model, label: it.label } : it.type === 'gear' ? { t: 'gear', product: d.product, brand: d.brand, label: it.label }
           : it.type === 'pet' ? { t: 'pet', brand: d.brand, label: (d.name ? d.name + '’s food' : it.label) } : { t: 'allergy', allergen: d.allergen, label: it.label };
       }).filter(function (x) { return x.t !== 'pet' || x.brand; }) : [];
-      var times = a.reminders ? h.items.filter(function (it) { return it.type === 'med' && (a.remindFor === 'all' || it.who === a.remindFor); }).reduce(function (acc, it) { return acc.concat((it.data && it.data.times) || []); }, []) : [];
+      var times = a.reminders ? h.items.filter(function (it) { return it.type === 'med' && !medDone(it) && (a.remindFor === 'all' || it.who === a.remindFor); }).reduce(function (acc, it) { return acc.concat((it.data && it.data.times) || []); }, []) : [];
+      var refills = a.refills !== false ? h.items.filter(function (it) { return it.type === 'med'; }).map(function (it) { return medInfo(it).out; }).filter(Boolean).filter(function (x, i, arr) { return arr.indexOf(x) === i; }).sort().slice(0, 12) : [];
       var places = a.warnings !== false ? famPlaces(h).map(function (p) { return { state: POSTAL[p.st], county: p.county || '', city: p.city || '' }; }) : [];
       pushSubId().then(function (sub) {
-        return Promise.all([proPost('/watch', { sub: sub, items: watch }), proPost('/remind', { sub: sub, tz: tz, times: times }), proPost('/places', { sub: sub, tz: tz, places: places }).catch(function () { return { places: 0 }; })]);
-      }).then(function (r) { hhSyncMsg = 'Watching ' + r[0].watching + (r[0].watching === 1 ? ' thing' : ' things') + (r[1].reminders ? ' · ' + r[1].reminders + (r[1].reminders === 1 ? ' reminder' : ' reminders') : '') + (r[2] && r[2].places ? ' · early warnings for ' + r[2].places + (r[2].places === 1 ? ' place' : ' places') : ''); a.wasOn = a.recalls || a.reminders; save('sanivius.hhalerts', a); hhPaint(); },
+        return Promise.all([proPost('/watch', { sub: sub, items: watch }), proPost('/remind', { sub: sub, tz: tz, times: times, refills: refills }), proPost('/places', { sub: sub, tz: tz, places: places }).catch(function () { return { places: 0 }; })]);
+      }).then(function (r) { hhSyncMsg = 'Watching ' + r[0].watching + (r[0].watching === 1 ? ' thing' : ' things') + (r[1].reminders ? ' · ' + r[1].reminders + (r[1].reminders === 1 ? ' reminder' : ' reminders') : '') + (r[1].refills ? ' · refill alerts for ' + r[1].refills + (r[1].refills === 1 ? ' medicine' : ' medicines') : '') + (r[2] && r[2].places ? ' · early warnings for ' + r[2].places + (r[2].places === 1 ? ' place' : ' places') : ''); a.wasOn = a.recalls || a.reminders; save('sanivius.hhalerts', a); hhPaint(); },
         function () { hhSyncMsg = 'Couldn’t reach Sanivius to set up phone alerts. It will try again.'; hhPaint(); });
     }, now ? 0 : 1500);
   }
@@ -5359,6 +5380,8 @@ html.onhome #seo{display:none!important}
       return;
     }
     var stat = busy ? '<span class="hhs-dot wait" aria-hidden="true"></span>Checking for recalls…' : nw ? '<span class="hhs-dot hi" aria-hidden="true"></span>' + (nw === 1 ? '1 new recall' : nw + ' new recalls') + ' to look at' : '<span class="hhs-dot" aria-hidden="true"></span>No new recalls';
+    var lowN = h.items.filter(function (it) { if (it.type !== 'med') return false; var mi = medInfo(it); return mi.days != null && mi.days <= 7; }).length;
+    if (lowN && !busy) stat += ' · <b>' + (lowN === 1 ? '1 medicine' : lowN + ' medicines') + ' running low</b>';
     var meds = h.items.filter(function (x) { return x.type === 'med'; }).length, things = n - meds;
     var what = [meds ? meds + (meds === 1 ? ' medicine' : ' medicines') : '', things ? things + (things === 1 ? ' thing' : ' things') : ''].filter(Boolean).join(' and ');
     var where = h.where || {}, away = h.people.filter(function (p) { return where[p] && where[p] !== state.usState; });
@@ -5812,6 +5835,7 @@ html.onhome #seo{display:none!important}
       : !on ? '<p class="meta">Get an early warning when danger is looming where your family lives, a phone alert when something you own is recalled, and medicine reminders at the times you set.</p><button type="button" class="btn alt" data-hhpush="1">Turn on notifications</button>'
       : '<label class="hhtog"><input type="checkbox" data-hhalert="warnings"' + (a.warnings !== false ? ' checked' : '') + '> Early warnings where your family lives</label>' +
         '<label class="hhtog"><input type="checkbox" data-hhalert="recalls"' + (a.recalls ? ' checked' : '') + '> Recall alerts for cars, baby gear, pets and allergies</label>' +
+        '<label class="hhtog"><input type="checkbox" data-hhalert="refills"' + (a.refills !== false ? ' checked' : '') + (hasMeds ? '' : ' disabled') + '> Refill alerts when a medicine is running low</label>' +
         '<label class="hhtog"><input type="checkbox" data-hhalert="reminders"' + (a.reminders ? ' checked' : '') + (hasMeds ? '' : ' disabled') + '> Medicine reminders' + (hasMeds ? '' : ' (add a medicine with times first)') + '</label>' +
         (a.reminders && h.people.length > 1 ? '<label class="hhf hhfor"><span>Remind on this phone for</span><select data-hhremindfor="1"><option value="all"' + (a.remindFor === 'all' ? ' selected' : '') + '>Everyone</option>' + h.people.map(function (p) { return '<option' + (a.remindFor === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></label>' : '') +
         (hhSyncMsg ? '<p class="meta" role="status" style="margin:6px 0 0">' + esc(hhSyncMsg) + '</p>' : '')) +
@@ -5827,16 +5851,23 @@ html.onhome #seo{display:none!important}
   function medBodyHtml(it) {
     var d = it.data || {}, mi = medInfo(it), tk = (takenLoad().ids[it.id] || []);
     return '<div class="medcab">' + (d.dose ? '<p style="margin:0"><b>' + esc(d.dose) + '</b>' + (d.note ? ' · ' + esc(d.note) : '') + '</p>' : '') +
+      (medDone(it) ? '<p class="meta" style="margin:4px 0 0"><b>Finished</b> on ' + esc(medDate(d.until)) + '. Reminders and refill alerts have stopped.</p><p class="meta" style="margin:2px 0 0"><a href="' + ROOT + 'guides/how-to-dispose-of-old-medicines/">How to get rid of leftover medicine safely</a></p>' +
+        '<div class="hhacts"><button type="button" class="linkbtn" data-medrestart="' + esc(it.id) + '">Taking it again</button></div>' :
       ((d.times || []).length ? '<div class="hhtimes" role="group" aria-label="Today">' + d.times.map(function (t) { var done = tk.indexOf(t) >= 0; return '<button type="button" class="chip' + (done ? ' done' : '') + '" data-medtaken="' + esc(it.id) + '|' + t + '" aria-pressed="' + done + '">' + (done ? '✓ ' : '') + esc(medTimeName(t)) + '</button>'; }).join('') + '</div><p class="meta" style="margin:2px 0 0">Tap a time when it’s taken today.</p>' : '<p class="meta" style="margin:0">No times set.</p>') +
-      (mi.days != null ? '<p class="meta" style="margin:6px 0 0">' + d.left + ' left · about ' + mi.days + (mi.days === 1 ? ' day' : ' days') + (mi.days <= 5 ? ' · <b>ask for a refill</b>' : '') + '</p>' : '') +
+      (mi.left != null ? '<p class="meta" style="margin:6px 0 0">About ' + mi.left + ' left' + (mi.days != null ? ' · ' + (mi.days === 0 ? '<b>may run out today</b>' : 'about ' + mi.days + (mi.days === 1 ? ' day' : ' days')) + (mi.days <= 7 ? ' · <b>ask for a refill</b>' : '') : '') + (mi.enough ? ' · enough until the last day' : '') + '</p>' +
+        (medUndo && medUndo.id === it.id ? '<p class="meta" role="status" style="margin:2px 0 0">Added ' + medUndo.added + '. <button type="button" class="linkbtn" data-medundo="1">Undo</button></p>' : '<div class="hhacts" style="margin-top:4px"><button type="button" class="linkbtn" data-medrefill="' + esc(it.id) + '">Picked up a refill</button></div>') : '') +
+      (d.until && !medDone(it) ? '<p class="meta" style="margin:2px 0 0">Last day: ' + esc(medDate(d.until)) + '</p>' : '')) +
       (mi.expDays != null ? '<p class="meta" style="margin:2px 0 0">' + (mi.expDays < 0 ? '<b>Expired</b>' : 'Expires ' + esc(d.expires)) + '</p>' : '') +
       '<div class="hhacts"><button type="button" class="linkbtn" data-mededit="' + esc(it.id) + '">Edit dose, times and supply</button></div></div>';
   }
+  function medDate(ymd) { try { return new Date(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch (x) { return ymd; } }
+  var medUndo = null;
   function hhMedStatus(it) {
     var mi = medInfo(it), rows = (it.last && it.last.rows) || [];
+    if (medDone(it)) return '<span class="hhst">Finished</span>';
     if (rows.length) return null;  // a recall or shortage wins
     if (mi.expDays != null && mi.expDays < 0) return '<span class="hhst bad">Expired</span>';
-    if (mi.days != null && mi.days <= 5) return '<span class="hhst warn">Refill in ' + mi.days + (mi.days === 1 ? ' day' : ' days') + '</span>';
+    if (mi.days != null && mi.days <= 7) return '<span class="hhst warn">' + (mi.days === 0 ? 'Refill today' : 'Refill in ' + mi.days + (mi.days === 1 ? ' day' : ' days')) + '</span>';
     if (mi.expDays != null && mi.expDays <= 30) return '<span class="hhst warn">Expires soon</span>';
     return null;
   }
@@ -5851,14 +5882,17 @@ html.onhome #seo{display:none!important}
       '<div class="hhrow2"><label class="hhf"><span>Dose (as on the label)</span><input id="hhdose" class="nl-input" maxlength="40" placeholder="e.g. 10 mg, 1 tablet" value="' + esc(d.dose || '') + '"></label><label class="hhf"><span>Expires</span><input id="hhexp" type="month" class="nl-input" value="' + esc(d.expires || '') + '"></label></div>' +
       '<div class="hhf"><span>When</span><div class="hhchips">' + MED_SLOTS.map(function (s) { return '<label class="hhchk"><input type="checkbox" name="medt" value="' + s[0] + '"' + (times.indexOf(s[0]) >= 0 ? ' checked' : '') + '> ' + s[1] + '</label>'; }).join('') + '</div>' +
       '<label class="hhf" style="margin-top:6px"><span>Other time (optional)</span><input id="hhtime" type="time" class="nl-input" value="' + esc(custom[0] || '') + '"></label></div>' +
-      '<div class="hhrow3"><label class="hhf"><span>Pills left</span><input id="hhleft" class="nl-input" inputmode="numeric" maxlength="4" value="' + esc(d.left != null ? d.left : '') + '"></label><label class="hhf"><span>Per dose</span><input id="hhper" class="nl-input" inputmode="numeric" maxlength="2" value="' + esc(d.perDose || 1) + '"></label></div>' +
+      '<div class="hhrow3"><label class="hhf"><span>Pills left</span><input id="hhleft" class="nl-input" inputmode="numeric" maxlength="4" value="' + esc(it && medLeft(it) != null ? medLeft(it) : '') + '"></label><label class="hhf"><span>Per dose</span><input id="hhper" class="nl-input" inputmode="numeric" maxlength="2" value="' + esc(d.perDose || 1) + '"></label><label class="hhf"><span>Pills per refill</span><input id="hhfill" class="nl-input" inputmode="numeric" maxlength="4" placeholder="e.g. 30" value="' + esc(d.fill || '') + '"></label></div>' +
+      '<label class="hhf"><span>Last day (optional, for a set course like antibiotics)</span><input id="hhuntil" type="date" class="nl-input" value="' + esc(d.until || '') + '"></label>' +
+      '<p class="meta" style="margin:0">We count down the pills from the times you set. With phone alerts on, we remind you to refill at 7 and 3 days left.</p>' +
       '<p class="meta" style="margin:0">Sanivius doesn’t check doses or combinations. Ask your pharmacist or doctor about those.</p>';
   }
   function medRead(form) {
     var times = Array.prototype.map.call(form.querySelectorAll('input[name=medt]:checked'), function (c) { return c.value; });
     var ot = ($('hhtime') || {}).value || ''; if (/^\d{2}:\d{2}$/.test(ot) && times.indexOf(ot) < 0) times.push(ot);
-    var left = ($('hhleft').value || '').replace(/\D/g, ''), per = +($('hhper').value || '').replace(/\D/g, '') || 1;
-    return { name: ($('hhmed').value || '').trim(), dose: ($('hhdose').value || '').trim().slice(0, 40), times: times.sort(), left: left === '' ? null : +left, perDose: per, expires: ($('hhexp').value || '').slice(0, 7) };
+    var left = ($('hhleft').value || '').replace(/\D/g, ''), per = +($('hhper').value || '').replace(/\D/g, '') || 1, fill = ($('hhfill').value || '').replace(/\D/g, ''), until = ($('hhuntil').value || '').slice(0, 10);
+    return { name: ($('hhmed').value || '').trim(), dose: ($('hhdose').value || '').trim().slice(0, 40), times: times.sort(), left: left === '' ? null : +left, leftAt: left === '' ? null : Date.now(), perDose: per,
+      fill: fill ? +fill : (left === '' ? null : +left), until: /^\d{4}-\d{2}-\d{2}$/.test(until) ? until : '', expires: ($('hhexp').value || '').slice(0, 7) };
   }
   // Spelling check: "Theynol" → Tylenol. Only suggests; never changes what people typed.
   function lev(a, b) {
@@ -5951,7 +5985,7 @@ html.onhome #seo{display:none!important}
     w.document.open(); w.document.write(html); w.document.close();
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-medtaken],[data-mededit],[data-hhpush],[data-hhfam],[data-hhjoin],[data-hhjoinno],[data-hhprint],[data-hhios],[data-hhpaste]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-medtaken],[data-medrefill],[data-medundo],[data-medrestart],[data-mededit],[data-hhpush],[data-hhfam],[data-hhjoin],[data-hhjoinno],[data-hhprint],[data-hhios],[data-hhpaste]'); if (!t) return;
     if (t.dataset.hhios) {  // back up, copy the link, then show how to add to the Home Screen
       if (!famLoad()) famCreate();
       var il = famLink(famLoad()); save('sanivius.iosready', 1);
@@ -5962,9 +5996,19 @@ html.onhome #seo{display:none!important}
     if (t.dataset.medtaken) {
       var p = t.dataset.medtaken.split('|'), tk = takenLoad(), arr = tk.ids[p[0]] || [], was = arr.indexOf(p[1]) >= 0;
       tk.ids[p[0]] = was ? arr.filter(function (x) { return x !== p[1]; }) : arr.concat([p[1]]); save('sanivius.taken', tk);
-      var h = hhLoad(), it = h.items.filter(function (x) { return x.id === p[0]; })[0];
-      if (it && it.data && it.data.left != null) { it.data.left = Math.max(0, it.data.left + (was ? 1 : -1) * (+it.data.perDose || 1)); it.u = Date.now(); hhSave(h); }
       hhPaint(); return;
+    }
+    if (t.dataset.medrefill || t.dataset.medundo || t.dataset.medrestart) {
+      var hr = hhLoad(), id = t.dataset.medrefill || t.dataset.medrestart || (medUndo && medUndo.id), mr = hr.items.filter(function (x) { return x.id === id; })[0]; if (!mr) return;
+      if (t.dataset.medrefill) {
+        var add = +mr.data.fill || 0;
+        if (!add) { hhForm = 'med'; hhEditId = id; hhPaint(); var fi = $('hhfill'); if (fi) { fi.focus(); toast('Enter how many pills come in a refill'); } return; }
+        medUndo = { id: id, added: add + (add === 1 ? ' pill' : ' pills'), prev: { left: mr.data.left, leftAt: mr.data.leftAt, u: mr.u } };
+        mr.data.left = (medLeft(mr) || 0) + add; mr.data.leftAt = Date.now();
+        setTimeout(function () { if (medUndo && medUndo.id === id) { medUndo = null; hhPaint(); } }, 10000);
+      } else if (t.dataset.medundo) { mr.data.left = medUndo.prev.left; mr.data.leftAt = medUndo.prev.leftAt; medUndo = null; }
+      else { mr.data.until = ''; if (mr.data.left != null) mr.data.leftAt = Date.now(); }
+      mr.u = Date.now(); hhChange(hr); hhOpen = id; hhPaint(); return;
     }
     if (t.dataset.mededit) { hhForm = 'med'; hhEditId = t.dataset.mededit; hhPaint(); var f = $('hhform'); if (f) f.scrollIntoView({ block: 'center' }); return; }
     if (t.dataset.hhpush) { openPanel(true); return; }

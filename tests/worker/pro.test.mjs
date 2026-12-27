@@ -1,11 +1,12 @@
 // Run: node tests/worker/pro.test.mjs  (no network: KV, NHTSA/CPSC/FDA and OneSignal are stand-ins)
 import assert from 'node:assert/strict';
-import worker, { normItem, dueTimes, slotName, runWatch, runReminders, alertText } from '../../pro/pro.js';
+import worker, { normItem, dueTimes, slotName, runWatch, runReminders, alertText, refillDue, refillText } from '../../pro/pro.js';
 
 function KV() {
   const m = new Map();
   return { m,
     get: async (k) => (m.has(k) ? m.get(k).v : null),
+    getWithMetadata: async (k) => (m.has(k) ? { value: m.get(k).v, metadata: m.get(k).meta } : { value: null, metadata: null }),
     put: async (k, v, o = {}) => { m.set(k, { v, meta: o.metadata }); },
     delete: async (k) => { m.delete(k); },
     list: async ({ prefix = '', limit = 1000 }) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).sort().slice(0, limit).map((k) => ({ name: k, metadata: m.get(k).meta })), list_complete: true }),
@@ -67,6 +68,30 @@ pushes.length = 0; await runReminders(env, at);
 assert.equal(pushes.length, 1); assert.equal(pushes[0].contents.en, 'Time for your morning medicines.');
 await runReminders(env, new Date('2026-12-26T13:10:00Z')); assert.equal(pushes.length, 1, 'sent once per day per time');
 r = await call('/remind', 'POST', { sub: SUB, tz: 'Nowhere/Land', times: ['08:00'] }); assert.equal(r.status, 400);
+
+// refill alerts: only run-out dates (never medicine names); one alert at 7 days left and one at 3, 9 am to 9 pm local
+r = await call('/remind', 'POST', { sub: SUB2, tz: 'America/New_York', times: [], refills: ['2027-01-09', '2027-01-09', 'Lipitor', '2027-02-30x'] });
+assert.deepEqual(await r.json(), { ok: true, reminders: 0, refills: 1 });
+assert.ok(!JSON.stringify(kv.m.get('r:' + SUB2)).match(/lipitor/i), 'no medicine names stored');
+const m2 = () => kv.m.get('r:' + SUB2).meta;
+assert.deepEqual(refillDue(m2(), new Date('2027-01-01T15:00:00Z')), [], 'nothing at 8 days');
+assert.deepEqual(refillDue(m2(), new Date('2027-01-02T12:00:00Z')), [], 'not before 9 am local');
+assert.deepEqual(refillDue(m2(), new Date('2027-01-02T15:00:00Z')).map((x) => [x.key, x.left]), [['2027-01-09|7', 7]]);
+pushes.length = 0; await runReminders(env, new Date('2027-01-02T15:00:00Z'));
+assert.equal(pushes.length, 1); assert.equal(pushes[0].headings.en, 'Medicine running low'); assert.match(pushes[0].contents.en, /about 7 days left/);
+assert.deepEqual(pushes[0].include_subscription_ids, [SUB2]);
+await runReminders(env, new Date('2027-01-03T15:00:00Z')); assert.equal(pushes.length, 1, '7-day alert sent once');
+await runReminders(env, new Date('2027-01-06T15:00:00Z')); assert.equal(pushes.length, 2); assert.match(pushes[1].contents.en, /about 3 days left/);
+await runReminders(env, new Date('2027-01-08T15:00:00Z')); assert.equal(pushes.length, 2, '3-day alert sent once');
+// re-sending the same dates keeps what was already sent; a refill (new date) starts fresh
+await call('/remind', 'POST', { sub: SUB2, tz: 'America/New_York', refills: ['2027-01-09'] });
+assert.deepEqual(m2().rsent, ['2027-01-09|7', '2027-01-09|3']);
+await call('/remind', 'POST', { sub: SUB2, tz: 'America/New_York', refills: ['2027-02-08'] });
+assert.deepEqual(m2().rsent, []);
+// learned late (2 days left): one alert right away
+assert.deepEqual(refillDue({ tz: 'America/New_York', refills: ['2027-02-08'] }, new Date('2027-02-06T15:00:00Z')).map((x) => x.key), ['2027-02-08|3']);
+assert.match(refillText(0).body, /may run out today/); assert.match(refillText(1).body, /about 1 day left/);
+await call('/remind', 'POST', { sub: SUB2, tz: 'America/New_York', times: [], refills: [] }); assert.ok(!kv.m.has('r:' + SUB2));
 
 // family: encrypted blobs with versions
 const FID = 'AbCdEfGhIjKlMnOpQrStUv';
