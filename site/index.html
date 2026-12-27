@@ -3114,7 +3114,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v134';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v135';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5179,8 +5179,8 @@ html.onhome #seo{display:none!important}
   function hhRowHtml(it, h) {
     var T = HH_TYPES[it.type], rows = (it.last && it.last.rows) || [], seen = it.seen || [], open = hhOpen === it.id;
     return '<li class="hhit' + (hhNew(it) ? ' isnew' : '') + '"><button type="button" class="hhhead" data-hhopen="' + esc(it.id) + '" aria-expanded="' + open + '"><svg class="hhic" viewBox="0 0 24 24" aria-hidden="true">' + T.ic + '</svg>' +
-      '<span class="hhtx"><b>' + esc(it.label) + '</b><span class="meta">' + esc(it.type === 'med' && it.data.dose ? it.data.dose : T.name) + (h.people.length > 1 && it.who ? ' · ' + esc(it.who) : '') + '</span></span>' + ((it.type === 'med' && hhMedStatus(it)) || (it.type === 'pet' && petStatus(it)) || hhStatus(it)) + '</button>' +
-      (open ? '<div class="hhbody">' + (it.type === 'med' ? medBodyHtml(it) : it.type === 'pet' ? petBodyHtml(it, rows.length > 0) : '') + (rows.length ? '<ul class="medlist">' + rows.map(function (r) {
+      '<span class="hhtx"><b>' + esc(it.label) + '</b><span class="meta">' + esc(it.type === 'med' && it.data.dose ? it.data.dose : T.name) + (h.people.length > 1 && it.who ? ' · ' + esc(it.who) : '') + '</span></span>' + ((it.type === 'med' && hhMedStatus(it)) || (it.type === 'pet' && petStatus(it)) || (it.type === 'gear' && gearStatus(it)) || hhStatus(it)) + '</button>' +
+      (open ? '<div class="hhbody">' + (it.type === 'med' ? medBodyHtml(it) : it.type === 'pet' ? petBodyHtml(it, rows.length > 0) : it.type === 'gear' ? gearBodyHtml(it, rows.length > 0) : '') + (rows.length ? '<ul class="medlist">' + rows.map(function (r) {
         return '<li' + (seen.indexOf(r.id) < 0 ? ' class="hhnew"' : '') + '>' + (seen.indexOf(r.id) < 0 ? '<span class="abadge rk-High">New</span> ' : '') + (r.park ? '<span class="abadge rk-High">Park it outside</span> ' : '') +
           '<a href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + esc(r.title) + '</a> <span class="meta" style="margin:0">' + esc(r.src) + (r.date ? ', ' + esc(hhDate(r.date)) : '') + '</span>' + (r.note ? '<br><span class="meta" style="margin:0">' + esc(r.note) + '</span>' : '') + '</li>';
       }).join('') + '</ul>' : '<p class="meta" style="margin:0 0 8px">' + (it.last ? 'No open recalls found' + (it.type === 'allergy' ? ' in the last 3 months' : '') + '. Sanivius checks again twice a day.' : 'Not checked yet.') + '</p>') +
@@ -5193,13 +5193,13 @@ html.onhome #seo{display:none!important}
     var who = h.people.length > 1 ? '<label class="hhf"><span>For</span><select id="hhwho">' + h.people.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select></label>' : '';
     var f = { car: '<label class="hhf"><span>VIN (optional)</span><input id="hhvin" class="nl-input" maxlength="17" autocapitalize="characters" autocomplete="off" placeholder="17 characters, on the windshield or insurance card"></label>' +
         '<p class="meta" style="margin:0">Or enter the car:</p><div class="hhrow3"><label class="hhf"><span>Year</span><input id="hhyear" class="nl-input" inputmode="numeric" maxlength="4" placeholder="2018"></label><label class="hhf"><span>Make</span><input id="hhmake" class="nl-input" placeholder="Honda"></label><label class="hhf"><span>Model</span><input id="hhmodel" class="nl-input" placeholder="Civic"></label></div>',
-      gear: '<label class="hhf"><span>What is it?</span><input id="hhprod" class="nl-input" placeholder="crib, stroller, car seat, high chair, space heater"></label><label class="hhf"><span>Brand (optional)</span><input id="hhbrand" class="nl-input" placeholder="Graco"></label>',
+      gear: gearFormHtml(hhEditId ? h.items.filter(function (x) { return x.id === hhEditId; })[0] : null),
       pet: petFormHtml(hhEditId ? h.items.filter(function (x) { return x.id === hhEditId; })[0] : null),
       allergy: '<div class="hhchips" role="group" aria-label="Allergens">' + HH_ALLERGENS.map(function (a) { return '<label class="hhchk"><input type="checkbox" value="' + esc(a) + '"> ' + esc(a) + '</label>'; }).join('') + '</div>',
       med: medFormHtml(hhEditId ? h.items.filter(function (x) { return x.id === hhEditId; })[0] : null)
     }[type];
     if (hhEditId && h.people.length > 1) { var ei = h.items.filter(function (x) { return x.id === hhEditId; })[0]; if (ei) who = who.replace('<option>' + esc(ei.who) + '</option>', '<option selected>' + esc(ei.who) + '</option>'); }
-    return '<form id="hhform" class="hhform" data-type="' + type + '"><b>' + (hhEditId ? (type === 'pet' ? 'Edit pet food' : 'Edit medicine') : 'Add ' + esc(HH_TYPES[type].name.toLowerCase())) + '</b>' + f + who + '<div class="hhacts"><button class="btn" type="submit">' + (hhEditId ? 'Save' : 'Add and check') + '</button><button type="button" class="linkbtn" data-hhcancel="1">Cancel</button></div><p id="hhmsg" class="meta" role="status" style="margin:0"></p></form>';
+    return '<form id="hhform" class="hhform" data-type="' + type + '"><b>' + (hhEditId ? (type === 'pet' ? 'Edit pet food' : type === 'gear' ? 'Edit product' : 'Edit medicine') : 'Add ' + esc(HH_TYPES[type].name.toLowerCase())) + '</b>' + f + who + '<div class="hhacts"><button class="btn" type="submit">' + (hhEditId ? 'Save' : 'Add and check') + '</button><button type="button" class="linkbtn" data-hhcancel="1">Cancel</button></div><p id="hhmsg" class="meta" role="status" style="margin:0"></p></form>';
   }
   function hhHtml() {
     var h = hhLoad(), n = h.items.length;
@@ -5234,7 +5234,13 @@ html.onhome #seo{display:none!important}
     } else if (type === 'gear') {
       var pr = ($('hhprod').value || '').trim(), br = ($('hhbrand').value || '').trim();
       if (!pr) { msg.textContent = 'Say what it is, like “crib” or “space heater”.'; return; }
-      add.push(mk((br ? titleCase(br) + ' ' : '') + pr.toLowerCase(), { product: pr, brand: br }));
+      var gd = { product: pr, brand: br, model: ($('hhgmodel').value || '').trim().slice(0, 40), made: ($('hhgmade').value || '').slice(0, 7), bought: ($('hhgbought').value || '').slice(0, 10), useBy: ($('hhgexp').value || '').slice(0, 10) };
+      if (hhEditId) {
+        var ge = h.items.filter(function (x) { return x.id === hhEditId; })[0];
+        if (ge) { var nw2 = (ge.data.product || '').toLowerCase() !== pr.toLowerCase() || (ge.data.brand || '').toLowerCase() !== br.toLowerCase(); ge.data = gd; ge.label = (br ? titleCase(br) + ' ' : '') + pr.toLowerCase(); ge.who = who; ge.u = Date.now(); if (nw2) { ge.last = null; ge.seen = null; } hhChange(h); hhForm = ''; hhOpen = ge.id; hhEditId = ''; hhPaint(); if (nw2) hhRun(true, [ge.id]); }
+        return;
+      }
+      add.push(mk((br ? titleCase(br) + ' ' : '') + pr.toLowerCase(), gd));
     } else if (type === 'pet') {
       var pn = ($('hhpname').value || '').trim() || 'My pet', sp = $('hhspecies').value, pb = ($('hhpbrand').value || '').trim();
       var pd = { name: pn, species: sp, brand: pb, bestBy: ($('hhpbest').value || '').slice(0, 10), bought: ($('hhpbought').value || '').slice(0, 10), lot: ($('hhplot').value || '').trim().slice(0, 30) };
@@ -5892,6 +5898,29 @@ html.onhome #seo{display:none!important}
       (hasRows && bag ? '<p class="meta" style="margin:0 0 6px"><b>Compare with the recall:</b> it covers your bag only if its best-by dates or lot codes match yours.</p>' : '') +
       '<div class="hhacts"><button type="button" class="linkbtn" data-petedit="' + esc(it.id) + '">' + (bag ? 'Edit food details' : 'Add best-by date and lot code') + '</button></div></div>';
   }
+  // Baby gear and products: model number, date made and purchase date (CPSC recalls name the model numbers and dates
+  // they cover), and the "do not use after" date car seats carry. All of it stays on the phone.
+  function gearFormHtml(it) {
+    var d = (it && it.data) || {};
+    return '<label class="hhf"><span>What is it?</span><input id="hhprod" class="nl-input" placeholder="crib, stroller, car seat, high chair, space heater" value="' + esc(d.product || '') + '"></label>' +
+      '<div class="hhrow2"><label class="hhf"><span>Brand (optional)</span><input id="hhbrand" class="nl-input" placeholder="Graco" value="' + esc(d.brand || '') + '"></label><label class="hhf"><span>Model number (optional)</span><input id="hhgmodel" class="nl-input" maxlength="40" autocomplete="off" autocapitalize="characters" value="' + esc(d.model || '') + '"></label></div>' +
+      '<div class="hhrow2"><label class="hhf"><span>Date made (on the label)</span><input id="hhgmade" type="month" class="nl-input" value="' + esc(d.made || '') + '"></label><label class="hhf"><span>Date purchased</span><input id="hhgbought" type="date" class="nl-input" value="' + esc(d.bought || '') + '"></label></div>' +
+      '<label class="hhf"><span>Do not use after (car seats and some baby gear)</span><input id="hhgexp" type="date" class="nl-input" value="' + esc(d.useBy || '') + '"></label>' +
+      '<p class="meta" style="margin:0">The model number and date made are on a sticker, usually underneath or on the back. Recalls list the ones they cover.</p>';
+  }
+  function gearStatus(it) {
+    if (((it.last && it.last.rows) || []).length) return null;  // a recall wins
+    var n = petDays({ bestBy: (it.data || {}).useBy }); if (n == null) return null;
+    return n < 0 ? '<span class="hhst bad">Past its use-by date</span>' : n <= 90 ? '<span class="hhst warn">Replace in ' + n + (n === 1 ? ' day' : ' days') + '</span>' : null;
+  }
+  function gearBodyHtml(it, hasRows) {
+    var d = it.data || {}, bits = [];
+    if (d.model) bits.push('Model ' + esc(d.model)); if (d.made) bits.push('Made ' + esc(medDate(d.made + '-01').replace(/ \d+,/, ''))); if (d.bought) bits.push('Bought ' + esc(medDate(d.bought))); if (d.useBy) bits.push('Do not use after ' + esc(medDate(d.useBy)));
+    var line = bits.join(' · ');
+    return '<div class="medcab">' + (line ? '<p class="meta" style="margin:0 0 4px">Your item: ' + line + '</p>' : '<p class="meta" style="margin:0 0 4px">Add the model number and date made to check recalls faster.</p>') +
+      (hasRows && line ? '<p class="meta" style="margin:0 0 6px"><b>Compare with the recall:</b> it covers your item only if its model numbers or dates match yours.</p>' : '') +
+      '<div class="hhacts"><button type="button" class="linkbtn" data-gearedit="' + esc(it.id) + '">' + (line ? 'Edit product details' : 'Add model number and dates') + '</button></div></div>';
+  }
   function medDate(ymd) { try { return new Date(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch (x) { return ymd; } }
   var medUndo = null;
   function hhMedStatus(it) {
@@ -6017,7 +6046,7 @@ html.onhome #seo{display:none!important}
     w.document.open(); w.document.write(html); w.document.close();
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-medtaken],[data-medrefill],[data-medundo],[data-medrestart],[data-mededit],[data-petedit],[data-hhpush],[data-hhfam],[data-hhjoin],[data-hhjoinno],[data-hhprint],[data-hhios],[data-hhpaste]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-medtaken],[data-medrefill],[data-medundo],[data-medrestart],[data-mededit],[data-petedit],[data-gearedit],[data-hhpush],[data-hhfam],[data-hhjoin],[data-hhjoinno],[data-hhprint],[data-hhios],[data-hhpaste]'); if (!t) return;
     if (t.dataset.hhios) {  // back up, copy the link, then show how to add to the Home Screen
       if (!famLoad()) famCreate();
       var il = famLink(famLoad()); save('sanivius.iosready', 1);
@@ -6042,6 +6071,7 @@ html.onhome #seo{display:none!important}
       else { mr.data.until = ''; if (mr.data.left != null) mr.data.leftAt = Date.now(); }
       mr.u = Date.now(); hhChange(hr); hhOpen = id; hhPaint(); return;
     }
+    if (t.dataset.gearedit) { hhForm = 'gear'; hhEditId = t.dataset.gearedit; hhPaint(); var gf = $('hhform'); if (gf) { gf.scrollIntoView({ block: 'start' }); var gi = $('hhgmodel'); if (gi) gi.focus({ preventScroll: true }); } return; }
     if (t.dataset.petedit) { hhForm = 'pet'; hhEditId = t.dataset.petedit; hhPaint(); var pf = $('hhform'); if (pf) { pf.scrollIntoView({ block: 'start' }); var pi = $('hhpbest'); if (pi) pi.focus({ preventScroll: true }); } return; }
     if (t.dataset.mededit) { hhForm = 'med'; hhEditId = t.dataset.mededit; hhPaint(); var f = $('hhform'); if (f) f.scrollIntoView({ block: 'center' }); return; }
     if (t.dataset.hhpush) { openPanel(true); return; }
