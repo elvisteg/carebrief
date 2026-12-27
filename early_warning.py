@@ -57,6 +57,8 @@ FOOD_OUTBREAK_ACT = ["Check your kitchen against any recall linked to this outbr
 RESP_ACT = ["Ask about flu, COVID-19 or RSV shots for older adults and babies.", "Keep tests at home, and test before visiting someone at higher risk."]
 WW_ACT = ["Check that vaccines are up to date, especially measles for children.", "No cases reported yet: watch for official updates."]
 SAFETY_ACT = ["Follow the instructions from local officials.", "Check on older relatives and neighbors nearby."]
+MOSQUITO_ACT = ["Use insect repellent and empty standing water around the home.", "Call a doctor for fever with rash, headache or body aches, and mention the outbreak."]
+MOSQUITO_RE = re.compile(r"dengue|west nile|zika|chikungunya|malaria|oropouche|eastern equine|yellow fever", re.I)
 
 FOOD_RE = re.compile(r"\b(salmonella|listeria|e\. ?coli|botulism|cyclospora|norovirus|campylobacter|hepatitis a|vibrio|shigella)\b", re.I)
 
@@ -195,7 +197,7 @@ def from_event(e, postal, now):
         w = make("outbreak", dis, st, postal.get(st), c, s_st, t, m, 0.85, factors,
                  title=(f"Travel-related {dis} case in {st}" if travel else f"{dis} outbreak reported in {st}"), summary=(e.get("since_yesterday") or [""])[0] if isinstance(e.get("since_yesterday"), list) else "",
                  url="https://sanivius.com/#event=" + e.get("id", ""), source=e.get("first_official_source") or e.get("first_source") or "",
-                 actions=FOOD_OUTBREAK_ACT if FOOD_RE.search(dis) else OUTBREAK_ACT, confidence=conf)
+                 actions=FOOD_OUTBREAK_ACT if FOOD_RE.search(dis) else MOSQUITO_ACT if MOSQUITO_RE.search(dis) else OUTBREAK_ACT, confidence=conf)
         if w:
             out.append(w)
     return out

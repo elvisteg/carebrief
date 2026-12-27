@@ -49,8 +49,8 @@ let w = await runWatch(env); assert.equal(w.checked, 3); assert.equal(pushes.len
 nhtsa = nhtsa.concat([{ NHTSACampaignNumber: '26V900000', Component: 'AIR BAGS', ReportReceivedDate: '20/12/2026' }]);
 w = await runWatch(env, Date.now() + 7 * 3600e3);
 assert.equal(pushes.length, 2, 'one push per label group');
-assert.ok(pushes.some((p) => p.headings.en === 'Recall for your 2018 Honda Civic' && p.include_subscription_ids[0] === SUB));
-assert.ok(pushes.some((p) => p.headings.en === 'Recall for your Our Civic' && p.include_subscription_ids[0] === SUB2));
+assert.ok(pushes.some((p) => p.headings.en === '⚠ Recall: your 2018 Honda Civic' && p.include_subscription_ids[0] === SUB));
+assert.ok(pushes.some((p) => p.headings.en === '⚠ Recall: your Our Civic' && p.include_subscription_ids[0] === SUB2));
 assert.ok(/air bags/i.test(pushes[0].contents.en) && /free/.test(pushes[0].contents.en));
 pushes.length = 0; w = await runWatch(env, Date.now() + 14 * 3600e3); assert.equal(pushes.length, 0, 'no repeats');
 // stop watching: SUB removed everywhere, records with no phones deleted
@@ -65,7 +65,7 @@ assert.equal(slotName('08:00'), 'morning'); assert.equal(slotName('20:00'), 'bed
 const at = new Date('2026-12-26T13:05:00Z');  // 8:05 AM in New York
 assert.deepEqual(dueTimes({ tz: 'America/New_York', times: ['08:00', '20:00'] }, at).map((x) => x.t), ['08:00']);
 pushes.length = 0; await runReminders(env, at);
-assert.equal(pushes.length, 1); assert.equal(pushes[0].contents.en, 'Time for your morning medicines.');
+assert.equal(pushes.length, 1); assert.equal(pushes[0].contents.en, 'Morning medicines are due. Open Sanivius to mark them taken.');
 await runReminders(env, new Date('2026-12-26T13:10:00Z')); assert.equal(pushes.length, 1, 'sent once per day per time');
 r = await call('/remind', 'POST', { sub: SUB, tz: 'Nowhere/Land', times: ['08:00'] }); assert.equal(r.status, 400);
 
@@ -78,10 +78,10 @@ assert.deepEqual(refillDue(m2(), new Date('2027-01-01T15:00:00Z')), [], 'nothing
 assert.deepEqual(refillDue(m2(), new Date('2027-01-02T12:00:00Z')), [], 'not before 9 am local');
 assert.deepEqual(refillDue(m2(), new Date('2027-01-02T15:00:00Z')).map((x) => [x.key, x.left]), [['2027-01-09|7', 7]]);
 pushes.length = 0; await runReminders(env, new Date('2027-01-02T15:00:00Z'));
-assert.equal(pushes.length, 1); assert.equal(pushes[0].headings.en, 'Medicine running low'); assert.match(pushes[0].contents.en, /about 7 days left/);
+assert.equal(pushes.length, 1); assert.equal(pushes[0].headings.en, 'Medicine running low: about 7 days left'); assert.match(pushes[0].contents.en, /call the pharmacy/);
 assert.deepEqual(pushes[0].include_subscription_ids, [SUB2]);
 await runReminders(env, new Date('2027-01-03T15:00:00Z')); assert.equal(pushes.length, 1, '7-day alert sent once');
-await runReminders(env, new Date('2027-01-06T15:00:00Z')); assert.equal(pushes.length, 2); assert.match(pushes[1].contents.en, /about 3 days left/);
+await runReminders(env, new Date('2027-01-06T15:00:00Z')); assert.equal(pushes.length, 2); assert.match(pushes[1].headings.en, /about 3 days left/);
 await runReminders(env, new Date('2027-01-08T15:00:00Z')); assert.equal(pushes.length, 2, '3-day alert sent once');
 // re-sending the same dates keeps what was already sent; a refill (new date) starts fresh
 await call('/remind', 'POST', { sub: SUB2, tz: 'America/New_York', refills: ['2027-01-09'] });
@@ -90,7 +90,7 @@ await call('/remind', 'POST', { sub: SUB2, tz: 'America/New_York', refills: ['20
 assert.deepEqual(m2().rsent, []);
 // learned late (2 days left): one alert right away
 assert.deepEqual(refillDue({ tz: 'America/New_York', refills: ['2027-02-08'] }, new Date('2027-02-06T15:00:00Z')).map((x) => x.key), ['2027-02-08|3']);
-assert.match(refillText(0).body, /may run out today/); assert.match(refillText(1).body, /about 1 day left/);
+assert.match(refillText(0).title, /may run out today/); assert.match(refillText(1).title, /about 1 day left/);
 await call('/remind', 'POST', { sub: SUB2, tz: 'America/New_York', times: [], refills: [] }); assert.ok(!kv.m.has('r:' + SUB2));
 
 // family: encrypted blobs with versions
@@ -103,5 +103,5 @@ r = await call('/family/' + FID, 'PUT', { v: 2, blob: 'bmV3ZXI' }); assert.equal
 r = await call('/family/' + FID); assert.deepEqual(await r.json(), { v: 2, blob: 'bmV3ZXI' });
 r = await call('/family/' + FID, 'PUT', { v: 3, blob: '<script>' }); assert.equal(r.status, 400);
 r = await call('/family/short'); assert.equal(r.status, 400);
-assert.equal(alertText({ t: 'allergy', allergen: 'milk' }, { title: 'Cookies' }).title, 'Allergy alert: undeclared milk');
+assert.equal(alertText({ t: 'allergy', allergen: 'milk' }, { title: 'Cookies' }).title, '⚠ Allergy alert: undeclared milk');
 console.log('all Pro server tests passed');

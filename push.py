@@ -36,6 +36,21 @@ def short(t, n=110):
     return t if len(t) <= n else t[:n - 1].rsplit(" ", 1)[0] + "…"
 
 
+def place(i):
+    """Plain place name for a title: the one county or city named, else the one state, else blank."""
+    names = [c.split("|")[1] for c in (i.get("counties") or []) + (i.get("cities") or []) if "|" in c]
+    if len(names) == 1:
+        return names[0]
+    st = i.get("states") or []
+    return st[0] if len(st) == 1 else ""
+
+
+def body(i):
+    """What happened, then who reported it, so the lock screen says how sure it is."""
+    who = "Official notice" if i.get("official") else ("Reported by %d news outlets" % i["coverage"] if (i.get("coverage") or 1) > 1 else "")
+    return short(i["title"] + (". " + who if who else ""), 150)
+
+
 def plan(news, now, postal):
     """List of notifications to send: dicts with key, scope ('area'|'state'|'national'), target, title, body, url."""
     out = []
@@ -44,43 +59,43 @@ def plan(news, now, postal):
             continue
         kind, high = i.get("kind"), i.get("risk") == "High"
         url = SITE + "#item=" + i["id"]
-        head = {"Public safety": "Safety alert", "Care access": "Care access", "Natural hazard": "Weather and hazards", "Major event": "Major event",
-                "Provider safety": "Care providers", "Recall": "Recall", "Social risk": "Community risk"}.get(kind, "Health alert")
+        head = {"Public safety": "Safety alert", "Care access": "Care access alert", "Natural hazard": "Weather and hazards", "Major event": "Major event",
+                "Provider safety": "Care provider alert", "Recall": "Recall", "Social risk": "Community risk alert"}.get(kind, "Health alert")
         if (i.get("counties") or i.get("cities")) and kind in STATE_KINDS and not i.get("social") and (high or kind in ("Care access", "Major event")):
             out.append({"key": "a:" + i["id"], "scope": "area", "target": {"counties": i.get("counties") or [], "cities": i.get("cities") or []},
-                        "title": head + (" · high risk" if high else ""), "body": short(i["title"]), "url": url, "high": high})
+                        "title": ("⚠ " if high else "") + head + (" in " + place(i) if place(i) else " near your family"), "body": body(i), "url": url, "high": high})
         elif high and kind in STATE_KINDS - {"Natural hazard"} and i.get("states") and not i.get("social"):  # weather goes by county only
             for st in i["states"][:3]:
                 code = postal.get(st)
                 if code:
-                    out.append({"key": f"s:{code}:{i['id']}", "scope": "state", "target": {"state": code}, "title": f"{head} · {st}",
-                                "body": short(i["title"]), "url": url, "high": True})
+                    out.append({"key": f"s:{code}:{i['id']}", "scope": "state", "target": {"state": code}, "title": f"⚠ {head} in {st}",
+                                "body": body(i), "url": url, "high": True})
         elif kind == "Recall" and i.get("official") and high and (i.get("topic") not in FOODDRUG or i.get("advisory")):
-            out.append({"key": "n:" + i["id"], "scope": "national", "target": {}, "title": "Recall · " + (i.get("advisory") or "high risk"),
-                        "body": short(i["title"]), "url": url, "high": True})
+            out.append({"key": "n:" + i["id"], "scope": "national", "target": {}, "title": "⚠ Recall: " + (i.get("advisory") or "serious risk"),
+                        "body": body(i), "url": url, "high": True})
         elif kind == "Recall" and i.get("official") and i.get("topic") in FOODDRUG and re.search(r"\b(death|died|salmonella|listeria|e\. ?coli|botulism)\b", i["title"], re.I):
-            out.append({"key": "n:" + i["id"], "scope": "national", "target": {}, "title": "Food or drug recall", "body": short(i["title"]), "url": url, "high": True})
+            out.append({"key": "n:" + i["id"], "scope": "national", "target": {}, "title": "⚠ Food or drug recall", "body": body(i), "url": url, "high": True})
         elif kind == "Care access" and i.get("official") and high:
-            out.append({"key": "n:" + i["id"], "scope": "national", "target": {}, "title": "Drug shortage", "body": short(i["title"]), "url": url, "high": True})
+            out.append({"key": "n:" + i["id"], "scope": "national", "target": {}, "title": "Drug shortage", "body": body(i), "url": url, "high": True})
         # Outside the US: high-risk alerts and official outbreak notices go to phones set to that country.
         abroad = [c for c in (i.get("countries") or [i.get("country")]) if c and c not in ("United States", "Global")]
         if abroad and not i.get("social") and (high or (i.get("official") and kind == "Outbreak notice")):
             for c in abroad[:2]:
-                out.append({"key": f"c:{c}:{i['id']}", "scope": "country", "target": {"country": c}, "title": f"{head} · {c}",
-                            "body": short(i["title"]), "url": url, "high": high})
+                out.append({"key": f"c:{c}:{i['id']}", "scope": "country", "target": {"country": c}, "title": ("⚠ " if high else "") + f"{head} in {c}",
+                            "body": body(i), "url": url, "high": high})
     for e in news.get("events", []):
         c = e.get("country")
         if c and c not in ("United States", "Global") and e.get("level") in ("Confirmed", "Corroborated") and fresh(e.get("first_seen"), now):
-            out.append({"key": f"ce:{c}:{e['id']}", "scope": "country", "target": {"country": c}, "title": f"New threat · {c}",
-                        "body": short(f"{e['disease']}: {e['level'].lower()}. {e.get('why', '')}"), "url": SITE + "?from=push#event=" + e["id"], "high": True})
+            out.append({"key": f"ce:{c}:{e['id']}", "scope": "country", "target": {"country": c}, "title": f"⚠ {e['disease']} in {c}",
+                        "body": short(("Confirmed by health officials. " if e['level'] == "Confirmed" else "Reported by several sources. ") + e.get('why', '')), "url": SITE + "?from=push#event=" + e["id"], "high": True})
             continue
         if e.get("country") != "United States" or e.get("level") not in ("Confirmed", "Corroborated") or not fresh(e.get("first_seen"), now):
             continue
         for st in (e.get("states") or [])[:3]:
             code = postal.get(st)
             if code:
-                out.append({"key": f"e:{code}:{e['id']}", "scope": "state", "target": {"state": code}, "title": f"New threat · {st}",
-                            "body": short(f"{e['disease']}: {e['level'].lower()}. {e.get('why', '')}"), "url": SITE + "?from=push#event=" + e["id"], "high": True})
+                out.append({"key": f"e:{code}:{e['id']}", "scope": "state", "target": {"state": code}, "title": f"⚠ {e['disease']} in {st}",
+                            "body": short(("Confirmed by health officials. " if e['level'] == "Confirmed" else "Reported by several sources. ") + e.get('why', '')), "url": SITE + "?from=push#event=" + e["id"], "high": True})
     return out
 
 
@@ -137,8 +152,8 @@ def plan_outlook(path, now, postal, log):
                 if key in weekly:
                     continue
                 p = ((r.get("model") or {}).get("p") or {}).get("rise")
-                out.append({"key": key, "scope": "state", "target": {"state": postal[st]}, "title": f"Next 2 weeks · {st}",
-                            "body": short(f"{r['virus']} is likely to rise over the next 2 weeks" + (f" ({round(100 * p)}% chance)" if p else "") + ". " + r.get("action", "").split(". ")[0].rstrip(".") + "."),
+                out.append({"key": key, "scope": "state", "target": {"state": postal[st]}, "title": f"Heads-up: {r['virus']} likely rising in {st}",
+                            "body": short("Next 2 weeks" + (f" · {round(100 * p)}% chance" if p else "") + ". " + r.get("action", "").split(". ")[0].rstrip(".") + "."),
                             "url": SITE + "?from=push#aware", "high": False, "weekly": True})
     return out
 

@@ -35,8 +35,11 @@ assert.ok(!covers(data.warnings[0], { state: 'OR', county: '', city: '' }));
 assert.ok(covers(data.warnings[1], { state: 'OR', county: '', city: '' }));
 // never pushed: fast-moving dangers (emergency alerts are faster) and wastewater signals
 assert.ok(!pushable(data.warnings[2])); assert.ok(!pushable(data.warnings[3])); assert.ok(pushable(data.warnings[0]));
-assert.match(warnText(data.warnings[0], { state: 'OR', county: 'OR|Lane County', city: '' }).title, /^Early warning: Winter Storm Warning · Lane County$/);
-assert.match(warnText(data.warnings[1], { state: 'OR', county: '', city: '' }).title, /^Heads-up: Measles outbreak/);
+assert.match(warnText(data.warnings[0], { state: 'OR', county: 'OR|Lane County', city: '' }).title, /^⚠ Winter storm in Lane County$/);
+assert.match(warnText(data.warnings[1], { state: 'OR', county: '', city: '' }).title, /^Heads-up: Measles reported in Oregon$/);
+assert.doesNotMatch(warnText(data.warnings[0], { state: 'OR', county: 'OR|Lane County', city: '' }).body, /Tap/);
+assert.match(warnText(data.warnings[0], { state: 'OR', county: 'OR|Lane County', city: '' }).body, /^Confirmed by the National Weather Service\. Refill/);
+assert.match(warnText({ ...data.warnings[0], onset: '2027-01-05T16:00:00Z' }, { state: 'OR', county: 'OR|Lane County', city: '' }, 'America/New_York', new Date('2027-01-04T00:00:00Z')).body, /^Starts Tue 11 AM · Confirmed/);
 
 // register places, then run at midday Eugene time
 let r = await call('/places', { sub: SUB, tz: 'America/Los_Angeles', places: [{ state: 'OR', county: 'OR|Lane County', city: 'OR|Eugene' }] });
@@ -47,8 +50,8 @@ assert.ok(![...m.values()].some((v) => /mom|street|avenue/i.test(String(v))), 'n
 const noon = new Date('2026-12-26T20:00:00Z');  // noon in Oregon
 let out = await runWarnings(env, noon);
 const to = (sub) => pushes.filter((p) => p.include_subscription_ids.includes(sub)).map((p) => p.headings.en);
-assert.deepEqual(to(SUB).sort(), ['Early warning: Winter Storm Warning · Lane County', 'Heads-up: Measles outbreak reported in Oregon'].sort());
-assert.deepEqual(to(SUB2), ['Heads-up: Measles outbreak reported in Oregon'], 'statewide only without a county');
+assert.deepEqual(to(SUB).sort(), ['⚠ Winter storm in Lane County', 'Heads-up: Measles reported in Oregon'].sort());
+assert.deepEqual(to(SUB2), ['Heads-up: Measles reported in Oregon'], 'statewide only without a county');
 assert.ok(!pushes.some((p) => /Tornado|Flood/.test(p.headings.en)), 'no fast-moving or other-state warnings');
 
 // same file again: nothing new
@@ -57,12 +60,12 @@ pushes.length = 0; out = await runWarnings(env, noon); assert.equal(out.skipped,
 data = { ...data, generated_at: 't2' }; out = await runWarnings(env, noon); assert.equal(pushes.length, 0);
 // escalation: the measles Watch becomes a Warning -> sent again
 data = { ...data, generated_at: 't3', warnings: data.warnings.map((w) => w.key === 'outbreak|measles|OR' ? { ...w, tier: 'Warning', score: 85 } : w) };
-out = await runWarnings(env, noon); assert.deepEqual(to(SUB2), ['Early warning: Measles outbreak reported in Oregon']);
+out = await runWarnings(env, noon); assert.deepEqual(to(SUB2), ['⚠ Measles outbreak in Oregon']);
 // quiet hours: a new non-urgent warning at 2 AM waits; a new urgent one goes out
 pushes.length = 0;
 data = { generated_at: 't4', warnings: [W({ key: 'weather|high wind warning|OR', subject: 'High Wind Warning', score: 70 }), W({ key: 'weather|extreme heat warning|OR', subject: 'Extreme Heat Warning', score: 90 })] };
 await runWarnings(env, new Date('2026-12-27T10:00:00Z'));  // 2 AM in Oregon
-assert.deepEqual(to(SUB2), ['Early warning: Extreme Heat Warning · Oregon']);
+assert.deepEqual(to(SUB2), ['⚠ Extreme heat in Oregon']);
 // daily cap: at most 3 early warnings per phone per day
 pushes.length = 0;
 data = { generated_at: 't5', warnings: [1, 2, 3, 4, 5].map((i) => W({ key: 'safety|x' + i + '|OR', kind: 'safety', subject: 'Notice ' + i, title: 'Notice ' + i, score: 80 - i })) };

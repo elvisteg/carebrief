@@ -90,11 +90,12 @@ export async function checkItem(it) {
 }
 
 export function alertText(it, rec) {
-  if (it.t === 'car') return { title: `Recall for your ${it.label}`, body: `New safety recall (${rec.title}). The repair is free at any dealer. Tap for details.` };
-  if (it.t === 'gear') return { title: `Recall: ${it.label}`, body: `${rec.title}. Stop using it and check the recall. Tap for details.` };
-  if (it.t === 'pet') return { title: `Pet food recall: ${it.label}`, body: `${rec.title}. Check the bag against the recall. Tap for details.` };
-  if (it.t === 'allergy') return { title: `Allergy alert: undeclared ${it.allergen}`, body: `${rec.title} was recalled for ${it.allergen} missing from the label. Tap for details.` };
-  return { title: 'New recall', body: rec.title };
+  const what = clean(rec.title, 120);
+  if (it.t === 'car') return { title: `⚠ Recall: your ${clean(it.label, 50)}`, body: `${what}. The repair is free at any dealer.` };
+  if (it.t === 'gear') return { title: `⚠ Recall: ${clean(it.label, 55)}`, body: `${what}. Stop using it until you check the model number.` };
+  if (it.t === 'pet') return { title: `⚠ Pet food recall: ${clean(it.label, 45)}`, body: `${what}. Check the best-by date and lot code on your bag.` };
+  if (it.t === 'allergy') return { title: `⚠ Allergy alert: undeclared ${it.allergen}`, body: `${what}. Check your pantry before eating it.` };
+  return { title: '⚠ New recall', body: what };
 }
 
 const SLOTS = [[5, 11, 'morning'], [11, 15, 'midday'], [15, 20, 'evening'], [20, 24, 'bedtime'], [0, 5, 'bedtime']];
@@ -127,8 +128,8 @@ export function refillDue(meta, d = new Date()) {
   return out;
 }
 export function refillText(left) {
-  return { title: 'Medicine running low', body: left === 0 ? 'One of your family’s medicines may run out today. Open Sanivius to see which one.'
-    : `One of your family’s medicines has about ${left} ${left === 1 ? 'day' : 'days'} left. Open Sanivius to see which one, and ask for a refill.`, url: 'https://sanivius.com/#check', ttl: 6 * 3600 };
+  return { title: left === 0 ? 'Medicine may run out today' : `Medicine running low: about ${left} ${left === 1 ? 'day' : 'days'} left`,
+    body: 'One of your family’s medicines needs a refill. Open Sanivius to see which one, then call the pharmacy.', url: 'https://sanivius.com/#check', ttl: 6 * 3600 };
 }
 
 // ---- Early warnings for family places (built by early_warning.py into warnings.json) ----
@@ -150,12 +151,32 @@ export function covers(w, p) {
   return !!((p.county && cs.includes(p.county)) || (p.city && ci.includes(p.city)));
 }
 export function pushable(w) { return !!(w && w.push && !w.fast && (w.tier === 'Warning' || (w.tier === 'Watch' && w.kind !== 'wastewater'))); }
-export function warnText(w, p) {
-  const where = (p.city && (w.cities || []).includes(p.city)) ? p.city.split('|')[1] : (p.county && (w.counties || []).includes(p.county)) ? p.county.split('|')[1] : (w.state_name || w.state);
-  const what = w.kind === 'weather' ? w.subject : (w.title || w.subject);
-  const title = (w.tier === 'Warning' ? 'Early warning: ' : 'Heads-up: ') + clean(what, 70) + (w.kind === 'weather' ? ' · ' + clean(where, 40) : '');
-  const body = clean([w.confidence, (w.actions || [])[0]].filter(Boolean).join('. '), 170) + ' Tap to see where your family lives.';
-  return { title, body, url: 'https://sanivius.com/?from=ew#check', ttl: 12 * 3600 };
+// Phone alert wording: the title says what and where in plain words; the body says when, who confirmed it, and one
+// thing to do. Nothing else, so it reads on a lock screen.
+const PLAIN = [[/excessive heat|extreme heat/i, 'Extreme heat'], [/heat/i, 'Heat'], [/blizzard/i, 'Blizzard'], [/ice storm/i, 'Ice storm'], [/winter storm|winter weather/i, 'Winter storm'],
+  [/extreme cold|wind chill|cold weather|hard freeze|freeze/i, 'Dangerous cold'], [/flash flood/i, 'Flash flooding'], [/coastal flood|flood/i, 'Flooding'], [/storm surge/i, 'Storm surge'],
+  [/hurricane/i, 'Hurricane'], [/tropical storm/i, 'Tropical storm'], [/tornado/i, 'Tornado'], [/red flag|fire weather/i, 'Fire danger'], [/air quality|smoke/i, 'Unhealthy air'],
+  [/dust/i, 'Dust storm'], [/high wind|extreme wind|wind/i, 'High winds']];
+export function hazardName(s) { for (const [re, n] of PLAIN) if (re.test(s || '')) return n; return clean(s).replace(/\s+(warning|watch|advisory|statement|emergency)$/i, ''); }
+export function shortConf(c) { return clean(c).replace(/^Official warning from /, 'Confirmed by ').replace(/^Official watch from /, 'Watch issued by ').replace(/independent news outlets/, 'news outlets'); }
+export function whenText(onset, tz = 'America/New_York', now = new Date()) {
+  const t = new Date(onset || ''); if (isNaN(t)) return '';
+  if (t <= now) return 'In effect now';
+  try { return 'Starts ' + new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: 'numeric' }).format(t).replace(',', ''); } catch { return ''; }
+}
+export function warnText(w, p, tz = 'America/New_York', now = new Date()) {
+  const where = clean((p.city && (w.cities || []).includes(p.city)) ? p.city.split('|')[1] : (p.county && (w.counties || []).includes(p.county)) ? p.county.split('|')[1] : (w.state_name || w.state), 40);
+  const watch = w.tier !== 'Warning';
+  let head;
+  if (w.kind === 'weather') head = (watch ? 'Possible ' + hazardName(w.subject).toLowerCase() : hazardName(w.subject)) + ' in ' + where;
+  else if (w.kind === 'outbreak') head = /^travel/i.test(w.title || '') ? clean(w.title, 70) : clean(w.subject, 40) + (watch ? ' reported in ' : ' outbreak in ') + where;
+  else head = clean(w.title || w.subject, 70);
+  const trend = ((w.factors || []).find((f) => f[0] === 'Trend') || [])[1] || '';
+  const first = w.kind === 'weather' ? whenText(w.onset, tz, now) : (/^rising/i.test(trend) ? 'Rising this week' : '');
+  const facts = [first, shortConf(w.confidence)].filter(Boolean).join(' · ');
+  const act = clean((w.actions || [])[0] || '', 110);
+  const body = clean((facts ? facts + '. ' : '') + act, 170);
+  return { title: (watch ? 'Heads-up: ' : '⚠ ') + head, body, url: 'https://sanivius.com/?from=ew#check', ttl: 12 * 3600 };
 }
 function quiet(tz, d) { try { const h = +localNow(tz, d).hhmm.slice(0, 2); return h >= 22 || h < 7; } catch { return false; } }
 
@@ -183,8 +204,8 @@ export async function runWarnings(env, d = new Date()) {
         if (prev === 'Warning' || prev === w.tier) continue;  // sent already; again only when a Watch becomes a Warning
         if (hush && !(w.tier === 'Warning' && w.score >= URGENT_SCORE)) continue;  // overnight: only the most urgent
         if (log.n >= WARN_DAY_CAP) break;
-        const gk = w.id + '|' + w.tier + '|' + JSON.stringify(warnText(w, p).title);
-        if (!groups.has(gk)) groups.set(gk, { w, p, subs: [] });
+        const tz = rec.tz || 'America/New_York', gk = w.id + '|' + w.tier + '|' + tz + '|' + JSON.stringify(warnText(w, p, tz, d).title);
+        if (!groups.has(gk)) groups.set(gk, { w, p, tz, subs: [] });
         groups.get(gk).subs.push(sub);
         log.sent[w.key] = w.tier; log.n++; changed = true;
       }
@@ -196,7 +217,7 @@ export async function runWarnings(env, d = new Date()) {
     cursor = page.list_complete ? null : page.cursor;
   } while (cursor);
   let sent = 0;
-  for (const g of groups.values()) if (await push(env, g.subs, warnText(g.w, g.p))) sent += g.subs.length;
+  for (const g of groups.values()) if (await push(env, g.subs, warnText(g.w, g.p, g.tz, d))) sent += g.subs.length;
   if (stamp) await env.PRO_KV.put('ew:last', stamp);
   return { sent, warnings: ws.length };
 }
@@ -283,7 +304,7 @@ export async function runReminders(env, d = new Date()) {
   } while (cursor);
   let sent = 0;
   for (const [nm, subs] of Object.entries(groups)) {
-    if (await push(env, subs, { title: 'Sanivius reminder', body: `Time for your ${nm} medicines.`, url: 'https://sanivius.com/#check', ttl: 3600 })) sent += subs.length;
+    if (await push(env, subs, { title: 'Medicine time', body: `${nm[0].toUpperCase() + nm.slice(1)} medicines are due. Open Sanivius to mark them taken.`, url: 'https://sanivius.com/#check', ttl: 3600 })) sent += subs.length;
   }
   for (const [n, subs] of Object.entries(refill)) { if (await push(env, subs, refillText(+n))) sent += subs.length; }
   return { sent };
