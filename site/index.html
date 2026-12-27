@@ -194,7 +194,8 @@ body{zoom:var(--zoom,1.15)}
 .mapcard h3{margin:0 0 4px;font:600 16px Public Sans,system-ui,sans-serif}.mapcard ul{margin:4px 0 8px;padding-left:18px}.mapcard li{font-size:14px;margin:2px 0}
 .mapcard .row{display:flex;gap:8px;flex-wrap:wrap}.mapsel{min-height:32px;font-size:13px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .areabox{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
-.areabox h3{margin:0 0 6px;font:600 17px Public Sans,system-ui,sans-serif}.areapick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
+.areabox h3{margin:0 0 6px;font:600 17px Public Sans,system-ui,sans-serif}.cs-area{margin:0 0 10px}.cs-area>label{display:block;font-weight:600;margin:0 0 4px}.cs-area .areapick{display:flex;gap:8px;align-items:center}.cs-area .areapick input{flex:1;min-width:0}
+.areapick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
 .areapick input{flex:1 1 220px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:var(--card);color:var(--ink)}
 .areabox h4{margin:12px 0 4px;font:600 14px Public Sans,system-ui,sans-serif}.areabox ul{margin:0;padding-left:18px}.areabox li{font-size:14px;margin:3px 0}
 .dsheet{position:fixed;inset:0;z-index:60;background:rgba(20,22,26,.45);display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px}
@@ -3114,7 +3115,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v135';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v136';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3558,10 +3559,15 @@ html.onhome #seo{display:none!important}
       var st = state.usState;
       if (!st) return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Community safety</h2><p>Shootings and security incidents, road closures and big crowds, and community and environmental risks near you, from the last 7 days.</p>' +
         '<label class="sr" for="cs-state">Your state</label><select id="cs-state" class="nl-input sel"><option value="">Choose your state</option>' + US52.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select>';
-      var a = state.area && state.area.state === st ? state.area : null;
+      var a = state.area && state.area.state === st ? state.area : null, ld = state.localData[POSTAL[st]];
+      if (ld === undefined) localFor(st, function () { if ($('cs-areabox')) showDetail(); });
+      var aopts = ld ? Object.keys(ld.cities).map(function (c) { return '<option value="' + esc(c) + ', ' + esc(POSTAL[st]) + '">'; }).join('') + Object.keys(ld.counties).map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') : '';
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Community safety</h2>' +
         '<p class="ernote"><b>In danger right now? Call 911.</b> For a mental health or suicide crisis, call or text <a href="tel:988">988</a>.</p>' +
-        '<p class="meta" style="margin:0 0 8px">Last 7 days in ' + esc(a ? a.name + ', ' + POSTAL[st] : st) + '. <button type="button" class="linkbtn" data-csst="1">Change</button></p>' +
+        '<div id="cs-areabox" class="cs-area"><label for="cs-area">' + (a ? 'Your city or county' : 'Add your city or county to see what’s closest first') + '</label><div class="areapick">' +
+        '<input id="cs-area" class="nl-input" list="cs-area-list" autocomplete="off" enterkeyhint="done" placeholder="Type a city or county in ' + esc(st) + '" value="' + esc(a ? (a.type === 'city' ? a.name + ', ' + POSTAL[st] : a.name) : '') + '"' + (ld ? '' : ' disabled') + '><datalist id="cs-area-list">' + aopts + '</datalist>' +
+        (a ? '<button type="button" class="chip" data-csclear="1">Clear</button>' : '') + '</div><p id="cs-areamsg" class="meta" role="status" style="margin:4px 0 0"></p></div>' +
+        '<p class="meta" style="margin:0 0 8px">Last 7 days in ' + esc(a ? a.name + ', ' + POSTAL[st] : st) + (a ? ', closest first' : '') + '. <button type="button" class="linkbtn" data-csst="1">Change state</button></p>' +
         '<div class="chips" id="csfilt">' + CS_KINDS.map(function (k) { return '<button type="button" class="chip" data-csf="' + k[0] + '" aria-pressed="' + (csFilter === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div><div id="tres" aria-live="polite"></div>' +
         '<div class="nextbox"><h3>Stay safe</h3><ul><li><b>Road closures or big events?</b> Leave extra time to reach hospitals, pharmacies and appointments.</li>' +
         '<li><b>Active incident nearby?</b> Follow police instructions and local alerts; avoid the area.</li><li><b>Bad air or water advisories?</b> Follow your local health department and keep medicines and water on hand.</li></ul></div>';
@@ -4561,15 +4567,22 @@ html.onhome #seo{display:none!important}
       var loc = near[i.id] && a ? a.name : ((i.cities || [])[0] || '').split('|').pop() || ((i.counties || [])[0] || '').split('|').pop() || st;
       return '<a class="mf-arrow" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '"><span class="mf-artx"><b>' + esc(i.title) + '</b>' +
         '<span class="meta" style="margin:0">' + (i.risk === 'High' ? '<span style="color:var(--hi);font-weight:700">High risk · </span>' : '') + (i.status === 'Ongoing' ? 'Ongoing · ' : '') + esc(loc) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</span></span></a>';
-    }).join('') + '</div>' : '<p class="meta" style="margin:10px 0">Nothing reported ' + (csFilter ? 'of this kind ' : '') + 'in ' + esc(st) + ' in the last 7 days.</p>';
+    }).join('') + '</div>' : '<p class="meta" style="margin:10px 0">Nothing reported ' + (csFilter ? 'of this kind ' : '') + 'in ' + (a ? esc(a.name) + ' or elsewhere in ' : '') + esc(st) + ' in the last 7 days.</p>';
     if (a && d === undefined) localFor(st, function () { csRender(); });
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-csf],[data-csst]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-csf],[data-csst],[data-csclear]'); if (!t) return;
     if (t.dataset.csst) { state.usState = ''; showDetail(); return; }
+    if (t.dataset.csclear) { state.area = null; save('sanivius.area', null); setTimeout(pushSync, 800); showDetail(); setTimeout(function () { var i = $('cs-area'); if (i) i.focus(); }, 50); return; }
     csFilter = t.dataset.csf; csRender();
   });
   document.addEventListener('change', function (e) {
+    if (e.target.id === 'cs-area') {
+      var v = e.target.value.trim(); if (!v) return;
+      if (setArea(state.usState, v)) { showDetail(); setTimeout(function () { var i = $('cs-area'); if (i) i.focus(); }, 50); }
+      else { var m = $('cs-areamsg'); if (m) m.textContent = 'We couldn’t find “' + v + '” in ' + state.usState + '. Pick a name from the list.'; }
+      return;
+    }
     if (e.target.id !== 'cs-state') return;
     state.country = ''; state.usState = e.target.value; save('sanivius.state', state.usState); save('sanivius.country', ''); setTimeout(pushSync, 1500);
     setTitle(); showDetail(); renderMain();
@@ -5052,7 +5065,7 @@ html.onhome #seo{display:none!important}
   }, true);
   function renderQuick() {  // Quick check: look something up right now
     $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
-    var QD = { 'Is it recalled?': 'Type, say or scan a food, medicine, car seat or product.', 'Nearest ER': 'Emergency rooms near you.', 'Pharmacy': 'Pharmacies near you.', 'Community safety': 'Safety incidents and major events in your state.' };
+    var QD = { 'Is it recalled?': 'Type, say or scan a food, medicine, car seat or product.', 'Nearest ER': 'Emergency rooms near you.', 'Pharmacy': 'Pharmacies near you.', 'Community safety': 'Safety incidents and major events in your city or state.' };
     var qh = checksHtml().replace('Type it, say it or scan it', 'Look something up right now').replace(/<b>([^<]+)<\/b>/g, function (m, t) { return QD[t] ? m + '<span class="qd">' + QD[t] + '</span>' : m; });
     $('lead').innerHTML = '<section class="checks chktab qpage" aria-labelledby="checks-h">' + qh + '</section>' +
       '<p class="qnote">Want us to watch something for you? <button type="button" class="linkbtn" data-hwopen="1">Add it to My household</button> and we’ll check official recall lists twice a day.</p><p class="qnote">How-to help: <a href="' + ROOT + 'guides/">Family safety guides</a> on checking car seat, car, food and pet food recalls, medicine shortages, heat and scams.</p>';
