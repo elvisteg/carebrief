@@ -13,7 +13,7 @@ from pathlib import Path
 from signals import US_JURISDICTIONS
 
 SITE_URL = os.environ.get("SITE_URL", "https://sanivius.com/").rstrip("/") + "/"
-ROOT_LINKS = ("about.html#install", "about.html", "press.html", "privacy.html", "terms.html", "methodology.html", "feeds.html", "partners.html", "pro.html", "card.html", "display.html", "alerts.xml", "manifest.webmanifest",
+ROOT_LINKS = ("about.html#install", "about.html", "daily-email.html", "press.html", "privacy.html", "terms.html", "methodology.html", "feeds.html", "partners.html", "pro.html", "card.html", "display.html", "alerts.xml", "manifest.webmanifest",
               "icons/favicon-32.png", "icons/apple-touch-icon.png", "guides/", "./")
 
 

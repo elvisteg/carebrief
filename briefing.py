@@ -331,6 +331,9 @@ def render_html(state, area_label, sections, topics, now):
     page = SITE + ("states/" + re.sub(r"[^a-z0-9]+", "-", state.lower()).strip("-") + "/" if state in CODE else "")
     emergency = "call your local emergency number" if state in COUNTRY_SET else "call 911"
     out.append(f"""<div style="text-align:center;margin:18px 0"><a href="{page}" style="display:inline-block;background:#C2410C;color:#fff;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:22px">See {e(state)} on Sanivius</a></div>
+<div style="background:#fff;border:1px solid #E6E3DA;border-radius:10px;padding:12px 16px;margin:0 0 14px;font-size:14px;line-height:1.5;color:#3b424d">
+<b style="color:#1d2129">Caring for family with someone else?</b> Forward this email to your brother, sister or anyone who helps.
+Got this from family? <a href="{SITE}#alert-signup" style="color:#C2410C;font-weight:600">Get your own daily email</a>.</div>
 <div style="font-size:12px;color:#6b7280;line-height:1.5;border-top:1px solid #E6E3DA;padding-top:12px">
 You get this because you signed up at sanivius.com for: {e(", ".join(TOPICS[t] for t in topics))}.
 Sanivius collects public reports and official data; it is not medical advice. In an emergency {emergency}.<br>
@@ -352,6 +355,7 @@ def render_text(state, area_label, sections, now):
         if foot:
             lines.append(foot)
         lines.append("")
+    lines += ["Caring for family with someone else? Forward this email to anyone who helps.", "Got this from family? Get your own: " + SITE + "#alert-signup", ""]
     lines += ["Not medical advice. In an emergency " + ("call your local emergency number." if state in COUNTRY_SET else "call 911."), "Unsubscribe: {{ params.UNSUB }}"]
     return "\n".join(lines)
 
@@ -417,6 +421,7 @@ def main():
     ap.add_argument("--topics", default="")
     ap.add_argument("--test-email")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--sample", action="store_true", help="render the public sample shown on daily-email.html (implies --dry-run)")
     ap.add_argument("--out", default="briefing-preview.html")
     args = ap.parse_args()
     now = datetime.now(timezone.utc)
@@ -451,10 +456,13 @@ def main():
             secs.insert(0, aw)
         return subject(state, label, secs, now), render_html(state, label, secs, topics, now), render_text(state, label, secs, now)
 
-    if args.dry_run or args.test_email:
+    if args.dry_run or args.sample or args.test_email:
         state = args.state or "Texas"
         subj, h, t = compose(state, args.area, parse_topics(args.topics or ",".join(TOPICS)))
         print("Subject:", subj)
+        if args.sample:  # a public page: no one's address, links open outside the frame, kept out of search
+            h = h.replace("{{ params.UNSUB }}", SITE + "unsubscribe.html").replace("<head>", '<head><meta name="robots" content="noindex"><base target="_top">', 1)
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
         with open(args.out, "w", encoding="utf-8") as f:
             f.write(h.replace("{{ params.UNSUB }}", unsub_url(args.test_email or "you@example.com")))
         if args.test_email:

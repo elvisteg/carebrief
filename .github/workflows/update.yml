@@ -45,6 +45,9 @@ jobs:
           rm -f .cache/history_changed
           echo "history lines: $(wc -l < .cache/supply_history.jsonl 2>/dev/null || echo 0)"
       - run: python fetch_news.py
+      - name: Sample daily email (shown on daily-email.html)
+        continue-on-error: true
+        run: python briefing.py --sample --news site/news.json --local "site/local/{code}.json" --outlook site/outlook.json --state Florida --area Miami --topics threats,access,recalls,drug-device-safety,scams-fraud,hazards --out site/email/sample.html
       - name: Save supply history
         if: hashFiles('.cache/history_changed') != ''
         run: |

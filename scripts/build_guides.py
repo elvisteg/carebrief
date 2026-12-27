@@ -17,6 +17,20 @@ from pages import SITE_URL  # noqa: E402
 REVIEWED = "2026-12-26"
 REVIEWED_TEXT = "December 26, 2026"
 
+MAIL_WHAT = {"Medicines": "medicine recalls and shortages", "Babies and kids": "recalls of baby gear and kids’ products",
+             "Food and pets": "food and pet food recalls", "Cars": "car safety recalls", "Home and seasons": "heat, storm and flood warnings",
+             "Scams and safety": "new health and insurance scams"}
+
+
+def mail_box(root, cat=""):
+    """Sign-up for the daily email, at the end of every post and on the blog page (opens the form on Home)."""
+    what = MAIL_WHAT.get(cat, "recalls, warnings and health alerts")
+    return (f'<aside class="mailbox" aria-labelledby="mail-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>'
+            f'<div><h2 id="mail-h">Get {what} in your inbox</h2><p>One short email each morning with what changed in your state, county or city, '
+            f'or where your parents live. Easy to forward to your family.</p><div class="mrow"><a class="btn" href="{root}#alert-signup">Get the daily email</a>'
+            f'<a href="{root}daily-email.html">See a sample</a></div></div></aside>')
+
+
 STYLE = """<style>
 .gd h1{font-size:32px;line-height:1.2;letter-spacing:-.015em;margin:0 0 10px}
 .gd .byline{color:#505E75;font-size:14.5px;margin:0 0 18px}
@@ -31,6 +45,10 @@ STYLE = """<style>
 .gd table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #E3E8EF;border-radius:14px;overflow:hidden;font-size:15.5px;margin:10px 0}
 .gd th,.gd td{text-align:left;padding:10px 12px;border-bottom:1px solid #E3E8EF;vertical-align:top}.gd th{background:#F1F5FB}
 .gd tr:last-child td{border-bottom:0}.gd td ul{margin:0;padding-left:18px}.gd td li{font-size:15.5px;margin:3px 0}
+.gd .mailbox{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid #C9DAF6;border-radius:16px;padding:16px 18px;margin:26px 0 8px}
+.gd .mailbox svg{flex:none;width:30px;height:30px;fill:none;stroke:#1F5FCC;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.gd .mailbox h2{margin:0 0 4px;font-size:18px}.gd .mailbox p{margin:0 0 10px;font-size:15.5px}
+.gd .mailbox .mrow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.gd .mailbox a.btn{display:inline-block;background:#1F5FCC;color:#fff;font-weight:700;text-decoration:none;border-radius:999px;padding:10px 18px}
 .gd .cta{background:#0F2A55;color:#fff;border-radius:18px;padding:18px 20px;margin:30px 0 8px}
 .gd .cta h2{color:#fff;margin:0 0 6px;font-size:20px}.gd .cta p{margin:0 0 12px;color:#DCE6F7}
 .gd .cta a.btn{display:inline-block;background:#fff;color:#0F2A55;font-weight:800;text-decoration:none;border-radius:999px;padding:11px 20px}
@@ -562,6 +580,7 @@ def guide_page(g):
 <aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">{e(ct)}</h2><p>{e(cp)}</p><a class="btn" href="{root}{ch}">{e(cb)}</a></aside>
 <section class="faq" aria-labelledby="questions"><h2 id="questions">Common questions</h2>{faq}</section>
 <section aria-labelledby="src-h"><h2 id="src-h">Official sources</h2><ul class="srcs">{srcs}</ul></section>
+{mail_box(root, g['cat'])}
 <section aria-labelledby="rel-h"><h2 id="rel-h">Related guides</h2><div class="rel">{rel}</div><p><a href="../">All guides and videos</a></p></section>
 {EMERGENCY}
 </article>"""
@@ -622,6 +641,7 @@ def hub_page():
 <p class="sr" id="postcount" aria-live="polite">{len(G)} posts</p>
 <div class="posts">{''.join(cards)}</div>
 <aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Let Sanivius watch for you</h2><p>Add the people you look after and what they use. Sanivius watches recalls, shortages and health alerts where your family lives, and warns you early when something matters.</p><a class="btn" href="{root}#setup">Add your household</a></aside>
+{mail_box(root)}
 {EMERGENCY}</div>{HUB_JS}"""
     items = []
     for i, g in enumerate(posts):
