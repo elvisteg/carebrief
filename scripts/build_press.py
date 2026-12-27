@@ -50,7 +50,7 @@ BODY = STYLE + """<div class="pk">
   <div class="box"><h3>Ask Sanivius</h3><p>A health and safety assistant that answers from live alerts and official guidance, in 17 languages. No diagnosis or dosing; emergencies go to 911, 988 or Poison Control.</p></div>
   <div class="box"><h3>For organizations</h3><p>A free website card and lobby display, a branded Partner edition, and Sanivius Data, a feed of illness trends, alerts and outbreaks for teams’ own tools.</p></div>
 </div>
-<p class="note">Free, no ads, no tracking, no sign-up. Every alert links to its official source.</p>
+<p class="note">Free, no ads, no tracking, no sign-up. Every alert shows its source and how sure it is.</p>
 
 <h2>Who it serves</h2>
 <p><b>Family caregivers.</b> Adults looking after a parent, a partner, children or themselves: 63 million Americans, nearly 1 in 4 adults. 29% are in the “sandwich generation,” caring for children and adults at the same time, and caregivers spend about $7,200 a year of their own money on care. <span class="note">AARP and National Alliance for Caregiving, Caregiving in the US 2025.</span></p>
