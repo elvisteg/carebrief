@@ -19,7 +19,7 @@ REVIEWED_TEXT = "December 26, 2026"
 
 MAIL_WHAT = {"Medicines": "medicine recalls and shortages", "Babies and kids": "recalls of baby gear and kids’ products",
              "Food and pets": "food and pet food recalls", "Cars": "car safety recalls", "Home and seasons": "heat, storm and flood warnings",
-             "Scams and safety": "new health and insurance scams"}
+             "Scams and safety": "new health and insurance scams", "Illnesses": "outbreak warnings"}
 
 
 def mail_box(root, cat=""):
@@ -75,6 +75,7 @@ STYLE = """<style>
 .blog .pplay{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;background:#1F5FD0;display:flex;align-items:center;justify-content:center}.blog .pplay svg{width:22px;height:22px;fill:#fff}
 .blog .pband{display:flex;align-items:flex-end;aspect-ratio:16/9;padding:14px 16px;font-weight:800;font-size:20px;color:#0E1A2B;background:#E8EFFB}
 .blog .pb-medicines{background:#E6F2EC}.blog .pb-babies-and-kids{background:#FDF0E1}.blog .pb-food-and-pets{background:#EEF7DF}.blog .pb-cars{background:#E8EFFB}.blog .pb-home-and-seasons{background:#FDECEC}.blog .pb-scams-and-safety{background:#EFEAFB}
+.pb-illnesses{background:#E4F2F6}
 .blog .pbody{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}.blog .pcat{font-size:13.5px;font-weight:700;color:#505E75}.blog .pbody b{font-size:18px;line-height:1.3}
 .blog .pdesc{font-size:15px;color:#3E4B60}.blog .pmeta{font-size:13.5px;color:#505E75;margin-top:2px}
 .gd .sr,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -510,7 +511,12 @@ guide(
 )
 
 BY = {g["slug"]: g for g in G}
-CATS = ["Medicines", "Babies and kids", "Food and pets", "Cars", "Home and seasons", "Scams and safety"]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import guides_more_a, guides_more_b  # noqa: E402
+guides_more_a.add(guide)
+guides_more_b.add(guide)
+BY = {g["slug"]: g for g in G}
+CATS = ["Medicines", "Babies and kids", "Food and pets", "Cars", "Home and seasons", "Illnesses", "Scams and safety"]
 
 
 def _words(g):
@@ -538,7 +544,7 @@ def video_of(g):
 
 
 def modified(g):
-    return VIDEO_DATE if video_of(g) else PUBLISHED
+    return VIDEO_DATE if video_of(g) else g.get("published", PUBLISHED)
 
 
 def _nice(d):
@@ -588,7 +594,7 @@ def guide_page(g):
     plain = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s)).strip()
     graph = [
         {"@type": "Article", "headline": g["title"], "description": g["desc"], "url": url, "mainEntityOfPage": url,
-         "datePublished": PUBLISHED, "dateModified": mod, "inLanguage": "en-US", "articleSection": g["cat"],
+         "datePublished": g.get("published", PUBLISHED), "dateModified": mod, "inLanguage": "en-US", "articleSection": g["cat"],
          "author": {"@type": "Organization", "name": "Sanivius", "url": SITE_URL},
          "publisher": {"@type": "Organization", "name": "Sanivius", "url": SITE_URL, "logo": {"@type": "ImageObject", "url": SITE_URL + "icons/icon-512.png"}},
          "image": (url + "thumb.jpg") if v else SITE_URL + "icons/og.png", "isBasedOn": [u for _, u in g["sources"]],
@@ -636,7 +642,7 @@ def hub_page():
         cards.append(f'<a class="post" href="{g["slug"]}/" data-cat="{_anchor(g["cat"])}" data-type="{"video" if v else "guide"}">{art}<span class="pbody"><span class="pcat">{e(g["cat"])}</span><b>{e(g["title"])}</b><span class="pdesc">{e(g["card"])}</span><span class="pmeta">{meta}</span></span></a>')
     nv = sum(1 for g in G if video_of(g))
     body = STYLE + f"""<div class="gd blog"><h1>Health and safety guides and videos</h1>
-<p class="byline">Plain-language guides and short videos for families and caregivers, checked against FDA, CDC, CPSC, NHTSA and FTC guidance. {len(G)} guides, {nv} with videos.</p>
+<p class="byline">Plain-language guides and short videos for families and caregivers, checked against FDA, CDC, USDA, CPSC, NHTSA, EPA and FTC guidance. {len(G)} guides, {nv} with videos.</p>
 <div class="tabs" role="group" aria-label="Filter posts by topic">{tabs}</div>
 <p class="sr" id="postcount" aria-live="polite">{len(G)} posts</p>
 <div class="posts">{''.join(cards)}</div>
@@ -648,7 +654,7 @@ def hub_page():
         items.append({"@type": "ListItem", "position": i + 1, "url": f"{SITE_URL}guides/{g['slug']}/", "name": g["title"]})
     ld = {"@context": "https://schema.org", "@type": "Blog", "name": "Sanivius blog: health and safety guides and videos", "url": SITE_URL + "guides/",
           "publisher": {"@type": "Organization", "name": "Sanivius", "url": SITE_URL},
-          "blogPost": [{"@type": "BlogPosting", "headline": g["title"], "url": f"{SITE_URL}guides/{g['slug']}/", "datePublished": PUBLISHED, "dateModified": modified(g)} for g in posts],
+          "blogPost": [{"@type": "BlogPosting", "headline": g["title"], "url": f"{SITE_URL}guides/{g['slug']}/", "datePublished": g.get("published", PUBLISHED), "dateModified": modified(g)} for g in posts],
           "mainEntity": {"@type": "ItemList", "itemListElement": items}}
     return _page("guides/", "Health and safety guides and videos", "Short guides and videos for caregivers: recalls for car seats, cars, food and pet food, medicine shortages, a parent’s medicines, heat and scams.",
                  body, [("Sanivius", ""), ("Blog", None)], ld, root)
