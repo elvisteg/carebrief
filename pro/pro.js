@@ -7,6 +7,9 @@
 //   i:<item>          one shared record per watched thing: what to look up, which phones watch it, recalls already seen.
 //   r:<subscription>  medicine reminder TIMES and the phone's time zone. Never medicine names.
 //   f:<family id>     a family's list, encrypted on the phone with a key the server never sees.
+//   p:<subscription>  the family places a phone wants early warnings for: state codes and counties or cities only
+//                     ("FL", "FL|Miami-Dade County"), never names or addresses; and its time zone, for quiet hours.
+//   ps:<subscription> which early warnings were already sent to that phone (so each is sent once, again only if it escalates).
 // Recall checks call NHTSA, CPSC and openFDA. Alerts go out through OneSignal to the watching phones only.
 
 const ORIGINS = ['https://sanivius.com', 'https://www.sanivius.com', 'https://elvisteg.github.io'];
@@ -15,6 +18,8 @@ const FAMILY_ID = /^[A-Za-z0-9_-]{16,32}$/;
 const ALLERGENS = { milk: ['milk'], eggs: ['egg'], peanuts: ['peanut'], 'tree nuts': ['almond', 'cashew', 'walnut', 'pecan', 'pistachio', 'hazelnut', 'tree nut'], soy: ['soy'], wheat: ['wheat'], fish: ['fish', 'anchov', 'tuna', 'cod', 'salmon'], shellfish: ['shellfish', 'shrimp', 'crab', 'lobster'], sesame: ['sesame'] };
 const PET_RE = /\b(dog|dogs|cat|cats|pet|pets|canine|feline|kibble|puppy|kitten|animal food|pet food|treats?)\b/i;
 const MAX_ITEMS = 30, MAX_BLOB = 96 * 1024, CHECK_EVERY = 6 * 3600e3, PER_RUN = 25;
+const WARN_URL = 'https://sanivius.com/warnings.json', MAX_PLACES = 8, WARN_DAY_CAP = 3, URGENT_SCORE = 85;
+const AREA = /^[A-Z]{2}\|[^|<>"\u0000-\u001f]{2,60}$/;
 
 const clean = (s, n = 60) => String(s || '').replace(/[\u0000-\u001f<>"]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const low = (s) => clean(s).toLowerCase();
@@ -102,6 +107,76 @@ export function dueTimes(meta, d = new Date()) {
   let now; try { now = localNow(meta.tz, d); } catch { return []; }
   const toMin = (s) => +s.slice(0, 2) * 60 + +s.slice(3, 5), n = toMin(now.hhmm);
   return (meta.times || []).filter((t) => { const m = toMin(t); return n >= m && n - m < 15 && !(meta.sent || []).includes(now.date + ' ' + t); }).map((t) => ({ t, key: now.date + ' ' + t }));
+}
+
+// ---- Early warnings for family places (built by early_warning.py into warnings.json) ----
+export function normPlaces(raw) {
+  return (Array.isArray(raw) ? raw : []).map((p) => {
+    const st = String((p && p.state) || '').toUpperCase();
+    if (!/^[A-Z]{2}$/.test(st)) return null;
+    const county = AREA.test(String(p.county || '')) && String(p.county).startsWith(st + '|') ? String(p.county) : '';
+    const city = AREA.test(String(p.city || '')) && String(p.city).startsWith(st + '|') ? String(p.city) : '';
+    return { state: st, county, city };
+  }).filter(Boolean).filter((p, i, a) => a.findIndex((q) => q.state === p.state && q.county === p.county && q.city === p.city) === i).slice(0, MAX_PLACES);
+}
+// Does a warning cover a place? Statewide warnings cover every place in the state; county or city warnings only
+// places in those counties or cities. A place with no county set gets statewide warnings only (no guessing).
+export function covers(w, p) {
+  if (!w || w.state !== p.state) return false;
+  const cs = w.counties || [], ci = w.cities || [];
+  if (!cs.length && !ci.length) return true;
+  return !!((p.county && cs.includes(p.county)) || (p.city && ci.includes(p.city)));
+}
+export function pushable(w) { return !!(w && w.push && !w.fast && (w.tier === 'Warning' || (w.tier === 'Watch' && w.kind !== 'wastewater'))); }
+export function warnText(w, p) {
+  const where = (p.city && (w.cities || []).includes(p.city)) ? p.city.split('|')[1] : (p.county && (w.counties || []).includes(p.county)) ? p.county.split('|')[1] : (w.state_name || w.state);
+  const what = w.kind === 'weather' ? w.subject : (w.title || w.subject);
+  const title = (w.tier === 'Warning' ? 'Early warning: ' : 'Heads-up: ') + clean(what, 70) + (w.kind === 'weather' ? ' · ' + clean(where, 40) : '');
+  const body = clean([w.confidence, (w.actions || [])[0]].filter(Boolean).join('. '), 170) + ' Tap to see where your family lives.';
+  return { title, body, url: 'https://sanivius.com/?from=ew#check', ttl: 12 * 3600 };
+}
+function quiet(tz, d) { try { const h = +localNow(tz, d).hhmm.slice(0, 2); return h >= 22 || h < 7; } catch { return false; } }
+
+export async function runWarnings(env, d = new Date()) {
+  let data;
+  try { const r = await fetch(WARN_URL, { cf: { cacheTtl: 120 } }); if (!r.ok) return { sent: 0, skipped: 'fetch ' + r.status }; data = await r.json(); } catch (e) { return { sent: 0, skipped: 'fetch failed' }; }
+  const stamp = String(data.generated_at || '');
+  if (stamp && (await env.PRO_KV.get('ew:last')) === stamp) return { sent: 0, skipped: 'unchanged' };
+  const ws = (data.warnings || []).filter(pushable);
+  const groups = new Map(); let cursor;  // "warning id|tier|where" -> { w, p, subs }
+  do {
+    const page = await env.PRO_KV.list({ prefix: 'p:', cursor, limit: 1000 });
+    for (const k of page.keys) {
+      const sub = k.name.slice(2), rec = JSON.parse((await env.PRO_KV.get(k.name)) || 'null'); if (!rec) continue;
+      const log = JSON.parse((await env.PRO_KV.get('ps:' + sub)) || 'null') || { sent: {}, day: '', n: 0 };
+      let today; try { today = localNow(rec.tz || 'America/New_York', d).date; } catch { today = d.toISOString().slice(0, 10); }
+      if (log.day !== today) { log.day = today; log.n = 0; }
+      const hush = quiet(rec.tz || 'America/New_York', d);
+      const mine = [];
+      for (const p of rec.places || []) for (const w of ws) if (covers(w, p)) mine.push({ w, p });
+      mine.sort((a, b) => b.w.score - a.w.score);
+      let changed = false;
+      for (const { w, p } of mine) {
+        const prev = log.sent[w.key];
+        if (prev === 'Warning' || prev === w.tier) continue;  // sent already; again only when a Watch becomes a Warning
+        if (hush && !(w.tier === 'Warning' && w.score >= URGENT_SCORE)) continue;  // overnight: only the most urgent
+        if (log.n >= WARN_DAY_CAP) break;
+        const gk = w.id + '|' + w.tier + '|' + JSON.stringify(warnText(w, p).title);
+        if (!groups.has(gk)) groups.set(gk, { w, p, subs: [] });
+        groups.get(gk).subs.push(sub);
+        log.sent[w.key] = w.tier; log.n++; changed = true;
+      }
+      if (changed) {
+        const keys = Object.keys(log.sent); if (keys.length > 200) for (const x of keys.slice(0, keys.length - 200)) delete log.sent[x];
+        await env.PRO_KV.put('ps:' + sub, JSON.stringify(log), { expirationTtl: 30 * 86400 });
+      }
+    }
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  let sent = 0;
+  for (const g of groups.values()) if (await push(env, g.subs, warnText(g.w, g.p))) sent += g.subs.length;
+  if (stamp) await env.PRO_KV.put('ew:last', stamp);
+  return { sent, warnings: ws.length };
 }
 
 async function push(env, subs, msg) {
@@ -217,6 +292,14 @@ export default {
       await env.PRO_KV.put('r:' + sub, '', { metadata: { tz, times, sent: [] } });
       return json({ ok: true, reminders: times.length }, 200, cors);
     }
+    if (url.pathname === '/places' && req.method === 'POST') {
+      const sub = String(body.sub || ''); if (!UUID.test(sub)) return json({ error: 'Turn on notifications first' }, 400, cors);
+      const tz = String(body.tz || 'America/New_York'); try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); } catch { return json({ error: 'Bad time zone' }, 400, cors); }
+      const places = normPlaces(body.places);
+      if (!places.length) { await env.PRO_KV.delete('p:' + sub); return json({ ok: true, places: 0 }, 200, cors); }
+      await env.PRO_KV.put('p:' + sub, JSON.stringify({ tz, places }));
+      return json({ ok: true, places: places.length }, 200, cors);
+    }
     const fm = /^\/family\/([A-Za-z0-9_-]+)$/.exec(url.pathname);
     if (fm) {
       const id = fm[1]; if (!FAMILY_ID.test(id)) return json({ error: 'Bad family code' }, 400, cors);
@@ -235,6 +318,6 @@ export default {
     return json({ error: 'Not found' }, 404, cors);
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil((async () => { await runReminders(env); await runWatch(env); })());
+    ctx.waitUntil((async () => { await runReminders(env); await runWarnings(env).catch(() => {}); await runWatch(env); })());
   },
 };

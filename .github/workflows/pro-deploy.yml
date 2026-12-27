@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: "22"
       - name: Test the Pro server
-        run: node tests/worker/pro.test.mjs
+        run: node tests/worker/pro.test.mjs && node tests/worker/warnings.test.mjs
       - name: Check the keys are there
         id: keys
         run: |

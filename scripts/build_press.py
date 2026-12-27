@@ -44,6 +44,7 @@ BODY = STYLE + """<div class="pk">
 <h2>What Sanivius does</h2>
 <div class="grid">
   <div class="box"><h3>My household</h3><p>Recall alerts for the things families own and the people and pets they care for: cars, car seats and baby gear, pet food, food allergies and medicines, checked twice a day.</p></div>
+  <div class="box"><h3>Early warnings where family lives</h3><p>A heads-up when a heat wave, flood, storm, outbreak or rising flu, COVID-19 or RSV threatens the places a family watches, down to the county. Only threats confirmed by an agency or at least 3 independent outlets, each scored on certainty, severity, timing, trend and proximity.</p></div>
   <div class="box"><h3>Live alerts where you live</h3><p>Outbreaks, recalls, severe weather and scams for every state, county and city, checked every 30 minutes and labeled by how well each is confirmed.</p></div>
   <div class="box"><h3>A 2-week outlook</h3><p>Whether flu, COVID-19 and RSV are likely to rise, from CDC wastewater, ER and hospital data.</p></div>
   <div class="box"><h3>Ask Sanivius</h3><p>A health and safety assistant that answers from live alerts and official guidance, in 17 languages. No diagnosis or dosing; emergencies go to 911, 988 or Poison Control.</p></div>
@@ -59,7 +60,7 @@ BODY = STYLE + """<div class="pk">
 <table>
   <tr><th>Plan</th><th>For</th><th>Price</th></tr>
   <tr><td><b>Sanivius</b></td><td>Everyone: alerts, outlook, official guidance</td><td class="n">Free</td></tr>
-  <tr><td><b>Sanivius Pro</b></td><td>The whole family, up to 6 people in 2 homes: My household recall alerts, medicine cabinet with reminders, family sharing, AI answers</td><td class="n">$5.99 a month (free during the beta)</td></tr>
+  <tr><td><b>Sanivius Pro</b></td><td>The whole family, up to 6 people in 2 homes: early warnings where each lives, My household recall alerts, medicine cabinet with reminders, family sharing, AI answers</td><td class="n">$5.99 a month (free during the beta)</td></tr>
   <tr><td><b>Partner</b></td><td>Schools, senior living, clinics, employers: branded card, county detail, weekly briefing</td><td class="n">Annual license (2027)</td></tr>
   <tr><td><b>Sanivius Data</b></td><td>Health brands, pharma, insurers, public health: feed and daily history</td><td class="n">Subscription, free trial</td></tr>
 </table>

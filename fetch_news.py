@@ -955,6 +955,19 @@ def main():
         print(f"Outlook: {len(ol['states'])} states, track record {ol['track']}")
     except Exception as exc:  # noqa: BLE001
         print(f"[warn] outlook: {exc}")
+    try:  # Early warnings for family places (early_warning.py): red cards on the site, pushes from the Pro worker
+        import early_warning
+        import local
+        ol_now = json.loads((out.parent / "outlook.json").read_text()) if (out.parent / "outlook.json").exists() else {}
+        ew = early_warning.build(json.loads(out.read_text()), ol_now, now, dict(local.CODE))
+        (out.parent / "warnings.json").write_text(json.dumps(ew, ensure_ascii=False, separators=(",", ":")))
+        import collections
+        tiers = collections.Counter(w["tier"] for w in ew["warnings"])
+        print(f"Early warnings: {ew['count']} ({tiers.get('Warning', 0)} warnings, {tiers.get('Watch', 0)} watches) across {len({w['state'] for w in ew['warnings']})} states")
+        for w in ew["warnings"][:8]:
+            print(f"  EW {w['tier']:7} {w['score']:3} {w['state']} {w['kind']:11} {w.get('title', '')[:80]}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] early warnings: {exc}")
     try:  # Embeddable widget for organizations: a few KB per visit instead of the whole news file
         import widget_data
         ol_now = json.loads((out.parent / "outlook.json").read_text()) if (out.parent / "outlook.json").exists() else {}

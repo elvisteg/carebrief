@@ -70,6 +70,11 @@ HIGH_NEWS_RE = re.compile(r"\b(kill(?:s|ed|ing)?|dead|deaths?|died|evacuat\w+|st
                           r"blizzard warning|extreme heat warning|excessive heat warning|red flag warning)\b", re.I)
 
 
+SEV_RANK = {"Unknown": 0, "Minor": 1, "Moderate": 2, "Severe": 3, "Extreme": 4}
+URG_RANK = {"Unknown": 0, "Past": 0, "Future": 1, "Expected": 2, "Immediate": 3}
+CERT_RANK = {"Unknown": 0, "Unlikely": 1, "Possible": 2, "Likely": 3, "Observed": 4}
+
+
 def nws_topic(event):
     for name, rx in NWS_TOPICS:
         if rx.search(event + " "):
@@ -127,13 +132,20 @@ def summarize_nws(features, local_data, now):
         for state, county, st in places:
             g = groups.setdefault((state, p["event"]), {"topic": topic, "status": nws_status(p), "risk": nws_risk(p), "counties": set(),
                                                         "st": st, "sent": p.get("sent", ""), "expires": p.get("expires") or p.get("ends") or "",
-                                                        "headline": p.get("headline", ""), "instruction": (p.get("instruction") or "")})
+                                                        "headline": p.get("headline", ""), "instruction": (p.get("instruction") or ""),
+                                                        "severity": "", "urgency": "", "certainty": "", "onset": ""})
             g["counties"].add(county)
             if nws_risk(p) == "High":
                 g["risk"] = "High"
             if nws_status(p) == "Confirmed":
                 g["status"] = "Confirmed"
             g["sent"] = max(g["sent"], p.get("sent", ""))
+            # Keep the strongest severity, urgency and certainty, and the earliest onset (CAP fields), for early warnings
+            g["severity"] = max(g["severity"], p.get("severity") or "", key=lambda v: SEV_RANK.get(v, 0))
+            g["urgency"] = max(g["urgency"], p.get("urgency") or "", key=lambda v: URG_RANK.get(v, 0))
+            g["certainty"] = max(g["certainty"], p.get("certainty") or "", key=lambda v: CERT_RANK.get(v, 0))
+            on = p.get("onset") or p.get("effective") or ""
+            g["onset"] = min(g["onset"], on) if g["onset"] and on else (g["onset"] or on)
             g["expires"] = max(g["expires"], p.get("expires") or p.get("ends") or "")
     items = []
     for (state, event), g in groups.items():
@@ -153,6 +165,7 @@ def summarize_nws(features, local_data, now):
             "published": _iso(g["sent"]) or now.isoformat(), "expires": _iso(g["expires"]),
             "topic": g["topic"], "status": g["status"], "risk": g["risk"], "states": [state],
             "counties": [f"{g['st']}|{c}" for c in cs], "country": "United States", "countries": ["United States"],
+            "nws": {"event": event, "severity": g["severity"], "urgency": g["urgency"], "certainty": g["certainty"], "onset": _iso(g["onset"])},
         })
     return items
 

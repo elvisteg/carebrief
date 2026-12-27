@@ -1139,6 +1139,24 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hhs-go:hover{filter:brightness(1.08)}.hhs-go:focus-visible,.hhs-sec:focus-visible,.hw-tile:focus-visible,.hw-chip:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .hhs-sec{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
 .hhs-note{font-size:13.5px!important}
+.ewbox{background:#FDEDEC;border:1px solid #F1B8B3;border-left:5px solid #B3261E;border-radius:12px;padding:10px 12px;margin:2px 0 4px}
+.ewhead{display:flex;align-items:center;gap:6px;margin:0 0 6px;color:#8C1D18;font-weight:800;font-size:14px;letter-spacing:.01em}
+.ewsvg{flex:none;color:#B3261E}.ewlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ewi{background:#fff;border:1px solid #F4CBC7;border-radius:10px;padding:8px 10px}.ewrow{display:flex;gap:8px;align-items:flex-start}
+.ewtier{flex:none;background:#B3261E;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;margin-top:1px}
+.ewtier.ewwatch{background:#fff;color:#8C1D18;border:1.5px solid #B3261E}
+.ewt{font-size:15px;line-height:1.35;color:#410E0B}.ewmeta{margin:4px 0 0;font-size:13.5px;color:#6E2420}
+.ewwhy{margin-top:6px}.ewwhy summary{cursor:pointer;color:#8C1D18;font-weight:700;font-size:14px;min-height:28px;display:flex;align-items:center}
+.ewf{display:grid;grid-template-columns:max-content 1fr;gap:3px 10px;margin:6px 0;font-size:13.5px}.ewf dt{font-weight:700;color:#410E0B}.ewf dd{margin:0;color:#410E0B}
+.ewact{margin:6px 0;padding-left:18px;font-size:14px;color:#410E0B}.ewnote{font-size:13.5px;color:#410E0B;background:#FFF6F5;border-radius:8px;padding:6px 8px;margin:6px 0}
+.ewsrc{margin:4px 0 0;font-size:14px}.ewsrc a{color:#8C1D18;font-weight:700}
+.ewbanner{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;background:#B3261E;color:#fff;border:0;border-radius:14px;padding:12px 14px;font:600 15px/1.4 Public Sans,system-ui,sans-serif;cursor:pointer;margin:6px 0}
+.ewbanner .ewsvg{color:#fff;margin-top:1px}.ewbanner b{font-weight:800}.ewbwho{font-weight:500;opacity:.95}.ewbanner:hover{background:#9B1F18}
+.fphint{margin:-2px 0 4px}
+[data-theme=dark] .ewbox{background:#2A1312;border-color:#6B2A26;border-left-color:#F2645A}[data-theme=dark] .ewhead,[data-theme=dark] .ewwhy summary,[data-theme=dark] .ewsrc a{color:#FFB4AB}
+[data-theme=dark] .ewsvg{color:#FF8A80}[data-theme=dark] .ewi{background:#1E1211;border-color:#5A2622}[data-theme=dark] .ewt,[data-theme=dark] .ewf dt,[data-theme=dark] .ewf dd,[data-theme=dark] .ewact,[data-theme=dark] .ewnote{color:#FFDAD6}
+[data-theme=dark] .ewmeta{color:#F2B8B5}[data-theme=dark] .ewnote{background:#2E1716}[data-theme=dark] .ewtier{background:#F2645A;color:#2A0907}[data-theme=dark] .ewtier.ewwatch{background:transparent;color:#FFB4AB;border-color:#F2645A}
+[data-theme=dark] .ewbanner{background:#8C1D18}[data-theme=dark] .ewbanner .ewsvg{color:#fff}
 .hhscan{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.hhscan .hhs-sec{display:inline-flex;align-items:center;gap:8px}
 .hhrow2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}@media (max-width:520px){.hhrow2{grid-template-columns:minmax(0,1fr)}}.hhrow2 input{width:100%;min-width:0;box-sizing:border-box}
 .hhmedsug{font-size:14.5px;margin:-4px 0 0}.hhmedsug:empty{display:none}
@@ -3094,7 +3112,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v121';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v122';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5280,7 +5298,7 @@ html.onhome #seo{display:none!important}
   function hhSyncAlerts(now) {  // tell the Pro server what this phone watches (never medicines) and its reminder times
     clearTimeout(hhSyncT);
     hhSyncT = setTimeout(function () {
-      var a = hhAlerts(); if (!pushIsOn() || (!a.recalls && !a.reminders && !a.wasOn)) return;
+      var a = hhAlerts(); if (!pushIsOn() || (!a.recalls && !a.reminders && a.warnings === false && !a.wasOn)) return;
       var h = hhLoad(), tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (x) {}
       var watch = a.recalls ? h.items.filter(function (it) { return it.type !== 'med'; }).map(function (it) {
         var d = it.data || {};
@@ -5288,9 +5306,10 @@ html.onhome #seo{display:none!important}
           : it.type === 'pet' ? { t: 'pet', brand: d.brand, label: (d.name ? d.name + '’s food' : it.label) } : { t: 'allergy', allergen: d.allergen, label: it.label };
       }).filter(function (x) { return x.t !== 'pet' || x.brand; }) : [];
       var times = a.reminders ? h.items.filter(function (it) { return it.type === 'med' && (a.remindFor === 'all' || it.who === a.remindFor); }).reduce(function (acc, it) { return acc.concat((it.data && it.data.times) || []); }, []) : [];
+      var places = a.warnings !== false ? famPlaces(h).map(function (p) { return { state: POSTAL[p.st], county: p.county || '', city: p.city || '' }; }) : [];
       pushSubId().then(function (sub) {
-        return Promise.all([proPost('/watch', { sub: sub, items: watch }), proPost('/remind', { sub: sub, tz: tz, times: times })]);
-      }).then(function (r) { hhSyncMsg = 'Watching ' + r[0].watching + (r[0].watching === 1 ? ' thing' : ' things') + (r[1].reminders ? ' · ' + r[1].reminders + (r[1].reminders === 1 ? ' reminder' : ' reminders') : ''); a.wasOn = a.recalls || a.reminders; save('sanivius.hhalerts', a); hhPaint(); },
+        return Promise.all([proPost('/watch', { sub: sub, items: watch }), proPost('/remind', { sub: sub, tz: tz, times: times }), proPost('/places', { sub: sub, tz: tz, places: places }).catch(function () { return { places: 0 }; })]);
+      }).then(function (r) { hhSyncMsg = 'Watching ' + r[0].watching + (r[0].watching === 1 ? ' thing' : ' things') + (r[1].reminders ? ' · ' + r[1].reminders + (r[1].reminders === 1 ? ' reminder' : ' reminders') : '') + (r[2] && r[2].places ? ' · early warnings for ' + r[2].places + (r[2].places === 1 ? ' place' : ' places') : ''); a.wasOn = a.recalls || a.reminders; save('sanivius.hhalerts', a); hhPaint(); },
         function () { hhSyncMsg = 'Couldn’t reach Sanivius to set up phone alerts. It will try again.'; hhPaint(); });
     }, now ? 0 : 1500);
   }
@@ -5338,7 +5357,7 @@ html.onhome #seo{display:none!important}
     var where = h.where || {}, away = h.people.filter(function (p) { return where[p] && where[p] !== state.usState; });
     el.innerHTML = '<h2 id="hhst-h">My household</h2><p class="hhs-stat" aria-live="polite">' + stat + '</p>' +
       '<p>Watching ' + what + ' for ' + esc(hwJoin(h.people.map(function (p) { return p === 'Me' ? 'you' : p; }))) + '. Checked twice a day.</p>' +
-      (away.length ? '<div class="hhs-away"><button type="button" class="hhs-sec" data-fpgo="1">' + hwSvg('alert') + 'Family places: ' + esc(hwJoin(famPlaces(h).map(function (p) { return p.st; }))) + '</button></div>' : '') +
+      ewBanner(h) + (away.length ? '<div class="hhs-away"><button type="button" class="hhs-sec" data-fpgo="1">' + hwSvg('alert') + 'Family places: ' + esc(hwJoin(famPlaces(h).map(function (p) { return p.st; }).filter(function (x, i, l) { return l.indexOf(x) === i; }))) + '</button></div>' : '') +
       '<div class="hhs-act"><button type="button" class="hhs-go" data-cat="Check">' + (nw ? 'See the recalls' : 'Open My household') + '</button><button type="button" class="hhs-sec" data-hwopen="1">Add more</button></div>';
   }
   // "Sanivius in 1 minute" video: loads only when someone presses Watch, never plays by itself,
@@ -5560,13 +5579,77 @@ html.onhome #seo{display:none!important}
 
   // ---------- Family places: each family home side by side (state alerts this week + 2-week outlook) ----------
   function homeState() { var s0 = load('sanivius.state'); return POSTAL[s0] ? s0 : (POSTAL[state.usState] ? state.usState : ''); }
-  function famPlaces(h) {  // [{ st, who: [names] }], your home first
-    var mine = homeState(), map = {}, order = [];
-    var add = function (st, who) { if (!POSTAL[st]) return; if (!map[st]) { map[st] = []; order.push(st); } if (who && map[st].indexOf(who) < 0) map[st].push(who); };
-    if (mine) add(mine, 'You');
+  function famPlaces(h) {  // [{ st, who: [names], county, city, label }], your home first; one per state and city or county
+    var mine = homeState(), map = {}, order = [], areas = h.area || {};
+    var add = function (st, who, ar) {
+      if (!POSTAL[st]) return; var k = st + '|' + (ar ? ar.county + '|' + ar.city : '');
+      if (!map[k]) { map[k] = { st: st, who: [], county: ar ? ar.county : '', city: ar ? ar.city : '', label: ar ? ar.label : '' }; order.push(k); }
+      if (who && map[k].who.indexOf(who) < 0) map[k].who.push(who);
+    };
+    if (mine) { var t = pushTags(); add(mine, 'You', state.area && state.area.state === mine && (t.area || t.city) ? { county: t.area, city: t.city, label: state.area.label } : null); }
     var where = h.where || {};
-    h.people.forEach(function (p) { if (p !== 'Me' && where[p]) add(where[p], p); });
-    return order.map(function (st) { return { st: st, who: map[st] }; });
+    h.people.forEach(function (p) {
+      if (p === 'Me') return; var ar = areas[p] && areas[p].county ? areas[p] : null, st = where[p] || (ar ? ar.state : '');
+      if (st) add(st, p, ar && ar.state === st ? ar : null);
+    });
+    return order.map(function (k) { return map[k]; });
+  }
+  // ---- Early warnings (early_warning.py → warnings.json): confirmed or well-corroborated, serious threats, by place ----
+  var EW = null, ewLoading = false;
+  function loadEW() {
+    if (EW || ewLoading) return; ewLoading = true;
+    fetch(ROOT + 'warnings.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      .then(function (d) { EW = d && d.warnings ? d : { warnings: [] }; ewLoading = false; if (state.cat === 'Check') hhPaint(); if ($('hhstart')) hhStartPaint(); });
+  }
+  function ewMatch(w, p) {  // 2: covers this place; 1: covers parts of the state and the place has no city set; 0: no
+    if (w.state !== POSTAL[p.st]) return 0;
+    var cs = w.counties || [], ci = w.cities || [];
+    if (!cs.length && !ci.length) return 2;
+    if ((p.county && cs.indexOf(p.county) >= 0) || (p.city && ci.indexOf(p.city) >= 0)) return 2;
+    return p.county || p.city ? 0 : 1;
+  }
+  function ewFor(p) {
+    if (!EW) { loadEW(); return null; }
+    return EW.warnings.map(function (w) { return { w: w, m: ewMatch(w, p) }; }).filter(function (x) { return x.m; })
+      .sort(function (a, b) { return (b.m - a.m) || (b.w.score - a.w.score); }).slice(0, 4);
+  }
+  var EW_SVG = '<svg class="ewsvg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
+  function ewLink(u) { u = String(u || ''); return u.indexOf('https://sanivius.com/') === 0 ? ROOT + u.slice(21) : safeUrl(u); }
+  function ewHtml(p) {
+    var l = ewFor(p); if (!l || !l.length) return '';
+    return '<div class="ewbox" role="group" aria-label="Early warnings for ' + esc(p.label || p.st) + '"><p class="ewhead">' + EW_SVG + 'Early warning</p><ul class="ewlist">' + l.map(function (x) {
+      var w = x.w, ext = !/^https:\/\/sanivius\.com\//.test(w.url || '');
+      var title = w.title || w.subject;
+      if (w.kind === 'weather' && p.county && (w.counties || []).indexOf(p.county) >= 0) title = w.subject + ' · ' + p.county.split('|')[1];
+      return '<li class="ewi"><div class="ewrow"><span class="ewtier' + (w.tier === 'Warning' ? '' : ' ewwatch') + '">' + esc(w.tier) + '</span><b class="ewt">' + esc(title) + '</b></div>' +
+        '<p class="ewmeta">' + esc(w.confidence || '') + (x.m === 1 ? ' · in parts of ' + esc(p.st) : '') + '</p>' +
+        '<details class="ewwhy"><summary>Why, and what to do</summary><dl class="ewf">' + (w.factors || []).map(function (f) { return '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>'; }).join('') +
+        '<dt>Warning score</dt><dd>' + esc(w.score) + ' of 100</dd></dl>' +
+        (w.actions ? '<ul class="ewact">' + w.actions.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' : '') +
+        (w.fast ? '<p class="ewnote">Fast-moving danger: your phone’s emergency alerts reach you faster than Sanivius can. Keep them on.</p>' : '') +
+        (w.url ? '<p class="ewsrc"><a href="' + esc(ewLink(w.url)) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(w.source || 'Details') + '</a></p>' : '') + '</details></li>';
+    }).join('') + '</ul></div>';
+  }
+  function ewBanner(h) {
+    if (!EW) { loadEW(); return ''; }
+    var all = [];
+    famPlaces(h).forEach(function (p) { (ewFor(p) || []).forEach(function (x) { if (x.m === 2) all.push({ w: x.w, p: p }); }); });
+    if (!all.length) return '';
+    all.sort(function (a, b) { return b.w.score - a.w.score; });
+    var t = all[0], who = t.p.who.filter(function (x) { return x !== 'You'; });
+    return '<button type="button" class="ewbanner" data-fpgo="1">' + EW_SVG + '<span><b>Early warning:</b> ' + esc(t.w.title || t.w.subject) +
+      ' <span class="ewbwho">(' + esc((who.length ? hwJoin(who) : 'you') + ', ' + t.p.st) + ')</span>' + (all.length > 1 ? ' and ' + (all.length - 1) + ' more' : '') + '</span></button>';
+  }
+  function areaResolve(st, v, d) {  // a city or county typed for a family place -> { type, name, county, city, label } or null
+    var code = POSTAL[st]; v = String(v || '').trim(); if (!d || !code || !v) return null;
+    var city = v.replace(new RegExp(',\\s*' + code + '$', 'i'), '').trim();
+    var exactCity = !/county|parish|borough/i.test(v) && Object.keys(d.cities || {}).some(function (c) { return c.toLowerCase() === city.toLowerCase(); });
+    var county = Object.keys(d.counties || {}).filter(function (c) { return c.toLowerCase() === v.toLowerCase() || (!exactCity && c.toLowerCase() === (v + ' county').toLowerCase()); })[0];
+    if (county) return { state: st, type: 'county', name: county, county: code + '|' + county, city: '', label: county };
+    var cname = Object.keys(d.cities || {}).filter(function (c) { return c.toLowerCase() === city.toLowerCase(); })[0];
+    if (!cname) return null;
+    var cs = (d.cities[cname] || []);
+    return { state: st, type: 'city', name: cname, county: cs[0] ? code + '|' + cs[0] : '', city: code + '|' + cname, label: cname };
   }
   function placeAlerts(st) {  // same rules as the Alerts tab, last 7 days, alerts tagged with this state
     if (!state.loaded) return null;
@@ -5588,33 +5671,49 @@ html.onhome #seo{display:none!important}
     var away = h.people.filter(function (p) { return p !== 'Me' && !(h.where || {})[p]; });
     var addForm = h.people.length > 1 ? '<details class="fpadd"' + (pl.length < 2 ? ' open' : '') + '><summary>' + (pl.length < 2 ? 'Add where a family member lives' : 'Add or change a family home') + '</summary><form class="fpform" data-fpform="1"><label for="fpwho">Person</label><select id="fpwho">' +
       h.people.filter(function (p) { return p !== 'Me'; }).map(function (p) { return '<option' + (away.indexOf(p) === 0 ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select><label for="fpst">State</label><select id="fpst"><option value="">Same state as me</option>' +
-      Object.keys(POSTAL).sort().map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select><button type="submit" class="btn alt">Save</button></form></details>'
+      Object.keys(POSTAL).sort().map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select><label for="fparea">City or county (optional)</label><input id="fparea" class="nl-input" list="fparea-l" autocomplete="off" maxlength="60" placeholder="e.g. Miami or Miami-Dade County"><datalist id="fparea-l"></datalist><p class="meta fphint">For local weather warnings. Sanivius keeps only the county, never an address.</p><button type="submit" class="btn alt">Save</button></form></details>'
       : '<p class="meta">Add the people you look after (below), then where they live, to see each home here.</p>';
     if (!pl.length) return '<section class="hhsec fplaces" aria-labelledby="fp-h"><h3 id="fp-h">Family places</h3><p class="meta">Choose your state on Home to see health alerts where you live.</p></section>';
     var cards = pl.map(function (p) {
       var al = placeAlerts(p.st), out = placeOutlook(p.st), ids = al ? al.map(function (i) { return i.id; }) : [], was = seen[p.st], nw = al && was ? ids.filter(function (id) { return was.indexOf(id) < 0; }).length : 0;
       var hi = al ? al.filter(function (i) { return i.risk === 'High'; }).length : 0;
-      var tone = !al ? 'wait' : hi ? 'alert' : al.length ? 'watch' : 'calm';
+      var ewl = ewFor(p) || [], ewn = ewl.filter(function (x) { return x.m === 2; }).length;
+      var tone = ewl.some(function (x) { return x.m === 2 && x.w.tier === 'Warning'; }) ? 'alert' : !al ? 'wait' : hi ? 'alert' : (al.length || ewn) ? 'watch' : 'calm';
       var whoTxt = p.who.map(function (w) { return w === 'You' ? 'You' : esc(w); }).join(', ');
       return '<li class="fpcard"><div class="fptop"><span class="fpwho">' + whoTxt + '</span>' + (nw ? '<span class="fpnew">' + nw + ' new</span>' : '') + '</div>' +
-        '<h4 class="fpst"><i class="tddot ' + tone + '" aria-hidden="true"></i>' + esc(p.st) + '</h4>' +
-        '<p class="fpline">' + (!al ? 'Checking alerts…' : al.length ? al.length + (al.length === 1 ? ' alert' : ' alerts') + ' this week' + (hi ? ', ' + hi + ' high-risk' : '') : 'No alerts this week') + '</p>' +
+        '<h4 class="fpst"><i class="tddot ' + tone + '" aria-hidden="true"></i>' + esc(p.label ? p.label + ', ' + (POSTAL[p.st] || p.st) : p.st) + '</h4>' + ewHtml(p) +
+        '<p class="fpline">' + (!al ? 'Checking alerts…' : al.length ? al.length + (ewn ? ' other' : '') + (al.length === 1 ? ' alert' : ' alerts') + ' this week' + (hi ? ', ' + hi + ' high-risk' : '') : (ewn ? 'No other alerts this week' : 'No alerts this week')) + '</p>' +
         (al && al.length ? '<ul class="fpal">' + al.slice(0, 3).map(function (i) { return '<li><button type="button" class="fpitem" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</button><span class="meta">' + (i.risk ? esc(i.risk) + ' risk · ' : '') + esc(ago(i.published)) + '</span></li>'; }).join('') + '</ul>' : '') +
         '<div class="fpout" aria-label="Two-week outlook">' + (out ? out.map(function (v) { var L = OUT_LABEL[v.outlook] || OUT_LABEL.steady; return '<span class="fpo"><span>' + esc(v.virus) + '</span><b class="fpv ' + L[2] + '">' + esc(SHORT[v.outlook] || L[0]) + '</b></span>'; }).join('') : '<span class="meta">Outlook loading…</span>') + '</div>' +
         '<button type="button" class="linkbtn fpgo" data-hwstate="' + esc(p.st) + '">All ' + esc(p.st) + ' alerts</button></li>';
     }).join('');
     // remember what was shown, so "new" means new since you last looked
     if (state.loaded && state.cat === 'Check') { var nx = {}; pl.forEach(function (p) { var al = placeAlerts(p.st); if (al) nx[p.st] = al.map(function (i) { return i.id; }).slice(0, 60); }); setTimeout(function () { save('sanivius.placeseen', nx); }, 4000); }
-    return '<section class="hhsec fplaces" aria-labelledby="fp-h"><h3 id="fp-h">Family places</h3><p class="meta">Health alerts and the two-week flu, COVID-19 and RSV outlook where each of you lives.</p><ul class="fpgrid">' + cards + '</ul>' + addForm + '</section>';
+    return '<section class="hhsec fplaces" aria-labelledby="fp-h"><h3 id="fp-h">Family places</h3><p class="meta">Early warnings, health alerts and the two-week flu, COVID-19 and RSV outlook where each of you lives. Add a city for local weather warnings.</p><ul class="fpgrid">' + cards + '</ul>' + addForm + '</section>';
   }
+  function fpAreaList() {  // fill the city or county suggestions for the chosen state
+    var sel = $('fpst'), dl = $('fparea-l'); if (!sel || !dl) return;
+    var st = sel.value || homeState(); if (!st) return;
+    localFor(st, function (d) { if (!$('fparea-l') || (($('fpst').value || homeState()) !== st)) return; var opts = Object.keys(d.counties || {}).concat(Object.keys(d.cities || {}).slice(0, 1200)); $('fparea-l').innerHTML = opts.map(function (o) { return '<option value="' + esc(o) + '">'; }).join(''); });
+  }
+  document.addEventListener('change', function (e) { if (e.target.id === 'fpst') { var i = $('fparea'); if (i) i.value = ''; fpAreaList(); } });
+  document.addEventListener('focusin', function (e) { if (e.target.id === 'fparea') fpAreaList(); });
   document.addEventListener('submit', function (e) {
     if (!e.target.dataset || !e.target.dataset.fpform) return; e.preventDefault();
-    var who = $('fpwho').value, st = $('fpst').value, h = hhLoad(); h.where = h.where || {};
-    if (st && POSTAL[st]) h.where[who] = st; else delete h.where[who];
-    hhChange(h); hhPaint(); toast(st ? who + ': ' + st : who + ' lives in your state');
-    setTimeout(function () { var x = $('fp-h'); if (x) x.scrollIntoView({ block: 'start' }); }, 50);
+    var who = $('fpwho').value, st = $('fpst').value, v = (($('fparea') || {}).value || '').trim(), h = hhLoad(); h.where = h.where || {}; h.area = h.area || {};
+    var done = function (ar) {
+      if (v && !ar) { toast('Couldn’t find ' + v + ' in ' + (st || homeState() || 'that state') + '. Try the city or county name.'); return; }
+      if (st && POSTAL[st]) h.where[who] = st; else delete h.where[who];
+      if (ar) h.area[who] = ar; else delete h.area[who];
+      hhChange(h); hhPaint(); hhSyncAlerts(); toast(who + ': ' + (ar ? ar.label + ', ' : '') + (st || 'your state'));
+      setTimeout(function () { var x = $('fp-h'); if (x) x.scrollIntoView({ block: 'start' }); }, 50);
+    };
+    if (!v) return done(null);
+    var ast = st || homeState(); if (!ast) { toast('Choose a state first.'); return; }
+    localFor(ast, function (d) { done(areaResolve(ast, v, d)); });
+    setTimeout(function () { if (state.localData[POSTAL[ast]] === null) toast('Couldn’t load cities for ' + ast + '. Try again.'); }, 4000);
   });
-  function famDoc(h) { return { people: h.people, where: h.where || {}, del: h.del || {}, items: h.items.map(function (it) { return { id: it.id, type: it.type, label: it.label, who: it.who, data: it.data, u: it.u || 0 }; }) }; }
+  function famDoc(h) { return { people: h.people, where: h.where || {}, area: h.area || {}, del: h.del || {}, items: h.items.map(function (it) { return { id: it.id, type: it.type, label: it.label, who: it.who, data: it.data, u: it.u || 0 }; }) }; }
   function famMerge(h, doc) {  // newest change wins for each item; removals travel as tombstones
     var del = h.del || {}; Object.keys(doc.del || {}).forEach(function (id) { del[id] = Math.max(del[id] || 0, doc.del[id]); });
     var byId = {}; h.items.forEach(function (it) { byId[it.id] = it; });
@@ -5622,6 +5721,7 @@ html.onhome #seo{display:none!important}
     h.items = Object.keys(byId).map(function (id) { return byId[id]; }).filter(function (it) { return !(del[it.id] && del[it.id] >= (it.u || 0)); }).sort(function (a, b) { return (b.u || 0) - (a.u || 0); }).slice(0, 40);
     (doc.people || []).forEach(function (p) { if (h.people.indexOf(p) < 0 && h.people.length < 6) h.people.push(p); });
     if (doc.where && typeof doc.where === 'object') { h.where = h.where || {}; Object.keys(doc.where).forEach(function (p) { if (POSTAL[doc.where[p]] && !h.where[p]) h.where[p] = doc.where[p]; }); }
+    if (doc.area && typeof doc.area === 'object') { h.area = h.area || {}; Object.keys(doc.area).forEach(function (p) { var a = doc.area[p]; if (a && POSTAL[a.state] && a.county && !h.area[p]) h.area[p] = { state: a.state, type: a.type === 'city' ? 'city' : 'county', name: String(a.name || '').slice(0, 60), county: String(a.county).slice(0, 70), city: String(a.city || '').slice(0, 70), label: String(a.label || '').slice(0, 60) }; }); }
     h.del = del; return h;
   }
   var famT = null, famState = '';
@@ -5676,12 +5776,13 @@ html.onhome #seo{display:none!important}
     var alerts = '<section class="hhsec" aria-labelledby="hha-h"><h3 id="hha-h">Phone alerts</h3>' + (iosWeb ? '<p class="meta">On iPhone, reminders and recall alerts work in the Sanivius app on your Home Screen. It keeps its own copy of your list, so we’ll back it up first and you’ll restore it there.</p>' +
         '<ol class="hhsteps"><li>Tap <b>Get ready</b>. We back up your list and copy its link.</li><li>Add Sanivius to your Home Screen: tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>Open Sanivius from your Home Screen, go to <b>My household</b>, tap <b>Restore</b> and paste the link. Then turn on notifications.</li></ol>' +
         '<button type="button" class="btn alt" data-hhios="1">Get ready</button>'
-      : !on ? '<p class="meta">Get a phone alert when something you own is recalled, and medicine reminders at the times you set.</p><button type="button" class="btn alt" data-hhpush="1">Turn on notifications</button>'
-      : '<label class="hhtog"><input type="checkbox" data-hhalert="recalls"' + (a.recalls ? ' checked' : '') + '> Recall alerts for cars, baby gear, pets and allergies</label>' +
+      : !on ? '<p class="meta">Get an early warning when danger is looming where your family lives, a phone alert when something you own is recalled, and medicine reminders at the times you set.</p><button type="button" class="btn alt" data-hhpush="1">Turn on notifications</button>'
+      : '<label class="hhtog"><input type="checkbox" data-hhalert="warnings"' + (a.warnings !== false ? ' checked' : '') + '> Early warnings where your family lives</label>' +
+        '<label class="hhtog"><input type="checkbox" data-hhalert="recalls"' + (a.recalls ? ' checked' : '') + '> Recall alerts for cars, baby gear, pets and allergies</label>' +
         '<label class="hhtog"><input type="checkbox" data-hhalert="reminders"' + (a.reminders ? ' checked' : '') + (hasMeds ? '' : ' disabled') + '> Medicine reminders' + (hasMeds ? '' : ' (add a medicine with times first)') + '</label>' +
         (a.reminders && h.people.length > 1 ? '<label class="hhf hhfor"><span>Remind on this phone for</span><select data-hhremindfor="1"><option value="all"' + (a.remindFor === 'all' ? ' selected' : '') + '>Everyone</option>' + h.people.map(function (p) { return '<option' + (a.remindFor === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></label>' : '') +
         (hhSyncMsg ? '<p class="meta" role="status" style="margin:6px 0 0">' + esc(hhSyncMsg) + '</p>' : '')) +
-      '<p class="meta hhpriv">Medicine names never leave your phone. Sanivius’s server only sees the cars, gear, pet food brands and allergens above, and your reminder times.</p></section>';
+      '<p class="meta hhpriv">Medicine names never leave your phone. Sanivius’s server only sees the cars, gear, pet food brands and allergens above, your reminder times, and the states and counties of your family places.</p></section>';
     var share = '<section class="hhsec" aria-labelledby="hhs-h"><h3 id="hhs-h">Back up and share</h3>' + (famInvite ? '<div class="hhinvite"><b>Join a family list?</b><p class="meta">Its people, medicines and things will be added to this phone, and changes will sync both ways.</p><div class="hhacts"><button type="button" class="btn" data-hhjoin="1">Join</button><button type="button" class="linkbtn" data-hhjoinno="1">Not now</button></div></div>' : '') +
       (!fam ? '<p class="meta">Your list lives only on this phone. Turn on backup to keep an encrypted copy you can restore on a new phone and share with family. It’s locked on your phone, so Sanivius can’t read it.</p><button type="button" class="btn alt" data-hhfam="create">Turn on backup</button>'
         : '<p class="meta"><b>Backed up</b>' + (fam.t ? ' · synced ' + ago(new Date(fam.t).toISOString()) : ' · syncing…') + '. Your backup link restores this list on any phone, and family members who open it share the same list. Keep it private: anyone with it can see and change the list.</p><div class="hhacts"><button type="button" class="btn alt" data-hhfam="save">Save my backup link</button><button type="button" class="linkbtn" data-hhfam="share">Share with family</button><button type="button" class="linkbtn" data-hhfam="copy">Copy link</button><button type="button" class="linkbtn" data-hhfam="leave">Turn off backup on this phone</button></div>') +
@@ -5856,6 +5957,8 @@ html.onhome #seo{display:none!important}
     if (t.dataset && t.dataset.hhremindfor) { var b = hhAlerts(); b.remindFor = t.value; save('sanivius.hhalerts', b); hhSyncAlerts(true); }
   });
   setTimeout(function () { try { famPull(); } catch (x) {} }, 3000);
+  // Phones that turned on alerts before early warnings existed: register their family places once (and then whenever they change)
+  setTimeout(function () { try { if (pushIsOn() && load('sanivius.ewreg') !== 1) { save('sanivius.ewreg', 1); hhSyncAlerts(true); } } catch (x) {} }, 5000);
   window.addEventListener('hashchange', famCheckHash);
   setTimeout(famCheckHash, 0);
 
