@@ -642,7 +642,7 @@ def hub_page():
         cards.append(f'<a class="post" href="{g["slug"]}/" data-cat="{_anchor(g["cat"])}" data-type="{"video" if v else "guide"}">{art}<span class="pbody"><span class="pcat">{e(g["cat"])}</span><b>{e(g["title"])}</b><span class="pdesc">{e(g["card"])}</span><span class="pmeta">{meta}</span></span></a>')
     nv = sum(1 for g in G if video_of(g))
     body = STYLE + f"""<div class="gd blog"><h1>Health and safety guides and videos</h1>
-<p class="byline">Plain-language guides and short videos for families and caregivers, checked against FDA, CDC, USDA, CPSC, NHTSA, EPA and FTC guidance. {len(G)} guides, {nv} with videos.</p>
+<p class="byline">Plain-language guides and short videos for families and caregivers, checked against FDA, CDC, USDA, CPSC, NHTSA, EPA and FTC guidance.</p>
 <div class="tabs" role="group" aria-label="Filter posts by topic">{tabs}</div>
 <p class="sr" id="postcount" aria-live="polite">{len(G)} posts</p>
 <div class="posts">{''.join(cards)}</div>
