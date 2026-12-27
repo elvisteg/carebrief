@@ -41,6 +41,7 @@ jobs:
             for f in supply_history.jsonl outlook_history.jsonl; do
               git show origin/history:$f > /tmp/h.jsonl 2>/dev/null && [ $(wc -l < /tmp/h.jsonl) -ge $(wc -l < .cache/$f 2>/dev/null || echo 0) ] && cp /tmp/h.jsonl .cache/$f || true
             done
+            git show origin/history:warning_ledger.json > /tmp/h.json 2>/dev/null && [ $(stat -c%s /tmp/h.json) -ge $(stat -c%s .cache/warning_ledger.json 2>/dev/null || echo 0) ] && cp /tmp/h.json .cache/warning_ledger.json || true
           fi
           rm -f .cache/history_changed
           echo "history lines: $(wc -l < .cache/supply_history.jsonl 2>/dev/null || echo 0)"
@@ -51,7 +52,7 @@ jobs:
       - name: Save supply history
         if: hashFiles('.cache/history_changed') != ''
         run: |
-          rm -rf /tmp/hist && mkdir /tmp/hist && cp .cache/supply_history.jsonl /tmp/hist/ 2>/dev/null; cp .cache/outlook_history.jsonl /tmp/hist/ 2>/dev/null; cd /tmp/hist
+          rm -rf /tmp/hist && mkdir /tmp/hist && cp .cache/supply_history.jsonl /tmp/hist/ 2>/dev/null; cp .cache/outlook_history.jsonl /tmp/hist/ 2>/dev/null; cp .cache/warning_ledger.json /tmp/hist/ 2>/dev/null; cd /tmp/hist
           git init -q -b history
           git -c user.name=bot -c user.email=bot@users.noreply.github.com add -A
           git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Supply history $(date -u +%F)"

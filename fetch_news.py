@@ -966,6 +966,14 @@ def main():
         print(f"Early warnings: {ew['count']} ({tiers.get('Warning', 0)} warnings, {tiers.get('Watch', 0)} watches) across {len({w['state'] for w in ew['warnings']})} states")
         for w in ew["warnings"][:8]:
             print(f"  EW {w['tier']:7} {w['score']:3} {w['state']} {w['kind']:11} {w.get('title', '')[:80]}")
+        try:  # track record: when we warned vs when officials confirmed (ewtrack.py), kept on the history branch
+            import ewtrack
+            ch, tr = ewtrack.record(".cache/warning_ledger.json", ew["warnings"], now)
+            if ch:
+                open(".cache/history_changed", "w").close()
+            print(f"EW track: {tr['signals']} signals since {tr['since']}, early signals {tr['early_signals']}, weather lead {tr['weather_median_hours_before_onset']} h")
+        except Exception as exc:  # noqa: BLE001
+            print(f"[warn] ew track: {exc}")
     except Exception as exc:  # noqa: BLE001
         print(f"[warn] early warnings: {exc}")
     try:  # Embeddable widget for organizations: a few KB per visit instead of the whole news file
