@@ -27,10 +27,23 @@ class GuidesTest(unittest.TestCase):
             for r in g["related"]:
                 self.assertIn(r, build_guides.BY, g["slug"])
 
+    def test_video_posts(self):
+        vids = [g for g in build_guides.G if build_guides.video_of(g)]
+        self.assertGreaterEqual(len(vids), 4)
+        for g in vids:
+            html = build_guides.guide_page(g)
+            self.assertIn('<track kind="captions"', html)
+            self.assertIn("Read the transcript", html)
+            ld = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]
+            vo = [n for b in ld for n in b.get("@graph", []) if n.get("@type") == "VideoObject"]
+            self.assertEqual(len(vo), 1, g["slug"])
+            for k in ("name", "description", "thumbnailUrl", "uploadDate", "duration", "contentUrl"):
+                self.assertIn(k, vo[0])
+
     def test_urls_file_matches(self):
         data = json.load(open(os.path.join(ROOT, "site", "guides", "urls.json")))
         self.assertEqual(data["urls"], build_guides.urls())
-        self.assertEqual(data["reviewed"], build_guides.REVIEWED)
+        self.assertEqual(data["reviewed"], max(build_guides.modified(g) for g in build_guides.G))
 
 
 if __name__ == "__main__":

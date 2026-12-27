@@ -249,5 +249,5 @@ def write_state_pages(site):
     urls = [SITE_URL, SITE_URL + "methodology.html", SITE_URL + "about.html", SITE_URL + "terms.html", SITE_URL + "partners.html", SITE_URL + "pro.html", SITE_URL + "data.html", SITE_URL + "press.html", SITE_URL + "card.html", SITE_URL + "display.html", SITE_URL + "feeds.html"] + _guide_urls(site) + [f"{SITE_URL}states/{slug(s)}/" for s in US_JURISDICTIONS]
     (site / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                       + "".join(f"  <url><loc>{u}</loc>" + (f"<lastmod>{_today()}</lastmod>" if (u == SITE_URL or "/states/" in u) else "") + "</url>\n" for u in urls) + "</urlset>\n")
-    (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n")
+    (site / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\nSitemap: {SITE_URL}guides/video-sitemap.xml\n")
     return len(US_JURISDICTIONS)

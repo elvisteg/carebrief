@@ -43,6 +43,23 @@ STYLE = """<style>
 .gd .cat{margin:28px 0 6px}.gd .cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
 .gd .cards a{display:block;background:#fff;border:1px solid #E3E8EF;border-radius:16px;padding:14px 16px;text-decoration:none;color:#0E1A2B}
 .gd .cards a:hover{border-color:#2F6FDB}.gd .cards b{display:block;font-size:17px;line-height:1.3}.gd .cards span{display:block;color:#505E75;font-size:15px;margin-top:4px}
+.gd .kicker{margin:0 0 6px;font-size:14px;font-weight:700;color:#505E75}.gd .kicker a{color:#1F5FD0;text-decoration:none}
+.gd .gvid{margin:0 0 22px}.gd .gvid video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:16px;background:#0E1A2B}
+.gd .gvid figcaption{font-size:14.5px;color:#505E75;margin-top:8px}.gd .gvid details{margin-top:4px}.gd .gvid summary{cursor:pointer;color:#1F5FD0;font-weight:700;min-height:28px}
+.gd .gvid details p{font-size:15.5px;color:#0E1A2B;background:#fff;border:1px solid #E3E8EF;border-radius:12px;padding:10px 14px}
+.blog .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:0 0 8px;scrollbar-width:thin}@media (min-width:700px){.blog .tabs{flex-wrap:wrap;overflow:visible}}
+.blog .tabs button{flex:none;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #C9D3E2;background:#fff;color:#0E1A2B;font:600 15px Public Sans,system-ui,sans-serif;cursor:pointer}
+.blog .tabs button[aria-pressed=true]{background:#1F5FD0;border-color:#1F5FD0;color:#fff}.blog .tabs button:focus-visible{outline:3px solid #8FB4FF;outline-offset:2px}
+.blog .posts{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.blog .post{display:flex;flex-direction:column;background:#fff;border:1px solid #E3E8EF;border-radius:18px;overflow:hidden;text-decoration:none;color:#0E1A2B}
+.blog .post[hidden]{display:none}.blog .post:hover{border-color:#1F5FD0}.blog .post:focus-visible{outline:3px solid #8FB4FF;outline-offset:2px}
+.blog .pthumb{position:relative;display:block;aspect-ratio:16/9;background:#E3ECFA}.blog .pthumb img{display:block;width:100%;height:100%;object-fit:cover}
+.blog .pplay{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;background:#1F5FD0;display:flex;align-items:center;justify-content:center}.blog .pplay svg{width:22px;height:22px;fill:#fff}
+.blog .pband{display:flex;align-items:flex-end;aspect-ratio:16/9;padding:14px 16px;font-weight:800;font-size:20px;color:#0E1A2B;background:#E8EFFB}
+.blog .pb-medicines{background:#E6F2EC}.blog .pb-babies-and-kids{background:#FDF0E1}.blog .pb-food-and-pets{background:#EEF7DF}.blog .pb-cars{background:#E8EFFB}.blog .pb-home-and-seasons{background:#FDECEC}.blog .pb-scams-and-safety{background:#EFEAFB}
+.blog .pbody{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}.blog .pcat{font-size:13.5px;font-weight:700;color:#505E75}.blog .pbody b{font-size:18px;line-height:1.3}
+.blog .pdesc{font-size:15px;color:#3E4B60}.blog .pmeta{font-size:13.5px;color:#505E75;margin-top:2px}
+.gd .sr,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:560px){.gd h1{font-size:26px}.gd h2{font-size:20px}}
 </style>"""
 
@@ -489,59 +506,146 @@ def _anchor(h):
     return re.sub(r"[^a-z0-9]+", "-", h.lower()).strip("-")[:60]
 
 
+PUBLISHED = "2026-12-26"
+VIDEO_DATE = "2026-12-27"
+VID_DIR = os.path.join(ROOT_DIR, "scripts", "guide_videos")
+
+
+def video_of(g):
+    """Video facts for a guide (written by the video builder), or None."""
+    f = os.path.join(VID_DIR, f"guide_videos_{g['slug']}.json")
+    if not os.path.exists(f) or not os.path.exists(os.path.join(ROOT_DIR, "site", "guides", g["slug"], "video.mp4")):
+        return None
+    return json.load(open(f))
+
+
+def modified(g):
+    return VIDEO_DATE if video_of(g) else PUBLISHED
+
+
+def _nice(d):
+    from datetime import date
+    y, m, dd = map(int, d.split("-"))
+    return date(y, m, dd).strftime("%B %-d, %Y")
+
+
+def _secs(v):
+    n = int(round(v["duration"]))
+    return f"{n} sec" if n < 60 else f"{n // 60} min {n % 60:02d} sec"
+
+
 def guide_page(g):
     root = "../../"
     url = f"{SITE_URL}guides/{g['slug']}/"
     mins = max(3, round(_words(g) / 220))
+    v = video_of(g)
+    mod = modified(g)
     toc = "".join(f'<li><a href="#{_anchor(h)}">{e(h)}</a></li>' for h, _ in g["sections"]) + '<li><a href="#questions">Common questions</a></li>'
     secs = "".join(f'<h2 id="{_anchor(h)}">{e(h)}</h2>{b}' for h, b in g["sections"])
     faq = "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in g["faqs"])
     srcs = "".join(f'<li><a href="{e(u)}" rel="noopener">{e(n)}</a></li>' for n, u in g["sources"])
     rel = "".join(f'<a href="../{r}/">{e(BY[r]["title"])}<small>{e(BY[r]["card"])}</small></a>' for r in g["related"] if r in BY)
     ct, cp, ch, cb = g["cta"]
+    vid = ""
+    if v:
+        vid = f"""<figure class="gvid"><video controls preload="none" playsinline poster="thumb.jpg" width="1280" height="720" aria-describedby="vcap"><source src="video.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="video.vtt">Your browser can’t play this video. <a href="video.mp4">Download it</a>.</video>
+<figcaption id="vcap">Watch: {e(g['title'])} ({_secs(v)}, with captions). <details><summary>Read the transcript</summary><p>{e(v['transcript'])}</p></details></figcaption></figure>"""
+    kind = "Video guide" if v else "Guide"
     body = STYLE + f"""<article class="gd">
+<p class="kicker"><a href="../#{_anchor(g['cat'])}">{e(g['cat'])}</a> · {kind}</p>
 <h1>{e(g['title'])}</h1>
-<p class="byline">By the Sanivius team · Last reviewed <time datetime="{REVIEWED}">{REVIEWED_TEXT}</time> · {mins} min read · Checked against official sources</p>
+<p class="byline">By the Sanivius team · Updated <time datetime="{mod}">{_nice(mod)}</time> · {mins} min read{' · ' + _secs(v) + ' video' if v else ''} · Checked against official sources</p>
+{vid}
 <section class="quick" aria-labelledby="quick-h"><h2 id="quick-h">The short answer</h2>{g['quick']}</section>
 <nav class="toc" aria-labelledby="toc-h"><h2 id="toc-h">On this page</h2><ol>{toc}</ol></nav>
 {secs}
 <aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">{e(ct)}</h2><p>{e(cp)}</p><a class="btn" href="{root}{ch}">{e(cb)}</a></aside>
 <section class="faq" aria-labelledby="questions"><h2 id="questions">Common questions</h2>{faq}</section>
 <section aria-labelledby="src-h"><h2 id="src-h">Official sources</h2><ul class="srcs">{srcs}</ul></section>
-<section aria-labelledby="rel-h"><h2 id="rel-h">Related guides</h2><div class="rel">{rel}</div><p><a href="../">All guides</a></p></section>
+<section aria-labelledby="rel-h"><h2 id="rel-h">Related guides</h2><div class="rel">{rel}</div><p><a href="../">All guides and videos</a></p></section>
 {EMERGENCY}
 </article>"""
     import re
     plain = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s)).strip()
-    ld = {"@context": "https://schema.org", "@graph": [
+    graph = [
         {"@type": "Article", "headline": g["title"], "description": g["desc"], "url": url, "mainEntityOfPage": url,
-         "datePublished": REVIEWED, "dateModified": REVIEWED, "inLanguage": "en-US", "articleSection": g["cat"],
+         "datePublished": PUBLISHED, "dateModified": mod, "inLanguage": "en-US", "articleSection": g["cat"],
          "author": {"@type": "Organization", "name": "Sanivius", "url": SITE_URL},
          "publisher": {"@type": "Organization", "name": "Sanivius", "url": SITE_URL, "logo": {"@type": "ImageObject", "url": SITE_URL + "icons/icon-512.png"}},
-         "image": SITE_URL + "icons/og.png", "isBasedOn": [u for _, u in g["sources"]],
+         "image": (url + "thumb.jpg") if v else SITE_URL + "icons/og.png", "isBasedOn": [u for _, u in g["sources"]],
          "citation": [{"@type": "CreativeWork", "name": n, "url": u} for n, u in g["sources"]]},
         {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": plain(a)}} for q, a in g["faqs"]]},
-    ]}
-    return _page(f"guides/{g['slug']}/", g["seo"], g["desc"], body, [("Sanivius", ""), ("Guides", "guides/"), (g["title"], None)], ld, root)
+    ]
+    if v:
+        graph.append({"@type": "VideoObject", "name": g["title"], "description": g["desc"], "thumbnailUrl": [url + "thumb.jpg"],
+                      "uploadDate": VIDEO_DATE + "T08:00:00-05:00", "duration": f"PT{int(round(v['duration']))}S", "contentUrl": url + "video.mp4",
+                      "inLanguage": "en-US", "transcript": v["transcript"], "publisher": {"@type": "Organization", "name": "Sanivius", "url": SITE_URL,
+                      "logo": {"@type": "ImageObject", "url": SITE_URL + "icons/icon-512.png"}}})
+    ld = {"@context": "https://schema.org", "@graph": graph}
+    return _page(f"guides/{g['slug']}/", g["seo"], g["desc"], body, [("Sanivius", ""), ("Blog", "guides/"), (g["title"], None)], ld, root)
+
+
+HUB_JS = """<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-tab]')), cards = Array.prototype.slice.call(document.querySelectorAll('.post'));
+  var count = document.getElementById('postcount');
+  function show(k) {
+    if (!tabs.some(function (t) { return t.dataset.tab === k; })) k = 'all';
+    tabs.forEach(function (t) { t.setAttribute('aria-pressed', t.dataset.tab === k ? 'true' : 'false'); });
+    var n = 0;
+    cards.forEach(function (c) { var on = k === 'all' || (k === 'videos' ? c.dataset.type === 'video' : c.dataset.cat === k); c.hidden = !on; if (on) n++; });
+    if (count) count.textContent = n + (n === 1 ? ' post' : ' posts');
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.dataset.tab); try { history.replaceState(null, '', t.dataset.tab === 'all' ? location.pathname : '#' + t.dataset.tab); } catch (x) {} }); });
+  show((location.hash || '#all').slice(1));
+})();
+</script>"""
 
 
 def hub_page():
     root = "../"
-    parts = []
-    for c in CATS:
-        gs = [g for g in G if g["cat"] == c]
-        if not gs:
+    posts = sorted(G, key=lambda g: (modified(g), 1 if video_of(g) else 0), reverse=True)
+    cats = [c for c in CATS if any(g["cat"] == c for g in G)]
+    tabs = '<button type="button" data-tab="all" aria-pressed="true">All</button><button type="button" data-tab="videos" aria-pressed="false">Videos</button>' + \
+        "".join(f'<button type="button" data-tab="{_anchor(c)}" aria-pressed="false">{e(c)}</button>' for c in cats)
+    cards = []
+    for g in posts:
+        v = video_of(g)
+        meta = (f"Video · {_secs(v)}" if v else f"Guide · {max(3, round(_words(g) / 220))} min read") + f" · {_nice(modified(g))}"
+        art = (f'<span class="pthumb"><img src="{g["slug"]}/thumb.jpg" alt="" width="640" height="360" loading="lazy"><span class="pplay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7v10l8-5z"/></svg></span></span>' if v
+               else f'<span class="pband pb-{_anchor(g["cat"])}" aria-hidden="true">{e(g["cat"])}</span>')
+        cards.append(f'<a class="post" href="{g["slug"]}/" data-cat="{_anchor(g["cat"])}" data-type="{"video" if v else "guide"}">{art}<span class="pbody"><span class="pcat">{e(g["cat"])}</span><b>{e(g["title"])}</b><span class="pdesc">{e(g["card"])}</span><span class="pmeta">{meta}</span></span></a>')
+    nv = sum(1 for g in G if video_of(g))
+    body = STYLE + f"""<div class="gd blog"><h1>Health and safety guides and videos</h1>
+<p class="byline">Plain-language guides and short videos for families and caregivers, checked against FDA, CDC, CPSC, NHTSA and FTC guidance. {len(G)} guides, {nv} with videos.</p>
+<div class="tabs" role="group" aria-label="Filter posts by topic">{tabs}</div>
+<p class="sr" id="postcount" aria-live="polite">{len(G)} posts</p>
+<div class="posts">{''.join(cards)}</div>
+<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Let Sanivius watch for you</h2><p>Add the people you look after and what they use. Sanivius watches recalls, shortages and health alerts where your family lives, and warns you early when something matters.</p><a class="btn" href="{root}#setup">Add your household</a></aside>
+{EMERGENCY}</div>{HUB_JS}"""
+    items = []
+    for i, g in enumerate(posts):
+        items.append({"@type": "ListItem", "position": i + 1, "url": f"{SITE_URL}guides/{g['slug']}/", "name": g["title"]})
+    ld = {"@context": "https://schema.org", "@type": "Blog", "name": "Sanivius blog: health and safety guides and videos", "url": SITE_URL + "guides/",
+          "publisher": {"@type": "Organization", "name": "Sanivius", "url": SITE_URL},
+          "blogPost": [{"@type": "BlogPosting", "headline": g["title"], "url": f"{SITE_URL}guides/{g['slug']}/", "datePublished": PUBLISHED, "dateModified": modified(g)} for g in posts],
+          "mainEntity": {"@type": "ItemList", "itemListElement": items}}
+    return _page("guides/", "Health and safety guides and videos", "Short guides and videos for caregivers: recalls for car seats, cars, food and pet food, medicine shortages, a parent’s medicines, heat and scams.",
+                 body, [("Sanivius", ""), ("Blog", None)], ld, root)
+
+
+def video_sitemap():
+    rows = []
+    for g in G:
+        v = video_of(g)
+        if not v:
             continue
-        parts.append(f'<h2 class="cat">{e(c)}</h2><div class="cards">' + "".join(f'<a href="{g["slug"]}/"><b>{e(g["title"])}</b><span>{e(g["card"])}</span></a>' for g in gs) + "</div>")
-    body = STYLE + f"""<div class="gd"><h1>Health and safety guides for families</h1>
-<p class="byline">Plain-language answers to the questions caregivers search for most, checked against FDA, CDC, CPSC, NHTSA and FTC guidance. Last reviewed <time datetime="{REVIEWED}">{REVIEWED_TEXT}</time>.</p>
-{''.join(parts)}
-<aside class="cta" aria-labelledby="cta-h"><h2 id="cta-h">Let Sanivius watch for you</h2><p>Add the people you look after and what they use. Sanivius watches recalls, shortages and health alerts where your family lives, and tells you when something matters.</p><a class="btn" href="{root}#setup">Add your household</a></aside>
-{EMERGENCY}</div>"""
-    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Health and safety guides for families", "url": SITE_URL + "guides/",
-          "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{SITE_URL}guides/{g['slug']}/", "name": g["title"]} for i, g in enumerate(G)]}}
-    return _page("guides/", "Health and safety guides for families", "Plain-language guides for caregivers: recalls for car seats, cars, food and pet food, medicine shortages, a parent’s medicines, heat and scams.",
-                 body, [("Sanivius", ""), ("Guides", None)], ld, root)
+        u = f"{SITE_URL}guides/{g['slug']}/"
+        rows.append(f"""<url><loc>{u}</loc><video:video><video:thumbnail_loc>{u}thumb.jpg</video:thumbnail_loc><video:title>{e(g['title'])}</video:title>
+<video:description>{e(g['desc'])}</video:description><video:content_loc>{u}video.mp4</video:content_loc><video:duration>{int(round(v['duration']))}</video:duration>
+<video:publication_date>{VIDEO_DATE}T08:00:00-05:00</video:publication_date><video:family_friendly>yes</video:family_friendly></video:video></url>""")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n'
+            + "\n".join(rows) + "\n</urlset>\n")
 
 
 def urls():
@@ -558,7 +662,8 @@ def main():
         open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(guide_page(g))
         assert len(g["seo"]) + len(" – Sanivius") <= 60, ("title too long", g["slug"], len(g["seo"]))
         assert 120 <= len(g["desc"]) <= 160, ("description length", g["slug"], len(g["desc"]))
-    json.dump({"reviewed": REVIEWED, "urls": urls()}, open(os.path.join(out, "urls.json"), "w"))
+    json.dump({"reviewed": max(modified(g) for g in G), "urls": urls()}, open(os.path.join(out, "urls.json"), "w"))
+    open(os.path.join(out, "video-sitemap.xml"), "w", encoding="utf-8").write(video_sitemap())
     print(f"{len(G)} guides + hub written to {out}")
 
 

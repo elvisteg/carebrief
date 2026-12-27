@@ -1315,7 +1315,7 @@ html.onhome #seo{display:none!important}
     <div id="trending" hidden></div>
   </aside>
 </main>
-<footer class="sfoot"><div class="wrap"><p><a href="./">Home</a> · <a href="guides/">Guides</a> · <a href="pro.html">Sanivius Pro</a> · <a href="partners.html">For organizations</a> · <a href="about.html">About</a> · <a href="press.html">Investors and press</a> · <a href="methodology.html">Sources and methods</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a> · <button id="shareapp" class="linkbtn footlink" type="button">Share</button> · <a href="#" data-foottheme="1">Light or dark</a><span id="installbtn" hidden> · <button class="linkbtn footlink" type="button">Install the app</button></span><br>Not medical advice. Every alert links to its source.</p></div></footer>
+<footer class="sfoot"><div class="wrap"><p><a href="./">Home</a> · <a href="guides/">Blog</a> · <a href="pro.html">Sanivius Pro</a> · <a href="partners.html">For organizations</a> · <a href="about.html">About</a> · <a href="press.html">Investors and press</a> · <a href="methodology.html">Sources and methods</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a> · <button id="shareapp" class="linkbtn footlink" type="button">Share</button> · <a href="#" data-foottheme="1">Light or dark</a><span id="installbtn" hidden> · <button class="linkbtn footlink" type="button">Install the app</button></span><br>Not medical advice. Every alert links to its source.</p></div></footer>
 
 <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">
 <script>
@@ -3112,7 +3112,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v126';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v127';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
