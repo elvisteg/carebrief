@@ -1242,6 +1242,7 @@ html{scroll-padding-bottom:110px}@media (max-width:640px){html{scroll-padding-bo
 .hw-med .hw-chips{margin-bottom:10px}.hw-more{width:100%;margin-bottom:6px}
 .hw-list li span{display:flex;flex-direction:column;min-width:0}.hw-list li span i{font-style:normal;font-size:13px;color:var(--muted)}
 .hhs-mail{display:flex;gap:12px;align-items:flex-start;margin:14px 0 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.hhs-mail>svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--brand);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}.hhs-mt{margin:0 0 2px;font-weight:700;font-size:16px;color:var(--ink)!important}.hhs-mail .meta{margin:0}.hhs-ma{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:10px}
+.hhs-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 8px}.hhs-tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border-radius:16px;border:1px solid transparent;font-family:inherit;text-align:left;cursor:pointer;color:var(--ink)}.hhs-tile:focus-visible{outline:3px solid var(--brand);outline-offset:2px}.hhs-ti{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px}.hhs-ti svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.hhs-tt{display:flex;flex-direction:column;gap:2px}.hhs-tt b{font-size:17px;line-height:1.2}.hhs-tt span{font-size:14px;line-height:1.3;color:var(--muted)}.hhs-tile.ok{background:#E9F6EE;border-color:#CDEBD8}.hhs-tile.ok .hhs-ti{background:#fff;color:#17703F}.hhs-tile.warn{background:#FFF4E0;border-color:#F6DDAE}.hhs-tile.warn .hhs-ti{background:#fff;color:#A15C00}.hhs-tile.bad{background:#FDECEA;border-color:#F5C9C4}.hhs-tile.bad .hhs-ti{background:#fff;color:#B3261E}.hhs-tile.wait,.hhs-tile.muted{background:var(--chip,#EEF2F7)}.hhs-tile.wait .hhs-ti,.hhs-tile.muted .hhs-ti{background:var(--card);color:var(--muted)}[data-theme=dark] .hhs-tile.ok{background:#12301F;border-color:#1D4A30}[data-theme=dark] .hhs-tile.ok .hhs-ti{background:#0B1F14;color:#8FD9AE}[data-theme=dark] .hhs-tile.warn{background:#33250C;border-color:#4D3810}[data-theme=dark] .hhs-tile.warn .hhs-ti{background:#21180A;color:#F5C26B}[data-theme=dark] .hhs-tile.bad{background:#3B1D1B;border-color:#5A2A27}[data-theme=dark] .hhs-tile.bad .hhs-ti{background:#261312;color:#F6AAA5}[data-theme=dark] .hhs-tile.wait,[data-theme=dark] .hhs-tile.muted{background:#233041}.hhs-for{margin:0 0 12px!important}.hhs-places{margin:0 0 14px!important}.hhs-act2{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px}.hhs-act2>button{width:100%;margin:0}
 .hhs-away{display:flex;flex-wrap:wrap;gap:8px}.hhs-away .hhs-sec{display:inline-flex;align-items:center;gap:6px}.hhs-away svg{width:18px;height:18px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.hhset #pillars{display:none!important}
 html.onhome #seo{display:none!important}
@@ -3119,7 +3120,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v145';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v146';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5485,16 +5486,23 @@ html.onhome #seo{display:none!important}
         '</ul><p class="hhs-whymore"><a href="' + ROOT + 'privacy.html">How we protect your family’s information</a></p></section>' + (PAGE_STATE && POSTAL[PAGE_STATE] && !load('sanivius.emailed') && !mailSnoozed() ? mailCardHtml(PAGE_STATE, '', 'A daily safety email for ' + PAGE_STATE, PAGE_STATE) : '');
       return;
     }
-    var stat = busy ? '<span class="hhs-dot wait" aria-hidden="true"></span>Checking for recalls…' : nw ? '<span class="hhs-dot hi" aria-hidden="true"></span>' + (nw === 1 ? '1 new recall' : nw + ' new recalls') + ' to look at' : '<span class="hhs-dot" aria-hidden="true"></span>No new recalls';
-    var lowN = h.items.filter(function (it) { if (it.type !== 'med') return false; var mi = medInfo(it); return mi.days != null && mi.days <= 7; }).length;
-    if (lowN && !busy) stat += ' · <b>' + (lowN === 1 ? '1 medicine' : lowN + ' medicines') + ' running low</b>';
+    var SVI = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
+    var lowN = h.items.filter(function (it) { if (it.type !== 'med' || medDone(it)) return false; var mi = medInfo(it); return mi.days != null && mi.days <= 7; }).length;
     var meds = h.items.filter(function (x) { return x.type === 'med'; }).length, things = n - meds;
-    var what = [meds ? meds + (meds === 1 ? ' medicine' : ' medicines') : '', things ? things + (things === 1 ? ' thing' : ' things') : ''].filter(Boolean).join(' and ');
+    var t1 = busy ? ['wait', SVI('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'), 'Checking…', 'for recalls']
+      : nw ? ['bad', SVI('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'), nw === 1 ? '1 new recall' : nw + ' new recalls', 'Tap to see what to do']
+      : ['ok', SVI('<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'), 'No new recalls', 'Checked twice a day'];
+    var t2 = !meds ? ['muted', SVI('<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/>'), 'No medicines', 'Add them for reminders']
+      : lowN ? ['warn', SVI('<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/>'), lowN === 1 ? '1 medicine low' : lowN + ' medicines low', 'Time to call the pharmacy']
+      : ['ok', SVI('<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/>'), meds + (meds === 1 ? ' medicine' : ' medicines'), 'Supply on track'];
+    var tile = function (t) { return '<button type="button" class="hhs-tile ' + t[0] + '" data-cat="Check"><span class="hhs-ti">' + t[1] + '</span><span class="hhs-tt"><b>' + esc(t[2]) + '</b><span>' + esc(t[3]) + '</span></span></button>'; };
     var where = h.where || {}, away = h.people.filter(function (p) { return where[p] && where[p] !== state.usState; });
-    el.innerHTML = '<h2 id="hhst-h">My household</h2><p class="hhs-stat" aria-live="polite">' + stat + '</p>' +
-      '<p>Watching ' + what + ' for ' + esc(hwJoin(h.people.map(function (p) { return p === 'Me' ? 'you' : p; }))) + '. Checked twice a day.</p>' +
-      ewBanner(h) + (away.length ? '<div class="hhs-away"><button type="button" class="hhs-sec" data-fpgo="1">' + hwSvg('alert') + 'Family places: ' + esc(hwJoin(famPlaces(h).map(function (p) { return p.st; }).filter(function (x, i, l) { return l.indexOf(x) === i; }))) + '</button></div>' : '') +
-      '<div class="hhs-act"><button type="button" class="hhs-go" data-cat="Check">' + (nw ? 'See the recalls' : 'Open My household') + '</button><button type="button" class="hhs-sec" data-hwopen="1">Add more</button></div>' + mailCard(h);
+    var who = h.people.map(function (p) { return p === 'Me' ? 'you' : p; });
+    el.innerHTML = '<h2 id="hhst-h">My household</h2>' +
+      '<div class="hhs-tiles" aria-live="polite">' + tile(t1) + tile(t2) + '</div>' +
+      '<p class="hhs-for meta">Watching ' + [meds ? meds + (meds === 1 ? ' medicine' : ' medicines') : '', things ? things + (things === 1 ? ' thing' : ' things') : ''].filter(Boolean).join(' and ') + ' for ' + esc(who.length > 3 ? who.slice(0, 3).join(', ') + ' and ' + (who.length - 3) + ' more' : hwJoin(who)) + '.</p>' +
+      ewBanner(h) + (away.length ? '<button type="button" class="hhrowb hhs-places" data-fpgo="1"><svg class="hhic ic-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><span class="hhrt">Family places<span class="meta">' + esc(hwJoin(famPlaces(h).map(function (p) { return p.st; }).filter(function (x, i, l) { return l.indexOf(x) === i; }))) + '</span></span></button>' : '') +
+      '<div class="hhs-act hhs-act2"><button type="button" class="hhs-go" data-cat="Check">' + (nw ? 'See the recalls' : 'Open My household') + '</button><button type="button" class="hhs-sec" data-hwopen="1">Add more</button></div>' + mailCard(h);
   }
   // After setup: offer the daily email for the place that matters most (a family member's home first), once, until it is
   // taken or put off. The state and city go into the sign-up form; nothing is sent until the person submits it.
