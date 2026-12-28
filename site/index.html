@@ -1327,6 +1327,33 @@ html{scroll-padding-bottom:110px}@media (max-width:640px){html{scroll-padding-bo
 .hhs-away{display:flex;flex-wrap:wrap;gap:8px}.hhs-away .hhs-sec{display:inline-flex;align-items:center;gap:6px}.hhs-away svg{width:18px;height:18px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.hhset #pillars{display:none!important}
 html.onhome #seo{display:none!important}
+.scduo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 10px}.scduo .scbig{margin:0;flex-direction:column;align-items:flex-start;min-height:0}.scduo .scbig b{font-size:17px}.scduo .scbig>span>span{font-size:14px}
+@media (max-width:359px){.scduo{grid-template-columns:minmax(0,1fr)}}
+.scqr{background:#E3F4F1;color:#0B3B35;border:1px solid #BFE5DE}.scqr>svg{background:#fff;color:#0F766E}.scqr>span>span{color:#28514B}
+.scprac{background:#F1EBFE;color:#2E1065;border:1px solid #DDD0FB}.scprac>svg{background:#fff;color:#6D28D9}.scprac>span>span{color:#4C3A75}
+.scqr:focus-visible,.scprac:focus-visible,.scmsg:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.sctypes{margin:0 0 12px}.sctypes>span{display:block;font-size:14px;font-weight:700;color:var(--muted);margin:0 0 6px}.sctypes ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.sctypes li{display:flex;flex-direction:column;padding:7px 11px;border-radius:12px;background:#FDECEA;border:1px solid #F5C9C4;line-height:1.2}.sctypes li b{font-size:15px;color:#7A1A14}.sctypes li small{font-size:12.5px;color:#7A4743}
+.scqrbtn{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;min-height:56px;font-size:17px;cursor:pointer}.scqrbtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#scqrfile:focus-visible+*,.scqrbtn:focus-within{outline:3px solid var(--brand)}
+.scraw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px!important;color:var(--muted);word-break:break-all}
+.scdcard{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:14px 16px;margin:6px 0 12px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.scdch{display:flex;align-items:center;gap:10px;margin:0 0 10px}.scdch>svg{flex:none;width:38px;height:38px;padding:8px;box-sizing:border-box;border-radius:11px;background:#E8F0FE;color:#1F5FCC;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scdch>span{display:flex;flex-direction:column;min-width:0}.scdch b{font-size:15px}.scdch span span{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.scdmsg{margin:0;font-size:18px;line-height:1.45;padding:12px 14px;border-radius:14px;background:var(--bg,#F5F7FA);overflow-wrap:anywhere}
+.scdpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 10px}.scdpick .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;font-size:17px}
+.scdpick svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.scdno{background:#B3261E!important;border-color:#B3261E!important;color:#fff!important}
+.scdrev{list-style:none;margin:8px 0 12px;padding:0}.scdrev li{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:12px;margin:0 0 6px;border:1px solid var(--line)}.scdrev li b{font-size:15px}.scdrev li span{font-size:14px;color:var(--muted)}
+.scdrev li.ok{background:#E9F6EE;border-color:#CDEBD8}.scdrev li.ok b{color:#17603A}.scdrev li.bad{background:#FDECEA;border-color:#F5C9C4}.scdrev li.bad b{color:#8F1D16}
+.sclib summary{display:flex;align-items:center;gap:10px}.sclib summary svg{width:22px;height:22px;flex:none;fill:none;stroke:#6D28D9;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sclib ul{list-style:none;margin:0;padding:4px 0 0}.sclib li{display:flex;flex-direction:column;gap:3px;padding:12px 2px;border-top:1px solid var(--line)}.sclib li:first-child{border-top:0}
+.sclib li>b{font-size:17px}.sclib li small{font-size:13px;color:#6D28D9;font-weight:700}.sclib li>span{font-size:15.5px;line-height:1.45}.scfix{color:var(--ink)}.scfix b{color:#17603A}
+[data-theme=dark] .scqr{background:#0E2E2A;border-color:#1D4A44;color:#D5F2EC}[data-theme=dark] .scqr>svg{background:#0A211E;color:#6FD6C6}[data-theme=dark] .scqr>span>span{color:#B5DDD6}
+[data-theme=dark] .scprac{background:#2A1F47;border-color:#3E2E68;color:#EDE6FF}[data-theme=dark] .scprac>svg{background:#1E1636;color:#C4B5FD}[data-theme=dark] .scprac>span>span{color:#D3C8F2}
+[data-theme=dark] .sctypes li{background:#3B1D1B;border-color:#5A2A27}[data-theme=dark] .sctypes li b{color:#FFD3CF}[data-theme=dark] .sctypes li small{color:#F1B4AE}
+[data-theme=dark] .scdch>svg{background:#17284A;color:#9DBBF7}[data-theme=dark] .scdmsg{background:#0F1726}
+[data-theme=dark] .scdrev li.ok{background:#12301F;border-color:#1D4A30}[data-theme=dark] .scdrev li.ok b{color:#8FD9AE}[data-theme=dark] .scdrev li.bad{background:#3B1D1B;border-color:#5A2A27}[data-theme=dark] .scdrev li.bad b{color:#F6AAA5}
+[data-theme=dark] .sclib li small{color:#C4B5FD}[data-theme=dark] .sclib summary svg{stroke:#C4B5FD}[data-theme=dark] .scfix b{color:#8FD9AE}
 nav #tabs:empty{min-height:62px}
 nav #mnav:empty{min-height:63px}
 html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
@@ -3221,7 +3248,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v161';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v162';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -4820,18 +4847,20 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   // Made for a worried person on the phone: three taps, big buttons, plain words, read aloud. It can't tell a cloned
   // voice from a real one (nobody reliably can), so it checks what the caller WANTS and helps you verify WHO it is.
   // Everything runs on this phone. Nothing typed or pasted here is sent anywhere.
-  var scam = { step: 0, who: '', pay: [], flags: [], text: '', res: null };
+  var scam = { step: 0, how: '', who: '', pay: [], flags: [], text: '', res: null, qr: null, drill: null };
+  function scReset(step) { scam = { step: step || 0, how: '', who: '', pay: [], flags: [], text: '', res: null, qr: null, drill: null }; }
   function shieldLoad() { var s = load('sanivius.shield'); s = s && typeof s === 'object' ? s : {}; return { word: String(s.word || '').slice(0, 40), nums: Array.isArray(s.nums) ? s.nums.filter(function (n) { return n && n.name && n.phone; }).slice(0, 8) : [], helper: typeof s.helper === 'number' ? s.helper : -1 }; }
   function shieldSave(s) { save('sanivius.shield', s); }
   function telOf(p) { return String(p || '').replace(/[^\d+]/g, ''); }
   function smsLink(phone, body) { return 'sms:' + telOf(phone) + (/iP(hone|ad|od)/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(body); }
-  var SC_WHO = [['fam', 'A grandchild, child or friend in trouble'], ['bank', 'My bank or credit card company'], ['gov', 'Social Security, Medicare, the IRS, police or a court'],
+  var SC_WHO = [['fam', 'A grandchild, child or friend in trouble'], ['bank', 'My bank or credit card company'], ['gov', 'Social Security, Medicare, the IRS, police or a court'], ['work', 'My boss, a coworker or someone I work with'],
     ['tech', 'Computer help: Microsoft, Apple, Amazon, or “your computer has a virus”'], ['biz', 'A company: delivery, utility, store, toll road or a recall'], ['love', 'Someone I met online, or a new sweetheart'],
     ['win', 'A prize, lottery, grant or investment'], ['other', 'Someone else, or I’m not sure']];
   var SC_PAY = [['gift', 'Gift cards'], ['crypto', 'Bitcoin or crypto, or a Bitcoin machine'], ['cash', 'Cash, picked up by someone or mailed'], ['wire', 'Wire transfer, Zelle, Venmo or Cash App'],
-    ['code', 'A code sent to my phone, a password or my card number'], ['remote', 'To get into my computer or phone'], ['move', 'To move my money to a “safe” account'], ['info', 'My Social Security or Medicare number'], ['none', 'Nothing yet']];
+    ['code', 'A code sent to my phone, a password or my card number'], ['remote', 'To get into my computer or phone'], ['move', 'To move my money to a “safe” account'], ['info', 'My Social Security or Medicare number'], ['link', 'To sign in or pay through a link or QR code'], ['approve', 'To approve a sign-in, or tap “Yes, it’s me”'], ['photo', 'A photo of my ID, or a selfie'], ['none', 'Nothing yet']];
   var SC_FLAG = [['rush', 'They say it’s urgent, or I’ll be in trouble'], ['secret', 'They said to keep it secret, even from family or the bank'], ['stay', 'They want me to stay on the phone'],
-    ['voice', 'It sounds or looks just like someone I know'], ['official', 'The caller ID, email or badge looks official']];
+    ['voice', 'It sounds or looks just like someone I know'], ['official', 'The caller ID, email or badge looks official'], ['newnum', 'It’s from a new number, email or account'],
+    ['copy', 'It’s a “corrected” or “updated” copy of a message I got before'], ['found', 'They found me after I posted or complained online']];
   var SC_WHY = {
     gift: 'Gift cards are for gifts. No real business or government office takes payment in gift cards.',
     crypto: 'Real banks, police and government offices never ask you to pay with Bitcoin or a Bitcoin machine.',
@@ -4852,38 +4881,109 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     tech: 'Microsoft, Apple and Amazon don’t call about viruses, and real warnings don’t freeze your screen with a phone number.',
     biz: 'Real deliveries, toll roads and recalls don’t ask you to pay through a link or over the phone.',
     love: 'Someone you met online who asks for money is almost always a scammer, even after months of talking.',
-    win: 'If you have to pay to get a prize, it isn’t a prize. Guaranteed investment profits are always a lie.'
+    win: 'If you have to pay to get a prize, it isn’t a prize. Guaranteed investment profits are always a lie.',
+    work: 'Scammers pose as bosses and coworkers to get gift cards, payments or passwords. This is called whaling, or CEO fraud.',
+    link: 'A link or QR code can open a perfect copy of a real website that steals whatever you type.',
+    approve: 'A sign-in request you didn’t start means someone already has your password. Tapping “Yes” lets them in.',
+    photo: 'A photo of your ID or a selfie lets a criminal open accounts in your name.',
+    newnum: '“I have a new number” is how scammers explain why they aren’t using the real one.',
+    copy: 'Scammers copy a real message you already got and swap in their own link or bank details.',
+    found: 'Fake help accounts watch for people who complain online, then reach out pretending to be support.'
   };
-  var SC_HIGH = ['gift', 'crypto', 'cash', 'code', 'remote', 'move', 'info'];
-  function scamVerdict(who, pay, flags) {
+  var SC_HIGH = ['gift', 'crypto', 'cash', 'code', 'remote', 'move', 'info', 'approve', 'photo'];
+  var SC_HOW = [['call', 'A phone call'], ['text', 'A text message'], ['email', 'An email'], ['video', 'A video call'], ['social', 'Social media: a message, an ad or a reply to my post'],
+    ['qr', 'A QR code I scanned'], ['cal', 'A calendar invite'], ['door', 'At my door or in the mail']];
+  var SC_HOWWHY = {
+    call: 'Caller ID can be faked to show any name or number, even your bank’s or a family member’s.',
+    text: 'Fake texts are the most common scam today. Real companies don’t text you a link to pay or sign in.',
+    email: 'The name on an email is easy to fake. Only the address after the @ tells you who sent it, and even that can be a look-alike.',
+    video: 'A face on a video call can now be faked with AI, even live. Seeing someone is no longer proof.',
+    social: 'Fake “support” accounts copy real company names and reply to people who post complaints.',
+    qr: 'A QR code hides where it goes. Scammers stick fake ones on parking meters, letters and packages.',
+    cal: 'Scammers send calendar invites so their link sits on your calendar like a real appointment.',
+    door: 'Real agencies and companies don’t send someone to your door to collect money, cards or codes.'
+  };
+  var SC_HOWDO = {
+    call: '<li><b>Don’t trust caller ID.</b> It can show any name or number. Hang up and call the number you already have.</li>',
+    text: '<li><b>Don’t tap the link or reply</b>, not even STOP. Forward the text to 7726 (SPAM), then delete it.</li>',
+    email: '<li><b>Don’t use Reply or the links.</b> Look at the address after the @, not the name. Then open the company’s app or website yourself.</li>',
+    video: '<li><b>Test the video.</b> Ask them to turn their head all the way to the side and slowly wave a hand in front of their face. Fakes often blur, flicker or freeze. A good fake can still pass, so ask for your code word and call them back.</li>',
+    social: '<li><b>Contact the company only through its own app or website.</b> Real support never asks for passwords, codes or payment in a direct message.</li>',
+    qr: '<li><b>Don’t use that QR code.</b> Type the company’s web address yourself or use its app. <button type="button" class="linkbtn" data-scgo="qr">Check where a QR code goes</button></li>',
+    cal: '<li><b>Delete the invite without accepting or declining.</b> Answering tells them your address works. Don’t open its links or files.</li>',
+    door: '<li><b>Don’t open the door or hand anything over.</b> Call the company, or your local police, on a number you look up yourself.</li>'
+  };
+  // Plain name first, the security term second, so people learn both.
+  var SC_TYPE = {
+    vish: ['Phone scam', 'vishing'], smish: ['Text scam', 'smishing'], phish: ['Email scam', 'phishing'], clone: ['Copied message', 'clone phishing'], spoof: ['Faked sender', 'spoofing'],
+    deep: ['Faked voice or video', 'AI deepfake'], angler: ['Fake support account', 'angler phishing'], social: ['Social media scam', 'social engineering'], quish: ['Fake QR code', 'quishing'],
+    cal: ['Fake calendar invite', 'calendar phishing'], whale: ['Fake boss or coworker', 'whaling, CEO fraud'], fam: ['Family emergency scam', 'impersonation'], imp: ['Pretending to be official', 'impersonation'],
+    love: ['Romance scam', 'social engineering'], prize: ['Prize or investment scam', 'advance-fee fraud'], idt: ['Identity theft', 'stealing your identity'], ato: ['Account takeover', 'stealing your accounts'],
+    cred: ['Fake sign-in page', 'credential phishing'], money: ['Payment scam', 'fraud'], callback: ['Fake charge', 'callback phishing'], deliv: ['Fake delivery notice', 'smishing'], toll: ['Fake toll bill', 'smishing'],
+    link: ['Disguised link', 'phishing'], door: ['In-person scam', 'impersonation']
+  };
+  function scTypes(how, who, pay, flags) {
+    var t = [], has = function (a, k) { return a.indexOf(k) >= 0; };
+    if (how === 'call') t.push('vish'); if (how === 'text') t.push('smish');
+    if (how === 'email') t.push(has(flags, 'copy') ? 'clone' : 'phish');
+    if ((how === 'email' || how === 'call' || how === 'text') && has(flags, 'official')) t.push('spoof');
+    if (how === 'video' || has(flags, 'voice')) t.push('deep');
+    if (how === 'social') t.push(['biz', 'bank', 'tech'].indexOf(who) >= 0 || has(flags, 'found') ? 'angler' : 'social');
+    if (how === 'qr') t.push('quish'); if (how === 'cal') t.push('cal'); if (how === 'door') t.push('door');
+    if (who === 'work') t.push('whale'); if (who === 'fam') t.push('fam'); if (who === 'love') t.push('love'); if (who === 'win') t.push('prize');
+    if (['gov', 'bank', 'tech'].indexOf(who) >= 0) t.push('imp');
+    if (has(pay, 'info') || has(pay, 'photo')) t.push('idt');
+    if (has(pay, 'code') || has(pay, 'approve') || has(pay, 'remote')) t.push('ato');
+    if (has(pay, 'link') && how !== 'qr') t.push('cred');
+    return t.filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 5);
+  }
+  function scTypesHtml(keys) {
+    if (!keys.length) return '';
+    return '<div class="sctypes"><span>What this looks like</span><ul>' + keys.map(function (k) { var x = SC_TYPE[k]; return '<li><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></li>'; }).join('') + '</ul></div>';
+  }
+
+  function scamVerdict(who, pay, flags, how) {
     var asks = pay.filter(function (p) { return p !== 'none'; }), why = [];
     asks.forEach(function (p) { if (SC_WHY[p]) why.push(SC_WHY[p]); });
     flags.forEach(function (f) { if (SC_WHY[f]) why.push(SC_WHY[f]); });
+    if (SC_HOWWHY[how]) why.unshift(SC_HOWWHY[how]);
     if (SC_WHY[who]) why.unshift(SC_WHY[who]);
     var stop = asks.some(function (p) { return SC_HIGH.indexOf(p) >= 0; }) || flags.indexOf('secret') >= 0 ||
-      (['gov', 'tech', 'love', 'win', 'bank'].indexOf(who) >= 0 && asks.length > 0) || (asks.length > 0 && flags.indexOf('rush') >= 0);
-    return { level: stop ? 'stop' : 'care', why: why.slice(0, 4) };
+      (['gov', 'tech', 'love', 'win', 'bank'].indexOf(who) >= 0 && asks.length > 0) || (asks.length > 0 && flags.indexOf('rush') >= 0) ||
+      (asks.indexOf('link') >= 0 && ['text', 'email', 'qr', 'social', 'cal'].indexOf(how) >= 0) || (who === 'work' && asks.length > 0) ||
+      (asks.length > 0 && (flags.indexOf('copy') >= 0 || flags.indexOf('found') >= 0 || flags.indexOf('newnum') >= 0));
+    return { level: stop ? 'stop' : 'care', why: why.slice(0, 5) };
   }
   // Message check: plain-word warning signs, and where each link really goes
   var SC_RULES = [
-    [/gift ?cards?|itunes card|google ?play card|apple card code|steam card/i, 'It asks for gift cards. No real business or agency takes payment in gift cards.', 3],
-    [/bitcoin|crypto|\bbtc\b|\busdt\b|ethereum|coin ?atm/i, 'It mentions Bitcoin or crypto. Real banks and agencies never ask for it.', 3],
-    [/wire transfer|western union|moneygram|\bzelle\b|\bvenmo\b|cash ?app/i, 'It asks you to send money in a way that is hard to get back.', 2],
-    [/verification code|one[- ]time (pass)?code|security code|\botp\b|(share|send|read|give)( me| us)? (the|this|that) code/i, 'It asks for a code. Never share a code sent to your phone.', 3],
-    [/password|verify your (account|identity)|confirm your (account|details|identity|information)|update your (payment|billing|account)|log ?in (here|now|to)/i, 'It asks you to sign in or confirm your details. Go to the real website yourself instead.', 2],
-    [/suspend(ed)?|\blocked\b|unusual (activity|sign[- ]?in)|unauthori[sz]ed|fraud alert|compromised|hacked/i, 'It says your account is locked or under attack, to scare you.', 2],
-    [/urgent|immediately|right away|within (24|48) hours|today only|final (notice|warning)|act now|last chance|expires? (today|soon)/i, 'It rushes you.', 1],
-    [/do not tell|don'?t tell|keep (this|it) (a )?secret|keep (this|it) between us|don'?t (contact|call) (your )?(bank|family)/i, 'It tells you to keep it secret. That is the strongest sign of a scam.', 3],
-    [/arrest|warrant|\bjail\b|lawsuit|legal action|deport|sheriff|\bcourt\b|police/i, 'It threatens arrest or legal trouble.', 2],
-    [/you (have )?won|winner|\bprize\b|lottery|sweepstakes|jackpot|inheritance|unclaimed (funds|money)|free grant/i, 'It says you won something. Real prizes never cost money.', 2],
-    [/teamviewer|anydesk|remote (access|desktop|support)|ultraviewer|screen ?share|install (this|the|our) app/i, 'It asks to get into your computer or phone.', 3],
-    [/package|parcel|redeliver|delivery (attempt|failed|fee)|shipping fee|customs fee|\busps\b|\bfedex\b|\bdhl\b/i, 'It is about a package. Fake delivery texts are very common.', 1],
-    [/\btolls?\b|e-?zpass|sunpass|fastrak|unpaid (toll|balance)/i, 'It says you owe a road toll. Fake toll texts are very common.', 2],
-    [/(small|processing|release|delivery|customs|handling|activation) fee|pay (a|the) fee|fee (is )?required|taxes? (are )?due (first|before)/i, 'It asks you to pay a fee first. Real prizes, refunds and deliveries don’t.', 2],
-    [/refund|overpa(id|yment)|reimburse/i, 'It offers a refund. Fake refunds are a common trick.', 1],
-    [/medicare|social security|\bssa\b|\birs\b|tax refund|benefits? (are |will be )?(suspended|stopped|cancell?ed)/i, 'It uses a government name. They contact you by mail first.', 1],
-    [/grandma|grandpa|grandson|granddaughter|\bnana\b|it'?s me[,.! ]|i'?m in trouble|\bbail\b|this is my new number|lost my phone/i, 'It sounds like a family emergency. Call them back on the number you already have.', 2],
-    [/\brecall(ed)?\b.*(pay|fee|refund|card|link)|(pay|fee|refund|card|link).*\brecall(ed)?\b/i, 'It ties a recall to a payment. Real recalls never ask you to pay.', 2]
+    [/\b(ssn|social security (number|no\.?|#))\b|date of birth|mother'?s maiden|(photo|picture|copy|scan) of (your )?(driver'?s licen[cs]e|id\b|passport)|selfie (with|holding|of you)/i, 'It asks for your Social Security number, ID or a selfie. That is how identity theft starts.', 3, 'idt'],
+    [/(approve|accept|confirm) (the |this )?(sign[- ]?in|log[- ]?in|request|notification)|tap (yes|approve)|is this you\?/i, 'It asks you to approve a sign-in. If you didn’t start it, someone else is trying to get in.', 3, 'ato'],
+    [/\bre-?sent\b|resending|(updated|corrected|revised|new) (invoice|link|document|statement|version|payment details)|previous (email|message|link|invoice) (had|contained|was)|ignore (the|my) (previous|last|earlier) (email|message|invoice)/i, 'It says it’s a corrected or resent copy of an earlier message. Scammers copy real messages and swap in their own link or account.', 2, 'clone'],
+    [/invited you|calendar invit|meeting invit|accept (this |the )?(invite|invitation)|\.ics\b|added (you )?to (a |the )?(calendar|event)/i, 'It’s a calendar invite. Scammers use invites to put their link on your calendar.', 1, 'cal'],
+    [/(pay|payment|send|wire|transfer|deposit|invoice)[^.!?]{0,60}(new|different|updated|changed) (bank |banking )?(account|routing|wire)|(new|different|updated|changed) (bank |banking )?(account|routing|wire)[^.!?]{0,60}(pay|payment|send|wire|transfer|deposit)/i, 'It asks you to send money to a new or changed account. Confirm by phone, on a number you already have, before paying.', 3, 'money'],
+    [/scan (the|this|our) (qr|code)|\bqr ?code/i, 'It asks you to scan a QR code, which hides where it really goes.', 2, 'quish'],
+    [/are you (available|free|at your desk|around)\??|quick (favou?r|task)|(change|update)d? (to |of |in )?(our |the |my )?(bank|banking|payment|wire|deposit|direct deposit|payroll) (details|info|information|instructions|account)|new (bank|account|routing) (details|number|info)|\b(ceo|cfo|president|director) (asked|needs|wants)/i, 'It looks like a boss or coworker asking for a favor or new payment details. Check in person or on a number you already have.', 2, 'whale'],
+    [/\bdm us\b|direct message us|(send|message) us (a )?(private|direct) (message|dm)|(whatsapp|telegram|signal) (us|me) (at|on)|(support|help) (team|agent|desk).{0,40}(whatsapp|telegram)/i, 'It asks you to message “support” privately. Real support doesn’t ask for passwords or codes in private messages.', 2, 'angler'],
+    [/(call|contact) (us|our (billing|support|fraud|security) (team|department|desk)|this number|the number below)( now)? (to|if|within) (cancel|dispute|stop|refund|avoid)|(subscription|order|membership|plan) (has been |was )?(auto[- ])?(renewed|charged|purchased|confirmed)|you (have been|were|will be) charged/i, 'It says you were charged and gives a number to call. The charge is made up; the phone call is the trap.', 2, 'callback'],
+    [/voice (message|note|recording)|can'?t talk (right )?now|my phone (is )?(broke|broken|died|dead|fell)/i, 'It gives a reason not to talk normally. Scammers do this to hide a fake or copied voice.', 1, 'deep'],
+    [/gift ?cards?|itunes card|google ?play card|apple card code|steam card/i, 'It asks for gift cards. No real business or agency takes payment in gift cards.', 3, 'money'],
+    [/bitcoin|crypto|\bbtc\b|\busdt\b|ethereum|coin ?atm/i, 'It mentions Bitcoin or crypto. Real banks and agencies never ask for it.', 3, 'money'],
+    [/wire transfer|western union|moneygram|\bzelle\b|\bvenmo\b|cash ?app/i, 'It asks you to send money in a way that is hard to get back.', 2, 'money'],
+    [/verification code|one[- ]time (pass)?code|security code|\botp\b|(share|send|read|give)( me| us)? (the|this|that) code|(the )?code (we|we'll|we will) (send|sent|text)|code (you|you'll) (get|receive)/i, 'It asks for a code. Never share a code sent to your phone.', 3, 'ato'],
+    [/password|verify your ([a-z0-9]+ ){0,2}(account|identity|mailbox|email|wallet)|confirm your (account|details|identity|information)|update your (payment|billing|account)|log ?in (here|now|to)/i, 'It asks you to sign in or confirm your details. Go to the real website yourself instead.', 2, 'cred'],
+    [/suspend(ed)?|\blocked\b|(will be|is being|be) (deleted|deactivated|closed|disabled)|unusual (activity|sign[- ]?in)|unauthori[sz]ed|fraud alert|compromised|hacked/i, 'It says your account is locked or under attack, to scare you.', 2, 'cred'],
+    [/urgent|immediately|right away|within (24|48) hours|today only|final (notice|warning)|act now|last chance|expires? (today|soon)/i, 'It rushes you.', 1, ''],
+    [/do not tell|don'?t tell|keep (this|it) (a )?secret|keep (this|it) between us|don'?t (contact|call) (your )?(bank|family)/i, 'It tells you to keep it secret. That is the strongest sign of a scam.', 3, ''],
+    [/arrest|warrant|\bjail\b|lawsuit|legal action|deport|sheriff|\bcourt\b|police/i, 'It threatens arrest or legal trouble.', 2, 'imp'],
+    [/you (have )?won|winner|\bprize\b|lottery|sweepstakes|jackpot|inheritance|unclaimed (funds|money)|free grant/i, 'It says you won something. Real prizes never cost money.', 2, 'prize'],
+    [/teamviewer|anydesk|remote (access|desktop|support)|ultraviewer|screen ?share|install (this|the|our) app/i, 'It asks to get into your computer or phone.', 3, 'ato'],
+    [/package|parcel|redeliver|delivery (attempt|failed|fee)|shipping fee|customs fee|\busps\b|\bfedex\b|\bdhl\b/i, 'It is about a package. Fake delivery texts are very common.', 1, 'deliv'],
+    [/\btolls?\b|e-?zpass|sunpass|fastrak|unpaid (toll|balance)/i, 'It says you owe a road toll. Fake toll texts are very common.', 2, 'toll'],
+    [/(small|processing|release|delivery|customs|handling|activation) fee|pay (a|the) fee|fee (is )?required|taxes? (are )?due (first|before)/i, 'It asks you to pay a fee first. Real prizes, refunds and deliveries don’t.', 2, 'prize'],
+    [/refund|overpa(id|yment)|reimburse/i, 'It offers a refund. Fake refunds are a common trick.', 1, 'callback'],
+    [/medicare|social security|\bssa\b|\birs\b|tax refund|benefits? (are |will be )?(suspended|stopped|cancell?ed)/i, 'It uses a government name. They contact you by mail first.', 1, 'imp'],
+    [/(grandma|grandpa|nana|mom|dad|grandson|granddaughter)[,!.]? (it'?s|this is) (me|your)|it'?s me[,.!] (grandma|grandpa|mom|dad|i'?m)|i'?m in (trouble|jail)|\bbail\b|(this is|here'?s|that'?s) my new number|(lost|broke) my phone|new phone number/i, 'It sounds like a family emergency. Call them back on the number you already have.', 2, 'fam'],
+    [/\brecall(ed)?\b.*(pay|fee|refund|card|link)|(pay|fee|refund|card|link).*\brecall(ed)?\b/i, 'It ties a recall to a payment. Real recalls never ask you to pay.', 2, ''],
   ];
   var SC_BRAND = { amazon: ['amazon.com'], paypal: ['paypal.com'], apple: ['apple.com', 'icloud.com'], icloud: ['icloud.com', 'apple.com'], microsoft: ['microsoft.com', 'live.com', 'outlook.com'], netflix: ['netflix.com'],
     usps: ['usps.com'], fedex: ['fedex.com'], ups: ['ups.com'], dhl: ['dhl.com'], irs: ['irs.gov'], ssa: ['ssa.gov'], socialsecurity: ['ssa.gov'], medicare: ['medicare.gov'], chase: ['chase.com'], wellsfargo: ['wellsfargo.com'],
@@ -4907,14 +5007,31 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     if (!real && (host.match(/-/g) || []).length >= 2) bad.push('Its address has many dashes, a common trick.');
     return { url: u, host: host, root: root, bad: bad, real: real, brand: brand };
   }
+  // Who really sent it: the address after the @, compared with the company the message claims to be
+  var SC_FREE = /^(gmail|googlemail|yahoo|ymail|outlook|hotmail|live|msn|aol|icloud|me|proton|protonmail|pm|gmx|mail|zoho|yandex)\.(com|net|me|ru)$/;
+  function scSenders(t) {
+    var mails = (t.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi) || []).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 4);
+    if (!mails.length) return [];
+    var low = t.toLowerCase(), named = Object.keys(SC_BRAND).filter(function (b) { if (b.length < 4) return false; var nm = scBrandName(b).toLowerCase(); return low.indexOf(nm) >= 0 || new RegExp('\\b' + b + '\\b').test(low); });
+    return mails.map(function (m) {
+      var dom = m.split('@')[1].toLowerCase(), l = scLink('https://' + dom), bad = l.bad.slice();
+      var claims = named.filter(function (b) { return SC_BRAND[b].indexOf(scRoot(dom)) < 0; })[0];
+      if (!bad.length && SC_FREE.test(dom) && claims) bad.push('It says it’s from ' + scBrandName(claims) + ', but it was sent from a free ' + dom + ' address. Companies use their own address.');
+      else if (!bad.length && claims && !l.real && !SC_FREE.test(dom)) bad.push('It mentions ' + scBrandName(claims) + ', but it comes from ' + scRoot(dom) + ', which isn’t theirs.');
+      return { addr: m, dom: dom, bad: bad, real: l.real, brand: l.brand };
+    });
+  }
   function scamCheckText(text) {
-    var t = String(text || '').slice(0, 5000), hits = [], score = 0, marks = [];
-    SC_RULES.forEach(function (r) { var m = r[0].exec(t); if (m) { hits.push(r[1]); score += r[2]; marks.push([m.index, m.index + m[0].length]); } });
-    var links = (t.match(/\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|net|org|info|biz|top|xyz|icu|click|link|live|shop|online|site|support|help|cc|co|io|me|us|gov|vip|win|rest|cfd|sbs|buzz)\b(?:\/[^\s<>"']*)?/gi) || [])
+    var t = String(text || '').slice(0, 5000), hits = [], score = 0, marks = [], tags = [];
+    SC_RULES.forEach(function (r) { var m = r[0].exec(t); if (m) { hits.push(r[1]); score += r[2]; marks.push([m.index, m.index + m[0].length]); if (r[3]) tags.push(r[3]); } });
+    var senders = scSenders(t); senders.forEach(function (x) { if (x.bad.length) { score += 3; tags.unshift('spoof'); } });
+    var t2 = t.replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi, ' ');
+    var links = (t2.match(/\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|net|org|info|biz|top|xyz|icu|click|link|live|shop|online|site|support|help|cc|co|io|me|us|gov|vip|win|rest|cfd|sbs|buzz)\b(?:\/[^\s<>"']*)?/gi) || [])
       .filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 6).map(scLink);
-    links.forEach(function (l) { if (l.bad.length) score += 3; });
-    var phones = /(\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/.test(t);
-    return { hits: hits, links: links, phones: phones, marks: marks, level: score >= 3 ? 'stop' : score >= 1 || links.length ? 'care' : 'none' };
+    links.forEach(function (l) { if (l.bad.length) { score += 3; tags.push('link'); } });
+    var phones = /(\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/.test(t2);
+    tags = tags.filter(function (x, i, a) { return x && a.indexOf(x) === i; }).slice(0, 5);
+    return { hits: hits, links: links, senders: senders, phones: phones, marks: marks, tags: tags, level: score >= 3 ? 'stop' : score >= 1 || links.length ? 'care' : 'none' };
   }
   function scMarked(text, marks) {
     var t = String(text || '').slice(0, 5000), out = '', at = 0;
@@ -4925,6 +5042,10 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/>', phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
     msg: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', stop: '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M9 9l6 6M15 9l-6 6"/>', care: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
     ok: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>', key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>', users: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/>',
+    qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM19 14h1M14 19h1M18 18h2v2h-2z"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>', book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/>', video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', at: '<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',
     speak: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>', back: '<path d="M15 5l-7 7 7 7"/>'
   };
   function scI(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + SCIC[k] + '</svg>'; }
@@ -4944,8 +5065,10 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var sh = shieldLoad(), st = state.usState, set = sh.word && sh.nums.length;
     var reported = (state.items || []).filter(function (i) { return i.kind === 'Scam and fraud' && withinDays(i.published, 30) && (!st || !(i.states || []).length || (i.states || []).indexOf(st) >= 0); }).slice(0, 3);
     return '<div class="ameta qhead"><span class="kic k-safe" aria-hidden="true"><svg viewBox="0 0 24 24">' + SCIC.shield + '</svg></span><span class="abadge">Quick check</span></div><h2>Is this a scam?</h2>' +
-      '<button type="button" class="scbig scnow" data-scgo="1">' + scI('phone') + '<span><b>Someone is asking me for money or private information</b><span>3 quick questions · on the phone, at the door, by text or online</span></span></button>' +
-      '<button type="button" class="scbig scmsg" data-scgo="msg">' + scI('msg') + '<span><b>Check a text or email</b><span>Paste it here. We show the warning signs and where its links really go.</span></span></button>' +
+      '<button type="button" class="scbig scnow" data-scgo="1">' + scI('phone') + '<span><b>Someone is asking me for money or private information</b><span>4 quick taps · a call, text, email, video call, QR code or at the door</span></span></button>' +
+      '<button type="button" class="scbig scmsg" data-scgo="msg">' + scI('msg') + '<span><b>Check a text or email</b><span>Paste it here. We show the warning signs, who really sent it and where its links go.</span></span></button>' +
+      '<div class="scduo"><button type="button" class="scbig scqr" data-scgo="qr">' + scI('qr') + '<span><b>Check a QR code</b><span>See where it goes before you open it</span></span></button>' +
+      '<button type="button" class="scbig scprac" data-scgo="drill">' + scI('target') + '<span><b>Practice: spot the scam</b><span>' + SC_DRILL.length + ' real-world tricks · 3 minutes' + (+load('sanivius.scdrill') ? ' · best ' + load('sanivius.scdrill') + '/' + SC_DRILL.length : '') + '</span></span></button></div>' +
       (set ? '<div class="scshield ok">' + scI('shield') + '<span><b>Your shield is ready</b><span>Code word saved · ' + sh.nums.length + (sh.nums.length === 1 ? ' real number' : ' real numbers') + (sh.nums[sh.helper] ? ' · helper: ' + esc(sh.nums[sh.helper].name) : '') + '</span></span><button type="button" class="chip" data-detail="t:shield">Edit</button></div>' + scCallRows(sh)
         : '<button type="button" class="scshield todo" data-detail="t:shield">' + scI('key') + '<span><b>Set up your scam shield · 2 minutes</b><span>A family code word, the real numbers to call back, and one person to text when something feels wrong. It works even against AI-copied voices.</span></span></button>') +
       '<h3 class="subh">Four rules that stop most scams</h3><ol class="scrules">' +
@@ -4954,16 +5077,17 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       '<li><b>A voice or a video can be faked</b> by computer. Ask for your family code word.</li>' +
       '<li><b>Never read out a code</b> sent to your phone, and never let a caller into your computer.</li></ol>' +
       scReadBtn('Four rules that stop most scams. One. Real banks, government offices and police never ask for gift cards, Bitcoin, wire transfers or cash pickups. Two. Hang up and call back on a number you already have. Three. A voice or a video can be faked by computer. Ask for your family code word. Four. Never read out a code sent to your phone, and never let a caller into your computer.') +
+      scLibHtml() +
       (reported.length ? '<h3 class="subh">Scams reported ' + (st ? 'in ' + esc(st) + ' and nationwide' : 'lately') + '</h3><ul class="medlist">' + reported.map(linkRow).join('') + '</ul>' : '') +
       '<p class="meta">The average person over 60 who reports a scam to the FBI loses about $34,000 (FBI, 2023). Free help, even if you aren’t sure: AARP Fraud Watch Helpline, <a href="tel:18779083360">877-908-3360</a>, Monday to Friday, 8 AM to 8 PM Eastern. Everything you choose or type here stays on this phone.</p>';
   }
   function scamQuestion() {
-    var n = scam.step, list = n === 1 ? SC_WHO : n === 2 ? SC_PAY : SC_FLAG, multi = n !== 1, chosen = n === 1 ? [scam.who] : n === 2 ? scam.pay : scam.flags;
-    var q = n === 1 ? 'Who do they say they are?' : n === 2 ? 'What do they want from you?' : 'Is any of this happening?', hint = n === 1 ? 'Tap one.' : 'Tap all that fit, then tap Next.';
-    return '<div class="scnav"><button type="button" class="scback" data-scback="1">' + scI('back') + '<span>Back</span></button><span class="scprog">Question ' + n + ' of 3</span></div>' +
+    var n = scam.step, list = n === 1 ? SC_HOW : n === 2 ? SC_WHO : n === 3 ? SC_PAY : SC_FLAG, multi = n > 2, chosen = n === 1 ? [scam.how] : n === 2 ? [scam.who] : n === 3 ? scam.pay : scam.flags;
+    var q = n === 1 ? 'How did they reach you?' : n === 2 ? 'Who do they say they are?' : n === 3 ? 'What do they want from you?' : 'Is any of this happening?', hint = n <= 2 ? 'Tap one.' : 'Tap all that fit, then tap Next.';
+    return '<div class="scnav"><button type="button" class="scback" data-scback="1">' + scI('back') + '<span>Back</span></button><span class="scprog">Question ' + n + ' of 4</span></div>' +
       '<h2 class="scq" tabindex="-1">' + q + '</h2><p class="meta" style="margin:0 0 10px">' + hint + '</p>' +
       '<div class="scopts" role="group" aria-label="' + esc(q) + '">' + list.map(function (o) { var on = chosen.indexOf(o[0]) >= 0; return '<button type="button" class="scopt' + (on ? ' on' : '') + '" data-scpick="' + o[0] + '" aria-pressed="' + on + '"><span class="scbox" aria-hidden="true"></span><span>' + esc(o[1]) + '</span></button>'; }).join('') + '</div>' +
-      (multi ? '<button type="button" class="btn scnext" data-scnext="1">' + (n === 3 ? 'See what to do' : 'Next') + '</button>' : '') +
+      (multi ? '<button type="button" class="btn scnext" data-scnext="1">' + (n === 4 ? 'See what to do' : 'Next') + '</button>' : '') +
       scReadBtn(q + ' ' + list.map(function (o) { return o[1]; }).join('. ') + '.');
   }
   function scDoNow(sh, kind, whatTxt) {
@@ -4972,27 +5096,34 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var who = scam.who;
     if (who === 'fam' || scam.flags.indexOf('voice') >= 0) steps.push('<li><b>Check it’s really them.</b> ' + (sh.word ? 'Ask for your family code word. If they can’t say it, hang up.' : 'Ask something only they would know, not something on Facebook.') + ' Then call them back on the number you already have.</li>');
     else if (who === 'bank') steps.push('<li><b>Call your bank yourself</b> using the number on the back of your card.</li>');
+    else if (who === 'work') steps.push('<li><b>Check with them another way.</b> Call your boss or coworker on the number you already have, or walk over. Follow your workplace’s payment rules, even if they say it’s urgent or secret.</li>');
     else if (who === 'gov') steps.push('<li><b>Call the real office yourself:</b> Social Security <a href="tel:18007721213">1-800-772-1213</a> · Medicare <a href="tel:18006334227">1-800-633-4227</a> · IRS <a href="tel:18008291040">1-800-829-1040</a>.</li>');
     else steps.push('<li><b>Check on your own.</b> Use a phone number or website you find yourself, never the one they gave you.</li>');
+    if (SC_HOWDO[scam.how]) steps.splice(1, 0, SC_HOWDO[scam.how]);
     var calls = scCallRows(sh, who === 'bank' ? function (n) { return /bank|card|credit/i.test(n.name); } : who === 'fam' || scam.flags.indexOf('voice') >= 0 ? function (n) { return !/bank|card|credit|doctor|pharm/i.test(n.name); } : null);
     var tell = scHelperBtn(sh, whatTxt);
     return '<h3 class="subh">Do this now</h3><ol class="scsteps">' + steps.join('') + '<li><b>Tell someone you trust</b> before you do anything else.</li></ol>' + calls + tell +
       (!tell ? '<a class="sctell" href="tel:18779083360">' + scI('phone') + '<span><b>Talk to a fraud expert, free</b><span>AARP Fraud Watch Helpline · 877-908-3360 · Mon–Fri 8 AM–8 PM ET · for everyone</span></span></a>' : '') +
       '<div class="scsay"><b>Say this, then hang up:</b><p>“I don’t handle money on the phone. I’ll call back on the number I have.”</p></div>' +
-      '<details class="fold scpaid"><summary>Already paid or shared something?</summary><ol>' +
-      '<li>Call your bank or card company now, using the number on your card. Ask them to stop or reverse the payment.</li>' +
-      '<li>Gift cards: call the number on the back of the card and ask them to freeze it. Keep the card and the receipt.</li>' +
-      '<li>Gave a code or password? Change that password now, and ask your bank to watch your account.</li>' +
-      '<li>Report it at <a href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener">ReportFraud.ftc.gov</a>, and online scams also at <a href="https://www.ic3.gov/" target="_blank" rel="noopener">ic3.gov</a>. It isn’t your fault. These are professional criminals.</li></ol></details>';
+      '<details class="fold scpaid"' + (scam.pay.some(function (p) { return ['info', 'photo', 'code', 'approve', 'remote'].indexOf(p) >= 0; }) ? ' open' : '') + '><summary>Already paid or shared something? Do this next</summary><ol>' +
+      '<li><b>Paid?</b> Call your bank or card company now, using the number on your card. Ask them to stop or reverse the payment.</li>' +
+      '<li><b>Gift cards?</b> Call the number on the back of the card and ask them to freeze it. Keep the card and the receipt.</li>' +
+      '<li><b>Gave a code or password, or approved a sign-in?</b> Change that password now from a device you trust, turn on 2-step verification, and sign out of all other devices in the account’s settings.</li>' +
+      '<li><b>Let them into your computer or phone?</b> Turn off Wi-Fi, delete any app they had you install, and have someone you trust check it. Change your passwords from another device.</li>' +
+      '<li><b>Gave your Social Security number, an ID photo or a selfie?</b> Freeze your credit for free at <a href="https://www.equifax.com/personal/credit-report-services/credit-freeze/" target="_blank" rel="noopener">Equifax</a>, <a href="https://www.experian.com/freeze/center.html" target="_blank" rel="noopener">Experian</a> and <a href="https://www.transunion.com/credit-freeze" target="_blank" rel="noopener">TransUnion</a>, and get a step-by-step recovery plan at <a href="https://www.identitytheft.gov/" target="_blank" rel="noopener">IdentityTheft.gov</a>. A free IRS Identity Protection PIN stops tax refund theft: <a href="https://www.irs.gov/ippin" target="_blank" rel="noopener">irs.gov/ippin</a>.</li>' +
+      '<li><b>Gave your Medicare number?</b> Call Medicare at <a href="tel:18006334227">1-800-633-4227</a> and check your statements for care you didn’t get.</li>' +
+      '<li><b>Report it</b> at <a href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener">ReportFraud.ftc.gov</a>, and online scams also at <a href="https://www.ic3.gov/" target="_blank" rel="noopener">ic3.gov</a>. It isn’t your fault. These are professional criminals.</li></ol></details>';
   }
   function scamResult() {
-    var sh = shieldLoad(), v = scamVerdict(scam.who, scam.pay, scam.flags), stop = v.level === 'stop';
+    var sh = shieldLoad(), v = scamVerdict(scam.who, scam.pay, scam.flags, scam.how), stop = v.level === 'stop';
     var whoTxt = (SC_WHO.filter(function (o) { return o[0] === scam.who; })[0] || [0, 'Someone'])[1].replace(/:.*/, '').replace(/^A /, 'a ').replace(/^My /, 'my ').replace(/^Someone/, 'someone');
     var asked = scam.pay.filter(function (p) { return p !== 'none'; }).map(function (p) { return (SC_PAY.filter(function (o) { return o[0] === p; })[0] || [0, ''])[1].toLowerCase(); });
-    var what = 'Someone who says they’re ' + whoTxt + ' contacted me' + (asked.length ? ' asking for ' + asked.join(' and ') : '') + '.';
+    var byTxt = { call: ' by phone', text: ' by text', email: ' by email', video: ' on a video call', social: ' on social media', qr: ' through a QR code', cal: ' with a calendar invite', door: ' at my door' }[scam.how] || '';
+    var what = 'Someone who says they’re ' + whoTxt + ' contacted me' + byTxt + (asked.length ? ' asking for ' + asked.join(' and ') : '') + '.';
     var headTxt = stop ? 'Stop. This is a scam.' : 'Be careful. Check before you do anything.';
     return '<div class="scnav"><button type="button" class="scback" data-scback="1">' + scI('back') + '<span>Back</span></button><button type="button" class="linkbtn" data-scgo="0">Start over</button></div>' +
       '<div class="scverdict ' + (stop ? 'stop' : 'care') + '" tabindex="-1">' + scI(stop ? 'stop' : 'care') + '<div><h2>' + headTxt + '</h2><p>' + (stop ? 'What they’re asking for is what scammers ask for. A real person or company would not ask this way.' : 'Nothing here is a sure sign, but scammers start this way. Verify it yourself first.') + '</p></div></div>' +
+      scTypesHtml(scTypes(scam.how, scam.who, scam.pay, scam.flags)) +
       (v.why.length ? '<h3 class="subh">Why</h3><ul class="scwhy">' + v.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
       scDoNow(sh, 'q', what) + scReadBtn(headTxt + ' ' + v.why.join(' ') + ' Do this now. Hang up. Don’t pay. Check it yourself on a number you already have. Tell someone you trust. Say this: I don’t handle money on the phone. I’ll call back on the number I have.') +
       (!sh.word ? '<button type="button" class="scshield todo" data-detail="t:shield">' + scI('key') + '<span><b>Next time, be ready</b><span>Set up a family code word and the real numbers to call back. 2 minutes.</span></span></button>' : '');
@@ -5000,17 +5131,18 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   function scamMsg() {
     var r = scam.res, sh = shieldLoad();
     var head = '<div class="scnav"><button type="button" class="scback" data-scgo="0">' + scI('back') + '<span>Back</span></button></div><h2 class="scq" tabindex="-1">Check a text or email</h2>' +
-      '<form id="scmsgf"><label for="scmsg">Paste or type the message</label><textarea id="scmsg" class="nl-input" rows="5" autocomplete="off" placeholder="For example: USPS: Your package is on hold. Pay the $1.99 fee at usps-redelivery.top">' + esc(scam.text) + '</textarea>' +
-      '<button class="btn scnext" type="submit">Check this message</button></form><p class="meta" style="margin:6px 0 0">It stays on this phone. To paste: press and hold in the box, then tap Paste.</p>';
+      '<form id="scmsgf"><label for="scmsg">Paste or type the message</label><textarea id="scmsg" class="nl-input" rows="6" autocomplete="off" placeholder="For example: USPS: Your package is on hold. Pay the $1.99 fee at usps-redelivery.top">' + esc(scam.text) + '</textarea>' +
+      '<button class="btn scnext" type="submit">Check this message</button></form><p class="meta" style="margin:6px 0 0">For an email, include the sender’s address too (tap the name at the top of the email to see it). It stays on this phone. To paste: press and hold in the box, then tap Paste.</p>';
     if (!r) return head;
     var lv = r.level, linksHtml = r.links.length ? '<h3 class="subh">Where the links really go</h3><ul class="sclinks">' + r.links.map(function (l) {
       return '<li class="' + (l.bad.length ? 'bad' : l.real ? 'ok' : 'care') + '"><b>' + esc(l.root || l.host) + '</b>' + (l.bad.length ? l.bad.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') : l.real ? '<span>This is the real ' + esc(scBrandName(l.brand)) + ' website. Still, go there yourself instead of tapping the link.</span>' : '<span>We don’t know this website. Don’t sign in or pay there.</span>') + '</li>';
     }).join('') + '</ul>' : '';
+    var sendHtml = r.senders && r.senders.length ? '<h3 class="subh">Who really sent it</h3><ul class="sclinks">' + r.senders.map(function (x) { return '<li class="' + (x.bad.length ? 'bad' : x.real ? 'ok' : 'care') + '"><b>' + esc(x.addr) + '</b>' + (x.bad.length ? x.bad.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') : x.real ? '<span>This is a real ' + esc(scBrandName(x.brand)) + ' address. Senders can still be faked, so don’t act on links in it.</span>' : '<span>Check that this is really who it claims to be. The name shown on an email can be anything.</span>') + '</li>'; }).join('') + '</ul>' : '';
     var headTxt = lv === 'stop' ? 'Stop. This looks like a scam.' : lv === 'care' ? 'Be careful with this message.' : 'We found no common warning signs.';
     return head + '<div class="scverdict ' + (lv === 'none' ? 'none' : lv) + '" tabindex="-1">' + scI(lv === 'stop' ? 'stop' : lv === 'care' ? 'care' : 'ok') + '<div><h2>' + headTxt + '</h2><p>' +
       (lv === 'none' ? 'That doesn’t prove it’s safe. If it asks for money or private details, check with someone you trust first.' : 'Don’t tap its links, don’t call numbers in it and don’t reply. If you’re worried, contact the company using its app, its website or the number on your card or bill.') + '</p></div></div>' +
       (r.hits.length ? '<h3 class="subh">Warning signs</h3><ul class="scwhy">' + r.hits.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + (r.phones ? '<li>It has a phone number in it. Don’t call it. Use a number you find yourself.</li>' : '') + '</ul>' : '') +
-      linksHtml + (r.marks.length ? '<details class="fold"><summary>Show the message with warning signs marked</summary><p class="scmarked">' + scMarked(scam.text, r.marks) + '</p></details>' : '') +
+      scTypesHtml(r.tags || []) + sendHtml + linksHtml + (r.marks.length ? '<details class="fold"><summary>Show the message with warning signs marked</summary><p class="scmarked">' + scMarked(scam.text, r.marks) + '</p></details>' : '') +
       (lv !== 'none' ? scHelperBtn(sh, 'I got a message that says: “' + scam.text.replace(/\s+/g, ' ').slice(0, 140) + '”.') : '') +
       '<p class="meta">Forward scam texts to 7726 (SPAM) to report them to your phone company, then delete them.</p>' +
       scReadBtn(headTxt + ' ' + r.hits.join(' ') + ' ' + r.links.map(function (l) { return l.bad.join(' '); }).join(' '));
@@ -5032,30 +5164,136 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       (sh.nums[sh.helper] ? '<p class="scokline">' + scI('ok') + 'Helper: <b>' + esc(sh.nums[sh.helper].name) + '</b></p>' : '') + '</section>' +
       '<button type="button" class="btn scnext" data-detail="t:scam">Done</button>';
   }
-  function scamView() { return scam.step === 'msg' ? scamMsg() : scam.step === 4 ? scamResult() : scam.step >= 1 ? scamQuestion() : scamStart(); }
+  function scamView() { return scam.step === 'msg' ? scamMsg() : scam.step === 'qr' ? scamQr() : scam.step === 'drill' ? scamDrill() : scam.step === 5 ? scamResult() : scam.step >= 1 ? scamQuestion() : scamStart(); }
+  // ---- Check a QR code without opening it (quishing). The picture is read on this phone. ----
+  function scQrRead(raw) {
+    var s = String(raw || '').trim(), low = s.toLowerCase(), r = { raw: s.slice(0, 400), kind: 'text', level: 'care', notes: [], link: null };
+    if (/^(https?:\/\/|www\.)/i.test(s) || /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(s)) {
+      r.kind = 'link'; r.link = scLink(/^https?:/i.test(s) ? s : 'https://' + s);
+      if (/^http:\/\//i.test(s)) r.link.bad.push('It isn’t a secure (https) address.');
+      r.level = r.link.bad.length ? 'stop' : r.link.real ? 'none' : 'care';
+    } else if (/^wifi:/i.test(s)) { var ss = /S:([^;]*)/i.exec(s); r.kind = 'wifi'; r.notes.push('It joins your phone to a Wi-Fi network' + (ss ? ' named “' + ss[1] + '”' : '') + '. Only join networks you trust; fake ones can watch what you do.'); }
+    else if (/^(tel:)/i.test(s)) { r.kind = 'tel'; r.notes.push('It calls ' + s.slice(4) + '. Don’t call numbers from a QR code you didn’t expect. Look the number up yourself.'); }
+    else if (/^(sms:|smsto:)/i.test(s)) { r.kind = 'sms'; r.notes.push('It writes a text message for you to send. Scammers use this to sign you up or confirm your number.'); }
+    else if (/^mailto:/i.test(s)) { r.kind = 'mail'; r.notes.push('It opens an email to ' + s.slice(7).split('?')[0] + '.'); }
+    else if (/^(bitcoin|ethereum|litecoin|bitcoincash|usdt|tron):/i.test(low)) { r.kind = 'crypto'; r.level = 'stop'; r.notes.push('It sends a cryptocurrency payment. Real companies, agencies and family never ask for this.'); }
+    else r.notes.push('It holds only text, no link.');
+    return r;
+  }
+  function scamQr() {
+    var q = scam.qr;
+    var head = '<div class="scnav"><button type="button" class="scback" data-scgo="0">' + scI('back') + '<span>Back</span></button></div><h2 class="scq" tabindex="-1">Check a QR code before you open it</h2>' +
+      '<p class="meta" style="margin:0 0 10px">Take a photo of the code, or pick a screenshot. We read it on this phone and show where it goes. We never open it.</p>' +
+      '<label class="btn scqrbtn" for="scqrfile">' + scI('qr') + '<span>Take or choose a photo of the code</span></label><input type="file" id="scqrfile" accept="image/*" class="sr">' +
+      '<form id="scqrf" class="namefrow" style="margin-top:10px"><label class="sr" for="scqrt">Or type the web address the QR code shows</label><input id="scqrt" class="nl-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Or type the address it shows" value="' + esc(q && q.typed || '') + '"><button class="btn alt" type="submit">Check</button></form>';
+    if (!q) return head + scQrTips();
+    if (q.busy) return head + '<p class="meta" role="status"><span class="spin"></span> Reading the code…</p>';
+    if (q.err) return head + '<div class="scverdict care" tabindex="-1">' + scI('care') + '<div><h2>We couldn’t read a code in that picture.</h2><p>Try again closer, with the whole code in the frame and no glare. Or type the address your camera shows.</p></div></div>' + scQrTips();
+    var r = q.res, lv = r.level, l = r.link;
+    var headTxt = lv === 'stop' ? 'Don’t open this QR code.' : lv === 'none' ? 'This goes to the real ' + scBrandName(l.brand) + ' website.' : 'Be careful with this QR code.';
+    return head + '<div class="scverdict ' + lv + '" tabindex="-1">' + scI(lv === 'stop' ? 'stop' : lv === 'none' ? 'ok' : 'care') + '<div><h2>' + esc(headTxt) + '</h2><p>' +
+      (lv === 'stop' ? 'It shows the signs of a fake QR code. Use the company’s own app or type its address yourself.' : lv === 'none' ? 'Still, a sticker can be pasted over a real code. Safer: open the app or type the address yourself.' : 'We don’t know where this goes. Don’t sign in, pay or download anything there.') + '</p></div></div>' +
+      (l ? '<h3 class="subh">Where it really goes</h3><ul class="sclinks"><li class="' + (l.bad.length ? 'bad' : l.real ? 'ok' : 'care') + '"><b>' + esc(l.root || l.host) + '</b>' + (l.bad.length ? l.bad.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') : l.real ? '<span>This is the real ' + esc(scBrandName(l.brand)) + ' website.</span>' : '<span>We don’t know this website.</span>') + '<span class="scraw">' + esc(r.raw) + '</span></li></ul>' : '') +
+      (r.notes.length ? '<ul class="scwhy">' + r.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
+      scTypesHtml(lv === 'stop' ? ['quish'] : []) + scQrTips();
+  }
+  function scQrTips() {
+    return '<details class="fold"><summary>How to spot a fake QR code</summary><ul class="scwhy">' +
+      '<li>Feel for a sticker on top of the real code, on parking meters, gas pumps and restaurant tables.</li>' +
+      '<li>A QR code in a letter, email or text you didn’t expect is a warning sign, especially about a payment, a package or a locked account.</li>' +
+      '<li>Before you tap, read the address your camera shows. It should be the company’s real website, spelled exactly right.</li>' +
+      '<li>Never pay, sign in or install an app after scanning. Use the company’s official app instead.</li></ul></details>';
+  }
+  // ---- Practice: spot the scam. Real-world tricks, made up for practice. ----
+  var SC_DRILL = [
+    { ch: 'text', from: '+1 (318) 555-0199', msg: 'E-ZPass: You have an unpaid toll of $4.15. Pay today to avoid a $50 late fee: ezpass-tollpay.top/pay', scam: 1, t: 'toll', why: 'Toll agencies don’t text payment links. The address ends in “.top”, not your state’s real toll website, and the late fee is there to rush you.' },
+    { ch: 'call', from: 'Caller ID: Chase Bank', msg: '“This is Chase fraud protection. We stopped a $900 charge. To cancel it, read me the 6-digit code we just texted you.”', scam: 1, t: 'vish', why: 'Caller ID can be faked, and that code is the key to your account. Your bank never asks you to read a code out loud. Hang up and call the number on your card.' },
+    { ch: 'call', from: 'Unknown number', msg: '“Grandma, it’s me. I was in a car accident and I’m in jail. Please don’t tell Mom. A lawyer will call you about bail.”', scam: 1, t: 'deep', why: 'A copied voice, a rush and a secret: the three signs together. Ask for your family code word, or hang up and call your grandchild on the number you already have.' },
+    { ch: 'email', from: 'Mike’s Roofing <billing@mikesroofing-invoices.com>', msg: 'Corrected invoice attached. The previous invoice had the wrong bank details. Please send today’s payment to the new account below.', scam: 1, t: 'clone', why: 'A “corrected” invoice with new bank details is a classic trick. Before you pay, call the company on a number you already have.' },
+    { ch: 'qr', from: 'A sticker on a parking meter', msg: 'Scan to pay. Faster parking! The code opens parkfast-pay.com', scam: 1, t: 'quish', why: 'Fake QR stickers get pasted over real ones. Pay at the meter itself or with the city’s official parking app.' },
+    { ch: 'cal', from: 'Calendar invite from someone you don’t know', msg: 'Payment overdue: action required. Review your account at the link before 5 PM.', scam: 1, t: 'cal', why: 'Scammers send invites so their link sits on your calendar. Delete it without accepting or declining.' },
+    { ch: 'social', from: 'Reply to your post: @AmazonHelp_Support24', msg: 'So sorry about your refund! DM us your phone number and the code we send you, and we’ll fix it.', scam: 1, t: 'angler', why: 'Fake support accounts reply to complaints. Real support never asks for your code. Contact the company only through its app or website.' },
+    { ch: 'video', from: 'Video call from a new account: “your son”', msg: 'The picture is a bit blurry. He says his phone broke, and he needs $2,000 for rent by tonight.', scam: 1, t: 'deep', why: 'A new account, a blurry face, a broken phone and a money rush. Video can be faked. Call your son on the number you already have.' },
+    { ch: 'email', from: 'Your boss <jsmith.office@gmail.com>', msg: 'Are you at your desk? I need 5 Apple gift cards for a client today. Keep this between us, I’ll pay you back.', scam: 1, t: 'whale', why: 'A boss writing from a free Gmail address, gift cards and a secret. Walk over or call your boss on a number you know.' },
+    { ch: 'text', from: 'CVS Pharmacy', msg: 'Your prescription is ready for pickup at CVS, 1200 Main St. Reply STOP to opt out.', scam: 0, t: '', why: 'No link, no payment, no code, and it matches something you were expecting. If you’re not sure, check the CVS app or call the store.' },
+    { ch: 'email', from: 'Amazon <shipment-tracking@amazon.com>', msg: 'Your package was delivered. You can see it in Your Orders.', scam: 0, t: '', why: 'It comes from the real amazon.com, asks for nothing and matches an order you placed. Even so, the safest habit is to open the Amazon app yourself.' },
+    { ch: 'text', from: '+1 (213) 555-0144', msg: 'Hi Mom, this is my new number, my phone fell in the water. Can you save it and text me back here?', scam: 1, t: 'fam', why: '“New number” texts usually ask for money next. Call your child on the old number, or ask something only they would know.' }
+  ];
+  var SC_CHIC = { call: 'phone', text: 'msg', email: 'mail', qr: 'qr', cal: 'cal', social: 'at', video: 'video' };
+  var SC_CHNAME = { call: 'Phone call', text: 'Text message', email: 'Email', qr: 'QR code', cal: 'Calendar invite', social: 'Social media', video: 'Video call' };
+  function scamDrill() {
+    var d = scam.drill, n = SC_DRILL.length;
+    var nav = '<div class="scnav"><button type="button" class="scback" data-scgo="0">' + scI('back') + '<span>Back</span></button><span class="scprog">' + (d.i < n ? (d.i + 1) + ' of ' + n : 'Done') + '</span></div>';
+    if (d.i >= n) {
+      var ok = d.picks.filter(function (p, k) { return p === SC_DRILL[k].scam; }).length, best = Math.max(+load('sanivius.scdrill') || 0, ok);
+      save('sanivius.scdrill', best);
+      return nav + '<div class="scverdict ' + (ok >= n - 1 ? 'none' : 'care') + '" tabindex="-1">' + scI(ok >= n - 1 ? 'ok' : 'care') + '<div><h2>You got ' + ok + ' of ' + n + ' right</h2><p>' +
+        (ok === n ? 'Excellent. You know the tricks scammers use today.' : ok >= n - 2 ? 'Very good. Look again at the ones you missed below.' : 'Scammers are good at this. That’s why the rules matter more than a gut feeling.') + '</p></div></div>' +
+        '<h3 class="subh">The rules that beat every one of these</h3><ol class="scrules"><li><b>Never pay, sign in or share a code</b> because of a call, text, email, invite or QR code you didn’t expect.</li><li><b>Check it yourself</b> on a number, app or website you already have.</li><li><b>A voice or a face can be faked.</b> Ask for your family code word.</li></ol>' +
+        '<ul class="scdrev">' + SC_DRILL.map(function (q, k) { var right = d.picks[k] === q.scam; return '<li class="' + (right ? 'ok' : 'bad') + '"><b>' + (right ? '✓ ' : '✗ ') + esc(SC_CHNAME[q.ch]) + ': ' + (q.scam ? 'scam' : 'real') + '</b><span>' + esc(q.msg.slice(0, 90)) + (q.msg.length > 90 ? '…' : '') + '</span></li>'; }).join('') + '</ul>' +
+        '<div class="hhacts"><button type="button" class="btn" data-scgo="drill">Practice again</button><button type="button" class="btn alt" data-scdshare="1">Send to family</button></div>';
+    }
+    var q = SC_DRILL[d.i], picked = d.picks[d.i];
+    var card = '<div class="scdcard"><div class="scdch">' + scI(SC_CHIC[q.ch]) + '<span><b>' + esc(SC_CHNAME[q.ch]) + '</b><span>' + esc(q.from) + '</span></span></div><p class="scdmsg">' + esc(q.msg) + '</p></div>';
+    if (picked == null) return nav + '<h2 class="scq" tabindex="-1">Scam or real?</h2>' + card +
+      '<div class="scdpick"><button type="button" class="btn scdno" data-scdrill="1">' + scI('stop') + 'It’s a scam</button><button type="button" class="btn alt scdyes" data-scdrill="0">' + scI('ok') + 'It looks real</button></div>' +
+      scReadBtn(SC_CHNAME[q.ch] + ' from ' + q.from + '. ' + q.msg);
+    var right = picked === q.scam;
+    return nav + '<h2 class="scq" tabindex="-1">' + (right ? 'Right!' : 'Not this time.') + ' ' + (q.scam ? 'It’s a scam.' : 'It’s real.') + '</h2>' + card +
+      '<div class="scverdict ' + (q.scam ? 'stop' : 'none') + '">' + scI(q.scam ? 'stop' : 'ok') + '<div><p>' + esc(q.why) + '</p></div></div>' + (q.t ? scTypesHtml([q.t]) : '') +
+      '<button type="button" class="btn scnext" data-scdnext="1">' + (d.i + 1 < SC_DRILL.length ? 'Next example' : 'See my score') + '</button>';
+  }
+  // ---- Know the tricks: every attack type in plain words, with the one move that beats it ----
+  var SC_LIB = [
+    ['Fake texts', 'smishing', 'Texts about a toll, a package or your bank, with a link.', 'Don’t tap. Forward it to 7726, then delete it.'],
+    ['Phone scams', 'vishing', 'Callers who say they’re your bank, Medicare, the IRS or the police.', 'Hang up and call the number you already have.'],
+    ['Fake emails', 'phishing', 'Emails that copy a company to steal your password or money.', 'Open the company’s app or website yourself, never through the email.'],
+    ['AI-written messages', 'AI-driven phishing', 'Perfect spelling, your name and details taken from social media.', 'Good writing proves nothing. Judge what it asks you to do.'],
+    ['Copied voices', 'AI voice cloning', 'A few seconds of someone’s voice online is enough to copy it.', 'Ask for your family code word.'],
+    ['Fake video', 'deepfakes', 'A live video call with a faked face, often blurry or from a new account.', 'Ask them to turn their head and wave a hand in front of their face, then call back on their real number.'],
+    ['Faked senders', 'spoofing', 'Caller ID, email names and text senders can show anything.', 'Trust the number you saved, not the one on your screen.'],
+    ['Copied messages', 'clone phishing', 'A real email you got before, resent with a new link or new bank details.', 'Call the sender on a number you know before you pay.'],
+    ['Fake boss or coworker', 'whaling, CEO fraud', '“Are you at your desk? I need gift cards for a client.”', 'Check in person or by phone, and follow your workplace’s payment rules.'],
+    ['Fake QR codes', 'quishing', 'Stickers on parking meters, and QR codes in letters and emails.', 'Use the official app, or check the code here first.'],
+    ['Fake support accounts', 'angler phishing', 'Replies to your complaint online that ask you to message them privately.', 'Contact support only from the company’s own website or app.'],
+    ['Fake calendar invites', 'calendar phishing', 'Invites that put a scam link on your calendar.', 'Delete them without accepting or declining.'],
+    ['Fake sign-in requests', 'account takeover', '“Is this you?” prompts you didn’t start, or a request for your code.', 'Tap No, then change your password.'],
+    ['Pretending to be someone', 'impersonation', 'A grandchild in trouble, a sweetheart, an agent, a tech from Microsoft.', 'Real people can wait while you check.'],
+    ['Stealing your identity', 'identity theft', 'Requests for your Social Security number, a photo of your ID or a selfie.', 'Freeze your credit for free at all three credit bureaus.']
+  ];
+  function scLibHtml() {
+    return '<details class="fold sclib"><summary>' + scI('book') + 'Know the 15 tricks scammers use</summary><ul>' + SC_LIB.map(function (x) {
+      return '<li><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small><span>' + esc(x[2]) + '</span><span class="scfix"><b>Beat it:</b> ' + esc(x[3]) + '</span></li>';
+    }).join('') + '</ul></details>';
+  }
+
   function scFocus() { setTimeout(function () { var h = document.querySelector('.scverdict,.scq'); if (!h) return; h.focus({ preventScroll: true });
     var el = h.parentElement; while (el && el !== document.body && !(el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement;
     if (!el || el === document.body) { h.scrollIntoView({ block: 'start' }); return; }
-    if (scam.step !== 'msg') { el.scrollTop = 0; return; }
+    if (scam.step !== 'msg' && scam.step !== 'qr') { el.scrollTop = 0; return; }
     var hd = el.querySelector('.dhead,.dtop,[class*=dnav]'), off = hd ? hd.getBoundingClientRect().height : 70;
     el.scrollTop = Math.max(0, el.scrollTop + h.getBoundingClientRect().top - el.getBoundingClientRect().top - off - 12); }, 40); }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-scgo],[data-scpick],[data-scnext],[data-scback],[data-scread],[data-scdel],[data-scaddph],[data-scshare]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-scgo],[data-scpick],[data-scnext],[data-scback],[data-scread],[data-scdel],[data-scaddph],[data-scshare],[data-scdrill],[data-scdnext],[data-scdshare]'); if (!t) return;
     var d = t.dataset;
     if (d.scread) { if (speaking === t) { stopSpeak(); return; } speak(d.scread, t); return; }
     stopSpeak();
-    if (d.scgo) { if (d.scgo === 'msg') { scam.step = 'msg'; scam.res = null; } else if (d.scgo === '0') { scam = { step: 0, who: '', pay: [], flags: [], text: '', res: null }; } else { scam = { step: 1, who: '', pay: [], flags: [], text: '', res: null }; } showDetail(); scFocus(); return; }
+    if (d.scgo) { var keepTxt = scam.text; if (d.scgo === 'msg') { scam.step = 'msg'; scam.res = null; } else if (d.scgo === 'qr') { scReset('qr'); } else if (d.scgo === 'drill') { scReset('drill'); scam.drill = { i: 0, picks: [] }; } else if (d.scgo === '0') { scReset(0); scam.text = keepTxt; } else { scReset(1); } showDetail(); scFocus(); return; }
+    if (d.scdrill != null) { scam.drill.picks[scam.drill.i] = +d.scdrill; showDetail(); scFocus(); return; }
+    if (d.scdnext) { scam.drill.i++; showDetail(); scFocus(); return; }
+    if (d.scdshare) { var dt = 'I just practiced spotting scams with Sanivius: fake texts, copied voices, fake QR codes and more. Try it, it takes 3 minutes: https://sanivius.com/#quick'; if (navigator.share) navigator.share({ title: 'Can you spot the scam?', text: dt }).catch(function () {}); else { try { navigator.clipboard.writeText(dt); toast('Message copied. Paste it to your family.'); } catch (x) {} } return; }
     if (d.scpick) {
       var k = d.scpick;
-      if (scam.step === 1) { scam.who = k; scam.step = 2; showDetail(); scFocus(); return; }
-      var arr = scam.step === 2 ? scam.pay : scam.flags, had = arr.indexOf(k) >= 0;
+      if (scam.step === 1) { scam.how = k; scam.step = 2; showDetail(); scFocus(); return; }
+      if (scam.step === 2) { scam.who = k; scam.step = 3; showDetail(); scFocus(); return; }
+      var arr = scam.step === 3 ? scam.pay : scam.flags, had = arr.indexOf(k) >= 0;
       if (k === 'none') { arr.length = 0; if (!had) arr.push('none'); }
       else { var ni = arr.indexOf('none'); if (ni >= 0) arr.splice(ni, 1); if (had) arr.splice(arr.indexOf(k), 1); else arr.push(k); }
       document.querySelectorAll('.scopt').forEach(function (b) { var on = arr.indexOf(b.dataset.scpick) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
       return;
     }
-    if (d.scnext) { scam.step = scam.step === 3 ? 4 : scam.step + 1; showDetail(); scFocus(); return; }
-    if (d.scback) { scam.step = scam.step === 4 ? 3 : scam.step - 1; if (scam.step < 1) scam.step = 0; showDetail(); scFocus(); return; }
+    if (d.scnext) { scam.step = scam.step + 1; showDetail(); scFocus(); return; }
+    if (d.scback) { scam.step = scam.step - 1; if (scam.step < 1) scam.step = 0; showDetail(); scFocus(); return; }
     var sh = shieldLoad();
     if (d.scdel) { var di = +d.scdel; sh.nums.splice(di, 1); if (sh.helper === di) sh.helper = -1; else if (sh.helper > di) sh.helper--; shieldSave(sh); showDetail(); return; }
     if (d.scaddph) { var p = myPharm(); if (p && p.phone) { sh.nums.push({ name: p.name.split(',')[0] + ' (pharmacy)', phone: p.phone }); shieldSave(sh); showDetail(); } return; }
@@ -5065,11 +5303,17 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     }
   });
   document.addEventListener('change', function (e) {
+    if (e.target.id !== 'scqrfile' || !e.target.files || !e.target.files[0]) return;
+    var f = e.target.files[0], url = URL.createObjectURL(f); scam.qr = { busy: true }; showDetail();
+    readBarcodes(f, url).then(function (codes) { URL.revokeObjectURL(url); scam.qr = codes && codes[0] ? { res: scQrRead(codes[0]) } : { err: 1 }; showDetail(); scFocus(); }, function () { scam.qr = { err: 1 }; showDetail(); });
+  });
+  document.addEventListener('change', function (e) {
     var t = e.target; if (!t.dataset || t.dataset.schelper == null) return;
     var sh = shieldLoad(); sh.helper = +t.dataset.schelper; shieldSave(sh); toast(sh.nums[sh.helper].name + ' is your helper'); showDetail();
   });
   document.addEventListener('submit', function (e) {
     var f = e.target, sh;
+    if (f.id === 'scqrf') { e.preventDefault(); var qv = ($('scqrt').value || '').trim(); if (!qv) { $('scqrt').focus(); return; } scam.qr = { res: scQrRead(qv), typed: qv }; showDetail(); scFocus(); return; }
     if (f.id === 'scmsgf') { e.preventDefault(); scam.text = ($('scmsg').value || '').trim(); if (!scam.text) { $('scmsg').focus(); return; } scam.res = scamCheckText(scam.text); showDetail(); scFocus(); return; }
     if (f.id === 'scwordf') { e.preventDefault(); sh = shieldLoad(); sh.word = ($('scword').value || '').trim().slice(0, 40); shieldSave(sh); toast(sh.word ? 'Code word saved on this phone' : 'Code word removed'); showDetail(); return; }
     if (f.id === 'scnumf') {
@@ -5081,7 +5325,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   });
   document.addEventListener('click', function (e) {
     if (!(e.target.closest && e.target.closest('[data-detail="t:scam"]'))) return;
-    scam = { step: 0, who: '', pay: [], flags: [], text: '', res: null };
+    scReset(0);
     var top = dstack.length && dstack[dstack.length - 1]; if (top && top.type === 't' && top.id === 'scam') { e.stopPropagation(); showDetail(); }
   }, true);
   // ---------- Daily check-in: a gentle ladder that never blames anyone ----------
