@@ -707,6 +707,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .ac:hover{border-color:var(--accent)}.ac::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}.ac-hi::before{background:var(--hi)}.ac-mid::before{background:var(--mid)}
 .ac-ic{flex:0 0 38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;background:color-mix(in srgb,var(--accent) 9%,transparent)}
 .ac-hi .ac-ic{background:color-mix(in srgb,var(--hi) 10%,transparent)}
+.kic{flex:0 0 40px;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}.kic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.k-wx{background:#E8F0FE;color:#1F5FCC}.k-bug{background:#E3F4EA;color:#17703F}.k-rc{background:#F1EBFE;color:#6D28D9}.k-care{background:#E0F4F8;color:#0E7490}.k-safe{background:#FDECEA;color:#B3261E}.k-rx{background:#E8EEFD;color:#3B4FC4}.k-scam{background:#FFF4E0;color:#A15C00}.k-prov{background:#EEF1F5;color:#475569}.k-ev{background:#EEF1F5;color:#475569}.k-env{background:#E2F5EF;color:#0F766E}.k-news{background:#EEF1F5;color:#475569}[data-theme=dark] .k-wx{background:#17284A;color:#9DBBF7}[data-theme=dark] .k-bug{background:#12301F;color:#8FD9AE}[data-theme=dark] .k-rc{background:#2A1F47;color:#C4B5FD}[data-theme=dark] .k-care{background:#0F2F38;color:#7DD3E5}[data-theme=dark] .k-safe{background:#3B1D1B;color:#F6AAA5}[data-theme=dark] .k-rx{background:#1C2550;color:#A5B4FC}[data-theme=dark] .k-scam{background:#33250C;color:#F5C26B}[data-theme=dark] .k-prov,[data-theme=dark] .k-ev,[data-theme=dark] .k-news{background:#233041;color:#CBD5E1}[data-theme=dark] .k-env{background:#0F2E2A;color:#7EE0CF}.ac>.kic{margin-top:2px}.mf-arrow>.kic{flex-basis:36px;width:36px;height:36px;margin-right:10px}.mf-arrow{display:flex;align-items:flex-start}.ameta .kic{flex-basis:34px;width:34px;height:34px;border-radius:10px}.ameta .kic svg{width:19px;height:19px}.ameta{align-items:center}.qhead .abadge{background:transparent!important;padding-left:2px!important;font-size:14px;font-weight:700;color:var(--muted)}.dbox{border-radius:14px;padding:12px 14px;margin:12px 0}.dbox>b{display:block;font-size:14.5px;margin:0 0 3px}.dbox p{margin:0}.d-imp{background:#FFF4E0;border:1px solid #F6DDAE}.d-imp>b{color:#7A4500}.d-do{background:#E9F6EE;border:1px solid #CDEBD8}.d-do>b{color:#17703F}[data-theme=dark] .d-imp{background:#33250C;border-color:#4D3810}[data-theme=dark] .d-imp>b{color:#F5C26B}[data-theme=dark] .d-do{background:#12301F;border-color:#1D4A30}[data-theme=dark] .d-do>b{color:#8FD9AE}
 .ac-body{flex:1;min-width:0}.ac-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 3px}
 .ac-kind{font-size:12.5px;font-weight:700;color:var(--muted)}.ac-tag{font-size:11.5px;font-weight:700;color:var(--hi);background:color-mix(in srgb,var(--hi) 10%,transparent);padding:1px 7px;border-radius:999px}
 .ac-ok{font-size:11.5px;font-weight:700;color:var(--lo)}.ac-un{font-size:11.5px;font-weight:700;color:var(--muted)}
@@ -1103,7 +1104,7 @@ html.onhome .checks{border-bottom:0!important;padding-bottom:0!important}
 .footlinks{gap:6px 22px}
 /* Plain, single-color look: no picture icons; icon boxes are neutral */
 .su-ic:empty,.mf-arico:empty,.prob:empty{display:none}
-.cic{background:var(--soft)!important;color:var(--ink)!important;filter:none!important}
+.cic{background:var(--soft)!important;color:var(--ink)!important;filter:none!important}.ctile[data-detail='t:recall'] .cic{background:#F1EBFE!important;color:#6D28D9!important}.ctile[data-detail='t:coming'] .cic{background:#FFF4E0!important;color:#A15C00!important}.ctile[data-detail='t:community'] .cic{background:#FDECEA!important;color:#B3261E!important}.ctile[data-detail='t:grade'] .cic{background:#E3F4EA!important;color:#17703F!important}[data-theme=dark] .ctile[data-detail='t:recall'] .cic{background:#2A1F47!important;color:#C4B5FD!important}[data-theme=dark] .ctile[data-detail='t:coming'] .cic{background:#33250C!important;color:#F5C26B!important}[data-theme=dark] .ctile[data-detail='t:community'] .cic{background:#3B1D1B!important;color:#F6AAA5!important}[data-theme=dark] .ctile[data-detail='t:grade'] .cic{background:#12301F!important;color:#8FD9AE!important}
 .cic svg{display:block}
 footer .meta{line-height:1.9}footer .linkbtn.footlink,footer.sfoot .linkbtn.footlink{font:inherit;color:inherit;text-decoration:underline;padding:0;min-height:0;background:none;border:0;cursor:pointer}
 /* Calmer risk labels */
@@ -1643,18 +1644,21 @@ html.onhome #seo{display:none!important}
     return i.kind === 'Social risk' ? 'Social and environmental' : i.kind === 'Provider safety' ? 'Care providers' : i.kind === 'Public safety' ? 'Shootings and security' : (i.kind || 'Alert');
   }
   function detailHtml(ref) {
-    if (ref.type === 't') return TOOLS[ref.id]();
+    if (ref.type === 't') {
+      var QK = { recall: 'rc', med: 'rx', device: 'rc', food: 'rc', product: 'rc', car: 'rc', parking: 'ev', community: 'safe', pharmacy: 'rx', coming: 'wx', grade: 'prov', place: 'care', er: 'care' }, qk = QK[ref.id] || 'news';
+      return TOOLS[ref.id]().replace('<div class="ameta"><span class="abadge">Quick check</span>', '<div class="ameta qhead"><span class="kic k-' + qk + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + KIC[qk] + '</svg></span><span class="abadge">Quick check</span>');
+    }
     var h = '', rel = relatedTo(ref);
     if (ref.type === 'i') {
       var i = findItem(ref.id); if (!i) return '<p>This item is no longer on the site.</p>';
-      h = '<div class="ameta"><span class="abadge">' + esc(detailKind(i)) + '</span>' + (i.status ? '<span class="abadge st-' + esc(String(i.status).replace(/ /g, '-')) + '">' + esc(i.status) + '</span>' : '') +
+      h = '<div class="ameta">' + alertIcon(i) + '<span class="abadge">' + esc(detailKind(i)) + '</span>' + (i.status ? '<span class="abadge st-' + esc(String(i.status).replace(/ /g, '-')) + '">' + esc(i.status) + '</span>' : '') +
         (i.risk ? '<span class="abadge rk-' + esc(i.risk) + '">' + esc(i.risk) + ' risk</span>' : '') + (i.advisory ? '<span class="abadge rk-High">' + esc(i.advisory) + '</span>' : '') + (i.topic ? '<span class="abadge">' + esc(i.topic) + '</span>' : '') + '</div>' +
         '<h2>' + esc(i.title) + '</h2><div class="meta">' + esc(i.source) + ' · ' + new Date(i.published).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' · ' + ago(i.published) +
         (i.states && i.states.length ? ' · ' + esc(i.states.slice(0, 4).join(', ')) : i.country ? ' · ' + esc(i.country) : '') + '</div>' +
         (i.original_title ? '<p class="meta">' + esc(tr(i)) + ' (machine translation). Original: ' + esc(i.original_title) + '</p>' : '') +
         (i.summary ? '<p>' + esc(i.summary) + '</p>' : '') +
-        (i.impact ? '<p><b>Health impact:</b> ' + esc(i.impact) + '</p>' : '') +
-        (i.action ? '<p><b>What to do:</b> ' + esc(i.action) + '</p>' : '') +
+        (i.impact ? '<div class="dbox d-imp"><b>Health impact</b><p>' + esc(i.impact) + '</p></div>' : '') +
+        (i.action ? '<div class="dbox d-do"><b>What to do</b><p>' + esc(i.action) + '</p></div>' : '') +
         (isSignal(i) ? '<p class="meta"><b>Unverified.</b> Not confirmed by an official agency.</p>' : '') +
         (/Recall|Drug and device safety|Care access|Provider safety/.test(i.kind || '') || /recall|warning letter/i.test(i.title) ? '<div class="dwarn" data-wtext="' + esc(i.title + ' ' + (i.summary || '')) + '"></div>' : '') +
         '<p><a class="dorig" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener">Read the original ↗</a></p>' + saveBtn(i) +
@@ -1730,6 +1734,7 @@ html.onhome #seo{display:none!important}
     if (!t || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
     ev.preventDefault(); goHome();
   });
+  var QK = { recall: 'rc', coming: 'wx', community: 'safe', grade: 'prov', er: 'care', pharmacy: 'rx', parking: 'ev' };
   function closeDetail() { stopSpeak(); var n = dstack.length; dstack = []; showDetail(); try { if (n && history.state && history.state.detail) history.go(-n); } catch (x) {}
     var o = dOpener; dOpener = null; if (o && document.contains(o)) setTimeout(function () { try { o.focus({ preventScroll: true }); } catch (x) {} }, 0); }
   function backDetail() { try { if (history.state && history.state.detail) { history.back(); return; } } catch (x) {} dstack.pop(); showDetail(); }
@@ -1869,10 +1874,23 @@ html.onhome #seo{display:none!important}
   }
   var FOODDRUG = { 'Food': 1, 'Drugs and medical devices': 1, 'Cosmetics and personal care': 1 };
   var RECALL_TOPICS = [['', 'All'], ['High', 'High risk'], ['Vehicles', 'Cars and vehicles'], ['Child car seats', 'Car seats'], ['Electronics and batteries', 'Electronics and batteries'], ["Children's products", "Children's products"], ['Home and appliances', 'Home and appliances'], ['Outdoor and sports', 'Outdoor and sports'], ['Food', 'Food'], ['Drugs and medical devices', 'Drugs and devices'], ['Other products', 'Other']];
-  var ALERT_IC = [[/hazard|flood|storm|snow|ice|wind|heat|fire|tornado|hurricane|winter|weather/i, ''], [/outbreak|early signal|disease|virus/i, ''], [/recall/i, ''],
-    [/care access|hospital|clinic|cyber|outage/i, ''], [/public safety|shooting|crowd|security/i, ''], [/drug|medicine|shortage|supplement/i, ''], [/scam|fraud|insurance|medicare/i, ''],
-    [/provider|facility|nursing|inspection/i, ''], [/event/i, ''], [/pollution|environment|water|air/i, '']];
-  function alertIcon(i) { var t = (i.kind || '') + ' ' + (i.topic || ''); for (var k = 0; k < ALERT_IC.length; k++) if (ALERT_IC[k][0].test(t)) return ALERT_IC[k][1]; return ''; }
+  var KIC = {  // line icons, one color per kind of alert
+    wx: '<path d="M7 16a4 4 0 1 1 .6-8A5.5 5.5 0 0 1 18 9.5a3.3 3.3 0 0 1-.5 6.5z"/><path d="M9 19l-1 2M13 19l-1 2M17 19l-1 2"/>',
+    bug: '<circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2"/>',
+    rc: '<path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M12 8v5M12 16h.01"/>',
+    care: '<path d="M4 21V8l8-5 8 5v13"/><path d="M12 10v6M9 13h6"/>',
+    safe: '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="M12 8v5M12 16h.01"/>',
+    rx: '<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/>',
+    scam: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
+    prov: '<path d="M9 4h6M10 4v3H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3V4"/><path d="m9 14 2 2 4-4"/>',
+    ev: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    env: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    news: '<path d="M5 4h11v16H6a1 1 0 0 1-1-1z"/><path d="M16 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3"/>' };
+  var ALERT_IC = [[/hazard|flood|storm|snow|ice|wind|heat|fire|tornado|hurricane|winter|weather/i, 'wx'], [/outbreak|early signal|disease|virus/i, 'bug'], [/recall/i, 'rc'],
+    [/care access|hospital|clinic|cyber|outage/i, 'care'], [/public safety|shooting|crowd|security/i, 'safe'], [/drug|medicine|shortage|supplement/i, 'rx'], [/scam|fraud|insurance|medicare/i, 'scam'],
+    [/provider|facility|nursing|inspection/i, 'prov'], [/event/i, 'ev'], [/pollution|environment|water|air|social/i, 'env']];
+  function alertKey(i) { var t = (i.kind || '') + ' ' + (i.topic || ''); for (var k = 0; k < ALERT_IC.length; k++) if (ALERT_IC[k][0].test(t)) return ALERT_IC[k][1]; return 'news'; }
+  function alertIcon(i) { var k = alertKey(i); return '<span class="kic k-' + k + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + KIC[k] + '</svg></span>'; }
   function alertRow(i) {
     // A tidy card: icon, one line of what it is, the headline, where and when. Details, what to do and the original are in the pop-up.
     var kind = i.topic || (i.kind === 'Social risk' ? 'Community' : i.kind === 'Provider safety' ? 'Care providers' : i.kind === 'Public safety' ? 'Safety' : i.kind || 'Alert');
@@ -1880,7 +1898,7 @@ html.onhome #seo{display:none!important}
     var tag = i.advisory ? esc(i.advisory) : i.risk === 'High' ? 'High risk' : '';
     var official = i.official || /^(Official action|Official|Confirmed)$/.test(i.status || '');
     var where = (i.states && i.states.length ? i.states.slice(0, 2).join(', ') + (i.states.length > 2 ? ' +' + (i.states.length - 2) : '') : '');
-    return '<article class="arow ac ac-' + tone + '"><div class="ac-body">' +
+    return '<article class="arow ac ac-' + tone + '">' + alertIcon(i) + '<div class="ac-body">' +
       '<div class="ac-top"><span class="ac-kind">' + esc(kind) + '</span>' + (tag ? '<span class="ac-tag">' + tag + '</span>' : '') + (official ? '<span class="ac-ok" title="From an official source">✓ Official</span>' : isSignal(i) ? '<span class="ac-un">Unverified</span>' : '') + '</div>' +
       '<h3><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a></h3>' +
       '<div class="ac-meta">' + (where ? esc(where) + ' · ' : '') + esc(i.source) + ' · ' + ago(i.published) + '</div></div></article>';
@@ -3121,7 +3139,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v147';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v148';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -4601,7 +4619,7 @@ html.onhome #seo{display:none!important}
     var ico = { safety: '', events: '', community: '' };
     out.innerHTML = list.length ? '<div class="mf-arlist" style="margin-top:8px">' + list.slice(0, 20).map(function (i) {
       var loc = near[i.id] && a ? a.name : ((i.cities || [])[0] || '').split('|').pop() || ((i.counties || [])[0] || '').split('|').pop() || st;
-      return '<a class="mf-arrow" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '"><span class="mf-artx"><b>' + esc(i.title) + '</b>' +
+      return '<a class="mf-arrow" href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + alertIcon(i) + '<span class="mf-artx"><b>' + esc(i.title) + '</b>' +
         '<span class="meta" style="margin:0">' + (i.risk === 'High' ? '<span style="color:var(--hi);font-weight:700">High risk · </span>' : '') + (i.status === 'Ongoing' ? 'Ongoing · ' : '') + esc(loc) + ' · ' + esc(i.source) + ' · ' + ago(i.published) + '</span></span></a>';
     }).join('') + '</div>' : '<p class="meta" style="margin:10px 0">Nothing reported ' + (csFilter ? 'of this kind ' : '') + 'in ' + (a ? esc(a.name) + ' or elsewhere in ' : '') + esc(st) + ' in the last 7 days.</p>';
     if (a && d === undefined) localFor(st, function () { csRender(); });
