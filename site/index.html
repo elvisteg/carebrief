@@ -707,6 +707,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .ac:hover{border-color:var(--accent)}.ac::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}.ac-hi::before{background:var(--hi)}.ac-mid::before{background:var(--mid)}
 .ac-ic{flex:0 0 38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;background:color-mix(in srgb,var(--accent) 9%,transparent)}
 .ac-hi .ac-ic{background:color-mix(in srgb,var(--hi) 10%,transparent)}
+.reccomp{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}.reccomp:hover{border-color:var(--brand)}.reccomp svg{flex:none;width:38px;height:38px;padding:8px;box-sizing:border-box;border-radius:11px;background:#F1EBFE;stroke:#6D28D9;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.reccomp>span{display:flex;flex-direction:column}.reccomp b{font-size:15.5px}.reccomp>span>span{font-size:13.5px;color:var(--muted)}.compsum{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;margin:8px 0 6px}.compsum b{font-size:16.5px}.compsum span{font-size:14px;color:var(--muted)}.compsum.warn{background:#FFF4E0;border:1px solid #F6DDAE}.compsum.ok{background:#E9F6EE;border:1px solid #CDEBD8}.compsum.none{background:#E9F6EE;border:1px solid #CDEBD8}#tres .subh{display:flex;align-items:center;gap:8px}#tres .subh .kic{flex-basis:30px;width:30px;height:30px;border-radius:9px}#tres .subh .kic svg{width:17px;height:17px}[data-theme=dark] .reccomp svg{background:#2A1F47;stroke:#C4B5FD}[data-theme=dark] .compsum.warn{background:#33250C;border-color:#4D3810}[data-theme=dark] .compsum.ok,[data-theme=dark] .compsum.none{background:#12301F;border-color:#1D4A30}
 .kic{flex:0 0 40px;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}.kic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.k-wx{background:#E8F0FE;color:#1F5FCC}.k-bug{background:#E3F4EA;color:#17703F}.k-rc{background:#F1EBFE;color:#6D28D9}.k-care{background:#E0F4F8;color:#0E7490}.k-safe{background:#FDECEA;color:#B3261E}.k-rx{background:#E8EEFD;color:#3B4FC4}.k-scam{background:#FFF4E0;color:#A15C00}.k-prov{background:#EEF1F5;color:#475569}.k-ev{background:#EEF1F5;color:#475569}.k-env{background:#E2F5EF;color:#0F766E}.k-news{background:#EEF1F5;color:#475569}[data-theme=dark] .k-wx{background:#17284A;color:#9DBBF7}[data-theme=dark] .k-bug{background:#12301F;color:#8FD9AE}[data-theme=dark] .k-rc{background:#2A1F47;color:#C4B5FD}[data-theme=dark] .k-care{background:#0F2F38;color:#7DD3E5}[data-theme=dark] .k-safe{background:#3B1D1B;color:#F6AAA5}[data-theme=dark] .k-rx{background:#1C2550;color:#A5B4FC}[data-theme=dark] .k-scam{background:#33250C;color:#F5C26B}[data-theme=dark] .k-prov,[data-theme=dark] .k-ev,[data-theme=dark] .k-news{background:#233041;color:#CBD5E1}[data-theme=dark] .k-env{background:#0F2E2A;color:#7EE0CF}.ac>.kic{margin-top:2px}.mf-arrow>.kic{flex-basis:36px;width:36px;height:36px;margin-right:10px}.mf-arrow{display:flex;align-items:flex-start}.ameta .kic{flex-basis:34px;width:34px;height:34px;border-radius:10px}.ameta .kic svg{width:19px;height:19px}.ameta{align-items:center}.qhead .abadge{background:transparent!important;padding-left:2px!important;font-size:14px;font-weight:700;color:var(--muted)}.dbox{border-radius:14px;padding:12px 14px;margin:12px 0}.dbox>b{display:block;font-size:14.5px;margin:0 0 3px}.dbox p{margin:0}.d-imp{background:#FFF4E0;border:1px solid #F6DDAE}.d-imp>b{color:#7A4500}.d-do{background:#E9F6EE;border:1px solid #CDEBD8}.d-do>b{color:#17703F}[data-theme=dark] .d-imp{background:#33250C;border-color:#4D3810}[data-theme=dark] .d-imp>b{color:#F5C26B}[data-theme=dark] .d-do{background:#12301F;border-color:#1D4A30}[data-theme=dark] .d-do>b{color:#8FD9AE}
 .ac-body{flex:1;min-width:0}.ac-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 3px}
 .ac-kind{font-size:12.5px;font-weight:700;color:var(--muted)}.ac-tag{font-size:11.5px;font-weight:700;color:var(--hi);background:color-mix(in srgb,var(--hi) 10%,transparent);padding:1px 7px;border-radius:999px}
@@ -3142,7 +3143,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v153';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v154';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3536,6 +3537,7 @@ html.onhome #seo{display:none!important}
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is it recalled?</h2>' +
         '<p style="margin:0 0 10px">Type or scan anything: a food, a product, a medicine or medical device, or your car (make or VIN). We check the right recall lists for you.</p>' +
         '<form id="trec" class="mine-add"><label class="sr" for="trecin">Food, product, medicine or car</label><input id="trecin" class="nl-input" autocomplete="off" placeholder="e.g. peanut butter, power bank, Ozempic, Honda">' + micBtn('trecin') + '<button class="btn" type="submit">Check</button></form>' +
+        '<button type="button" class="reccomp" data-reccomp="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h2a2 2 0 0 1 2 2v10M8 7h4M8 11h4M8 15h4M3 21h18"/></svg><span><b>Only know the company?</b><span>Type it above, like Kraft or Fisher-Price, then tap here to see all its recalls</span></span></button>' +
         scanBtn('any', 'Scan a barcode, label or VIN') +
         '<div class="chips recex" aria-label="Examples">' + ['Peanut butter', 'Baby formula', 'Power bank', 'Ozempic', 'CPAP', 'Ford'].map(function (x) { return '<button type="button" class="chip" data-recex="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
         '<div id="tres" aria-live="polite"></div>' +
@@ -4117,19 +4119,55 @@ html.onhome #seo{display:none!important}
     if (mk || /\b(car|truck|suv|vehicle|minivan|motorcycle|airbag|tire|tires)\b/.test(low)) return ['carmake', mk || ''];
     var meds = Object.keys(BRANDS).concat(COMMON_MEDS.map(function (x) { return x.toLowerCase(); })).concat(((state.shortages || {}).drugs || []).map(function (d) { return String(d.name || '').toLowerCase(); }));
     if (meds.some(function (m) { return m && m.length > 3 && (low === m || low.split(/\s+/).indexOf(m) >= 0); }) || /\b(medicine|medication|pill|pills|tablet\w*|capsule\w*|drug|prescription|ointment|eye drops|cough syrup|vitamin\w*)\b/.test(low)) return ['med', t];
+    if (REC_FIRM.test(low) && low.split(/\s+/).length <= 5) return ['company', t];
     if (REC_DEVICE.test(low)) return ['device', t];
     if (REC_FOOD.test(low)) return ['food', t];
     return ['product', t];
   }
-  var REC_NAMES = { food: 'Food', product: 'Product', med: 'Medicine', device: 'Medical device', car: 'Car', carmake: 'Car' };
+  var REC_NAMES = { food: 'Food', product: 'Product', med: 'Medicine', device: 'Medical device', car: 'Car', carmake: 'Car', company: 'Company' };
+  var REC_FIRM = /\b(inc|llc|ltd|corp|corporation|company|co|brands|industries|manufacturing|holdings)\.?$/i;
+  // Company search: every recall from a company in the last 3 years, across FDA food, medicines and medical devices,
+  // plus the CPSC, USDA and NHTSA recalls already in the Sanivius feed. For people who remember the maker, not the product.
+  function companyRecalls(name) {
+    var words = qwords(name).filter(function (w) { return !/^(inc|llc|ltd|corp|co|the|and|of)$/.test(w) && w.length > 1; }).slice(0, 4);
+    if (!words.length) return Promise.resolve(null);
+    var q = words.map(function (w) { return 'recalling_firm:' + fdaTerm(w); }).join(' AND ') + ' AND report_date:[' + since(3) + ' TO ' + since(-1) + ']';
+    var one = function (kind) { return fda('/' + kind + '/enforcement.json', { search: q, sort: 'report_date:desc', limit: 25 }).then(function (d) { return d.results || []; }).catch(function () { return null; }); };
+    var feed = (state.items || []).filter(function (i) { if (!(i.category === 'Alerts' && (i.kind === 'Recall' || i.kind === 'Drug and device safety'))) return false; var t = (i.title + ' ' + (i.summary || '') + ' ' + (i.source || '')).toLowerCase(); return words.every(function (w) { return new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(t); }); }).slice(0, 12);
+    return Promise.all([one('food'), one('drug'), one('device')]).then(function (r) { return { food: r[0], drug: r[1], device: r[2], feed: feed, words: words }; });
+  }
+  function companyHtml(name, res) {
+    if (!res) return '<p class="meta">Type at least part of the company’s name.</p>';
+    var dedupe = function (rows) { var seen = {}; return (rows || []).filter(function (r) { var k = (r.recall_number || '').replace(/-\d+$/, '') + '|' + String(r.reason_for_recall || '').slice(0, 60); if (seen[k]) return false; seen[k] = 1; return true; }); };
+    var groups = [['Food', dedupe(res.food), 'k-bug'], ['Medicines', dedupe(res.drug), 'k-rx'], ['Medical devices', dedupe(res.device), 'k-care']];
+    var firms = {}; groups.forEach(function (g) { g[1].forEach(function (r) { var f = titleCase(r.recalling_firm || ''); if (f) firms[f] = (firms[f] || 0) + 1; }); });
+    var fl = Object.keys(firms).sort(function (a, b) { return firms[b] - firms[a]; });
+    var open = 0, total = res.feed.length; groups.forEach(function (g) { total += g[1].length; open += g[1].filter(function (r) { return r.status !== 'Terminated'; }).length; });
+    var failed = groups.filter(function (g) { return g[1] === null; }).length;
+    var head = '<div class="compsum ' + (open ? 'warn' : total ? 'ok' : 'none') + '"><b>' + (total ? total + (total === 1 ? ' recall' : ' recalls') + ' from ' + esc(fl[0] || titleCase(name)) + (fl.length > 1 ? ' and ' + (fl.length - 1) + (fl.length === 2 ? ' similar name' : ' similar names') : '') : 'No recalls found for ' + esc(titleCase(name))) + '</b><span>' + (total ? (open ? open + ' still open · ' : total > res.feed.length ? 'All closed · ' : '') + 'last 3 years' : 'FDA food, medicines and devices in the last 3 years, plus recent CPSC, USDA and NHTSA recalls') + '</span></div>';
+    var body = groups.filter(function (g) { return g[1] && g[1].length; }).map(function (g) { return '<h3 class="subh"><span class="kic ' + g[2] + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + KIC[g[2].slice(2)] + '</svg></span>' + g[0] + ' (' + g[1].length + ')</h3><ul class="medlist fdalist">' + g[1].slice(0, 10).map(recallCard).join('') + '</ul>'; }).join('') +
+      (res.feed.length ? '<h3 class="subh"><span class="kic k-rc" aria-hidden="true"><svg viewBox="0 0 24 24">' + KIC.rc + '</svg></span>Products, cars and meat (' + res.feed.length + ')</h3><ul class="medlist">' + res.feed.map(linkRow).join('') + '</ul>' : '');
+    return head + body + (fl.length > 1 ? '<p class="meta">Names matched: ' + fl.slice(0, 6).map(esc).join(', ') + '. Check the company on your label.</p>' : '') +
+      (failed ? '<p class="meta">Some FDA lists didn’t answer just now. Try again in a minute.</p>' : '') +
+      '<p class="meta">To find your exact item, compare the product name, size and lot or model number on your label with each recall.</p>';
+  }
   function recBanner(kind, value) {
     return function (out) {
-      var alts = ['food', 'product', 'med', 'device'].filter(function (k) { return k !== kind; });
+      var alts = ['food', 'product', 'med', 'device', 'company'].filter(function (k) { return k !== kind; });
       out.insertAdjacentHTML('afterbegin', '<p class="recas">Checked as <b>' + REC_NAMES[kind] + '</b>.' + (kind === 'car' || kind === 'carmake' ? '' : ' Not right? Check as: ' +
         alts.map(function (k) { return '<button type="button" class="chip" data-recheck="' + k + '|' + esc(value) + '">' + REC_NAMES[k] + '</button>'; }).join(' ')) + '</p>');
     };
   }
   function recGo(kind, value, extra) {
+    if (kind === 'company') {
+      if (!(dstack.length && dstack[dstack.length - 1].type === 't' && dstack[dstack.length - 1].id === 'recall')) openDetail('t:recall');
+      setTimeout(function () {
+        var out = $('tres'), inp = $('trecin'); if (!out) return; if (inp) inp.value = value;
+        out.innerHTML = '<p class="meta"><span class="spin"></span> Looking up recalls from ' + esc(value) + '…</p>';
+        companyRecalls(value).then(function (res) { if (!$('tres')) return; $('tres').innerHTML = companyHtml(value, res); recBanner('company', value)($('tres')); });
+      }, 60);
+      return;
+    }
     var tool = kind === 'carmake' ? 'car' : kind;
     if (!(dstack.length && dstack[dstack.length - 1].type === 't' && dstack[dstack.length - 1].id === tool)) openDetail('t:' + tool);
     setTimeout(function () {
@@ -4150,6 +4188,8 @@ html.onhome #seo{display:none!important}
   document.addEventListener('click', function (e) {
     var ex = e.target.closest && e.target.closest('[data-recex]');
     if (ex) { $('trecin').value = ex.dataset.recex; var r = recRoute(ex.dataset.recex); recGo(r[0], r[1]); return; }
+    var cp = e.target.closest && e.target.closest('[data-reccomp]');
+    if (cp) { var cv = ($('trecin').value || '').trim(); if (!cv) { $('trecin').focus(); $('trecin').placeholder = 'Type the company, like Kraft'; toast('Type the company’s name first'); return; } recGo('company', cv); return; }
     var rc = e.target.closest && e.target.closest('[data-recheck]');
     if (rc) { var p2 = rc.dataset.recheck.split('|'); recGo(p2[0], p2.slice(1).join('|')); }
   });
