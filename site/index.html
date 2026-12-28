@@ -641,6 +641,7 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .seg5 button{position:relative;white-space:nowrap}.seg5 .tabn{position:absolute;top:-5px;right:-2px;margin:0;min-width:16px;height:16px;font-size:9.5px;box-shadow:0 0 0 2px var(--bg,#F5F8FD)}
 @media (max-width:380px){.mf-tiles{gap:6px}.mf-tile{padding:10px 7px 8px}.mf-n{font-size:22px}.mf-tl{font-size:12.5px}}
 .phmy{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;margin:4px 0 6px}.phmy>b{font-size:18px}.phmy label{font-weight:600;font-size:15px;margin-top:6px}.phmy .btn{display:flex;align-items:center;justify-content:center;height:auto;min-height:46px;box-sizing:border-box;text-decoration:none;margin-top:8px}.phmyact{margin:6px 0 0;font-size:15px}.phtodo{list-style:none;margin:0;padding:0}.phtodo li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0}.phtodo li .chip{text-decoration:none;flex:none}.phtodo .meta{display:block}.phfind{margin-top:14px}
+.medcall{margin:0 0 10px}.medcall .btn{display:flex;align-items:center;justify-content:center;height:auto;min-height:44px;text-decoration:none}
 .phact{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none}
 .mf-around{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 16px}
 .mf-arhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.mf-around .t-hi{color:var(--hi)}
@@ -3116,7 +3117,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v138';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v139';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3588,15 +3589,8 @@ html.onhome #seo{display:none!important}
           '<label for="phmyname">Pharmacy name</label><input id="phmyname" class="nl-input" autocomplete="off" placeholder="For example, CVS on Main St" value="' + esc(my ? my.name : '') + '" required>' +
           '<label for="phmyphone">Phone number</label><input id="phmyphone" class="nl-input" type="tel" autocomplete="off" inputmode="tel" placeholder="(555) 123-4567" value="' + esc(my ? my.phone : '') + '">' +
           '<button class="btn" type="submit">Save</button>' + (my ? '<button type="button" class="linkbtn" data-phcancel="1" style="margin-top:4px">Cancel</button>' : '<span class="meta" style="margin:2px 0 0">Or find it under “Find another pharmacy” below and tap Save.</span>') + '</form>';
-      var todo = pharmTodo(), call = tel ? function (w) { return '<a class="chip" href="tel:' + esc(tel) + '" aria-label="Call the pharmacy about ' + esc(w) + '">Call</a>'; } : function () { return ''; };
-      var medsHtml = todo.count === 0
-        ? '<p class="meta">Add your family’s medicines in My household to see refills, shortages and recalls here. <button type="button" class="linkbtn" data-tohh="1">Add medicines</button></p>'
-        : todo.rows.length ? '<ul class="phtodo">' + todo.rows.map(function (r) {
-            return '<li><div><b>' + esc(r.name) + '</b> <span class="hhst ' + r.cls + '">' + esc(r.tag) + '</span><span class="meta" style="margin:2px 0 0">' + esc(r.say) + '</span></div>' + call(r.name) + '</li>';
-          }).join('') + '</ul>'
-        : '<p class="meta">None of your ' + todo.count + (todo.count === 1 ? ' medicine needs' : ' medicines need') + ' a call right now: no refills due within a week, no shortages and no recalls.</p>';
-      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>My pharmacy</h2>' + top +
-        '<h3 class="subh">Your medicines</h3>' + medsHtml +
+      return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Your pharmacy</h2>' + top +
+        '<p class="meta" style="margin:8px 0 0">Medicines that need a refill, are in shortage or are recalled get a Call button in My household.</p>' +
         (st ? '<h3 class="subh">Pharmacy news ' + (a && a.label ? 'near ' + esc(a.label) : 'in ' + esc(st)) + '</h3>' + (closures.length ? '<ul class="medlist">' + closures.map(linkRow).join('') + '</ul>' : '<p class="meta">No pharmacy closures, outages or strikes reported in ' + esc(st) + ' in the last 30 days.</p>') : '') +
         '<div class="nextbox"><h3>Good to know</h3><ul>' +
         '<li><b>Call ahead</b> for a medicine in short supply; stock differs from store to store.</li>' +
@@ -3608,6 +3602,18 @@ html.onhome #seo{display:none!important}
         '<div class="chips" id="phfilt" style="margin:8px 0 0">' + [['', 'All'], ['open', 'Open now'], ['247', '24 hours'], ['drive', 'Drive-through']].map(function (f) { return '<button type="button" class="chip" data-phf="' + f[0] + '" aria-pressed="' + (phFilter === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>' +
         '<div id="tres" aria-live="polite"></div>' +
         '<p class="meta">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Hours are shown when mapped and can be out of date, especially on holidays: call to confirm.</p>' + '</details>';
+    },
+    coming: function () {
+      var h = hhLoad(), pl = famPlaces(h);
+      var head = '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Is anything coming?</h2>';
+      if (!pl.length) return head + '<p>Early warnings, outbreaks, severe weather and the two-week flu, COVID-19 and RSV outlook where your family lives.</p>' +
+        '<label class="sr" for="ic-state">Your state</label><select id="ic-state" class="nl-input sel"><option value="">Choose your state</option>' + US52.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select>';
+      if (!EW) loadEW();
+      if (!todayOut && !state.wd) loadOutlook().then(function (d) { todayOut = d || { national: null }; });
+      comingWait();
+      var others = h.people.filter(function (p) { return p !== 'Me'; }).length;
+      return head + '<div id="ic-box">' + famPlacesHtml(h) + '</div>' +
+        (pl.length < 2 ? '<p class="meta" style="margin:10px 0 0">' + (others ? 'Add where your family members live' : 'Look after a parent or relative in another place? Add them') + ' in My household to watch their home too. <button type="button" class="linkbtn" data-tohh="1">Open My household</button></p>' : '');
     },
     grade: function () {
       var st = state.usState, v = GR && st && GR.states[st];
@@ -4649,24 +4655,17 @@ html.onhome #seo{display:none!important}
     return { open: false, text: next ? 'Closed · opens ' + fmt(next[0]) : 'Closed for today' };
   }
   var phEditing = false;
-  function myPharm() { var m = load('sanivius.pharmacy'); return m && typeof m === 'object' && m.name ? { name: String(m.name).slice(0, 80), phone: String(m.phone || '').slice(0, 30) } : null; }
-  function pharmTodo() {  // household medicines that need a call: refill due within a week, expired, in shortage, recalled
-    var h = hhLoad(), rows = [], count = 0, seen = {};
-    h.items.filter(function (it) { return it.type === 'med' && !medDone(it); }).forEach(function (it) {
-      count++; var nm = cap1((it.data && it.data.name) || it.label), mi = medInfo(it), last = (it.last && it.last.rows) || [];
-      seen[nm.toLowerCase()] = 1;
-      if (last.some(function (r) { return /^f:/.test(r.id); })) rows.push({ name: nm, tag: 'Recall', cls: 'bad', o: 0, say: 'Ask if your lot is part of the recall. Don’t stop taking it before you ask.' });
-      else if (last.some(function (r) { return /^s:/.test(r.id); })) rows.push({ name: nm, tag: 'In shortage', cls: 'bad', o: 1, say: 'Ask if they have it in stock, or whether the doctor can switch it.' });
-      else if (mi.days != null && mi.days <= 7) rows.push({ name: nm, tag: mi.days === 0 ? 'Refill today' : 'Refill in ' + mi.days + (mi.days === 1 ? ' day' : ' days'), cls: 'warn', o: 2, say: 'Ask for a refill now so it’s ready before it runs out.' });
-      else if (mi.expDays != null && mi.expDays < 0) rows.push({ name: nm, tag: 'Expired', cls: 'bad', o: 3, say: 'Ask for a new supply, and how to get rid of the old one safely.' });
-    });
-    state.meds.forEach(function (m) {
-      var nm = cap1(m.name); if (seen[nm.toLowerCase()]) return; count++;
-      if (medShortage(m).length) rows.push({ name: nm, tag: 'In shortage', cls: 'bad', o: 1, say: 'Ask if they have it in stock, or whether the doctor can switch it.' });
-    });
-    rows.sort(function (x, y) { return x.o - y.o; });
-    return { rows: rows.slice(0, 8), count: count };
+  var comingT = 0;
+  function comingWait() {  // repaint "Is anything coming?" once early warnings and the outlook arrive
+    clearTimeout(comingT); var n = 0;
+    (function tick() { if (!$('ic-box')) return; if (EW && (todayOut || state.wd) && state.loaded) { if (n) showDetail(); return; } if (++n < 40) comingT = setTimeout(tick, 300); })();
   }
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'ic-state') return;
+    state.country = ''; state.usState = e.target.value; save('sanivius.state', state.usState); save('sanivius.country', ''); setTimeout(pushSync, 1500);
+    setTitle(); showDetail(); renderMain();
+  });
+  function myPharm() { var m = load('sanivius.pharmacy'); return m && typeof m === 'object' && m.name ? { name: String(m.name).slice(0, 80), phone: String(m.phone || '').slice(0, 30) } : null; }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-phsave],[data-phedit],[data-phdel],[data-phcancel],[data-tohh]'); if (!t) return;
     if (t.dataset.tohh) { closeDetail(); state.cat = 'Check'; renderTabs(); renderMain(); setTimeout(function () { var el = $('hh'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 200); return; }
@@ -5113,9 +5112,9 @@ html.onhome #seo{display:none!important}
   })();
   // Everyday checks first: the site is for everyone, not only people who take medicines.
   var CHECKS = [['community', '', 'Community safety', 'Incidents, closures and crowds near you'], ['food', '', 'Food', 'Recalls and outbreaks'], ['car', '', 'My car', 'Recalls by VIN'],
-    ['product', '', 'Products', 'Electronics, toys, appliances'], ['er', '', 'Going to the ER', 'Emergency card and what to bring'], ['pharmacy', '', 'My pharmacy', 'Call it, refills, shortages, recalls']];  // Medicines and medical devices live in My feed; Hospital parking opens from Going to the ER
+    ['product', '', 'Products', 'Electronics, toys, appliances'], ['coming', '', 'Is anything coming?', 'Early warnings where your family lives']];  // Medicines, the pharmacy and Going to the ER live in My household
   function checksHtml() {
-    return "<div class=\"checkshead\"><h2 id=\"checks-h\">Quick check<\/h2><p class=\"meta\">Type it, say it or scan it<\/p><\/div><div class=\"cgrid\"><button type=\"button\" class=\"ctile\" data-detail=\"t:recall\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.5 15.5 21 21\"/><\/svg><\/span><span class=\"ctx\"><b>Is it recalled?<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:er\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"3\"/><path d=\"M12 8v8M8 12h8\"/><\/svg><\/span><span class=\"ctx\"><b>Going to the ER<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:pharmacy\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"8.5\" width=\"18\" height=\"7\" rx=\"3.5\" transform=\"rotate(-45 12 12)\"/><path d=\"m9.5 9.5 5 5\"/><\/svg><\/span><span class=\"ctx\"><b>My pharmacy<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:community\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3 5 6v5.5c0 4.2 3 7.8 7 9.5 4-1.7 7-5.3 7-9.5V6z\"/><\/svg><\/span><span class=\"ctx\"><b>Community safety<\/b><\/span><\/button><\/div>";
+    return "<div class=\"checkshead\"><h2 id=\"checks-h\">Quick check<\/h2><p class=\"meta\">Type it, say it or scan it<\/p><\/div><div class=\"cgrid\"><button type=\"button\" class=\"ctile\" data-detail=\"t:recall\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.5 15.5 21 21\"/><\/svg><\/span><span class=\"ctx\"><b>Is it recalled?<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:coming\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4M12 17h.01\"/><\/svg><\/span><span class=\"ctx\"><b>Is anything coming?<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:community\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3 5 6v5.5c0 4.2 3 7.8 7 9.5 4-1.7 7-5.3 7-9.5V6z\"/><\/svg><\/span><span class=\"ctx\"><b>Community safety<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:grade\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/><\/svg><\/span><span class=\"ctx\"><b>Threat grade<\/b><\/span><\/button><\/div>";
   }
   // "My card" opens the locked-down card page (it loads no outside code and can't send data anywhere).
   document.addEventListener('click', function (ev) {
@@ -5124,7 +5123,7 @@ html.onhome #seo{display:none!important}
   }, true);
   function renderQuick() {  // Quick check: look something up right now
     $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
-    var QD = { 'Is it recalled?': 'Type, say or scan a food, medicine, car seat or product.', 'Going to the ER': 'Your emergency card, what to bring and ER news near you.', 'My pharmacy': 'Call your pharmacy about refills, shortages and recalls.', 'Community safety': 'Safety incidents and major events in your city or state.' };
+    var QD = { 'Is it recalled?': 'Type, say or scan a food, medicine, car seat or product.', 'Is anything coming?': 'Early warnings, outbreaks and weather where your family lives.', 'Threat grade': 'A to F: how many threats are active in your state right now.', 'Community safety': 'Safety incidents and major events in your city or state.' };
     var qh = checksHtml().replace('Type it, say it or scan it', 'Look something up right now').replace(/<b>([^<]+)<\/b>/g, function (m, t) { return QD[t] ? m + '<span class="qd">' + QD[t] + '</span>' : m; });
     $('lead').innerHTML = '<section class="checks chktab qpage" aria-labelledby="checks-h">' + qh + '</section>' +
       '<p class="qnote">Want us to watch something for you? <button type="button" class="linkbtn" data-hwopen="1">Add it to My household</button> and we’ll check official recall lists twice a day.</p><p class="qnote">How-to help: <a href="' + ROOT + 'guides/">Family safety guides</a> on checking car seat, car, food and pet food recalls, medicine shortages, heat and scams.</p>';
@@ -5275,7 +5274,7 @@ html.onhome #seo{display:none!important}
   }
   function hhHtml() {
     var h = hhLoad(), n = h.items.length;
-    return '<div class="hhhd"><div><h2 id="hh-h">My household <span class="hhpro">Free during the beta</span></h2><p class="meta">Medicines with reminders and refills, plus the car, baby gear, pet food and allergies in your family’s life, watched for recalls twice a day. Saved on this phone, and shared only if you choose. <a href="privacy.html#household">How we protect your privacy</a></p><p class="meta hhlinks"><a href="card.html">Emergency health card</a> · <a href="pro.html">What Pro adds</a></p></div></div>' +
+    return '<div class="hhhd"><div><h2 id="hh-h">My household <span class="hhpro">Free during the beta</span></h2><p class="meta">Medicines with reminders and refills, plus the car, baby gear, pet food and allergies in your family’s life, watched for recalls twice a day. Saved on this phone, and shared only if you choose. <a href="privacy.html#household">How we protect your privacy</a></p><p class="meta hhlinks"><a href="card.html">Emergency card</a> · <button type="button" class="linkbtn" data-detail="t:er">Going to the ER</button> · <button type="button" class="linkbtn" data-detail="t:pharmacy">Your pharmacy</button> · <a href="pro.html">What Pro adds</a></p></div></div>' +
       (n ? '<ul class="hhlist">' + h.items.map(function (it) { return hhRowHtml(it, h); }).join('') + '</ul>' : '') +
       (n || h.people.length > 1 ? famPlacesHtml(h) : '') +
       (!n && !hhForm ? '<div class="hhstartbtn"><button type="button" class="hhs-go" data-hwopen="1">Set up in about a minute</button><span class="meta">We’ll ask who you look after and what to watch.</span></div>' : '') +
@@ -5689,7 +5688,7 @@ html.onhome #seo{display:none!important}
     if (!t) { if (hw && e.target.id === 'hw') hwClose(); return; }
     var d = t.dataset;
     if (d.hwopen) { e.preventDefault(); hwOpen(); return; }
-    if (d.hwstate) { hwGoState(d.hwstate); return; }
+    if (d.hwstate) { if ($('ic-box')) closeDetail(); hwGoState(d.hwstate); return; }
     if (d.fpgo) { state.cat = 'Check'; hhForm = ''; renderTabs(); renderMain(); setTimeout(function () { var x = $('fp-h'); if (x) x.scrollIntoView({ block: 'start' }); }, 80); return; }
     if (!hw) return;
     if (d.hwclose || d.hwdone) { hwClose(); return; }
@@ -5846,6 +5845,7 @@ html.onhome #seo{display:none!important}
       if (st && POSTAL[st]) h.where[who] = st; else delete h.where[who];
       if (ar) h.area[who] = ar; else delete h.area[who];
       hhChange(h); hhPaint(); hhSyncAlerts(); toast(who + ': ' + (ar ? ar.label + ', ' : '') + (st || 'your state'));
+      if ($('ic-box')) showDetail();
       setTimeout(function () { var x = $('fp-h'); if (x) x.scrollIntoView({ block: 'start' }); }, 50);
     };
     if (!v) return done(null);
@@ -5934,7 +5934,11 @@ html.onhome #seo{display:none!important}
   }
   function medBodyHtml(it) {
     var d = it.data || {}, mi = medInfo(it), tk = (takenLoad().ids[it.id] || []);
-    return '<div class="medcab">' + (d.dose ? '<p style="margin:0"><b>' + esc(d.dose) + '</b>' + (d.note ? ' · ' + esc(d.note) : '') + '</p>' : '') +
+    var need = !medDone(it) && ((it.last && it.last.rows && it.last.rows.length) || (mi.days != null && mi.days <= 7) || (mi.expDays != null && mi.expDays < 0));
+    var myp = need ? myPharm() : null, ptel = myp && myp.phone ? myp.phone.replace(/[^\d+]/g, '') : '';
+    var callRow = !need ? '' : ptel ? '<div class="medcall"><a class="btn" href="tel:' + esc(ptel) + '">Call ' + esc(myp.name.split(',')[0]) + '</a></div>'
+      : '<p class="meta" style="margin:0 0 8px"><button type="button" class="linkbtn" data-detail="t:pharmacy">Add your pharmacy’s number</button> to call it from here.</p>';
+    return '<div class="medcab">' + callRow + (d.dose ? '<p style="margin:0"><b>' + esc(d.dose) + '</b>' + (d.note ? ' · ' + esc(d.note) : '') + '</p>' : '') +
       (medDone(it) ? '<p class="meta" style="margin:4px 0 0"><b>Finished</b> on ' + esc(medDate(d.until)) + '. Reminders and refill alerts have stopped.</p><p class="meta" style="margin:2px 0 0"><a href="' + ROOT + 'guides/how-to-dispose-of-old-medicines/">How to get rid of leftover medicine safely</a></p>' +
         '<div class="hhacts"><button type="button" class="linkbtn" data-medrestart="' + esc(it.id) + '">Taking it again</button></div>' :
       ((d.times || []).length ? '<div class="hhtimes" role="group" aria-label="Today">' + d.times.map(function (t) { var done = tk.indexOf(t) >= 0; return '<button type="button" class="chip' + (done ? ' done' : '') + '" data-medtaken="' + esc(it.id) + '|' + t + '" aria-pressed="' + done + '">' + (done ? '✓ ' : '') + esc(medTimeName(t)) + '</button>'; }).join('') + '</div><p class="meta" style="margin:2px 0 0">Tap a time when it’s taken today.</p>' : '<p class="meta" style="margin:0">No times set.</p>') +
@@ -6177,7 +6181,7 @@ html.onhome #seo{display:none!important}
   function quickBar() {
     return '<div class="qbar" role="group" aria-label="Quick checks"><span class="qlab">Quick checks</span>' +
       '<button class="chip" data-detail="t:med">My medicine</button><button class="chip" data-detail="t:device">Medical device</button><button class="chip" data-detail="t:food">Food</button><button class="chip" data-detail="t:product">Other products</button>' +
-      '<button class="chip" data-detail="t:car">My car</button><button class="chip" data-detail="t:er">Going to the ER</button></div>';
+      '<button class="chip" data-detail="t:car">My car</button><button class="chip" data-detail="t:coming">Is anything coming?</button></div>';
   }
 
   // ---------- My medicines and my people ----------
