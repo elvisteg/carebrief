@@ -123,3 +123,50 @@ console.log('all Pro server tests passed');
   assert.equal(alertText(f, { title: 'Possible foreign material' }).title, '⚠ Food recall: Gerber puffs');
 }
 console.log('food ok');
+
+// daily check-in: one friendly reminder, then one calm note to helpers, "I'll call" / "All good", auto-pause after 3 days
+{
+  const { runCheckins, dayShift, localNow } = await import('../../pro/pro.js');
+  const CID = 'chkABCDEFGHIJKLMNOPQRSTUV', SUB3 = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+  const today = localNow('America/New_York').date;
+  const at = (hhmm, off = 0) => new Date(`${dayShift(today, off)}T${hhmm}:00-05:00`);
+  const post = async (path, body) => (await call(path, 'POST', body)).json();
+  let r = await post('/checkin', { cid: CID, sub: SUB, tz: 'America/New_York', by: '10:00', label: 'Papi' });
+  assert.equal(r.label, 'Papi');
+  assert.equal((await post('/checkin', { cid: 'bad', tz: 'America/New_York', by: '10:00' })).error, 'Bad check-in');
+  await post('/checkin/follow', { cid: CID, sub: SUB2, name: 'Ana' });
+  await post('/checkin/follow', { cid: CID, sub: SUB3, name: 'Luis' });
+  pushes.length = 0;
+  await runCheckins(env, at('09:00')); assert.equal(pushes.length, 0);
+  await runCheckins(env, at('10:05')); assert.equal(pushes.length, 1); assert.equal(pushes[0].headings.en, 'Time for your daily check-in'); assert.deepEqual(pushes[0].include_subscription_ids, [SUB]);
+  await runCheckins(env, at('10:20')); assert.equal(pushes.length, 1, 'the reminder goes once');
+  await runCheckins(env, at('11:05')); assert.equal(pushes.length, 2); assert.equal(pushes[1].headings.en, 'Papi hasn’t checked in yet'); assert.deepEqual(pushes[1].include_subscription_ids.sort(), [SUB2, SUB3].sort());
+  assert.doesNotMatch(pushes[1].contents.en, /miss|fail/i);
+  await runCheckins(env, at('11:30')); assert.equal(pushes.length, 2, 'helpers are told once');
+  r = await post('/checkin/ok', { cid: CID, as: 'helper', what: 'calling', name: 'Ana', sub: SUB2 });
+  assert.equal(pushes[2].headings.en, 'Ana is calling Papi'); assert.deepEqual(pushes[2].include_subscription_ids, [SUB3], 'the one calling is not pinged');
+  r = await post('/checkin/ok', { cid: CID, how: 'ok' });
+  assert.equal(r.status, 'ok'); assert.equal(pushes[3].headings.en, 'Papi checked in'); assert.equal(pushes[3].include_subscription_ids.length, 2);
+  await post('/checkin/ok', { cid: CID, how: 'dose' }); assert.equal(pushes.length, 4, 'a second check-in the same day is quiet');
+  // three days in a row without a check-in: helpers each day, then a pause so nobody is nagged
+  await post('/checkin', { cid: CID, on: false });
+  const CID2 = 'chk2ABCDEFGHIJKLMNOPQRSTU';
+  await post('/checkin', { cid: CID2, sub: SUB, tz: 'America/New_York', by: '09:00', label: 'Mom' });
+  await post('/checkin/follow', { cid: CID2, sub: SUB2, name: 'Ana' });
+  pushes.length = 0;
+  for (const off of [1, 2, 3]) { await runCheckins(env, at('09:01', off)); await runCheckins(env, at('10:01', off)); }
+  const helperNotes = pushes.filter((p) => p.headings.en === 'Mom hasn’t checked in yet');
+  assert.equal(helperNotes.length, 3); assert.match(helperNotes[2].contents.en, /pause/);
+  assert.ok(pushes.some((p) => p.headings.en === 'Daily check-in is paused'));
+  pushes.length = 0; await runCheckins(env, at('09:01', 4)); await runCheckins(env, at('10:01', 4)); assert.equal(pushes.length, 0, 'paused: quiet');
+  r = await (await call('/checkin/' + CID2)).json(); assert.equal(r.status, 'paused'); assert.equal(r.auto, true);
+  r = await post('/checkin/ok', { cid: CID2, how: 'ok' }); assert.equal(r.status, 'ok'); assert.equal(r.paused, '');
+  // skip today and pause a few days
+  r = await post('/checkin/pause', { cid: CID2, days: 3 }); assert.equal(r.paused, dayShift(today, 3));
+  r = await post('/checkin/pause', { cid: CID2, days: -1 }); assert.equal(r.paused, '');
+  await post('/checkin/follow', { cid: CID2, sub: SUB2, on: false });
+  r = await (await call('/checkin/' + CID2)).json(); assert.equal(r.helpers, 0);
+  assert.equal((await post('/checkin', { cid: CID2, on: false })).off, true);
+  assert.equal((await call('/checkin/' + CID2)).status, 404);
+}
+console.log('checkin ok');

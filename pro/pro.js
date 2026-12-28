@@ -235,6 +235,107 @@ export async function runWarnings(env, d = new Date()) {
   return { sent, warnings: ws.length };
 }
 
+// ---- Daily check-in: a gentle ladder, never blame ----
+// The person checks in by marking a medicine or tapping "I'm OK" (their phone tells us only that it happened).
+// At their chosen time we send them one friendly reminder; after the grace period, the family helpers who
+// follow this check-in get one calm note. Helpers can say "I'll call" or "All good" so siblings don't pile on.
+// After 3 days in a row with no check-in we pause it, so nobody gets nagged. We store: time zone, chosen time,
+// a short name the person picked (like "Mom"), push subscription ids, and today's status. Never medicines.
+const CHECKIN_ID = /^[A-Za-z0-9_-]{20,32}$/;
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+const mins = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+export function dayShift(date, n) { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+const shortName = (x, dflt) => clean(String(x || '').replace(/[<>]/g, ''), 24) || dflt;
+export function checkinStatus(c, d = new Date()) {
+  let now; try { now = localNow(c.tz, d); } catch { now = localNow('America/New_York', d); }
+  const paused = c.pausedUntil && c.pausedUntil > now.date ? c.pausedUntil : '';
+  const late = mins(now.hhmm) >= mins(c.by) + (c.grace || 60);
+  const status = c.ok === now.date ? 'ok' : paused ? 'paused' : c.skip === now.date ? 'skipped' : c.handled && c.handled.date === now.date ? 'handled' : late ? 'late' : mins(now.hhmm) >= mins(c.by) ? 'due' : 'waiting';
+  return { status, today: now.date, by: c.by, label: c.label, okAt: c.ok === now.date ? c.okAt : 0, okHow: c.ok === now.date ? c.okHow : '', okBy: c.ok === now.date ? (c.okBy || '') : '',
+    paused, auto: !!(paused && c.auto), handled: c.handled && c.handled.date === now.date ? { by: c.handled.by, what: c.handled.what, at: c.handled.at } : null, helpers: Object.keys(c.helpers || {}).length };
+}
+function helperSubs(c, except) { return Object.keys(c.helpers || {}).filter((s) => s !== except && UUID.test(s)); }
+const CHK_URL = 'https://sanivius.com/?checkin=1#checkin';
+export async function runCheckins(env, d = new Date()) {
+  let cursor, sent = 0;
+  do {
+    const page = await env.PRO_KV.list({ prefix: 'c:', cursor, limit: 1000 });
+    for (const k of page.keys) {
+      const c = JSON.parse((await env.PRO_KV.get(k.name)) || 'null'); if (!c || !c.by) continue;
+      let now; try { now = localNow(c.tz, d); } catch { continue; }
+      let changed = false;
+      if (c.pausedUntil && c.pausedUntil <= now.date) { c.pausedUntil = ''; c.auto = false; changed = true; }
+      if (!(c.pausedUntil || c.skip === now.date || c.ok === now.date || (c.handled && c.handled.date === now.date))) {
+        if (!c.sent || c.sent.date !== now.date) { c.sent = { date: now.date, remind: false, helpers: false }; changed = true; }
+        const m = mins(now.hhmm);
+        if (m >= mins(c.by) && !c.sent.remind) {
+          c.sent.remind = true; changed = true;
+          if (c.owner && UUID.test(c.owner) && await push(env, [c.owner], { title: 'Time for your daily check-in', body: 'Tap here to let your family know you’re OK. That’s all it takes.', url: 'https://sanivius.com/?checkin=ok#checkin', ttl: 4 * 3600 })) sent++;
+        }
+        if (m >= mins(c.by) + (c.grace || 60) && !c.sent.helpers) {
+          c.sent.helpers = true; changed = true;
+          c.miss = c.lastMiss === dayShift(now.date, -1) ? (c.miss || 0) + 1 : 1; c.lastMiss = now.date;
+          const third = c.miss >= 3;
+          if (await push(env, helperSubs(c), { title: `${c.label} hasn’t checked in yet`, body: third ? `It’s the third day in a row, so a call is a good idea. We’ll pause the daily check-in now so nobody gets nagged; ${c.label} can restart it anytime.` : 'Usually it’s nothing: a busy morning or a phone in another room. A quick call to say hi? Tap to let the family know you’ve got it.', url: CHK_URL, ttl: 8 * 3600 })) sent++;
+          if (third) { c.pausedUntil = '9999-12-31'; c.auto = true; if (c.owner && UUID.test(c.owner)) await push(env, [c.owner], { title: 'Daily check-in is paused', body: 'No worries. Tap “I’m OK” in Sanivius whenever you like to start it again.', url: 'https://sanivius.com/#checkin', ttl: 24 * 3600 }); }
+        }
+      }
+      if (changed) await env.PRO_KV.put(k.name, JSON.stringify(c), { expirationTtl: 400 * 86400 });
+    }
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  return sent;
+}
+async function checkinApi(env, path, method, body, cors) {
+  const g = /^\/checkin\/([A-Za-z0-9_-]+)$/.exec(path);
+  if (g && method === 'GET') {
+    if (!CHECKIN_ID.test(g[1])) return json({ error: 'Bad check-in' }, 400, cors);
+    const c = JSON.parse((await env.PRO_KV.get('c:' + g[1])) || 'null');
+    return c ? json(checkinStatus(c), 200, cors) : json({ error: 'Not found' }, 404, cors);
+  }
+  if (method !== 'POST') return null;
+  const cid = String(body.cid || ''); if (!CHECKIN_ID.test(cid)) return json({ error: 'Bad check-in' }, 400, cors);
+  const key = 'c:' + cid, c = JSON.parse((await env.PRO_KV.get(key)) || 'null');
+  const store = async (x) => { await env.PRO_KV.put(key, JSON.stringify(x), { expirationTtl: 400 * 86400 }); return json(checkinStatus(x), 200, cors); };
+  if (path === '/checkin') {
+    if (body.on === false) { await env.PRO_KV.delete(key); return json({ ok: true, off: true }, 200, cors); }
+    const tz = String(body.tz || ''); try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); } catch { return json({ error: 'Bad time zone' }, 400, cors); }
+    const by = String(body.by || ''); if (!HHMM.test(by)) return json({ error: 'Bad time' }, 400, cors);
+    const owner = UUID.test(String(body.sub || '')) ? String(body.sub) : (c && c.owner) || '';
+    return store({ ...(c || { helpers: {}, miss: 0 }), tz, by, grace: 60, label: shortName(body.label, 'Your family member'), owner });
+  }
+  if (!c) return json({ error: 'Not found' }, 404, cors);
+  let now; try { now = localNow(c.tz); } catch { now = localNow('America/New_York'); }
+  if (path === '/checkin/ok') {
+    if (body.as === 'helper') {
+      const what = body.what === 'calling' ? 'calling' : 'fine', name = shortName(body.name, 'Someone in the family'), from = UUID.test(String(body.sub || '')) ? String(body.sub) : '';
+      c.handled = { date: now.date, by: name, what, at: Date.now() };
+      if (what === 'fine') { c.ok = now.date; c.okAt = Date.now(); c.okHow = 'helper'; c.okBy = name; c.miss = 0; if (c.auto) { c.pausedUntil = ''; c.auto = false; } }
+      await push(env, helperSubs(c, from), what === 'calling' ? { title: `${name} is calling ${c.label}`, body: 'No need for everyone to call. You’ll see the update in Sanivius.', url: CHK_URL, ttl: 4 * 3600 } : { title: `${c.label} is OK`, body: `${name} checked in with them. All good.`, url: CHK_URL, ttl: 8 * 3600 });
+      return store(c);
+    }
+    const already = c.ok === now.date, wereTold = c.sent && c.sent.date === now.date && c.sent.helpers;
+    c.ok = now.date; c.okAt = Date.now(); c.okHow = body.how === 'dose' ? 'dose' : 'ok'; c.okBy = ''; c.miss = 0;
+    if (c.pausedUntil && c.auto) { c.pausedUntil = ''; c.auto = false; }
+    if (!already && wereTold) await push(env, helperSubs(c), { title: `${c.label} checked in`, body: 'All good today.', url: CHK_URL, ttl: 8 * 3600 });
+    return store(c);
+  }
+  if (path === '/checkin/pause') {
+    const days = Math.round(+body.days);
+    if (days < 0) { c.pausedUntil = ''; c.auto = false; c.skip = ''; }
+    else if (days === 0) c.skip = now.date;
+    else c.pausedUntil = dayShift(now.date, Math.min(days, 30));
+    return store(c);
+  }
+  if (path === '/checkin/follow') {
+    const sub = String(body.sub || ''); if (!UUID.test(sub)) return json({ error: 'Turn on notifications first' }, 400, cors);
+    c.helpers = c.helpers || {};
+    if (body.on === false) delete c.helpers[sub]; else if (Object.keys(c.helpers).length < 10 || c.helpers[sub]) c.helpers[sub] = { name: shortName(body.name, '') };
+    return store(c);
+  }
+  return null;
+}
+
 async function push(env, subs, msg) {
   if (!subs.length || !env.ONESIGNAL_API_KEY || !env.ONESIGNAL_APP_ID) return false;
   const r = await fetch('https://api.onesignal.com/notifications', {
@@ -361,6 +462,7 @@ export default {
       await env.PRO_KV.put('p:' + sub, JSON.stringify({ tz, places }));
       return json({ ok: true, places: places.length }, 200, cors);
     }
+    if (url.pathname === '/checkin' || url.pathname.startsWith('/checkin/')) { const r = await checkinApi(env, url.pathname, req.method, body, cors); if (r) return r; }
     const fm = /^\/family\/([A-Za-z0-9_-]+)$/.exec(url.pathname);
     if (fm) {
       const id = fm[1]; if (!FAMILY_ID.test(id)) return json({ error: 'Bad family code' }, 400, cors);
@@ -379,6 +481,6 @@ export default {
     return json({ error: 'Not found' }, 404, cors);
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil((async () => { await runReminders(env); await runWarnings(env).catch(() => {}); await runWatch(env); })());
+    ctx.waitUntil((async () => { await runReminders(env); await runCheckins(env).catch(() => {}); await runWarnings(env).catch(() => {}); await runWatch(env); })());
   },
 };
