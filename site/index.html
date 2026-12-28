@@ -3103,7 +3103,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   function openPanel(open) {
     var p = $('npanel'), b = $('bell');
     if (open) {
-      p.style.top = (document.querySelector('header').getBoundingClientRect().bottom + 6) + 'px';
+      p.style.top = (Math.max(document.querySelector('header').getBoundingClientRect().bottom, 8) + 6) + 'px';  // fixed panel: stay on screen when the page is scrolled
       state.panelSeen = notifState().seen || (Date.now() - 864e5);
       renderPanel(); p.hidden = false; b.setAttribute('aria-expanded', 'true');
       // Get OneSignal ready while the person reads, so "Turn on" works right away.
@@ -3221,7 +3221,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v160';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v161';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5139,7 +5139,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     return '<form id="chkform" class="chkform"><label for="chklabel">What does your family call you?</label><input id="chklabel" class="nl-input" maxlength="24" autocomplete="off" placeholder="Mom, Dad, Grandpa Joe" value="' + esc(label) + '" required>' +
       '<label for="chkby">Check in by</label><select id="chkby" class="nl-input sel">' + times.map(function (t) { return '<option value="' + t + '"' + (t === by ? ' selected' : '') + '>' + chkTime(t) + '</option>'; }).join('') + '</select>' +
       chkLadder(by) +
-      (pushIsOn() ? '' : '<p class="chknote">' + chkI('bell') + '<span>Turn on notifications on this phone so the friendly reminder can reach you. <button type="button" class="linkbtn" data-hhpush="1">Turn on notifications</button></span></p>') +
+      (pushIsOn() ? '' : isIOS() && !isStandalone() ? '<p class="chknote">' + chkI('bell') + '<span>On iPhone, the friendly reminder needs Sanivius on your Home Screen: tap Share, then Add to Home Screen, and open it from there. <button type="button" class="linkbtn" data-install="1">Show me how</button></span></p>' : '<p class="chknote">' + chkI('bell') + '<span>Turn on notifications on this phone so the friendly reminder can reach you. <button type="button" class="linkbtn" data-hhpush="1">Turn on notifications</button></span></p>') +
       '<div class="hhacts"><button class="btn" type="submit">' + (c ? 'Save' : 'Turn on daily check-in') + '</button><button type="button" class="linkbtn" data-chk="cancel">Cancel</button></div></form>';
   }
   function chkCard(cls, icon, title, sub, extra) {
@@ -5169,7 +5169,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     }
     var name = esc(c.label), follow = chkFollowing(c);
     if (!follow) return head + chkCard('wait', 'bell', 'Get one calm note if ' + name + ' hasn’t checked in', name + ' checks in by ' + by + '. If there’s still no check-in an hour later, we’ll let you know, just once.') +
-      (pushIsOn() ? '<div class="hhacts"><button type="button" class="btn" data-chk="follow">Tell me</button></div>' : '<div class="hhacts"><button type="button" class="btn alt" data-hhpush="1">Turn on notifications first</button></div>') + '</section>';
+      (pushIsOn() ? '<div class="hhacts"><button type="button" class="btn" data-chk="follow">Tell me</button></div>' : (isIOS() && !isStandalone() ? '<p class="meta">On iPhone, notes need Sanivius on your Home Screen first.</p><div class="hhacts"><button type="button" class="btn alt" data-install="1">Show me how to install</button></div>' : '<div class="hhacts"><button type="button" class="btn alt" data-hhpush="1">Turn on notifications first</button></div>')) + '</section>';
     var mineCall = hd && hd.what === 'calling' && hd.by === (myName() || 'Someone in the family');
     if (s.status === 'ok') out = chkCard('ok', 'ok', name + ' checked in' + (okTime ? ' at ' + esc(okTime) : ''), s.okHow === 'dose' ? 'Marked their medicines today. All good.' : s.okHow === 'helper' ? esc(s.okBy) + ' talked with ' + name + '. All good.' : 'All good today.');
     else if (s.status === 'paused') out = chkCard('pause', 'pause', name + ' is taking a break from check-ins', s.auto ? 'It paused after a few quiet days. A friendly call is a nice idea.' : 'Until ' + esc(chkDay(s.paused)) + '.');
@@ -6774,7 +6774,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     if (t.dataset.gearedit) { hhEditId = t.dataset.gearedit; hhForm = ((hhLoad().items.filter(function (x) { return x.id === hhEditId; })[0] || {}).type) || 'gear'; hhPaint(); var gf = $('hhform'); if (gf) { gf.scrollIntoView({ block: 'start' }); var gi = $('hhgmodel'); if (gi) gi.focus({ preventScroll: true }); } return; }
     if (t.dataset.petedit) { hhForm = 'pet'; hhEditId = t.dataset.petedit; hhPaint(); var pf = $('hhform'); if (pf) { pf.scrollIntoView({ block: 'start' }); var pi = $('hhpbest'); if (pi) pi.focus({ preventScroll: true }); } return; }
     if (t.dataset.mededit) { hhForm = 'med'; hhEditId = t.dataset.mededit; hhPaint(); var f = $('hhform'); if (f) f.scrollIntoView({ block: 'center' }); return; }
-    if (t.dataset.hhpush) { openPanel(true); return; }
+    if (t.dataset.hhpush) { openPanel(true); setTimeout(function () { var pb = document.querySelector('#npanel .pushbox'); if (pb) { pb.scrollIntoView({ block: 'nearest' }); var f = pb.querySelector('button,a'); if (f) f.focus({ preventScroll: true }); } }, 60); return; }
     if (t.dataset.hhprint) { printMeds(); return; }
     if (t.dataset.hhjoin) { var nmj = (($('hhmyname') || {}).value || '').trim(); if (nmj) save('sanivius.myname', nmj.slice(0, 24)); famJoin(); return; }
     if (t.dataset.hhjoinno) { famInvite = null; hhPaint(); return; }
