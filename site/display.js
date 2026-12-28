@@ -55,7 +55,7 @@
     var line = s.high ? s.high + ' high-risk health ' + (s.high === 1 ? 'alert' : 'alerts') + ' in the last 24 hours' : s.alerts ? s.alerts + ' new health ' + (s.alerts === 1 ? 'alert' : 'alerts') + ' in the last 24 hours' : 'No new health alerts in the last 24 hours';
     var out = (s.resp || []).map(function (v) { var o = OUT[v.outlook] || OUT.steady; return '<div class="tile"><div class="l">' + esc(v.virus) + '</div><div class="v ' + o[1] + '">' + o[0] + '</div></div>'; }).join('');
     return '<p class="kick">Today in ' + esc(st) + '</p><h1>' + esc(line) + '</h1>' +
-      (g && g.grade ? '<div class="grade"><b class="g' + g.grade + '">' + g.grade + '</b>Health threat grade: ' + GWORD[g.grade].toLowerCase() + ' threat level</div>' : '') +
+      (g && g.grade ? '<div class="grade"><b class="g' + g.grade + '">' + g.grade + '</b>Health and safety threat grade: ' + GWORD[g.grade].toLowerCase() + ' threat level</div>' : '') +
       (out ? '<p class="kick" style="margin-top:.4em">Next 2 weeks (CDC data)</p><div class="row">' + out + '</div>' : '');
   }
   function sHosp() {

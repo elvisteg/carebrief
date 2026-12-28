@@ -3117,7 +3117,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v140';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v141';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3302,7 +3302,7 @@ html.onhome #seo{display:none!important}
   // ---------- Health threat report card for the person's state (grades.json, from report_card.py) ----------
   var GR = null, grTried = false;
   var RC_WORD = { A: 'Calm', B: 'Low', C: 'Moderate', D: 'High', F: 'Very high' };
-  var RC_NAMES = { resp: 'Flu, COVID-19 and RSV', outbreaks: 'Outbreaks', alerts: 'Health alerts (7 days)', weather: 'Severe weather', outlook: 'Next 2 weeks' };
+  var RC_NAMES = { resp: 'Flu, COVID-19 and RSV', outbreaks: 'Outbreaks', alerts: 'Health and safety alerts (7 days)', weather: 'Severe weather', outlook: 'Next 2 weeks' };
   function loadGrades() {
     if (grTried) return; grTried = true;
     fetch(ROOT + 'grades.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
@@ -3318,7 +3318,7 @@ html.onhome #seo{display:none!important}
       var x = v.subjects[k] || {}, g = x.grade || '';
       return '<li><b class="rcg rc' + (g || 'na') + '" aria-hidden="true">' + (g || '–') + '</b><span><b>' + RC_NAMES[k] + '<span class="sr">: ' + (g ? 'grade ' + g : 'no data') + '</span></b><span class="meta">' + esc(x.detail || '') + '</span></span></li>';
     }).join('');
-    return '<div class="rcard"><div class="rctop"><b class="rcg rcbig rc' + v.grade + '" aria-hidden="true">' + v.grade + '</b><span><b>' + esc(st) + ' health threat grade: ' + v.grade + ' (' + RC_WORD[v.grade].toLowerCase() + ')</b>' +
+    return '<div class="rcard"><div class="rctop"><b class="rcg rcbig rc' + v.grade + '" aria-hidden="true">' + v.grade + '</b><span><b>' + esc(st) + ' health and safety threat grade: ' + v.grade + ' (' + RC_WORD[v.grade].toLowerCase() + ')</b>' +
       '<span class="meta">Right now, from CDC, FDA and NWS data · <a href="' + how + '">How grades work</a></span></span></div>' +
       '<details class="rcmore"><summary>Why ' + v.grade + '?</summary><ul class="rclist">' + rows + '</ul><p class="meta" style="margin:8px 0 0">A means calm, F means many active threats. It is not a grade of the state’s overall health or health care.</p></details></div>';
   }
@@ -3617,12 +3617,12 @@ html.onhome #seo{display:none!important}
     },
     grade: function () {
       var st = state.usState, v = GR && st && GR.states[st];
-      if (!v || !v.grade) return '<h2>Health threat grade</h2><p class="meta">Choose your state to see its grade.</p>';
+      if (!v || !v.grade) return '<h2>Health and safety threat grade</h2><p class="meta">Choose your state to see its grade.</p>';
       var rows = Object.keys(RC_NAMES).map(function (k) {
         var x = v.subjects[k] || {}, g = x.grade || '';
         return '<li><b class="rcg rc' + (g || 'na') + '" aria-hidden="true">' + (g || '–') + '</b><span><b>' + RC_NAMES[k] + '<span class="sr">: ' + (g ? 'grade ' + g : 'no data') + '</span></b><span class="meta">' + esc(x.detail || '') + '</span></span></li>';
       }).join('');
-      return '<div class="ameta"><span class="abadge">Report card</span></div><h2>' + esc(st) + ' health threat grade</h2>' +
+      return '<div class="ameta"><span class="abadge">Report card</span></div><h2>' + esc(st) + ' health and safety threat grade</h2>' +
         '<div class="rctop" style="margin:4px 0 10px"><b class="rcg rcbig rc' + v.grade + '" aria-hidden="true">' + v.grade + '</b><span><b>' + v.grade + ': ' + RC_WORD[v.grade].toLowerCase() + ' threat level right now</b><span class="meta">From CDC, FDA and National Weather Service data, updated every 30 minutes.</span></span></div>' +
         '<ul class="rclist">' + rows + '</ul><p class="meta" style="margin:10px 0 0">A means calm, F means many active threats. It is not a grade of the state’s overall health or health care. <a href="methodology.html#grades">How grades work</a></p>';
     },
@@ -3775,7 +3775,7 @@ html.onhome #seo{display:none!important}
     rows.push(plRow('', 'Outbreaks in ' + esc(p.state), ob.length ? esc(ob.slice(0, 4).join(', ')) + (ob.length > 4 ? ' and ' + (ob.length - 4) + ' more' : '') : 'None confirmed right now.', ob.length ? String(ob.length) : 'None', ob.length ? 'watch' : 'ok'));
     if (p.county) rows.push(plRow('', 'Local health and safety news', p.reports.length ? p.reports.length + ' report' + (p.reports.length === 1 ? '' : 's') + ' about ' + esc(p.county) + ' in the last 3 weeks' : 'No reports about ' + esc(p.county) + ' in the last 3 weeks.', '', ''));
     if (p.facs.length) rows.push(plRow('', 'Nursing homes with federal penalties', p.facs.length + ' in ' + esc(p.county) + ' in the last 6 months (CMS)', String(p.facs.length), 'watch'));
-    if (g && g.grade) rows.push(plRow('', esc(p.state) + ' health threat grade', 'A means calm, F means many active threats. <a href="methodology.html#grades">How grades work</a>', g.grade + ' · ' + RC_WORD[g.grade].toLowerCase(), 'g rc' + g.grade));
+    if (g && g.grade) rows.push(plRow('', esc(p.state) + ' health and safety threat grade', 'A means calm, F means many active threats. <a href="methodology.html#grades">How grades work</a>', g.grade + ' · ' + RC_WORD[g.grade].toLowerCase(), 'g rc' + g.grade));
     var flood = 'https://msc.fema.gov/portal/search?AddressQuery=' + encodeURIComponent(p.q);
     return '<div class="plcard"><div class="plhead"><h3>' + esc(p.label) + '</h3><p class="meta">' + (p.county ? (p.countyApprox ? 'Near ' : '') + esc(p.county) + ', ' : '') + esc(p.state) + '</p></div>' +
       '<ul class="pllist">' + rows.join('') + '</ul>' +

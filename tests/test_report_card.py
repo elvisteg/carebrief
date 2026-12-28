@@ -40,5 +40,5 @@ def test_unconfirmed_outbreaks_ignored_and_no_cdc_data_not_graded():
 def test_card_html():
     g = rc.build(news(clinical={"states": {"Ohio": er("Low")}}), {}, NOW)
     h = rc.card_html("Ohio", g, "../../")
-    assert "Ohio health threat grade" in h and "../../methodology.html#grades" in h and "Rank" not in h
+    assert "Ohio health and safety threat grade" in h and "../../methodology.html#grades" in h and "Rank" not in h
     assert "isn’t graded" in rc.card_html("Puerto Rico", g)

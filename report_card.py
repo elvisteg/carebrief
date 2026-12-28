@@ -1,11 +1,11 @@
-"""Health threat report cards: one letter grade per state, from the data Sanivius already collects.
+"""Health and safety threat report cards: one letter grade per state, from the data Sanivius already collects.
 
-A grade says how many active health threats a state has right now, A = calm, F = many. It is not a grade of the
+A grade says how many active health and safety threats a state has right now, A = calm, F = many. It is not a grade of the
 state's overall health, its people or its health care. Five subjects, each scored 0 (many threats) to 4 (calm):
 
   resp       Flu, COVID-19 and RSV: CDC emergency-room level and wastewater level for each virus (+ if ER visits rise)
   outbreaks  Outbreaks reaching the state: confirmed (1) or corroborated (0.6), + 0.4 if rising; unconfirmed and quiet ones ignored
-  alerts     Health alerts placed in the state in the last 7 days (same list as Alerts > Top alerts and the state RSS feed)
+  alerts     Health and safety alerts placed in the state in the last 7 days (same list as Alerts > Top alerts and the state RSS feed)
   weather    Official severe-weather and hazard warnings in the last 3 days (high risk counts 3 times)
   outlook    The 2-week flu, COVID-19 and RSV outlook: rising viruses
 
@@ -21,7 +21,7 @@ from signals import US_JURISDICTIONS
 LEVEL = {"Very Low": 0, "Minimal": 0, "Low": 1, "Moderate": 2, "High": 3, "Very High": 4}
 VIRUSES = (("Influenza", "Flu"), ("COVID-19", "COVID-19"), ("RSV", "RSV"))
 WEIGHTS = {"resp": 0.30, "outbreaks": 0.25, "alerts": 0.15, "weather": 0.15, "outlook": 0.15}
-NAMES = {"resp": "Flu, COVID-19 and RSV", "outbreaks": "Outbreaks", "alerts": "Health alerts (7 days)",
+NAMES = {"resp": "Flu, COVID-19 and RSV", "outbreaks": "Outbreaks", "alerts": "Health and safety alerts (7 days)",
          "weather": "Severe weather", "outlook": "Next 2 weeks"}
 WORD = {"A": "Calm", "B": "Low", "C": "Moderate", "D": "High", "F": "Very high"}
 LEVEL_WORD = {0: "very low", 1: "low", 2: "moderate", 3: "high", 4: "very high"}
@@ -150,6 +150,6 @@ def card_html(st, g, root=""):
                    f'<span class="sr">: {"grade " + s["grade"] if s["grade"] else "no data"}</span></b><span class="meta">{e(s["detail"])}</span></span></li>'
                    for k, s in v["subjects"].items())
     return (f'<div class="rcard"><div class="rctop"><b class="rcg rcbig rc{v["grade"]}" aria-hidden="true">{v["grade"]}</b><span>'
-            f'<b>{e(st)} health threat grade: {v["grade"]} ({WORD[v["grade"]].lower()})</b><span class="meta">Right now, from CDC, FDA and NWS data · <a href="{rk}">How grades work</a></span></span></div>'
+            f'<b>{e(st)} health and safety threat grade: {v["grade"]} ({WORD[v["grade"]].lower()})</b><span class="meta">Right now, from CDC, FDA and NWS data · <a href="{rk}">How grades work</a></span></span></div>'
             f'<details class="rcmore"><summary>Why {v["grade"]}?</summary><ul class="rclist">{rows}</ul><p class="meta" style="margin:8px 0 0">'
             f'A means calm, F means many active threats. It is not a grade of the state’s overall health or health care.</p></details></div>')

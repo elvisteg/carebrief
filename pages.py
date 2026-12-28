@@ -126,7 +126,7 @@ def summary_html(state, grades):
     import report_card
     sj = g.get("subjects") or {}
     d = lambda k: (sj.get(k) or {}).get("detail") or ""
-    parts = [f"<b>{e(state)} right now:</b> health threat grade {g['grade']} ({report_card.WORD[g['grade']].lower()} threat level)."]
+    parts = [f"<b>{e(state)} right now:</b> health and safety threat grade {g['grade']} ({report_card.WORD[g['grade']].lower()} threat level)."]
     if d("resp") and "No CDC" not in d("resp"):
         parts.append(f"Flu, COVID-19 and RSV: {e(d('resp'))}.")
     parts.append("Outbreaks reaching the state: " + (e(d("outbreaks")) if d("outbreaks") != "None confirmed" else "none confirmed") + ".")
