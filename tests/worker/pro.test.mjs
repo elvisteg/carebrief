@@ -105,3 +105,21 @@ r = await call('/family/' + FID, 'PUT', { v: 3, blob: '<script>' }); assert.equa
 r = await call('/family/short'); assert.equal(r.status, 400);
 assert.equal(alertText({ t: 'allergy', allergen: 'milk' }, { title: 'Cookies' }).title, '⚠ Allergy alert: undeclared milk');
 console.log('all Pro server tests passed');
+
+// food brands: normalized, checked against FDA food recalls (not pet food), clear alert text
+{
+  const { checkItem } = await import('../../pro/pro.js');
+  assert.equal(normItem({ t: 'food', brand: '' }), null);
+  const f = normItem({ t: 'food', brand: 'Gerber', product: 'Puffs', label: 'Gerber puffs' });
+  assert.equal(f.key, 'food|gerber|puffs');
+  const old = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ results: [
+    { recall_number: 'F-9', status: 'Ongoing', product_description: 'Gerber puffs cereal snack', reason_for_recall: 'Possible foreign material' },
+    { recall_number: 'F-8', status: 'Ongoing', product_description: 'Gerber oatmeal', reason_for_recall: 'Undeclared milk' },
+    { recall_number: 'F-7', status: 'Ongoing', product_description: 'Gerber puffs dog treats', reason_for_recall: 'Salmonella' }] }), { status: 200 });
+  const rows = await checkItem(f);
+  globalThis.fetch = old;
+  assert.deepEqual(rows.map((r) => r.id), ['f:F-9']);
+  assert.equal(alertText(f, { title: 'Possible foreign material' }).title, '⚠ Food recall: Gerber puffs');
+}
+console.log('food ok');

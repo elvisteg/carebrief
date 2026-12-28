@@ -2,7 +2,7 @@
 //
 // What it stores (and nothing else):
 //   w:<subscription>  the labels a phone watches for recalls: cars (year, make, model), baby gear and products,
-//                     pet food brands and food allergens. Never medicines. Keyed by the phone's push subscription ID,
+//                     pet food and food brands, and food allergens. Never medicines. Keyed by the phone's push subscription ID,
 //                     which is a random ID from the push service, not a name, email or phone number.
 //   i:<item>          one shared record per watched thing: what to look up, which phones watch it, recalls already seen.
 //   r:<subscription>  medicine reminder TIMES, the phone's time zone, and the DATES its medicines are expected to run out
@@ -38,6 +38,11 @@ export function normItem(x) {
     const product = low(x.product), brand = low(x.brand);
     if (!product) return null;
     return { key: `gear|${product}|${brand}`, t: 'gear', product, brand, label: label || product };
+  }
+  if (x.t === 'food') {
+    const brand = low(x.brand), product = low(x.product);
+    if (!brand) return null;
+    return { key: `food|${brand}|${product}`, t: 'food', brand, product, label: label || brand };
   }
   if (x.t === 'pet') {
     const brand = low(x.brand);
@@ -81,6 +86,13 @@ export async function checkItem(it) {
     return ((j && j.results) || []).filter((r) => r.status !== 'Terminated' && PET_RE.test((r.product_description || '') + ' ' + (r.reason_for_recall || '')))
       .map((r) => ({ id: 'f:' + r.recall_number, title: clean(r.reason_for_recall, 120) }));
   }
+  if (it.t === 'food') {
+    const q = `(product_description:${fdaTerm(it.brand)} OR recalling_firm:${fdaTerm(it.brand)}) AND report_date:[${since(730)} TO ${since(-1)}]`;
+    const j = await getJSON(`https://api.fda.gov/food/enforcement.json?search=${encodeURIComponent(q)}&limit=20`);
+    const words = (it.product || '').split(/\s+/).filter((w) => w.length > 2);
+    return ((j && j.results) || []).filter((r) => { const t = ((r.product_description || '') + ' ' + (r.reason_for_recall || '')).toLowerCase(); return r.status !== 'Terminated' && !PET_RE.test(t) && words.every((w) => t.includes(w) || t.includes(w.replace(/s$/, ''))); })
+      .map((r) => ({ id: 'f:' + r.recall_number, title: clean(r.reason_for_recall, 120) }));
+  }
   if (it.t === 'allergy') {
     const q = '(' + ALLERGENS[it.allergen].map((t) => 'reason_for_recall:' + fdaTerm('undeclared ' + t)).join(' OR ') + `) AND report_date:[${since(90)} TO ${since(-1)}]`;
     const j = await getJSON(`https://api.fda.gov/food/enforcement.json?search=${encodeURIComponent(q)}&limit=20&sort=report_date:desc`);
@@ -93,6 +105,7 @@ export function alertText(it, rec) {
   const what = clean(rec.title, 120);
   if (it.t === 'car') return { title: `⚠ Recall: your ${clean(it.label, 50)}`, body: `${what}. The repair is free at any dealer.` };
   if (it.t === 'gear') return { title: `⚠ Recall: ${clean(it.label, 55)}`, body: `${what}. Stop using it until you check the model number.` };
+  if (it.t === 'food') return { title: `⚠ Food recall: ${clean(it.label, 50)}`, body: `${what}. Check the label and lot code before eating it.` };
   if (it.t === 'pet') return { title: `⚠ Pet food recall: ${clean(it.label, 45)}`, body: `${what}. Check the best-by date and lot code on your bag.` };
   if (it.t === 'allergy') return { title: `⚠ Allergy alert: undeclared ${it.allergen}`, body: `${what}. Check your pantry before eating it.` };
   return { title: '⚠ New recall', body: what };
