@@ -708,6 +708,52 @@ button.pkrow{flex-direction:column;align-items:flex-start;gap:2px}button.pkrow:h
 .ac-ic{flex:0 0 38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;background:color-mix(in srgb,var(--accent) 9%,transparent)}
 .ac-hi .ac-ic{background:color-mix(in srgb,var(--hi) 10%,transparent)}
 .reccomp{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}.reccomp:hover{border-color:var(--brand)}.reccomp svg{flex:none;width:38px;height:38px;padding:8px;box-sizing:border-box;border-radius:11px;background:#F1EBFE;stroke:#6D28D9;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.reccomp>span{display:flex;flex-direction:column}.reccomp b{font-size:15.5px}.reccomp>span>span{font-size:13.5px;color:var(--muted)}.compsum{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;margin:8px 0 6px}.compsum b{font-size:16.5px}.compsum span{font-size:14px;color:var(--muted)}.compsum.warn{background:#FFF4E0;border:1px solid #F6DDAE}.compsum.ok{background:#E9F6EE;border:1px solid #CDEBD8}.compsum.none{background:#E9F6EE;border:1px solid #CDEBD8}#tres .subh{display:flex;align-items:center;gap:8px}#tres .subh .kic{flex-basis:30px;width:30px;height:30px;border-radius:9px}#tres .subh .kic svg{width:17px;height:17px}[data-theme=dark] .reccomp svg{background:#2A1F47;stroke:#C4B5FD}[data-theme=dark] .compsum.warn{background:#33250C;border-color:#4D3810}[data-theme=dark] .compsum.ok,[data-theme=dark] .compsum.none{background:#12301F;border-color:#1D4A30}
+.ctile.cscam{grid-column:1/-1;background:#FDECEA!important;border-color:#F5C9C4!important}.ctile.cscam .cic{background:#B3261E!important;color:#fff!important}
+[data-theme=dark] .ctile.cscam{background:#3B1D1B!important;border-color:#5A2A27!important}[data-theme=dark] .ctile.cscam .cic{background:#F6AAA5!important;color:#3B1D1B!important}
+.scbig,.scshield,.sccall,.sctell,.scread{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border-radius:16px;font-family:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.scbig>svg,.scshield>svg,.sccall>svg,.sctell>svg{flex:none;width:44px;height:44px;padding:10px;box-sizing:border-box;border-radius:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scbig>span,.scshield>span,.sccall>span,.sctell>span{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.scbig{padding:16px;margin:0 0 10px;border:0;min-height:84px}.scbig b{font-size:19px;line-height:1.25}.scbig>span>span{font-size:15px;line-height:1.35}
+.scnow{background:#B3261E;color:#fff}.scnow>svg{background:rgba(255,255,255,.18)}.scnow>span>span{color:#fff;opacity:.92}.scnow:focus-visible{outline:3px solid #1F5FCC;outline-offset:3px}
+.scmsg{background:#E8F0FE;color:#0F2A5C;border:1px solid #C9DAF8}.scmsg>svg{background:#fff;color:#1F5FCC}.scmsg>span>span{color:#33415C}
+.scshield{padding:12px 14px;margin:4px 0 10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.scshield b{font-size:16.5px}.scshield>span>span{font-size:14px;color:var(--muted);line-height:1.35}
+.scshield.ok{background:#E9F6EE;border-color:#CDEBD8}.scshield.ok>svg{background:#fff;color:#17703F}.scshield.todo{border:2px dashed #E0A93B;background:#FFF8EA}.scshield.todo>svg{background:#FFE9C2;color:#8A5000}
+.sccall,.sctell{padding:12px 14px;margin:0 0 8px;border:1px solid #CDEBD8;background:#E9F6EE;color:var(--ink)}.sccall>svg{background:#17703F;color:#fff}.sccall b,.sctell b{font-size:17px;color:#145C38}.sccall>span>span,.sctell>span>span{font-size:14px;color:var(--muted)}
+.sctell{border-color:#BEE6EF;background:#E0F4F8}.sctell>svg{background:#0E7490;color:#fff}.sctell b{color:#0B5566}
+.scread{width:auto;display:inline-flex;margin:10px 0;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--brand);font-weight:700;font-size:15.5px}.scread svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.scread.on{background:var(--brand);color:#fff}
+.scrules{margin:0 0 4px;padding-left:22px}.scrules li{margin:0 0 8px;font-size:17px;line-height:1.45}
+.scnav{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}.scback{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--brand);font:inherit;font-size:16px;font-weight:700;padding:8px 4px;cursor:pointer}.scback svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.scprog{font-size:14.5px;font-weight:700;color:var(--muted)}.scq{font-size:25px!important;margin:4px 0 4px!important}.scq:focus,.scverdict:focus{outline:none}
+.scopts{display:flex;flex-direction:column;gap:8px}.scopt{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-family:inherit;font-size:17.5px;line-height:1.3;text-align:left;cursor:pointer}
+.scopt:hover{border-color:var(--brand)}.scopt:focus-visible{outline:3px solid var(--brand);outline-offset:2px}.scbox{flex:none;width:24px;height:24px;border:2px solid #94A3B8;border-radius:7px;box-sizing:border-box}
+.scopt.on{border-color:#1F5FCC;background:#E8F0FE;font-weight:700}.scopt.on .scbox{background:#1F5FCC;border-color:#1F5FCC;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");background-size:18px;background-position:center;background-repeat:no-repeat}
+.scnext{width:100%;min-height:56px;font-size:18px!important;margin:14px 0 4px}
+.scverdict{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:18px;margin:4px 0 12px}.scverdict>svg{flex:none;width:52px;height:52px;padding:11px;box-sizing:border-box;border-radius:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.scverdict h2{margin:0 0 4px!important;font-size:24px!important;line-height:1.2}.scverdict p{margin:0;font-size:16.5px;line-height:1.45}
+.scverdict.stop{background:#B3261E;color:#fff}.scverdict.stop>svg{background:rgba(255,255,255,.2)}.scverdict.stop h2{color:#fff}
+.scverdict.care{background:#FFF4E0;border:1px solid #F6DDAE;color:#3B2600}.scverdict.care>svg{background:#FFE2A8;color:#7A4500}.scverdict.care h2{color:#5C3400}
+.scverdict.none{background:#E9F6EE;border:1px solid #CDEBD8}.scverdict.none>svg{background:#fff;color:#17703F}
+.scwhy{margin:0 0 6px;padding-left:20px}.scwhy li{margin:0 0 7px;font-size:16.5px;line-height:1.45}.scsteps{margin:0 0 10px;padding-left:22px}.scsteps li{margin:0 0 8px;font-size:17px;line-height:1.45}
+.scsay{margin:10px 0;padding:14px;border-radius:14px;background:#F1EBFE;border:1px solid #DDD0FB}.scsay b{display:block;color:#4C1D95;font-size:15px}.scsay p{margin:4px 0 0;font-size:19px;font-weight:700;line-height:1.35;color:var(--ink)}
+.scpaid{margin:8px 0}.scpaid ol{padding-left:22px}.scpaid li{margin:0 0 8px;line-height:1.45}
+#scmsgf label{display:block;font-weight:700;font-size:16px;margin:4px 0 6px}#scmsg{width:100%;box-sizing:border-box;min-height:130px;font-size:17px;line-height:1.4;border-radius:14px;padding:12px;resize:vertical}
+.sclinks{list-style:none;margin:0 0 8px;padding:0}.sclinks li{padding:10px 12px;border-radius:12px;margin:0 0 6px;border:1px solid var(--line);display:flex;flex-direction:column;gap:2px}.sclinks b{font-size:16.5px;word-break:break-all}.sclinks span{font-size:15px;line-height:1.4}
+.sclinks li.bad{background:#FDECEA;border-color:#F5C9C4}.sclinks li.bad b{color:#8F1D16}.sclinks li.ok{background:#E9F6EE;border-color:#CDEBD8}.sclinks li.care{background:#FFF4E0;border-color:#F6DDAE}
+.scmarked{white-space:pre-wrap;word-break:break-word;background:var(--soft);padding:12px;border-radius:12px;font-size:16px;line-height:1.5}.scmarked mark{background:#FFD8D3;color:#5C0F0A;border-radius:4px;padding:0 2px}
+.scstep{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;background:var(--card)}.scstep h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:18px}
+.scstep h3 svg{flex:none;width:36px;height:36px;padding:8px;box-sizing:border-box;border-radius:11px;background:#FDECEA;stroke:#B3261E;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scstep .namefrow{margin:8px 0 6px}.scnumf{display:flex;flex-direction:column;gap:6px;margin:8px 0}.scnumf label{font-weight:700;font-size:15px}.scnumf .btn{width:100%}
+.scnums{list-style:none;margin:8px 0;padding:0}.scnums li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.scnums li>span{display:flex;flex-direction:column;flex:1;min-width:0}.scnums li>span>span{font-size:14px;color:var(--muted)}
+.schelp{display:inline-flex;align-items:center;gap:5px;font-size:14.5px;font-weight:600;white-space:nowrap}.schelp input{width:20px;height:20px;margin:0}
+.scokline{display:flex;align-items:center;gap:8px;margin:6px 0 0}.scokline svg{width:22px;height:22px;stroke:#17703F;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+[data-theme=dark] .scmsg{background:#17284A;border-color:#2A4372;color:#E6EEFF}[data-theme=dark] .scmsg>svg{background:#0F1C36;color:#9DBBF7}[data-theme=dark] .scmsg>span>span{color:#C3D3F2}
+[data-theme=dark] .scshield.ok,[data-theme=dark] .sccall,[data-theme=dark] .scverdict.none,[data-theme=dark] .sclinks li.ok{background:#12301F;border-color:#1D4A30}[data-theme=dark] .sccall b{color:#8FD9AE}[data-theme=dark] .scshield.ok>svg,[data-theme=dark] .scverdict.none>svg{background:#0B1F14;color:#8FD9AE}
+[data-theme=dark] .scshield.todo{background:#2B2010;border-color:#8A5D10}[data-theme=dark] .scshield.todo>svg{background:#3D2B0C;color:#F5C26B}
+[data-theme=dark] .sctell{background:#0F2F38;border-color:#1B4A56}[data-theme=dark] .sctell b{color:#7DD3E5}
+[data-theme=dark] .scverdict.care{background:#33250C;border-color:#4D3810;color:#FBE7C2}[data-theme=dark] .scverdict.care h2{color:#F5C26B}[data-theme=dark] .scverdict.care>svg{background:#4D3810;color:#F5C26B}
+[data-theme=dark] .scopt.on{background:#17284A;border-color:#9DBBF7}[data-theme=dark] .scsay{background:#2A1F47;border-color:#3E2E68}[data-theme=dark] .scsay b{color:#C4B5FD}
+[data-theme=dark] .sclinks li.bad{background:#3B1D1B;border-color:#5A2A27}[data-theme=dark] .sclinks li.bad b{color:#F6AAA5}[data-theme=dark] .sclinks li.care{background:#33250C;border-color:#4D3810}[data-theme=dark] .scmarked mark{background:#5A2A27;color:#FFE3E0}
+[data-theme=dark] .scstep h3 svg{background:#3B1D1B;stroke:#F6AAA5}
 .kic{flex:0 0 40px;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}.kic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.k-wx{background:#E8F0FE;color:#1F5FCC}.k-bug{background:#E3F4EA;color:#17703F}.k-rc{background:#F1EBFE;color:#6D28D9}.k-care{background:#E0F4F8;color:#0E7490}.k-safe{background:#FDECEA;color:#B3261E}.k-rx{background:#E8EEFD;color:#3B4FC4}.k-scam{background:#FFF4E0;color:#A15C00}.k-prov{background:#EEF1F5;color:#475569}.k-ev{background:#EEF1F5;color:#475569}.k-env{background:#E2F5EF;color:#0F766E}.k-news{background:#EEF1F5;color:#475569}[data-theme=dark] .k-wx{background:#17284A;color:#9DBBF7}[data-theme=dark] .k-bug{background:#12301F;color:#8FD9AE}[data-theme=dark] .k-rc{background:#2A1F47;color:#C4B5FD}[data-theme=dark] .k-care{background:#0F2F38;color:#7DD3E5}[data-theme=dark] .k-safe{background:#3B1D1B;color:#F6AAA5}[data-theme=dark] .k-rx{background:#1C2550;color:#A5B4FC}[data-theme=dark] .k-scam{background:#33250C;color:#F5C26B}[data-theme=dark] .k-prov,[data-theme=dark] .k-ev,[data-theme=dark] .k-news{background:#233041;color:#CBD5E1}[data-theme=dark] .k-env{background:#0F2E2A;color:#7EE0CF}.ac>.kic{margin-top:2px}.mf-arrow>.kic{flex-basis:36px;width:36px;height:36px;margin-right:10px}.mf-arrow{display:flex;align-items:flex-start}.ameta .kic{flex-basis:34px;width:34px;height:34px;border-radius:10px}.ameta .kic svg{width:19px;height:19px}.ameta{align-items:center}.qhead .abadge{background:transparent!important;padding-left:2px!important;font-size:14px;font-weight:700;color:var(--muted)}.dbox{border-radius:14px;padding:12px 14px;margin:12px 0}.dbox>b{display:block;font-size:14.5px;margin:0 0 3px}.dbox p{margin:0}.d-imp{background:#FFF4E0;border:1px solid #F6DDAE}.d-imp>b{color:#7A4500}.d-do{background:#E9F6EE;border:1px solid #CDEBD8}.d-do>b{color:#17703F}[data-theme=dark] .d-imp{background:#33250C;border-color:#4D3810}[data-theme=dark] .d-imp>b{color:#F5C26B}[data-theme=dark] .d-do{background:#12301F;border-color:#1D4A30}[data-theme=dark] .d-do>b{color:#8FD9AE}
 .ac-body{flex:1;min-width:0}.ac-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 3px}
 .ac-kind{font-size:12.5px;font-weight:700;color:var(--muted)}.ac-tag{font-size:11.5px;font-weight:700;color:var(--hi);background:color-mix(in srgb,var(--hi) 10%,transparent);padding:1px 7px;border-radius:999px}
@@ -1213,7 +1259,7 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .hw-list li b{font-weight:600}.hw-list li em{font-style:normal;font-size:13.5px;color:var(--muted);white-space:nowrap}.hw-list li em.hi{color:var(--hi);font-weight:700}
 .hw-next{display:grid;gap:8px;margin-bottom:12px}
 .hhs-size{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)!important}.hhs-size svg{width:20px;height:20px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.hhtools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 14px}.hhtool{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:92px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer}.hhtool:hover{border-color:var(--brand)}.hhtool:focus-visible{outline:3px solid var(--brand);outline-offset:2px}.hhti{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:13px}.hhti svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.t-card .hhti{background:#FDECEA;color:#B3261E}.t-er .hhti{background:#E8F0FE;color:#1F5FCC}.t-ph .hhti{background:#E3F4EA;color:#17703F}[data-theme=dark] .t-card .hhti{background:#3B1D1B;color:#F6AAA5}[data-theme=dark] .t-er .hhti{background:#17284A;color:#9DBBF7}[data-theme=dark] .t-ph .hhti{background:#12301F;color:#8FD9AE}.hhok{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px;margin-right:3px}.hhic[class*=ic-]{flex:0 0 38px;width:38px;height:38px;padding:7px;box-sizing:border-box;border-radius:11px;overflow:visible}.hhic.ic-med{stroke:#1F5FCC;background:#E8F0FE}.hhic.ic-pet{stroke:#B45309;background:#FDF0E1}.hhic.ic-car{stroke:#475569;background:#EEF1F5}.hhic.ic-gear{stroke:#7C3AED;background:#F1EBFE}.hhic.ic-allergy{stroke:#B3261E;background:#FDECEA}.hhic.ic-food{stroke:#4D7C0F;background:#EEF6DF}.hhic.ic-toy{stroke:#BE185D;background:#FCE7F1}[data-theme=dark] .hhic.ic-med{stroke:#9DBBF7;background:#17284A}[data-theme=dark] .hhic.ic-pet{stroke:#F5B971;background:#3A2812}[data-theme=dark] .hhic.ic-car{stroke:#CBD5E1;background:#233041}[data-theme=dark] .hhic.ic-gear{stroke:#C4B5FD;background:#2A1F47}[data-theme=dark] .hhic.ic-allergy{stroke:#F6AAA5;background:#3B1D1B}[data-theme=dark] .hhic.ic-food{stroke:#BEF264;background:#24300F}[data-theme=dark] .hhic.ic-toy{stroke:#F9A8D4;background:#3D1529}
+.hhtools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 14px}.hhtool{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:92px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer}.hhtool:hover{border-color:var(--brand)}.hhtool:focus-visible{outline:3px solid var(--brand);outline-offset:2px}.hhti{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:13px}.hhti svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.t-card .hhti{background:#FDECEA;color:#B3261E}.t-sc .hhti{background:#F1EBFE;color:#6D28D9}[data-theme=dark] .t-sc .hhti{background:#2A1F47;color:#C4B5FD}.t-er .hhti{background:#E8F0FE;color:#1F5FCC}.t-ph .hhti{background:#E3F4EA;color:#17703F}[data-theme=dark] .t-card .hhti{background:#3B1D1B;color:#F6AAA5}[data-theme=dark] .t-er .hhti{background:#17284A;color:#9DBBF7}[data-theme=dark] .t-ph .hhti{background:#12301F;color:#8FD9AE}.hhok{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px;margin-right:3px}.hhic[class*=ic-]{flex:0 0 38px;width:38px;height:38px;padding:7px;box-sizing:border-box;border-radius:11px;overflow:visible}.hhic.ic-med{stroke:#1F5FCC;background:#E8F0FE}.hhic.ic-pet{stroke:#B45309;background:#FDF0E1}.hhic.ic-car{stroke:#475569;background:#EEF1F5}.hhic.ic-gear{stroke:#7C3AED;background:#F1EBFE}.hhic.ic-allergy{stroke:#B3261E;background:#FDECEA}.hhic.ic-food{stroke:#4D7C0F;background:#EEF6DF}.hhic.ic-toy{stroke:#BE185D;background:#FCE7F1}[data-theme=dark] .hhic.ic-med{stroke:#9DBBF7;background:#17284A}[data-theme=dark] .hhic.ic-pet{stroke:#F5B971;background:#3A2812}[data-theme=dark] .hhic.ic-car{stroke:#CBD5E1;background:#233041}[data-theme=dark] .hhic.ic-gear{stroke:#C4B5FD;background:#2A1F47}[data-theme=dark] .hhic.ic-allergy{stroke:#F6AAA5;background:#3B1D1B}[data-theme=dark] .hhic.ic-food{stroke:#BEF264;background:#24300F}[data-theme=dark] .hhic.ic-toy{stroke:#F9A8D4;background:#3D1529}
 .hhlinks{margin-top:4px!important}.hhlinks a{font-weight:700;color:var(--brand)}
 .hw h3:focus{outline:none}
 .fpgrid{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}@media (min-width:700px){.fpgrid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
@@ -3143,7 +3189,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v154';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v155';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3601,6 +3647,8 @@ html.onhome #seo{display:none!important}
         '<div class="nextbox"><h3>Stay safe</h3><ul><li><b>Road closures or big events?</b> Leave extra time to reach hospitals, pharmacies and appointments.</li>' +
         '<li><b>Active incident nearby?</b> Follow police instructions and local alerts; avoid the area.</li><li><b>Bad air or water advisories?</b> Follow your local health department and keep medicines and water on hand.</li></ul></div>';
     },
+    scam: function () { return scamView(); },
+    shield: function () { return shieldHtml(); },
     pharmacy: function () {
       var a = myArea(), st = state.usState, my = myPharm();
       var chain = my ? (my.name.match(/\b(cvs|walgreens|rite aid|walmart|kroger|costco|publix|safeway|target|h-e-b|heb|meijer|albertsons|giant|wegmans)\b/i) || [])[1] : '';
@@ -4736,6 +4784,274 @@ html.onhome #seo{display:none!important}
     state.cat = 'Check'; hhForm = ''; renderTabs(); renderMain();
     var tries = 0; (function go() { var x = $('hhs-h'); if (x) { x.scrollIntoView({ block: 'start' }); var n = $('hhmyname'); if (n && !n.value) n.focus({ preventScroll: true }); } else if (++tries < 20) setTimeout(go, 100); })();
   });
+  // ---------- Scam check: built for the moment someone asks for money ----------
+  // Made for a worried person on the phone: three taps, big buttons, plain words, read aloud. It can't tell a cloned
+  // voice from a real one (nobody reliably can), so it checks what the caller WANTS and helps you verify WHO it is.
+  // Everything runs on this phone. Nothing typed or pasted here is sent anywhere.
+  var scam = { step: 0, who: '', pay: [], flags: [], text: '', res: null };
+  function shieldLoad() { var s = load('sanivius.shield'); s = s && typeof s === 'object' ? s : {}; return { word: String(s.word || '').slice(0, 40), nums: Array.isArray(s.nums) ? s.nums.filter(function (n) { return n && n.name && n.phone; }).slice(0, 8) : [], helper: typeof s.helper === 'number' ? s.helper : -1 }; }
+  function shieldSave(s) { save('sanivius.shield', s); }
+  function telOf(p) { return String(p || '').replace(/[^\d+]/g, ''); }
+  function smsLink(phone, body) { return 'sms:' + telOf(phone) + (/iP(hone|ad|od)/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(body); }
+  var SC_WHO = [['fam', 'A grandchild, child or friend in trouble'], ['bank', 'My bank or credit card company'], ['gov', 'Social Security, Medicare, the IRS, police or a court'],
+    ['tech', 'Computer help: Microsoft, Apple, Amazon, or “your computer has a virus”'], ['biz', 'A company: delivery, utility, store, toll road or a recall'], ['love', 'Someone I met online, or a new sweetheart'],
+    ['win', 'A prize, lottery, grant or investment'], ['other', 'Someone else, or I’m not sure']];
+  var SC_PAY = [['gift', 'Gift cards'], ['crypto', 'Bitcoin or crypto, or a Bitcoin machine'], ['cash', 'Cash, picked up by someone or mailed'], ['wire', 'Wire transfer, Zelle, Venmo or Cash App'],
+    ['code', 'A code sent to my phone, a password or my card number'], ['remote', 'To get into my computer or phone'], ['move', 'To move my money to a “safe” account'], ['info', 'My Social Security or Medicare number'], ['none', 'Nothing yet']];
+  var SC_FLAG = [['rush', 'They say it’s urgent, or I’ll be in trouble'], ['secret', 'They said to keep it secret, even from family or the bank'], ['stay', 'They want me to stay on the phone'],
+    ['voice', 'It sounds or looks just like someone I know'], ['official', 'The caller ID, email or badge looks official']];
+  var SC_WHY = {
+    gift: 'Gift cards are for gifts. No real business or government office takes payment in gift cards.',
+    crypto: 'Real banks, police and government offices never ask you to pay with Bitcoin or a Bitcoin machine.',
+    cash: 'No real agency sends someone to pick up cash, or asks you to mail cash.',
+    wire: 'Money sent by wire, Zelle, Venmo or Cash App is almost impossible to get back.',
+    code: 'A code sent to your phone is the key to your account. Never read it to anyone who contacts you.',
+    remote: 'Letting a stranger into your computer or phone gives them your bank and your passwords.',
+    move: 'Your bank will never ask you to move money to a “safe account.” That account belongs to the scammer.',
+    info: 'Social Security and Medicare don’t call to ask for your number. They already have it.',
+    secret: 'Being told to keep it secret is the strongest sign of a scam. Real trouble can be shared with family.',
+    rush: 'Scammers rush you so you don’t have time to think or to check.',
+    stay: 'Keeping you on the phone stops you from calling anyone to check.',
+    voice: 'Computers can now copy a voice or a face from a short video online. A familiar voice is no longer proof.',
+    official: 'Caller ID, emails and badges are easy to fake.',
+    fam: 'The “loved one in trouble” call is one of the most common scams, and AI can now copy their voice.',
+    bank: 'Your bank won’t call to ask for codes, passwords or to move your money.',
+    gov: 'Government offices contact you by mail first, and never threaten arrest over the phone.',
+    tech: 'Microsoft, Apple and Amazon don’t call about viruses, and real warnings don’t freeze your screen with a phone number.',
+    biz: 'Real deliveries, toll roads and recalls don’t ask you to pay through a link or over the phone.',
+    love: 'Someone you met online who asks for money is almost always a scammer, even after months of talking.',
+    win: 'If you have to pay to get a prize, it isn’t a prize. Guaranteed investment profits are always a lie.'
+  };
+  var SC_HIGH = ['gift', 'crypto', 'cash', 'code', 'remote', 'move', 'info'];
+  function scamVerdict(who, pay, flags) {
+    var asks = pay.filter(function (p) { return p !== 'none'; }), why = [];
+    asks.forEach(function (p) { if (SC_WHY[p]) why.push(SC_WHY[p]); });
+    flags.forEach(function (f) { if (SC_WHY[f]) why.push(SC_WHY[f]); });
+    if (SC_WHY[who]) why.unshift(SC_WHY[who]);
+    var stop = asks.some(function (p) { return SC_HIGH.indexOf(p) >= 0; }) || flags.indexOf('secret') >= 0 ||
+      (['gov', 'tech', 'love', 'win', 'bank'].indexOf(who) >= 0 && asks.length > 0) || (asks.length > 0 && flags.indexOf('rush') >= 0);
+    return { level: stop ? 'stop' : 'care', why: why.slice(0, 4) };
+  }
+  // Message check: plain-word warning signs, and where each link really goes
+  var SC_RULES = [
+    [/gift ?cards?|itunes card|google ?play card|apple card code|steam card/i, 'It asks for gift cards. No real business or agency takes payment in gift cards.', 3],
+    [/bitcoin|crypto|\bbtc\b|\busdt\b|ethereum|coin ?atm/i, 'It mentions Bitcoin or crypto. Real banks and agencies never ask for it.', 3],
+    [/wire transfer|western union|moneygram|\bzelle\b|\bvenmo\b|cash ?app/i, 'It asks you to send money in a way that is hard to get back.', 2],
+    [/verification code|one[- ]time (pass)?code|security code|\botp\b|(share|send|read|give)( me| us)? (the|this|that) code/i, 'It asks for a code. Never share a code sent to your phone.', 3],
+    [/password|verify your (account|identity)|confirm your (account|details|identity|information)|update your (payment|billing|account)|log ?in (here|now|to)/i, 'It asks you to sign in or confirm your details. Go to the real website yourself instead.', 2],
+    [/suspend(ed)?|\blocked\b|unusual (activity|sign[- ]?in)|unauthori[sz]ed|fraud alert|compromised|hacked/i, 'It says your account is locked or under attack, to scare you.', 2],
+    [/urgent|immediately|right away|within (24|48) hours|today only|final (notice|warning)|act now|last chance|expires? (today|soon)/i, 'It rushes you.', 1],
+    [/do not tell|don'?t tell|keep (this|it) (a )?secret|keep (this|it) between us|don'?t (contact|call) (your )?(bank|family)/i, 'It tells you to keep it secret. That is the strongest sign of a scam.', 3],
+    [/arrest|warrant|\bjail\b|lawsuit|legal action|deport|sheriff|\bcourt\b|police/i, 'It threatens arrest or legal trouble.', 2],
+    [/you (have )?won|winner|\bprize\b|lottery|sweepstakes|jackpot|inheritance|unclaimed (funds|money)|free grant/i, 'It says you won something. Real prizes never cost money.', 2],
+    [/teamviewer|anydesk|remote (access|desktop|support)|ultraviewer|screen ?share|install (this|the|our) app/i, 'It asks to get into your computer or phone.', 3],
+    [/package|parcel|redeliver|delivery (attempt|failed|fee)|shipping fee|customs fee|\busps\b|\bfedex\b|\bdhl\b/i, 'It is about a package. Fake delivery texts are very common.', 1],
+    [/\btolls?\b|e-?zpass|sunpass|fastrak|unpaid (toll|balance)/i, 'It says you owe a road toll. Fake toll texts are very common.', 2],
+    [/(small|processing|release|delivery|customs|handling|activation) fee|pay (a|the) fee|fee (is )?required|taxes? (are )?due (first|before)/i, 'It asks you to pay a fee first. Real prizes, refunds and deliveries don’t.', 2],
+    [/refund|overpa(id|yment)|reimburse/i, 'It offers a refund. Fake refunds are a common trick.', 1],
+    [/medicare|social security|\bssa\b|\birs\b|tax refund|benefits? (are |will be )?(suspended|stopped|cancell?ed)/i, 'It uses a government name. They contact you by mail first.', 1],
+    [/grandma|grandpa|grandson|granddaughter|\bnana\b|it'?s me[,.! ]|i'?m in trouble|\bbail\b|this is my new number|lost my phone/i, 'It sounds like a family emergency. Call them back on the number you already have.', 2],
+    [/\brecall(ed)?\b.*(pay|fee|refund|card|link)|(pay|fee|refund|card|link).*\brecall(ed)?\b/i, 'It ties a recall to a payment. Real recalls never ask you to pay.', 2]
+  ];
+  var SC_BRAND = { amazon: ['amazon.com'], paypal: ['paypal.com'], apple: ['apple.com', 'icloud.com'], icloud: ['icloud.com', 'apple.com'], microsoft: ['microsoft.com', 'live.com', 'outlook.com'], netflix: ['netflix.com'],
+    usps: ['usps.com'], fedex: ['fedex.com'], ups: ['ups.com'], dhl: ['dhl.com'], irs: ['irs.gov'], ssa: ['ssa.gov'], socialsecurity: ['ssa.gov'], medicare: ['medicare.gov'], chase: ['chase.com'], wellsfargo: ['wellsfargo.com'],
+    bankofamerica: ['bankofamerica.com'], citi: ['citi.com', 'citibank.com'], walmart: ['walmart.com'], costco: ['costco.com'], geeksquad: ['bestbuy.com', 'geeksquad.com'], norton: ['norton.com'], mcafee: ['mcafee.com'],
+    google: ['google.com'], facebook: ['facebook.com'], venmo: ['venmo.com'], zelle: ['zellepay.com'], coinbase: ['coinbase.com'], ezpass: ['e-zpassny.com', 'ezpassnj.com', 'e-zpassiag.com', 'ezpassva.com', 'ezpassmd.com', 'ezpassde.com', 'paturnpike.com', 'e-zpassma.com'] };
+  var SC_SHORT = ['bit.ly', 'tinyurl.com', 't.co', 'is.gd', 'rb.gy', 'cutt.ly', 'shorturl.at', 'tiny.cc', 'ow.ly', 'buff.ly', 'rebrand.ly', 't.ly', 'qrco.de'];
+  var SC_TLD = /\.(top|xyz|icu|click|link|live|shop|online|site|support|help|rest|cfd|sbs|cyou|monster|quest|buzz|vip|win|loan|gq|tk|ml|cf|ga)$/;
+  function scBrandName(b) { return { ssa: 'Social Security', socialsecurity: 'Social Security', irs: 'the IRS', usps: 'USPS', ups: 'UPS', dhl: 'DHL', fedex: 'FedEx', paypal: 'PayPal', icloud: 'Apple iCloud', wellsfargo: 'Wells Fargo', bankofamerica: 'Bank of America', geeksquad: 'Geek Squad', mcafee: 'McAfee', ezpass: 'E-ZPass' }[b] || titleCase(b); }
+  function scRoot(host) { var p = host.split('.'); if (p.length > 2 && /^(co|com|gov|org|net|ac)$/.test(p[p.length - 2]) && p[p.length - 1].length === 2) return p.slice(-3).join('.'); return p.slice(-2).join('.'); }
+  function scLink(raw) {
+    var u = raw.replace(/[.,;:!?)\]]+$/, ''), host = u.replace(/^[a-z]+:\/\//i, '').split(/[\/?#]/)[0].toLowerCase(), bad = [];
+    if (host.indexOf('@') >= 0) { bad.push('It hides the real address behind an “@” sign.'); host = host.split('@').pop(); }
+    host = host.replace(/:\d+$/, '').replace(/^www\./, '');
+    var root = scRoot(host), flat = host.replace(/0/g, 'o').replace(/1/g, 'l').replace(/3/g, 'e').replace(/5/g, 's').replace(/rn/g, 'm').replace(/vv/g, 'w').replace(/[-.]/g, '');
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) bad.push('It goes to a bare number address instead of a company website.');
+    if (/(^|\.)xn--/.test(host)) bad.push('It uses look-alike letters from another alphabet.');
+    if (SC_SHORT.indexOf(host) >= 0) bad.push('It is a short link that hides where it really goes.');
+    var brand = Object.keys(SC_BRAND).filter(function (b) { return flat.indexOf(b) >= 0 && (b.length > 3 || new RegExp('(^|[^a-z])' + b + '([^a-z]|$)').test(host)); })[0], real = brand && SC_BRAND[brand].indexOf(root) >= 0;
+    if (brand && !real) bad.unshift('It pretends to be ' + scBrandName(brand) + ', but it really goes to ' + root + '.');
+    if (!real && SC_TLD.test(host)) bad.push('Its web address ends in “' + host.split('.').pop() + '”, an ending scammers use a lot.');
+    if (!real && (host.match(/-/g) || []).length >= 2) bad.push('Its address has many dashes, a common trick.');
+    return { url: u, host: host, root: root, bad: bad, real: real, brand: brand };
+  }
+  function scamCheckText(text) {
+    var t = String(text || '').slice(0, 5000), hits = [], score = 0, marks = [];
+    SC_RULES.forEach(function (r) { var m = r[0].exec(t); if (m) { hits.push(r[1]); score += r[2]; marks.push([m.index, m.index + m[0].length]); } });
+    var links = (t.match(/\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|net|org|info|biz|top|xyz|icu|click|link|live|shop|online|site|support|help|cc|co|io|me|us|gov|vip|win|rest|cfd|sbs|buzz)\b(?:\/[^\s<>"']*)?/gi) || [])
+      .filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 6).map(scLink);
+    links.forEach(function (l) { if (l.bad.length) score += 3; });
+    var phones = /(\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/.test(t);
+    return { hits: hits, links: links, phones: phones, marks: marks, level: score >= 3 ? 'stop' : score >= 1 || links.length ? 'care' : 'none' };
+  }
+  function scMarked(text, marks) {
+    var t = String(text || '').slice(0, 5000), out = '', at = 0;
+    marks.slice().sort(function (a, b) { return a[0] - b[0]; }).forEach(function (m) { if (m[0] < at) return; out += esc(t.slice(at, m[0])) + '<mark>' + esc(t.slice(m[0], m[1])) + '</mark>'; at = m[1]; });
+    return out + esc(t.slice(at));
+  }
+  var SCIC = {
+    shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/>', phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+    msg: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', stop: '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M9 9l6 6M15 9l-6 6"/>', care: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+    ok: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>', key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>', users: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/>',
+    speak: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>', back: '<path d="M15 5l-7 7 7 7"/>'
+  };
+  function scI(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + SCIC[k] + '</svg>'; }
+  function scReadBtn(text) { return TTS ? '<button type="button" class="scread" data-scread="' + esc(text) + '">' + scI('speak') + '<span>Read this to me</span></button>' : ''; }
+  function scCallRows(sh, filter) {
+    return sh.nums.map(function (n, k) { return [n, k]; }).filter(function (x) { return !filter || filter(x[0]); }).map(function (x) {
+      return '<a class="sccall" href="tel:' + esc(telOf(x[0].phone)) + '">' + scI('phone') + '<span><b>Call ' + esc(x[0].name) + '</b><span>' + esc(x[0].phone) + ' · the number you saved</span></span></a>';
+    }).join('');
+  }
+  function scHelperBtn(sh, what) {
+    var h = sh.nums[sh.helper];
+    if (!h) return '';
+    var body = 'Hi ' + h.name.split(' ')[0] + ', it’s me. ' + what + ' Sanivius says it looks like a scam. I haven’t paid anything. Can you call me?';
+    return '<a class="sctell" href="' + esc(smsLink(h.phone, body)) + '">' + scI('users') + '<span><b>Text ' + esc(h.name) + ' for help</b><span>Opens your messages with a note ready to send</span></span></a>';
+  }
+  function scamStart() {
+    var sh = shieldLoad(), st = state.usState, set = sh.word && sh.nums.length;
+    var reported = (state.items || []).filter(function (i) { return i.kind === 'Scam and fraud' && withinDays(i.published, 30) && (!st || !(i.states || []).length || (i.states || []).indexOf(st) >= 0); }).slice(0, 3);
+    return '<div class="ameta qhead"><span class="kic k-safe" aria-hidden="true"><svg viewBox="0 0 24 24">' + SCIC.shield + '</svg></span><span class="abadge">Quick check</span></div><h2>Is this a scam?</h2>' +
+      '<button type="button" class="scbig scnow" data-scgo="1">' + scI('phone') + '<span><b>Someone is asking me for money or private information</b><span>3 quick questions · on the phone, at the door, by text or online</span></span></button>' +
+      '<button type="button" class="scbig scmsg" data-scgo="msg">' + scI('msg') + '<span><b>Check a text or email</b><span>Paste it here. We show the warning signs and where its links really go.</span></span></button>' +
+      (set ? '<div class="scshield ok">' + scI('shield') + '<span><b>Your shield is ready</b><span>Code word saved · ' + sh.nums.length + (sh.nums.length === 1 ? ' real number' : ' real numbers') + (sh.nums[sh.helper] ? ' · helper: ' + esc(sh.nums[sh.helper].name) : '') + '</span></span><button type="button" class="chip" data-detail="t:shield">Edit</button></div>' + scCallRows(sh)
+        : '<button type="button" class="scshield todo" data-detail="t:shield">' + scI('key') + '<span><b>Set up your scam shield · 2 minutes</b><span>A family code word, the real numbers to call back, and one person to text when something feels wrong. It works even against AI-copied voices.</span></span></button>') +
+      '<h3 class="subh">Four rules that stop most scams</h3><ol class="scrules">' +
+      '<li><b>Real banks, government offices and police never ask for gift cards, Bitcoin, wire transfers or cash pickups.</b></li>' +
+      '<li><b>Hang up and call back</b> on a number you already have: the back of your card, an old bill, your family’s saved number.</li>' +
+      '<li><b>A voice or a video can be faked</b> by computer. Ask for your family code word.</li>' +
+      '<li><b>Never read out a code</b> sent to your phone, and never let a caller into your computer.</li></ol>' +
+      scReadBtn('Four rules that stop most scams. One. Real banks, government offices and police never ask for gift cards, Bitcoin, wire transfers or cash pickups. Two. Hang up and call back on a number you already have. Three. A voice or a video can be faked by computer. Ask for your family code word. Four. Never read out a code sent to your phone, and never let a caller into your computer.') +
+      (reported.length ? '<h3 class="subh">Scams reported ' + (st ? 'in ' + esc(st) + ' and nationwide' : 'lately') + '</h3><ul class="medlist">' + reported.map(linkRow).join('') + '</ul>' : '') +
+      '<p class="meta">The average person over 60 who reports a scam to the FBI loses about $34,000 (FBI, 2023). Free help, even if you aren’t sure: AARP Fraud Watch Helpline, <a href="tel:18779083360">877-908-3360</a>, Monday to Friday, 8 AM to 8 PM Eastern. Everything you choose or type here stays on this phone.</p>';
+  }
+  function scamQuestion() {
+    var n = scam.step, list = n === 1 ? SC_WHO : n === 2 ? SC_PAY : SC_FLAG, multi = n !== 1, chosen = n === 1 ? [scam.who] : n === 2 ? scam.pay : scam.flags;
+    var q = n === 1 ? 'Who do they say they are?' : n === 2 ? 'What do they want from you?' : 'Is any of this happening?', hint = n === 1 ? 'Tap one.' : 'Tap all that fit, then tap Next.';
+    return '<div class="scnav"><button type="button" class="scback" data-scback="1">' + scI('back') + '<span>Back</span></button><span class="scprog">Question ' + n + ' of 3</span></div>' +
+      '<h2 class="scq" tabindex="-1">' + q + '</h2><p class="meta" style="margin:0 0 10px">' + hint + '</p>' +
+      '<div class="scopts" role="group" aria-label="' + esc(q) + '">' + list.map(function (o) { var on = chosen.indexOf(o[0]) >= 0; return '<button type="button" class="scopt' + (on ? ' on' : '') + '" data-scpick="' + o[0] + '" aria-pressed="' + on + '"><span class="scbox" aria-hidden="true"></span><span>' + esc(o[1]) + '</span></button>'; }).join('') + '</div>' +
+      (multi ? '<button type="button" class="btn scnext" data-scnext="1">' + (n === 3 ? 'See what to do' : 'Next') + '</button>' : '') +
+      scReadBtn(q + ' ' + list.map(function (o) { return o[1]; }).join('. ') + '.');
+  }
+  function scDoNow(sh, kind, whatTxt) {
+    var steps = [];
+    steps.push('<li><b>Stop.</b> Hang up, don’t reply, don’t click and don’t pay. It’s OK to be rude to a scammer.</li>');
+    var who = scam.who;
+    if (who === 'fam' || scam.flags.indexOf('voice') >= 0) steps.push('<li><b>Check it’s really them.</b> ' + (sh.word ? 'Ask for your family code word. If they can’t say it, hang up.' : 'Ask something only they would know, not something on Facebook.') + ' Then call them back on the number you already have.</li>');
+    else if (who === 'bank') steps.push('<li><b>Call your bank yourself</b> using the number on the back of your card.</li>');
+    else if (who === 'gov') steps.push('<li><b>Call the real office yourself:</b> Social Security <a href="tel:18007721213">1-800-772-1213</a> · Medicare <a href="tel:18006334227">1-800-633-4227</a> · IRS <a href="tel:18008291040">1-800-829-1040</a>.</li>');
+    else steps.push('<li><b>Check on your own.</b> Use a phone number or website you find yourself, never the one they gave you.</li>');
+    var calls = scCallRows(sh, who === 'bank' ? function (n) { return /bank|card|credit/i.test(n.name); } : who === 'fam' || scam.flags.indexOf('voice') >= 0 ? function (n) { return !/bank|card|credit|doctor|pharm/i.test(n.name); } : null);
+    var tell = scHelperBtn(sh, whatTxt);
+    return '<h3 class="subh">Do this now</h3><ol class="scsteps">' + steps.join('') + '<li><b>Tell someone you trust</b> before you do anything else.</li></ol>' + calls + tell +
+      (!tell ? '<a class="sctell" href="tel:18779083360">' + scI('phone') + '<span><b>Talk to a fraud expert, free</b><span>AARP Fraud Watch Helpline · 877-908-3360 · Mon–Fri 8 AM–8 PM ET · for everyone</span></span></a>' : '') +
+      '<div class="scsay"><b>Say this, then hang up:</b><p>“I don’t handle money on the phone. I’ll call back on the number I have.”</p></div>' +
+      '<details class="fold scpaid"><summary>Already paid or shared something?</summary><ol>' +
+      '<li>Call your bank or card company now, using the number on your card. Ask them to stop or reverse the payment.</li>' +
+      '<li>Gift cards: call the number on the back of the card and ask them to freeze it. Keep the card and the receipt.</li>' +
+      '<li>Gave a code or password? Change that password now, and ask your bank to watch your account.</li>' +
+      '<li>Report it at <a href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener">ReportFraud.ftc.gov</a>, and online scams also at <a href="https://www.ic3.gov/" target="_blank" rel="noopener">ic3.gov</a>. It isn’t your fault. These are professional criminals.</li></ol></details>';
+  }
+  function scamResult() {
+    var sh = shieldLoad(), v = scamVerdict(scam.who, scam.pay, scam.flags), stop = v.level === 'stop';
+    var whoTxt = (SC_WHO.filter(function (o) { return o[0] === scam.who; })[0] || [0, 'Someone'])[1].replace(/:.*/, '').replace(/^A /, 'a ').replace(/^My /, 'my ').replace(/^Someone/, 'someone');
+    var asked = scam.pay.filter(function (p) { return p !== 'none'; }).map(function (p) { return (SC_PAY.filter(function (o) { return o[0] === p; })[0] || [0, ''])[1].toLowerCase(); });
+    var what = 'Someone who says they’re ' + whoTxt + ' contacted me' + (asked.length ? ' asking for ' + asked.join(' and ') : '') + '.';
+    var headTxt = stop ? 'Stop. This is a scam.' : 'Be careful. Check before you do anything.';
+    return '<div class="scnav"><button type="button" class="scback" data-scback="1">' + scI('back') + '<span>Back</span></button><button type="button" class="linkbtn" data-scgo="0">Start over</button></div>' +
+      '<div class="scverdict ' + (stop ? 'stop' : 'care') + '" tabindex="-1">' + scI(stop ? 'stop' : 'care') + '<div><h2>' + headTxt + '</h2><p>' + (stop ? 'What they’re asking for is what scammers ask for. A real person or company would not ask this way.' : 'Nothing here is a sure sign, but scammers start this way. Verify it yourself first.') + '</p></div></div>' +
+      (v.why.length ? '<h3 class="subh">Why</h3><ul class="scwhy">' + v.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
+      scDoNow(sh, 'q', what) + scReadBtn(headTxt + ' ' + v.why.join(' ') + ' Do this now. Hang up. Don’t pay. Check it yourself on a number you already have. Tell someone you trust. Say this: I don’t handle money on the phone. I’ll call back on the number I have.') +
+      (!sh.word ? '<button type="button" class="scshield todo" data-detail="t:shield">' + scI('key') + '<span><b>Next time, be ready</b><span>Set up a family code word and the real numbers to call back. 2 minutes.</span></span></button>' : '');
+  }
+  function scamMsg() {
+    var r = scam.res, sh = shieldLoad();
+    var head = '<div class="scnav"><button type="button" class="scback" data-scgo="0">' + scI('back') + '<span>Back</span></button></div><h2 class="scq" tabindex="-1">Check a text or email</h2>' +
+      '<form id="scmsgf"><label for="scmsg">Paste or type the message</label><textarea id="scmsg" class="nl-input" rows="5" autocomplete="off" placeholder="For example: USPS: Your package is on hold. Pay the $1.99 fee at usps-redelivery.top">' + esc(scam.text) + '</textarea>' +
+      '<button class="btn scnext" type="submit">Check this message</button></form><p class="meta" style="margin:6px 0 0">It stays on this phone. To paste: press and hold in the box, then tap Paste.</p>';
+    if (!r) return head;
+    var lv = r.level, linksHtml = r.links.length ? '<h3 class="subh">Where the links really go</h3><ul class="sclinks">' + r.links.map(function (l) {
+      return '<li class="' + (l.bad.length ? 'bad' : l.real ? 'ok' : 'care') + '"><b>' + esc(l.root || l.host) + '</b>' + (l.bad.length ? l.bad.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') : l.real ? '<span>This is the real ' + esc(scBrandName(l.brand)) + ' website. Still, go there yourself instead of tapping the link.</span>' : '<span>We don’t know this website. Don’t sign in or pay there.</span>') + '</li>';
+    }).join('') + '</ul>' : '';
+    var headTxt = lv === 'stop' ? 'Stop. This looks like a scam.' : lv === 'care' ? 'Be careful with this message.' : 'We found no common warning signs.';
+    return head + '<div class="scverdict ' + (lv === 'none' ? 'none' : lv) + '" tabindex="-1">' + scI(lv === 'stop' ? 'stop' : lv === 'care' ? 'care' : 'ok') + '<div><h2>' + headTxt + '</h2><p>' +
+      (lv === 'none' ? 'That doesn’t prove it’s safe. If it asks for money or private details, check with someone you trust first.' : 'Don’t tap its links, don’t call numbers in it and don’t reply. If you’re worried, contact the company using its app, its website or the number on your card or bill.') + '</p></div></div>' +
+      (r.hits.length ? '<h3 class="subh">Warning signs</h3><ul class="scwhy">' + r.hits.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + (r.phones ? '<li>It has a phone number in it. Don’t call it. Use a number you find yourself.</li>' : '') + '</ul>' : '') +
+      linksHtml + (r.marks.length ? '<details class="fold"><summary>Show the message with warning signs marked</summary><p class="scmarked">' + scMarked(scam.text, r.marks) + '</p></details>' : '') +
+      (lv !== 'none' ? scHelperBtn(sh, 'I got a message that says: “' + scam.text.replace(/\s+/g, ' ').slice(0, 140) + '”.') : '') +
+      '<p class="meta">Forward scam texts to 7726 (SPAM) to report them to your phone company, then delete them.</p>' +
+      scReadBtn(headTxt + ' ' + r.hits.join(' ') + ' ' + r.links.map(function (l) { return l.bad.join(' '); }).join(' '));
+  }
+  function shieldHtml() {
+    var sh = shieldLoad(), ph = myPharm();
+    return '<div class="ameta qhead"><span class="kic k-safe" aria-hidden="true"><svg viewBox="0 0 24 24">' + SCIC.shield + '</svg></span><span class="abadge">Scam shield</span></div><h2>Your scam shield</h2>' +
+      '<p>Three things that stop most scams, even ones that copy a voice with AI. Saved only on this phone. Not shared with family lists or Sanivius.</p>' +
+      '<section class="scstep"><h3>' + scI('key') + '1. A family code word</h3><p class="meta">If someone calls in trouble asking for money, ask for the word. A computer can copy a voice, but it can’t know your word.</p>' +
+      '<form id="scwordf" class="namefrow"><label class="sr" for="scword">Family code word</label><input id="scword" class="nl-input" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your secret word" value="' + esc(sh.word) + '"><button class="btn" type="submit">Save</button></form>' +
+      '<p class="meta">Pick something not on social media, like a childhood street, not a pet’s name. Agree on it in person or by phone, never by text or email.</p>' +
+      '<button type="button" class="chip" data-scshare="1">Ask family to pick a word together</button></section>' +
+      '<section class="scstep"><h3>' + scI('phone') + '2. The real numbers to call back</h3><p class="meta">Scammers can fake caller ID. Hang up and call these numbers instead. Add your family, and your bank (the number on the back of your card).</p>' +
+      (sh.nums.length ? '<ul class="scnums">' + sh.nums.map(function (n, k) { return '<li><span><b>' + esc(n.name) + '</b><span>' + esc(n.phone) + '</span></span><label class="schelp"><input type="radio" name="schelper" data-schelper="' + k + '"' + (sh.helper === k ? ' checked' : '') + '> Helper</label><button type="button" class="linkbtn" data-scdel="' + k + '" aria-label="Remove ' + esc(n.name) + '">Remove</button></li>'; }).join('') + '</ul>' : '') +
+      '<form id="scnumf" class="scnumf"><label for="scnname">Who</label><input id="scnname" class="nl-input" maxlength="30" autocomplete="off" placeholder="For example: Ana (daughter)" list="scnsug"><datalist id="scnsug"><option value="My bank"><option value="My credit card"><option value="Daughter"><option value="Son"><option value="My doctor"></datalist>' +
+      '<label for="scnphone">Phone number</label><input id="scnphone" class="nl-input" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="(555) 123-4567"><button class="btn" type="submit">Add number</button></form>' +
+      (ph && ph.phone && !sh.nums.some(function (n) { return telOf(n.phone) === telOf(ph.phone); }) ? '<button type="button" class="chip" data-scaddph="1">Add ' + esc(ph.name.split(',')[0]) + ' (your pharmacy)</button>' : '') + '</section>' +
+      '<section class="scstep"><h3>' + scI('users') + '3. One person to text when something feels wrong</h3><p class="meta">Tap “Helper” next to a family number above. When Sanivius spots a scam, it offers to text them for you, with a note ready to send from your own phone.</p>' +
+      (sh.nums[sh.helper] ? '<p class="scokline">' + scI('ok') + 'Helper: <b>' + esc(sh.nums[sh.helper].name) + '</b></p>' : '') + '</section>' +
+      '<button type="button" class="btn scnext" data-detail="t:scam">Done</button>';
+  }
+  function scamView() { return scam.step === 'msg' ? scamMsg() : scam.step === 4 ? scamResult() : scam.step >= 1 ? scamQuestion() : scamStart(); }
+  function scFocus() { setTimeout(function () { var h = document.querySelector('.scverdict,.scq'); if (!h) return; h.focus({ preventScroll: true });
+    var el = h.parentElement; while (el && el !== document.body && !(el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement;
+    if (!el || el === document.body) { h.scrollIntoView({ block: 'start' }); return; }
+    if (scam.step !== 'msg') { el.scrollTop = 0; return; }
+    var hd = el.querySelector('.dhead,.dtop,[class*=dnav]'), off = hd ? hd.getBoundingClientRect().height : 70;
+    el.scrollTop = Math.max(0, el.scrollTop + h.getBoundingClientRect().top - el.getBoundingClientRect().top - off - 12); }, 40); }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-scgo],[data-scpick],[data-scnext],[data-scback],[data-scread],[data-scdel],[data-scaddph],[data-scshare]'); if (!t) return;
+    var d = t.dataset;
+    if (d.scread) { if (speaking === t) { stopSpeak(); return; } speak(d.scread, t); return; }
+    stopSpeak();
+    if (d.scgo) { if (d.scgo === 'msg') { scam.step = 'msg'; scam.res = null; } else if (d.scgo === '0') { scam = { step: 0, who: '', pay: [], flags: [], text: '', res: null }; } else { scam = { step: 1, who: '', pay: [], flags: [], text: '', res: null }; } showDetail(); scFocus(); return; }
+    if (d.scpick) {
+      var k = d.scpick;
+      if (scam.step === 1) { scam.who = k; scam.step = 2; showDetail(); scFocus(); return; }
+      var arr = scam.step === 2 ? scam.pay : scam.flags, had = arr.indexOf(k) >= 0;
+      if (k === 'none') { arr.length = 0; if (!had) arr.push('none'); }
+      else { var ni = arr.indexOf('none'); if (ni >= 0) arr.splice(ni, 1); if (had) arr.splice(arr.indexOf(k), 1); else arr.push(k); }
+      document.querySelectorAll('.scopt').forEach(function (b) { var on = arr.indexOf(b.dataset.scpick) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      return;
+    }
+    if (d.scnext) { scam.step = scam.step === 3 ? 4 : scam.step + 1; showDetail(); scFocus(); return; }
+    if (d.scback) { scam.step = scam.step === 4 ? 3 : scam.step - 1; if (scam.step < 1) scam.step = 0; showDetail(); scFocus(); return; }
+    var sh = shieldLoad();
+    if (d.scdel) { var di = +d.scdel; sh.nums.splice(di, 1); if (sh.helper === di) sh.helper = -1; else if (sh.helper > di) sh.helper--; shieldSave(sh); showDetail(); return; }
+    if (d.scaddph) { var p = myPharm(); if (p && p.phone) { sh.nums.push({ name: p.name.split(',')[0] + ' (pharmacy)', phone: p.phone }); shieldSave(sh); showDetail(); } return; }
+    if (d.scshare) {
+      var txt = 'Scammers can now copy our voices with AI. Let’s pick a family code word, so if anyone calls “in trouble” asking for money, we can ask for it. Let’s agree on the word by phone or in person, not by text.';
+      if (navigator.share) navigator.share({ title: 'Our family code word', text: txt }).catch(function () {}); else { try { navigator.clipboard.writeText(txt); toast('Message copied. Paste it to your family.'); } catch (x) {} }
+    }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t.dataset || t.dataset.schelper == null) return;
+    var sh = shieldLoad(); sh.helper = +t.dataset.schelper; shieldSave(sh); toast(sh.nums[sh.helper].name + ' is your helper'); showDetail();
+  });
+  document.addEventListener('submit', function (e) {
+    var f = e.target, sh;
+    if (f.id === 'scmsgf') { e.preventDefault(); scam.text = ($('scmsg').value || '').trim(); if (!scam.text) { $('scmsg').focus(); return; } scam.res = scamCheckText(scam.text); showDetail(); scFocus(); return; }
+    if (f.id === 'scwordf') { e.preventDefault(); sh = shieldLoad(); sh.word = ($('scword').value || '').trim().slice(0, 40); shieldSave(sh); toast(sh.word ? 'Code word saved on this phone' : 'Code word removed'); showDetail(); return; }
+    if (f.id === 'scnumf') {
+      e.preventDefault(); sh = shieldLoad(); var nm = ($('scnname').value || '').trim().slice(0, 30), ph = ($('scnphone').value || '').trim().slice(0, 20);
+      if (!nm || telOf(ph).replace(/^\+?1/, '').length < 7) { toast(!nm ? 'Type who it is, like “Ana (daughter)”' : 'Type the full phone number'); (!nm ? $('scnname') : $('scnphone')).focus(); return; }
+      sh.nums.push({ name: nm, phone: ph }); if (sh.helper < 0 && !/bank|card|credit|doctor|pharm/i.test(nm)) sh.helper = sh.nums.length - 1; shieldSave(sh); showDetail();
+      setTimeout(function () { var i = $('scnname'); if (i) i.focus(); }, 40);
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (!(e.target.closest && e.target.closest('[data-detail="t:scam"]'))) return;
+    scam = { step: 0, who: '', pay: [], flags: [], text: '', res: null };
+    var top = dstack.length && dstack[dstack.length - 1]; if (top && top.type === 't' && top.id === 'scam') { e.stopPropagation(); showDetail(); }
+  }, true);
   function myPharm() { var m = load('sanivius.pharmacy'); return m && typeof m === 'object' && m.name ? { name: String(m.name).slice(0, 80), phone: String(m.phone || '').slice(0, 30) } : null; }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-phsave],[data-phedit],[data-phdel],[data-phcancel],[data-tohh]'); if (!t) return;
@@ -5185,7 +5501,7 @@ html.onhome #seo{display:none!important}
   var CHECKS = [['community', '', 'Community safety', 'Incidents, closures and crowds near you'], ['food', '', 'Food', 'Recalls and outbreaks'], ['car', '', 'My car', 'Recalls by VIN'],
     ['product', '', 'Products', 'Electronics, toys, appliances'], ['coming', '', 'Is anything coming?', 'Early warnings where your family lives']];  // Medicines, the pharmacy and Going to the ER live in My household
   function checksHtml() {
-    return "<div class=\"checkshead\"><h2 id=\"checks-h\">Quick check<\/h2><p class=\"meta\">Type it, say it or scan it<\/p><\/div><div class=\"cgrid\"><button type=\"button\" class=\"ctile\" data-detail=\"t:recall\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.5 15.5 21 21\"/><\/svg><\/span><span class=\"ctx\"><b>Is it recalled?<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:coming\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4M12 17h.01\"/><\/svg><\/span><span class=\"ctx\"><b>Is anything coming?<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:community\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3 5 6v5.5c0 4.2 3 7.8 7 9.5 4-1.7 7-5.3 7-9.5V6z\"/><\/svg><\/span><span class=\"ctx\"><b>Community safety<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:grade\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/><\/svg><\/span><span class=\"ctx\"><b>Threat grade<\/b><\/span><\/button><\/div>";
+    return "<div class=\"checkshead\"><h2 id=\"checks-h\">Quick check<\/h2><p class=\"meta\">Type it, say it or scan it<\/p><\/div><div class=\"cgrid\"><button type=\"button\" class=\"ctile cscam\" data-detail=\"t:scam\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z\"/><path d=\"M12 8v5M12 16h.01\"/><\/svg><\/span><span class=\"ctx\"><b>Is this a scam?<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:recall\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.5 15.5 21 21\"/><\/svg><\/span><span class=\"ctx\"><b>Is it recalled?<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:coming\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4M12 17h.01\"/><\/svg><\/span><span class=\"ctx\"><b>Is anything coming?<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:community\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3 5 6v5.5c0 4.2 3 7.8 7 9.5 4-1.7 7-5.3 7-9.5V6z\"/><\/svg><\/span><span class=\"ctx\"><b>Community safety<\/b><\/span><\/button><button type=\"button\" class=\"ctile\" data-detail=\"t:grade\"><span class=\"cic\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/><\/svg><\/span><span class=\"ctx\"><b>Threat grade<\/b><\/span><\/button><\/div>";
   }
   // "My card" opens the locked-down card page (it loads no outside code and can't send data anywhere).
   document.addEventListener('click', function (ev) {
@@ -5194,7 +5510,7 @@ html.onhome #seo{display:none!important}
   }, true);
   function renderQuick() {  // Quick check: look something up right now
     $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
-    var QD = { 'Is it recalled?': 'Type, say or scan a food, medicine, car seat or product.', 'Is anything coming?': 'Early warnings, outbreaks and weather where your family lives.', 'Threat grade': 'A to F: how many threats are active in your state right now.', 'Community safety': 'Safety incidents and major events in your city or state.' };
+    var QD = { 'Is this a scam?': 'Someone asking for money, a strange call or text? Check it in 3 taps.', 'Is it recalled?': 'Type, say or scan a food, medicine, car seat or product.', 'Is anything coming?': 'Early warnings, outbreaks and weather where your family lives.', 'Threat grade': 'A to F: how many threats are active in your state right now.', 'Community safety': 'Safety incidents and major events in your city or state.' };
     var qh = checksHtml().replace('Type it, say it or scan it', 'Look something up right now').replace(/<b>([^<]+)<\/b>/g, function (m, t) { return QD[t] ? m + '<span class="qd">' + QD[t] + '</span>' : m; });
     $('lead').innerHTML = '<section class="checks chktab qpage" aria-labelledby="checks-h">' + qh + '</section>' +
       '<p class="qnote">Want us to watch something for you? <button type="button" class="linkbtn" data-hwopen="1">Add it to My household</button> and we’ll check official recall lists twice a day.</p><p class="qnote">How-to help: <a href="' + ROOT + 'guides/">Family safety guides</a> on checking car seat, car, food and pet food recalls, medicine shortages, heat and scams.</p>';
@@ -5362,7 +5678,7 @@ html.onhome #seo{display:none!important}
   }
   function hhHtml() {
     var h = hhLoad(), n = h.items.length;
-    return '<div class="hhhd"><div><h2 id="hh-h">My household <span class="hhpro">Free during the beta</span></h2><p class="meta">Medicines, food, the car, baby gear, toys, pet food and allergies, watched for recalls twice a day. Saved on this phone, shared only if you choose. <a href="privacy.html#household">Privacy</a> · <a href="pro.html">What Pro adds</a></p><div class="hhtools" role="group" aria-label="Emergency and pharmacy"><a class="hhtool t-card" href="card.html"><span class="hhti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg></span><span>Emergency card</span></a><button type="button" class="hhtool t-er" data-detail="t:er"><span class="hhti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M12 10v6M9 13h6M9 21v-3h6v3"/></svg></span><span>Going to the ER</span></button><button type="button" class="hhtool t-ph" data-detail="t:pharmacy"><span class="hhti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/></svg></span><span>Your pharmacy</span></button></div></div></div>' +
+    return '<div class="hhhd"><div><h2 id="hh-h">My household <span class="hhpro">Free during the beta</span></h2><p class="meta">Medicines, food, the car, baby gear, toys, pet food and allergies, watched for recalls twice a day. Saved on this phone, shared only if you choose. <a href="privacy.html#household">Privacy</a> · <a href="pro.html">What Pro adds</a></p><div class="hhtools" role="group" aria-label="Emergency and pharmacy"><a class="hhtool t-card" href="card.html"><span class="hhti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg></span><span>Emergency card</span></a><button type="button" class="hhtool t-er" data-detail="t:er"><span class="hhti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M12 10v6M9 13h6M9 21v-3h6v3"/></svg></span><span>Going to the ER</span></button><button type="button" class="hhtool t-sc" data-detail="t:shield"><span class="hhti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="M12 8v5M12 16h.01"/></svg></span><span>Scam shield</span></button><button type="button" class="hhtool t-ph" data-detail="t:pharmacy"><span class="hhti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/></svg></span><span>Your pharmacy</span></button></div></div></div>' +
       (n ? '<ul class="hhlist">' + h.items.map(function (it) { return hhRowHtml(it, h); }).join('') + '</ul>' : '') +
       (n || h.people.length > 1 ? famPlacesHtml(h) : '') +
       (!n && !hhForm ? '<div class="hhstartbtn"><button type="button" class="hhs-go" data-hwopen="1">Set up in about a minute</button><span class="meta">We’ll ask who you look after and what to watch.</span></div>' : '') +
