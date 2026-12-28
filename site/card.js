@@ -38,7 +38,7 @@
       (c.notes ? '<section class="sec"><h2>Notes</h2><p>' + esc(c.notes) + '</p></section>' : '') +
       '<p class="upd">Entered by the patient' + (c.updated ? ' on ' + esc(c.updated) : '') + '. Not verified by a doctor.</p></article>' +
       '<div class="acts noprint"><button type="button" class="btn" id="edit">Edit</button><button type="button" class="btn alt" id="print">Print or save as PDF</button><button type="button" class="btn alt del" id="del">Delete card</button></div>' +
-      privacy();
+      lockHtml(c) + findHtml() + privacy();
   }
   function field(c, id, label, ph, area) {
     return '<label class="f"><span>' + label + '</span>' + (area ? '<textarea id="f_' + id + '" rows="3" maxlength="1200" placeholder="' + esc(ph) + '">' + esc(c[id] || '') + '</textarea>'
@@ -59,9 +59,30 @@
       '<div class="acts"><button class="btn" type="submit">Save my card</button>' + (read() ? '<button type="button" class="btn alt" id="cancel">Cancel</button>' : '') + '</div></form>' +
       '<p class="meta">Please don’t enter your name, date of birth, personal phone numbers (only your doctor’s office), insurance, Social Security or bank numbers. This card is for health facts only.</p>' + privacy();
   }
+  // The phone's own emergency card shows on the lock screen without unlocking, and responders know to look there.
+  // We can't put anything on a lock screen, so we help people copy their card into it. Nothing leaves the phone.
+  var COPY = [['allergies', 'Allergies'], ['meds', 'Medicines'], ['conditions', 'Conditions'], ['devices', 'Implants and devices'], ['blood', 'Blood type'], ['doctor', 'Doctor']];
+  function copyText(c, k) { return k === 'doctor' ? [c.doctor, c.docphone].filter(Boolean).join(', ') : String(c[k] || '').trim(); }
+  function lockHtml(c) {
+    var rows = COPY.filter(function (x) { return copyText(c, x[0]); }).map(function (x) {
+      var v = copyText(c, x[0]).replace(/\s*\n\s*/g, ', ');
+      return '<li><span><b>' + x[1] + '</b><span>' + esc(v.length > 70 ? v.slice(0, 68) + '…' : v) + '</span></span><button type="button" class="btn alt cp" data-copy="' + x[0] + '" aria-label="Copy ' + x[1].toLowerCase() + '">Copy</button></li>';
+    }).join('');
+    return '<section class="lock2 noprint" aria-labelledby="lk-h"><h2 id="lk-h">Show it on your lock screen</h2>' +
+      '<p>Your phone has its own emergency card that responders can open <b>without unlocking</b> it, and they’re trained to look there. Copy each part below, then paste it in.</p>' +
+      (rows ? '<ul class="cplist">' + rows + '</ul>' : '') +
+      '<details class="how" open><summary>iPhone</summary><ol><li>Open the <b>Health</b> app. Tap your picture or initials at the top right, then <b>Medical ID</b>.</li><li>Tap <b>Edit</b> (or <b>Get Started</b>).</li><li>Paste into <b>Medical Conditions</b>, <b>Medications</b> and <b>Allergies &amp; Reactions</b>, and pick your <b>Blood Type</b>. Add an emergency contact too.</li><li>Turn on <b>Show When Locked</b>, then tap <b>Done</b>.</li></ol><p class="meta">To check it: lock the phone, swipe up, tap <b>Emergency</b>, then <b>Medical ID</b>.</p></details>' +
+      '<details class="how"><summary>Android</summary><ol><li>Open <b>Settings</b>, then <b>Safety &amp; emergency</b>, then <b>Medical information</b> (on Samsung: <b>Medical info</b>). Names can differ a little by phone.</li><li>Paste into <b>Allergies</b>, <b>Medications</b> and <b>Medical conditions</b> (or <b>Notes</b>), and add your blood type.</li><li>Add an emergency contact.</li></ol><p class="meta">To check it: on the lock screen, tap <b>Emergency</b>, then the medical information button.</p></details></section>';
+  }
+  function findHtml() {
+    return '<section class="lock2 noprint" aria-labelledby="fd-h"><h2 id="fd-h">If the phone dies or gets lost</h2>' +
+      '<p>Phones can save their last location just before the battery runs out. Only you, signed in to your Apple or Google account, can see it. Sanivius never does.</p>' +
+      '<details class="how" open><summary>iPhone</summary><ol><li>Open <b>Settings</b> and tap your name, then <b>Find My</b>, then <b>Find My iPhone</b>.</li><li>Turn on <b>Find My iPhone</b>, <b>Find My network</b> and <b>Send Last Location</b>.</li></ol><p class="meta">To find it from another phone or a computer: <b>icloud.com/find</b>.</p></details>' +
+      '<details class="how"><summary>Android</summary><ol><li>Open <b>Settings</b>, then <b>Google</b>, then <b>Find Hub</b> (on some phones: <b>Security</b>, then <b>Find Hub</b>).</li><li>Check that <b>Allow device to be located</b> and <b>Store recent location</b> are on.</li><li>Tap <b>Find your offline devices</b> and choose <b>With network everywhere</b>. Newer phones, like Pixel 8 and later, can then be found for several hours after the battery dies.</li></ol><p class="meta">To find it from another phone or a computer: <b>google.com/android/find</b>.</p></details>' +
+      '<p class="meta">Caring for a parent? Set both up on their phone at your next visit. It takes 5 minutes.</p></section>';
+  }
   function privacy() {
     return '<div class="priv noprint"><p><b>Private by design.</b> Your card is saved only in this browser on this device. Sanivius never receives it, and this page is blocked from sending data anywhere. It isn’t backed up: if you clear your browser data or change phones, it’s gone, so print a copy for your wallet.</p>' +
-      '<p>Also set up your phone’s own emergency card so responders can see it on the lock screen: iPhone <b>Health → Medical ID</b>; Android <b>Settings → Safety and emergency → Medical information</b>.</p>' +
       '<p><a href="privacy.html#health-card">Privacy details</a></p></div>';
   }
   function render() {
@@ -81,6 +102,9 @@
     editing = false; render(); toast('Saved on this device');
   });
   document.addEventListener('click', function (e) {
+    var cp = e.target.closest && e.target.closest('[data-copy]');
+    if (cp) { var c0 = read() || {}, v = copyText(c0, cp.dataset.copy); var done = function () { toast('Copied. Now paste it in your phone’s medical card.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, function () { toast('Couldn’t copy. Press and hold the text instead.'); }); else toast('Couldn’t copy. Press and hold the text instead.'); return; }
     var t = e.target.closest && e.target.closest('#edit,#cancel,#print,#del'); if (!t) return;
     if (t.id === 'edit') { editing = true; render(); }
     else if (t.id === 'cancel') { editing = false; render(); }
