@@ -3217,7 +3217,7 @@ html.onhome #seo{display:none!important}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v158';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v159';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5124,10 +5124,10 @@ html.onhome #seo{display:none!important}
   }
   function chkLadder(by) {
     return '<ol class="chkladder">' +
-      '<li class="r1">' + chkI('wave') + '<span><b>You check in</b><span>Tap “I’m OK”, or just mark your medicines. That’s it.</span></span></li>' +
-      '<li class="r2">' + chkI('bell') + '<span><b>Not yet by ' + chkTime(by) + '?</b><span>One friendly reminder, to you only.</span></span></li>' +
-      '<li class="r3">' + chkI('users') + '<span><b>Still quiet at ' + chkTime(chkLater(by, 60)) + '?</b><span>Your family helpers get one calm note. The first one who calls lets the others know, so nobody piles on.</span></span></li></ol>' +
-      '<p class="meta chkfine">After 3 quiet days in a row it pauses itself, so nobody gets nagged. Skip a day or pause it anytime.</p>';
+      '<li class="r1">' + chkI('wave') + '<span><b>You check in</b><span>Tap “I’m OK” or just mark your medicines. That’s it.</span></span></li>' +
+      '<li class="r2">' + chkI('bell') + '<span><b>No check-in by ' + chkTime(by) + '?</b><span>You get one friendly reminder. Only you see it.</span></span></li>' +
+      '<li class="r3">' + chkI('users') + '<span><b>Still no check-in by ' + chkTime(chkLater(by, 60)) + '?</b><span>Your family helpers get one calm note. The first one to call lets the others know, so nobody piles on.</span></span></li></ol>' +
+      '<p class="meta chkfine">After 3 quiet days in a row, it pauses itself so nobody gets nagged. You can skip a day or pause it anytime.</p>';
   }
   function chkForm(c) {
     var by = (c && c.by) || '10:00', label = (c && c.label) || '';
@@ -5145,36 +5145,36 @@ html.onhome #seo{display:none!important}
     var c = chkOf(h), mine = chkMine(c), s = chk.st && chk.cid === (c && c.cid) ? chk.st : null, out;
     if (c && !s && !chk.err) setTimeout(chkRefresh, 0);
     var head = '<section id="chk" class="dchk" aria-labelledby="chk-h"><div class="chkhd"><span class="chkic">' + chkI('heart') + '</span><div><h3 id="chk-h">Daily check-in' + (c && !mine ? ' · ' + esc(c.label) : '') + '</h3>' +
-      '<p class="meta">' + (c ? (mine ? 'Your family knows you’re OK, without calls.' : 'Know ' + esc(c.label) + ' is OK each day, without calling to ask.') : 'An easy way for family to know you’re OK each day, without calls. Marking your morning medicines counts.') + '</p></div></div>';
+      '<p class="meta">' + (c ? (mine ? 'Your family knows you’re OK, with no phone calls needed.' : 'Know that ' + esc(c.label) + ' is OK each day, without calling to ask.') : 'An easy way for your family to know you’re OK each day, without phone calls. Marking your morning medicines counts as checking in.') + '</p></div></div>';
     if (chk.edit) return head + chkForm(mine ? c : null) + '</section>';
     if (!c) return head + chkLadder('10:00').replace('<ol class="chkladder">', '<ol class="chkladder mini">') +
-      '<div class="hhacts"><button type="button" class="btn" data-chk="setup">Set it up on this phone</button></div><p class="meta">Caring for a parent? Set it up on their phone, together, on your next visit. Then join your family list here to follow it.</p></section>';
+      '<div class="hhacts"><button type="button" class="btn" data-chk="setup">Set it up on this phone</button></div><p class="meta">Caring for a parent? Set it up together on their phone during your next visit. Then join their family list here to follow it.</p></section>';
     if (s && s.gone) return head + chkCard('off', 'pause', 'This check-in was turned off', mine ? 'Turn it on again anytime.' : esc(c.label) + ' can turn it on again from their phone.', mine ? '<div class="hhacts"><button type="button" class="btn alt" data-chk="setup">Turn it on again</button></div>' : '') + '</section>';
     if (!s) return head + chkCard('wait', 'clock', chk.err ? 'Can’t reach Sanivius right now' : 'Checking…', chk.err ? 'We’ll try again in a moment.' : '') + '</section>';
     var okTime = s.okAt ? clockOf(s.okAt) : '', by = chkTime(s.by), helpers = s.helpers || 0, hd = s.handled;
     if (mine) {
-      if (s.status === 'ok') out = chkCard('ok', 'ok', 'You checked in today' + (okTime ? ' at ' + esc(okTime) : ''), s.okHow === 'dose' ? 'When you marked your medicines. Your family can see you’re OK.' : s.okHow === 'helper' ? esc(s.okBy) + ' let the family know you’re OK.' : 'Your family can see you’re OK.');
+      if (s.status === 'ok') out = chkCard('ok', 'ok', 'You checked in today' + (okTime ? ' at ' + esc(okTime) : ''), s.okHow === 'dose' ? 'You marked your medicines. Your family can see you’re OK.' : s.okHow === 'helper' ? esc(s.okBy) + ' let the family know you’re OK.' : 'Your family can see you’re OK.');
       else if (s.status === 'paused') out = chkCard('pause', 'pause', s.auto ? 'Paused after a few quiet days' : 'Paused until ' + esc(chkDay(s.paused)), s.auto ? 'No worries. Tap below whenever you like to start again.' : 'Nobody gets notes until then.', '<button type="button" class="chkbig" data-chk="ok">' + chkI('wave') + '<span>I’m OK today</span></button>');
       else if (s.status === 'skipped') out = chkCard('pause', 'sun', 'Skipping today', 'Enjoy your day. Check-ins start again tomorrow.');
-      else out = (s.status === 'late' || s.status === 'handled' ? chkCard('care', 'users', hd && hd.what === 'calling' ? esc(hd.by) + ' is calling to say hi' : 'Your family got a calm note', 'Tap below and they’ll see you’re fine. Nobody is worried, just checking.') : '') +
+      else out = (s.status === 'late' || s.status === 'handled' ? chkCard('care', 'users', hd && hd.what === 'calling' ? esc(hd.by) + ' is calling to say hi' : 'Your family got a calm note', 'Tap below so they can see you’re fine. Nobody is worried; they’re just checking.') : '') +
         '<button type="button" class="chkbig" data-chk="ok">' + chkI('wave') + '<span>I’m OK today</span></button><p class="meta chkby">Check in by ' + by + '. Marking your medicines counts too.</p>';
-      return head + out + '<p class="chkhelp">' + chkI('users') + (helpers ? helpers + (helpers === 1 ? ' family helper follows' : ' family helpers follow') + ' your check-in.' : 'No family helpers yet. Share your family list, then they tap “Tell me” on their phone.') + '</p>' +
+      return head + out + '<p class="chkhelp">' + chkI('users') + (helpers ? helpers + (helpers === 1 ? ' family helper follows' : ' family helpers follow') + ' your check-in.' : 'No family helpers yet. Share your family list, and then they can tap “Tell me” on their phones.') + '</p>' +
         '<details class="fold chkmore"><summary>Skip, pause or change</summary><div class="chkopts">' +
         (s.status !== 'skipped' && s.status !== 'ok' ? '<button type="button" class="chip" data-chk="skip">Skip today</button>' : '') + '<button type="button" class="chip" data-chk="p3">Pause 3 days</button><button type="button" class="chip" data-chk="p7">Pause a week</button>' +
         (s.status === 'paused' || s.status === 'skipped' ? '<button type="button" class="chip" data-chk="resume">Start again now</button>' : '') + '<button type="button" class="chip" data-chk="edit">Change time or name</button><button type="button" class="linkbtn chkoff" data-chk="off">Turn off daily check-in</button></div></details></section>';
     }
     var name = esc(c.label), follow = chkFollowing(c);
-    if (!follow) return head + chkCard('wait', 'bell', 'Get one calm note if ' + name + ' hasn’t checked in', name + ' checks in by ' + by + '. If it’s still quiet an hour later, we tell you, once.') +
+    if (!follow) return head + chkCard('wait', 'bell', 'Get one calm note if ' + name + ' hasn’t checked in', name + ' checks in by ' + by + '. If there’s still no check-in an hour later, we’ll let you know, just once.') +
       (pushIsOn() ? '<div class="hhacts"><button type="button" class="btn" data-chk="follow">Tell me</button></div>' : '<div class="hhacts"><button type="button" class="btn alt" data-hhpush="1">Turn on notifications first</button></div>') + '</section>';
     var mineCall = hd && hd.what === 'calling' && hd.by === (myName() || 'Someone in the family');
-    if (s.status === 'ok') out = chkCard('ok', 'ok', name + ' checked in' + (okTime ? ' at ' + esc(okTime) : ''), s.okHow === 'dose' ? 'Marked their medicines. All good today.' : s.okHow === 'helper' ? esc(s.okBy) + ' talked with ' + name + '. All good.' : 'All good today.');
+    if (s.status === 'ok') out = chkCard('ok', 'ok', name + ' checked in' + (okTime ? ' at ' + esc(okTime) : ''), s.okHow === 'dose' ? 'Marked their medicines today. All good.' : s.okHow === 'helper' ? esc(s.okBy) + ' talked with ' + name + '. All good.' : 'All good today.');
     else if (s.status === 'paused') out = chkCard('pause', 'pause', name + ' is taking a break from check-ins', s.auto ? 'It paused after a few quiet days. A friendly call is a nice idea.' : 'Until ' + esc(chkDay(s.paused)) + '.');
     else if (s.status === 'skipped') out = chkCard('pause', 'sun', name + ' is skipping today', 'Check-ins start again tomorrow.');
     else if (s.status === 'handled') out = chkCard('call', 'phone', mineCall ? 'You’re calling ' + name : esc(hd.by) + ' is calling ' + name, mineCall ? 'When you’ve talked, let the family know.' : 'No need for everyone to call. You’ll see the update here.',
       mineCall ? '<div class="chkacts"><button type="button" class="chkbig sm" data-chk="fine">' + chkI('ok') + '<span>All good, we talked</span></button></div>' : '');
     else if (s.status === 'late') out = chkCard('care', 'users', name + ' hasn’t checked in yet', 'Usually it’s nothing: a busy morning or a phone in another room. A quick call to say hi?',
       '<div class="chkacts"><button type="button" class="chkbig call" data-chk="calling">' + chkI('phone') + '<span>I’ll call ' + name + '</span></button><button type="button" class="chkbig sm" data-chk="fine">' + chkI('ok') + '<span>All good, we talked</span></button></div>');
-    else out = chkCard('wait', 'clock', 'Not yet today', name + ' usually checks in by ' + by + '. We’ll tell you only if it’s still quiet an hour later.');
+    else out = chkCard('wait', 'clock', 'Not yet today', name + ' usually checks in by ' + by + '. We’ll only let you know if there’s still no check-in an hour later.');
     var nameBox = nameEdit === 'chk' ? '<form class="namef" data-namef="1"><label for="namef-in">Your first name</label><div class="namefrow"><input id="namef-in" class="nl-input" maxlength="24" autocomplete="given-name" placeholder="Ana" value="' + esc(myName()) + '"><button class="btn" type="submit">Save</button></div><span class="meta">The family sees it when you say you’ll call.</span></form>'
       : !myName() ? '<p class="meta"><button type="button" class="linkbtn" data-namego="chk">Add your name</button> so the family sees who’s calling.</p>' : '';
     return head + out + nameBox +
@@ -5196,7 +5196,7 @@ html.onhome #seo{display:none!important}
     }
     if (a === 'follow' || a === 'unfollow') {
       pushSubId().then(function (sub) { return chkPost('/checkin/follow', { sub: sub, name: myName(), on: a === 'follow' }); })
-        .then(function () { save('sanivius.chkfollow', a === 'follow' ? c.cid : ''); hhPaint(); toast(a === 'follow' ? 'We’ll tell you, once, only if ' + c.label + ' is quiet.' : 'You won’t get check-in notes.'); })
+        .then(function () { save('sanivius.chkfollow', a === 'follow' ? c.cid : ''); hhPaint(); toast(a === 'follow' ? 'We’ll let you know, just once, if ' + c.label + ' hasn’t checked in.' : 'You won’t get check-in notes.'); })
         .catch(function () { toast('Turn on notifications on this phone first.'); });
       return;
     }
