@@ -3248,7 +3248,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v162';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v163';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -6235,8 +6235,12 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   function hhAlerts() { var a = load('sanivius.hhalerts'); return a && typeof a === 'object' ? a : { recalls: false, reminders: false, remindFor: 'all' }; }
   function pushIsOn() { return load('sanivius.push') === 'on' && window.Notification && Notification.permission === 'granted'; }
   function pushSubId() {
-    var ps = load(PUSH_SUB); if (ps && ps.sid) return Promise.resolve(ps.sid);
-    return oneSignal().then(function (OS) { var s = OS.User.PushSubscription; return s && s.id ? s.id : Promise.reject(new Error('no subscription')); });
+    var ps = load(PUSH_SUB); if (ps && ps.sid && pushIsOn()) return Promise.resolve(ps.sid);
+    if (!pushIsOn()) return Promise.reject(new Error('push off'));  // no permission means no subscription; don't wait on the push service
+    return Promise.race([  // never leave a button waiting: give up after 8 seconds
+      oneSignal().then(function (OS) { var s = OS.User.PushSubscription; return s && s.id ? s.id : Promise.reject(new Error('no subscription')); }),
+      new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 8000); })
+    ]);
   }
   function proPost(path, body) {
     var ctl = window.AbortController ? new AbortController() : null; if (ctl) setTimeout(function () { ctl.abort(); }, 15000);
