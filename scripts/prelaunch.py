@@ -90,7 +90,7 @@ for u, where in sorted(external.items()):
         s = get(u, method="HEAD", timeout=15)[0]
     except urllib.error.HTTPError as e:
         s = e.code
-        if s in (403, 405, 429, 999):  # many sites refuse robots or HEAD; try GET once
+        if s in (403, 404, 405, 429, 999):  # many sites refuse robots or HEAD (some answer HEAD with 404); try GET once
             try: s = get(u, timeout=15)[0]
             except urllib.error.HTTPError as e2: s = e2.code
             except Exception: s = 0
@@ -98,6 +98,7 @@ for u, where in sorted(external.items()):
         s = 0
     if s == 404 or s == 410 or (s >= 500) or s == 0: ext_bad.append(f"{s or 'no answer'} {u} (on {sorted(where)[0].replace(BASE, '/')})")
 if ext_bad: P(f"{len(ext_bad)} outside links look broken: {ext_bad[:12]}")
+for x in ext_bad: print('  outside link:', x)
 else: N(f"all {len(external)} outside links answer")
 
 # ---------- 2. data freshness ----------

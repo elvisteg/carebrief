@@ -193,6 +193,7 @@ def state_page(template, state, root="../../", seo=None, today=None):
     for link in ROOT_LINKS:
         out = out.replace(f'href="{link}"', f'href="{root}{"" if link == "./" else link}"')
     out = out.replace('src="us-states.js"', f'src="{root}us-states.js"')
+    out = out.replace('href="icons/', f'href="{root}icons/')  # iPhone launch screens and other icons
     return out
 
 
