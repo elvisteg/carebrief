@@ -170,3 +170,52 @@ console.log('food ok');
   assert.equal((await call('/checkin/' + CID2)).status, 404);
 }
 console.log('checkin ok');
+
+// ---- Morning note ----
+{
+  const { morningText, morningDue, placeName, runMorning } = await import('../../pro/pro.js');
+  assert.equal(placeName({ state: 'FL', county: 'FL|Pinellas', city: '' }), 'Pinellas County, FL');
+  assert.equal(placeName({ state: 'TX', county: '', city: 'TX|Austin' }), 'Austin, TX');
+  assert.equal(placeName({ state: 'OH', county: '', city: '' }), 'Ohio');
+  // all clear, with places and watches
+  let m = morningText({ places: [{ state: 'FL', county: 'FL|Pinellas', city: '' }], nWatch: 5 });
+  assert.equal(m.title, 'Good morning · All clear today');
+  assert.match(m.body, /No warnings near Pinellas County, FL\. No new recalls for the 5 things you watch\. Today’s Scam or real\?/);
+  assert.ok(!/medic/i.test(m.body));
+  // a recall in the last day
+  m = morningText({ places: [], nWatch: 2, recall: { label: 'Graco car seat' } });
+  assert.equal(m.title, 'Good morning · 1 new recall'); assert.match(m.body, /New recall for Graco car seat/);
+  // nothing set up yet
+  m = morningText({});
+  assert.equal(m.title, 'Good morning from Sanivius'); assert.match(m.body, /Add where your family lives/);
+  // due once, within 3 hours of the chosen time, in the person's time zone
+  const at8 = { tz: 'America/New_York', at: '08:00', last: '' };
+  assert.equal(morningDue(at8, new Date('2027-01-05T12:59:00Z')), null);          // 7:59 AM
+  assert.equal(morningDue(at8, new Date('2027-01-05T13:05:00Z')), '2027-01-05'); // 8:05 AM
+  assert.equal(morningDue({ ...at8, last: '2027-01-05' }, new Date('2027-01-05T13:20:00Z')), null);
+  assert.equal(morningDue(at8, new Date('2027-01-05T16:30:00Z')), null);          // 11:30 AM: too late, skip today
+  // API + run: one note, then none until tomorrow
+  let r = await call('/morning', 'POST', { sub: SUB2, tz: 'America/New_York', at: '08:00' });
+  assert.equal(r.status, 200);
+  assert.equal((await call('/morning', 'POST', { sub: SUB2, tz: 'America/New_York', at: '25:00' })).status, 400);
+  assert.equal((await call('/morning', 'POST', { sub: 'nope', tz: 'America/New_York', at: '08:00' })).status, 400);
+  await kv.put('p:' + SUB2, JSON.stringify({ tz: 'America/New_York', places: [{ state: 'FL', county: 'FL|Pinellas', city: '' }] }));
+  const old = globalThis.fetch, seen = [];
+  globalThis.fetch = async (url, opts = {}) => {
+    url = String(url);
+    if (url.startsWith('https://sanivius.com/warnings.json')) return new Response(JSON.stringify({ warnings: [{ key: 'k1', id: 'w1', state: 'FL', counties: ['FL|Pinellas'], tier: 'Warning', kind: 'weather', score: 90, title: 'Excessive Heat Warning', subject: 'Excessive Heat Warning', actions: ['Stay in air conditioning and check on older relatives.'], push: true, confidence: 'Official warning from the National Weather Service', action: 'Stay cool.' }] }));
+    if (url.startsWith('https://api.onesignal.com/')) { seen.push(JSON.parse(opts.body)); return new Response('{"id":"x"}'); }
+    throw new Error('unexpected ' + url);
+  };
+  const d = new Date('2027-01-05T13:10:00Z');
+  await runMorning(env, d);
+  const mine = seen.filter((x) => (x.include_subscription_ids || []).includes(SUB2));
+  assert.equal(mine.length, 1);
+  assert.match(mine[0].headings.en, /^Good morning · ⚠ Extreme heat in Pinellas/); assert.match(mine[0].contents.en, /air conditioning/); console.log('   ', mine[0].headings.en, '|', mine[0].contents.en);
+  seen.length = 0; await runMorning(env, new Date('2027-01-05T14:10:00Z'));
+  assert.equal(seen.filter((x) => (x.include_subscription_ids || []).includes(SUB2)).length, 0);
+  // turn off
+  await call('/morning', 'POST', { sub: SUB2, on: false }); assert.equal(await kv.get('m:' + SUB2), null);
+  globalThis.fetch = old;
+  console.log('morning note ok');
+}

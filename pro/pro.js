@@ -393,7 +393,10 @@ export async function runWatch(env, now = Date.now()) {
       for (const r of fresh.slice(0, 2)) {
         const groups = {};  // same text for phones that gave the same label
         for (const s of rec.subs) { const lab = (rec.labels || {})[s] || rec.it.key; (groups[lab] = groups[lab] || []).push(s); }
-        for (const [lab, subs] of Object.entries(groups)) { if (await push(env, subs, alertText({ ...rec.it, label: lab }, r))) sent++; }
+        for (const [lab, subs] of Object.entries(groups)) {
+          if (await push(env, subs, alertText({ ...rec.it, label: lab }, r))) sent++;
+          for (const s of subs) await env.PRO_KV.put('rl:' + s, JSON.stringify({ at: now, label: clean(lab, 40) }), { expirationTtl: 3 * 86400 });  // for the morning note
+        }
       }
     }
     cursor = page.list_complete ? null : page.cursor;
@@ -401,6 +404,63 @@ export async function runWatch(env, now = Date.now()) {
   return { checked, sent };
 }
 
+// ---- Morning note: one short note a day at the time the person picks. What's near their family today,
+// whether anything they watch was recalled, and today's "Scam or real?". Built only from what the server
+// already has: place codes, watch labels and the time of the last recall alert. Never medicines.
+const ST_NAME = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'Washington, DC', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming', PR: 'Puerto Rico' };
+export function placeName(p) {
+  if (p.city) return p.city.split('|')[1] + ', ' + p.state;
+  if (p.county) { const c = p.county.split('|')[1]; return (/(county|parish|borough|city)$/i.test(c) ? c : c + ' County') + ', ' + p.state; }
+  return ST_NAME[p.state] || p.state;
+}
+const MORN_URL = 'https://sanivius.com/?am=1';
+const SCAM_LINE = 'Today’s Scam or real? takes 10 seconds.';
+export function morningText({ warns = [], places = [], nWatch = 0, recall = null, tz = 'America/New_York', now = new Date() }) {
+  const names = places.map(placeName).filter((x, i, a) => a.indexOf(x) === i);
+  const where = names.length ? names.slice(0, 2).join(' and ') + (names.length > 2 ? ` and ${names.length - 2} more` : '') : '';
+  const recLine = recall ? `New recall for ${recall.label || 'something you watch'}. Tap to see what to do.` : nWatch ? `No new recalls for the ${nWatch} ${nWatch === 1 ? 'thing' : 'things'} you watch.` : '';
+  if (warns.length) {
+    const top = warnText(warns[0].w, warns[0].p, tz, now);
+    const more = warns.length > 1 ? `And ${warns.length - 1} more where your family lives. ` : '';
+    return { title: 'Good morning · ' + top.title.replace(/^⚠\s*/, '⚠ '), body: clean([top.body, more.trim(), recall ? recLine : ''].filter(Boolean).join(' '), 230), url: MORN_URL, ttl: 6 * 3600 };
+  }
+  const title = recall ? 'Good morning · 1 new recall' : places.length || nWatch ? 'Good morning · All clear today' : 'Good morning from Sanivius';
+  const parts = [];
+  if (where) parts.push(`No warnings near ${where}.`);
+  if (recLine) parts.push(recLine);
+  parts.push(SCAM_LINE);
+  if (!places.length && !nWatch) parts.push('Add where your family lives to get local warnings here.');
+  return { title, body: clean(parts.join(' '), 230), url: MORN_URL, ttl: 6 * 3600 };
+}
+export function morningDue(meta, d = new Date()) {
+  if (!meta || !HHMM.test(meta.at || '')) return null;
+  let now; try { now = localNow(meta.tz || 'America/New_York', d); } catch { return null; }
+  if (meta.last === now.date) return null;
+  const late = mins(now.hhmm) - mins(meta.at);
+  return late >= 0 && late <= 180 ? now.date : null;  // send within 3 hours of the chosen time, once a day
+}
+export async function runMorning(env, d = new Date()) {
+  let warnings = null, cursor, sent = 0; const groups = new Map();
+  do {
+    const page = await env.PRO_KV.list({ prefix: 'm:', cursor, limit: 1000 });
+    for (const k of page.keys) {
+      const meta = k.metadata || {}, date = morningDue(meta, d); if (!date) continue;
+      const sub = k.name.slice(2);
+      if (warnings === null) { try { const r = await fetch(WARN_URL, { cf: { cacheTtl: 120 } }); warnings = r.ok ? ((await r.json()).warnings || []).filter((w) => w.tier === 'Warning' || (w.tier === 'Watch' && w.kind !== 'wastewater')) : []; } catch { warnings = []; } }
+      const pr = JSON.parse((await env.PRO_KV.get('p:' + sub)) || 'null'), places = (pr && pr.places) || [];
+      const nWatch = (JSON.parse((await env.PRO_KV.get('w:' + sub)) || '[]') || []).length;
+      const rl = JSON.parse((await env.PRO_KV.get('rl:' + sub)) || 'null'), recall = rl && d.getTime() - rl.at < 26 * 3600e3 ? rl : null;
+      const warns = []; for (const p of places) for (const w of warnings) if (covers(w, p) && !warns.some((x) => x.w.key === w.key)) warns.push({ w, p });
+      warns.sort((a, b) => b.w.score - a.w.score);
+      const msg = morningText({ warns, places, nWatch, recall, tz: meta.tz, now: d }), gk = JSON.stringify(msg);
+      if (!groups.has(gk)) groups.set(gk, { msg, subs: [] }); groups.get(gk).subs.push(sub);
+      await env.PRO_KV.put(k.name, '', { metadata: { ...meta, last: date } });
+    }
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  for (const g of groups.values()) if (await push(env, g.subs, g.msg)) sent += g.subs.length;
+  return { sent };
+}
 export async function runReminders(env, d = new Date()) {
   const groups = {}, refill = {}; let cursor;
   do {
@@ -462,6 +522,15 @@ export default {
       await env.PRO_KV.put('p:' + sub, JSON.stringify({ tz, places }));
       return json({ ok: true, places: places.length }, 200, cors);
     }
+    if (url.pathname === '/morning' && req.method === 'POST') {
+      const sub = String(body.sub || ''); if (!UUID.test(sub)) return json({ error: 'Turn on notifications first' }, 400, cors);
+      if (body.on === false) { await env.PRO_KV.delete('m:' + sub); return json({ ok: true, on: false }, 200, cors); }
+      const tz = String(body.tz || ''); try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); } catch { return json({ error: 'Bad time zone' }, 400, cors); }
+      const at = String(body.at || ''); if (!HHMM.test(at)) return json({ error: 'Bad time' }, 400, cors);
+      const old = (await env.PRO_KV.getWithMetadata('m:' + sub)).metadata || {};
+      await env.PRO_KV.put('m:' + sub, '', { metadata: { tz, at, last: old.last || '' } });
+      return json({ ok: true, on: true, at }, 200, cors);
+    }
     if (url.pathname === '/checkin' || url.pathname.startsWith('/checkin/')) { const r = await checkinApi(env, url.pathname, req.method, body, cors); if (r) return r; }
     const fm = /^\/family\/([A-Za-z0-9_-]+)$/.exec(url.pathname);
     if (fm) {
@@ -481,6 +550,6 @@ export default {
     return json({ error: 'Not found' }, 404, cors);
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil((async () => { await runReminders(env); await runCheckins(env).catch(() => {}); await runWarnings(env).catch(() => {}); await runWatch(env); })());
+    ctx.waitUntil((async () => { await runReminders(env); await runCheckins(env).catch(() => {}); await runMorning(env).catch(() => {}); await runWarnings(env).catch(() => {}); await runWatch(env); })());
   },
 };

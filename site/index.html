@@ -1332,6 +1332,7 @@ html{scroll-padding-bottom:110px}@media (max-width:640px){html{scroll-padding-bo
 .hhs-away{display:flex;flex-wrap:wrap;gap:8px}.hhs-away .hhs-sec{display:inline-flex;align-items:center;gap:6px}.hhs-away svg{width:18px;height:18px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.hhset #pillars{display:none!important}
 html.onhome #seo{display:none!important}
+.mornrow{margin:10px 0 2px;padding:10px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}.morntog{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.morntog input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:var(--brand)}.morntog>span{display:flex;flex-direction:column}.morntog b{font-size:15px}.morntog>span>span{font-size:13.5px;color:var(--muted)}.mornat{display:flex;align-items:center;gap:10px;padding-left:34px;font-size:14px}.mornat select{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);font:inherit}
 .sod{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px 12px;margin:0 0 16px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
 .sod:empty{display:none}
 .sodh{display:flex;align-items:center;gap:10px;margin:0 0 8px}.sodh>svg{flex:none;width:38px;height:38px;padding:8px;box-sizing:border-box;border-radius:11px;background:#F1EBFE;color:#6D28D9;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -2977,11 +2978,32 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   }
   // ---------- Phone notifications (OneSignal web push; loaded only when the person asks) ----------
   function pushSupported() { return !!SITE.pushAppId && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  // Morning note: one short phone note a day (on by default once notifications are on)
+  function mornPref() { var m = load('sanivius.morning'); return m && typeof m === 'object' ? m : { on: true, at: '08:00' }; }
+  function morningSync(force) {
+    if (!pushIsOn()) return;
+    var m = mornPref(), tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (x) {}
+    var key = JSON.stringify([m.on, m.at, tz, new Date().toDateString()]); if (!force && load('sanivius.mornsync') === key) return;
+    pushSubId().then(function (sub) { return proPost('/morning', m.on ? { sub: sub, tz: tz || 'America/New_York', at: m.at } : { sub: sub, on: false }); })
+      .then(function () { save('sanivius.mornsync', key); }, function () {});
+  }
+  function mornRow() {
+    var m = mornPref(), opts = '';
+    for (var h = 5; h <= 11; h++) ['00', '30'].forEach(function (mm) { var v = (h < 10 ? '0' : '') + h + ':' + mm; opts += '<option value="' + v + '"' + (v === m.at ? ' selected' : '') + '>' + h + ':' + mm + ' AM</option>'; });
+    return '<div class="mornrow"><label class="morntog"><input type="checkbox" data-morn="1"' + (m.on ? ' checked' : '') + '><span><b>Morning note</b><span>One short note a day: anything near your family, new recalls and today’s Scam or real?</span></span></label>' +
+      (m.on ? '<label class="mornat"><span>Send it at</span><select data-mornat="1">' + opts + '</select></label>' : '') + '</div>';
+  }
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t.dataset || (t.dataset.morn == null && t.dataset.mornat == null)) return;
+    var m = mornPref(); if (t.dataset.morn != null) m.on = t.checked; else m.at = t.value;
+    save('sanivius.morning', m); morningSync(true); if (!$('npanel').hidden) renderPanel();
+    toast(m.on ? 'Morning note at ' + chkTime(m.at) + ' each day.' : 'Morning note is off.');
+  });
   function pushBox() {
     if (!SITE.pushAppId) return '';
     var on = load('sanivius.push') === 'on' && window.Notification && Notification.permission === 'granted';
     var ps0 = load(PUSH_SUB), sup = '<details class="psup"><summary>Support details</summary><span>Device: ' + esc(ps0 && ps0.sid || 'none') + '<br>User: ' + esc(ps0 && ps0.oid || 'none') + '<br>' + (isIOS() ? 'iOS' : 'other') + (isStandalone() ? ', installed app' : ', browser') + ', permission ' + (window.Notification ? Notification.permission : '?') + '</span></details>';
-    if (on) return '<div class="pushbox on"><b>Phone notifications are on</b> for ' + esc(state.usState || 'the US') + (state.area && state.area.state === state.usState ? ', ' + esc(state.area.name) : '') + '. <button class="chip" data-pushoff="1">Turn off</button>' + sup + '</div>';
+    if (on) return '<div class="pushbox on"><b>Phone notifications are on</b> for ' + esc(state.usState || 'the US') + (state.area && state.area.state === state.usState ? ', ' + esc(state.area.name) : '') + '. <button class="chip" data-pushoff="1">Turn off</button>' + mornRow() + sup + '</div>';
     if (isIOS() && !isStandalone()) return '<div class="pushbox"><b>Get alerts on your iPhone, even when Sanivius is closed.</b> First install the app (Share → Add to Home Screen), then open it from your home screen and turn notifications on here. <button class="chip" data-install="1">How to install</button></div>';
     if (!pushSupported()) return '';
     if (window.Notification && Notification.permission === 'denied') return '<div class="pushbox">' + (isIOS() ? '<b>Notifications are turned off for Sanivius.</b> To allow them, open your iPhone’s <b>Settings → Notifications → Sanivius</b> and turn on Allow Notifications, then reopen Sanivius.' : 'Notifications are blocked for this site in your browser settings. To allow them, open your browser\'s site settings for sanivius.com.') + ' <button class="chip" data-nlopen="1">Get the daily email instead</button></div>';
@@ -2989,7 +3011,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     if (state.pushErr === 'denied') return '<div class="pushbox" role="status"><b>Notifications were not allowed.</b> If you didn’t see a question, open your phone’s Settings → Notifications → Sanivius and turn on Allow Notifications, then come back. ' + det + ' <button class="btn" data-pushon="1" style="margin-top:6px">Try again</button></div>';
     if (state.pushErr) return '<div class="pushbox" role="status"><b>Phone alerts could not start on this device right now.</b> ' + (state.pushErr === 'token' ? 'Your phone didn’t finish signing up. Close Sanivius completely, reopen it and try again.' : state.pushErr === 'setup' ? 'Please try again later.' : 'Check your connection and try again.') + det + ' <button class="btn" data-pushon="1" style="margin-top:6px">Try again</button> <button class="chip" data-nlopen="1">Get the daily email instead</button></div>';
     if (state.pushStep) return '<div class="pushbox" role="status"><b>Turning on notifications…</b><span class="pdet">' + esc(state.pushStep) + '</span></div>';
-    return '<div class="pushbox"><b>Get alerts on this phone, even when Sanivius is closed.</b> Only important ones for ' + esc(state.usState || 'your state') + ': confirmed threats, high-risk alerts and anything in your county. A few a week at most. <button class="btn" data-pushon="1" style="margin-top:6px">Turn on notifications</button></div>';
+    return '<div class="pushbox"><b>Get alerts on this phone, even when Sanivius is closed.</b> Only important ones for ' + esc(state.usState || 'your state') + ': confirmed threats, high-risk alerts and anything in your county. A few a week at most, plus one short morning note you can turn off. <button class="btn" data-pushon="1" style="margin-top:6px">Turn on notifications</button></div>';
   }
   var osLoading = null, osFailed = false;
   // iPhones only accept the push sign-up itself (not just the permission question) during the tap. So we get the
@@ -3079,7 +3101,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       return oneSignal();
     }).then(function (OS) {
       if (OS === 'direct') {
-        state.pushStep = ''; save('sanivius.push', 'on'); try { sessionStorage.removeItem('sanivius.pushretry'); } catch (x) {}
+        state.pushStep = ''; save('sanivius.push', 'on'); setTimeout(function () { morningSync(true); }, 2500); try { sessionStorage.removeItem('sanivius.pushretry'); } catch (x) {}
         toast('Notifications are on. We only send the important ones.'); renderBell(); if (!$('npanel').hidden) renderPanel();
         return;
       }
@@ -3098,7 +3120,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
             })();
           });
         }).then(function () { return OS.User.addTags(pushTags()); }).then(function () {
-          state.pushStep = ''; save('sanivius.push', 'on'); try { sessionStorage.removeItem('sanivius.pushretry'); } catch (x) {} toast('Notifications are on. We only send the important ones.'); renderBell(); if (!$('npanel').hidden) renderPanel();
+          state.pushStep = ''; save('sanivius.push', 'on'); setTimeout(function () { morningSync(true); }, 2500); try { sessionStorage.removeItem('sanivius.pushretry'); } catch (x) {} toast('Notifications are on. We only send the important ones.'); renderBell(); if (!$('npanel').hidden) renderPanel();
         });
       });
     }).catch(function (e) {
@@ -3265,7 +3287,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v164';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v165';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -7143,6 +7165,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') try { famPull(); } catch (x) {} });
   setInterval(function () { if (document.visibilityState === 'visible' && state.cat === 'Check' && famLoad()) try { famPull(); } catch (x) {} }, 60000);
   // Phones that turned on alerts before early warnings existed: register their family places once (and then whenever they change)
+  setTimeout(function () { try { morningSync(); } catch (x) {} }, 4000);
   setTimeout(function () { try { if (pushIsOn() && load('sanivius.ewreg') !== 1) { save('sanivius.ewreg', 1); hhSyncAlerts(true); } } catch (x) {} }, 5000);
   window.addEventListener('hashchange', famCheckHash);
   setTimeout(famCheckHash, 0);
