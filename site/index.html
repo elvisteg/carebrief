@@ -1048,7 +1048,7 @@ html[data-theme=dark] .pltag.ok{background:#173D29;color:#9BE3B5}html[data-theme
 @media (max-width:640px){.updbar{bottom:calc(84px + env(safe-area-inset-bottom))}}
 .ptr{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translate(-50%,0);z-index:1200;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;box-shadow:var(--sh2);opacity:0;pointer-events:none;transition:opacity .15s}
 /* Home for families: Ask card, caregiver row, organizations line */
-html:not(.onhome) #pillars,html:not(.onhome) #orgline,html:not(.onhome) #hhstart,html:not(.onhome) #sod,html:not(.onhome) #chkhome{display:none!important}
+html:not(.onhome) #pillars,html:not(.onhome) #orgline,html:not(.onhome) #hhstart,html:not(.onhome) #sod,html:not(.onhome) #chkhome,html:not(.onhome) #tick{display:none!important}
 
 .pillars h2{margin:0 0 10px;font-size:20px;letter-spacing:-.02em}
 .pgrid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
@@ -1205,12 +1205,13 @@ html[data-theme=dark] .seohi{color:inherit!important}
   html.onhome:not(.hhset) .psteps{grid-template-columns:minmax(0,1fr)!important}
   html.onhome.hhset main .col>#hhstart{grid-column:2;grid-row:1;align-self:stretch}
   html.onhome.hhset main .col>#today{grid-column:1;grid-row:1}
-  html.onhome.hhset main .col>#chkhome{grid-column:1;grid-row:1;margin:0 0 16px!important}
-  html.onhome.hhset main .col>#sod{grid-column:1;grid-row:2;margin:0 0 20px!important}
-  html.onhome.hhset main .col>#today{grid-row:3!important}
-  html.onhome.hhset main .col{grid-template-rows:auto auto auto 1fr}
-  html.onhome.hhset main .col>#hhstart{grid-row:1/span 4!important}
-  html.onhome.hhset main .col>#seo{grid-row:5!important}
+  html.onhome.hhset main .col>#tick{grid-column:1;grid-row:1;margin:0 0 12px!important}
+  html.onhome.hhset main .col>#chkhome{grid-column:1;grid-row:2;margin:0 0 16px!important}
+  html.onhome.hhset main .col>#sod{grid-column:1;grid-row:3;margin:0 0 20px!important}
+  html.onhome.hhset main .col>#today{grid-row:4!important}
+  html.onhome.hhset main .col{grid-template-rows:auto auto auto auto 1fr}
+  html.onhome.hhset main .col>#hhstart{grid-row:1/span 5!important}
+  html.onhome.hhset main .col>#seo{grid-row:6!important}
   html.onhome.hhset .hhstart{grid-template-columns:minmax(0,1fr)!important}html.onhome.hhset .hhstart .hhs-act{grid-column:1!important;grid-row:auto!important;flex-direction:row!important;align-items:center!important}
 }
 .askguide{background:#fff;border:1px solid #E3E8EF;border-radius:12px;padding:10px 12px;margin:8px 0}.askguide p{margin:0 0 6px}.askguide ul{margin:0 0 6px;padding-left:20px}.askguide li{margin:3px 0}[data-theme=dark] .askguide{background:rgba(255,255,255,.06)}
@@ -1333,6 +1334,18 @@ html{scroll-padding-bottom:110px}@media (max-width:640px){html{scroll-padding-bo
 .hhs-away{display:flex;flex-wrap:wrap;gap:8px}.hhs-away .hhs-sec{display:inline-flex;align-items:center;gap:6px}.hhs-away svg{width:18px;height:18px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.hhset #pillars{display:none!important}
 html.onhome #seo{display:none!important}
+.tick:empty{display:none}.tick{margin:0 0 12px}
+.tk{display:flex;align-items:center;gap:4px;min-height:52px;padding:0 6px 0 0;border-radius:16px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.tkline{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 8px 6px 12px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tkline>svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tkk{flex:none;align-self:center;font-size:12.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.7)}
+.tkt{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;line-height:1.3;font-weight:600}@media (min-width:760px){.tkt{-webkit-line-clamp:1;display:block;white-space:nowrap;text-overflow:ellipsis}}@media (max-width:479px){.tkk{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.tkline{gap:9px;padding-left:12px}}
+.tkn{flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.tkb{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tkb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.tkb:hover{background:rgba(0,0,0,.05)}
+.tk.bad{background:#FDECEA;border-color:#F5C9C4;color:#7A1A14}.tk.warn{background:#FFF4E5;border-color:#F6D9A8;color:#6B3F00}.tk.info{background:#EEF4FD;border-color:#CFE0F7;color:#183E7A}.tk.ok{background:#E9F6EE;border-color:#CDEBD8;color:#0F4A2B}
+.tk.ok .tkt{font-weight:600}.tkin{animation:tkin .35s ease}@keyframes tkin{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tkin{animation:none}}
+[data-theme=dark] .tk.bad{background:#3B1D1B;border-color:#5A2A27;color:#FFD3CF}[data-theme=dark] .tk.warn{background:#3A2A10;border-color:#5C4416;color:#F7D79B}[data-theme=dark] .tk.info{background:#16253F;border-color:#24406B;color:#C9DBFA}[data-theme=dark] .tk.ok{background:#12301F;border-color:#1D4A30;color:#B9EBCB}[data-theme=dark] .tkk{background:rgba(0,0,0,.25)}
 .scor{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--muted);font-size:14px}.scor:before,.scor:after{content:"";flex:1;height:1px;background:var(--line)}
 .scpicbtn{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;min-height:54px;font-size:17px;cursor:pointer}.scpicbtn svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #scpic:focus-visible+*,.scpicbtn:focus-within{outline:3px solid var(--brand)}
@@ -1426,6 +1439,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     </div>
     <section id="setup" class="setup" hidden aria-label="Get started"></section>
     <section id="hhstart" class="hhstart" aria-labelledby="hhst-h"><!-- first paint for new visitors; hhStartPaint() replaces it. Refresh this copy if that welcome changes. --><h2 id="hhst-h">Health and safety for your family</h2><p>Sanivius brings outbreak and disaster alerts, recalls, medicine reminders and scam protection into one app your family shares. Today they’re scattered across the CDC, FDA, CPSC, NHTSA and the National Weather Service.</p><ul class="hhs-what" aria-label="What Sanivius watches"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="7" rx="3.5"></rect><path d="M12 9v7"></path></svg>Medicines</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-1.5-1.5-5-1.6-6.3 1.4C4.3 11.6 6.4 18 9 19.6c1.2.7 2 .2 3-.3 1 .5 1.8 1 3 .3 2.6-1.6 4.7-8 3.3-11.2C17 5.4 13.5 5.5 12 7z"></path><path d="M12 7c0-1.8.8-3.2 2.5-4"></path></svg>Food</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z"></path><path d="M9.5 14h5"></path></svg>Allergies</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="9" r="1.6"></circle><circle cx="12" cy="6.5" r="1.6"></circle><circle cx="17" cy="9" r="1.6"></circle><path d="M8 16c0-2.5 1.8-4.5 4-4.5s4 2 4 4.5c0 1.6-1.6 2.5-4 2.5s-4-.9-4-2.5z"></path></svg>Pet food</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"></path><path d="M3 16h18v3H3z"></path><circle cx="7.5" cy="16.5" r="1.5"></circle><circle cx="16.5" cy="16.5" r="1.5"></circle></svg>Car</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10h12l-1.5 8h-9z"></path><path d="M9 10V7a3 3 0 0 1 6 0v3"></path></svg>Baby gear</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"></path><path d="M12 8v5M12 16h.01"></path></svg>Scams</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>Local alerts</li></ul><p class="hhs-size"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M16 14c2.6 0 4.4 1.5 5 4"></path></svg>Built for America’s 63 million family caregivers</p><div class="hhs-act"><button type="button" class="hhs-go" data-hwopen="1">Add your household</button><span class="hhs-note meta">Free during the beta · about a minute</span><button type="button" class="hhs-vid" data-vidopen="1"><span class="hhs-vthumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"></path></svg></span>Watch the 2-minute video</button></div><section class="hhs-why" aria-labelledby="hhs-why-h"><h3 id="hhs-why-h">Why families trust Sanivius</h3><ul class="hhs-trust"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path></svg><span><b>Your medicines stay on your phone.</b> We can’t see them. If you turn on backup or family sharing, they’re encrypted on your phone first.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6 6l12 12"></path></svg><span><b>We never sell your data.</b> No ads, no tracking, no cookies and no account needed.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg><span><b>Every alert says how sure it is.</b> Hundreds of different sources, checked around the clock, each alert linked to where it came from.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M16 14c2.6 0 4.4 1.5 5 4"></path></svg><span><b>Honest pricing.</b> Free during the beta. No surprise charges, and what’s free today stays free.</span></li></ul><p class="hhs-whymore"><a href="/privacy.html">How we protect your family’s information</a></p></section></section>
+<section id="tick" class="tick" aria-label="Today near your family"></section>
 <section id="chkhome" class="chkhome" aria-label="Daily check-in"></section>
 <section id="sod" class="sod" aria-labelledby="sod-h"></section>
     <section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="tdsel" style="display:inline-block">Your area</span></span></div><h2 id="today-h" class="tdline"><i class="tddot wait" aria-hidden="true"></i>Checking the latest health alerts…</h2><div class="tdrow"><span class="tdnote">Next 2 weeks:</span></div><div class="tdstats"><span class="tdst sk"><span class="tdv">Flu</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">COVID-19</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">RSV</span><b class="tdo muted">…</b></span></div><p class="tdfoot">Outlook from CDC data</p></section>
@@ -3317,7 +3331,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v170';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v171';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5682,6 +5696,78 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       toast('Daily check-in is on. Tomorrow, check in by ' + chkTime(by) + '.');
     }).catch(function () { toast('Couldn’t reach Sanivius just now. Please try again in a minute.'); });
   });
+  // ---- Today near your family: a one-line banner on Home that cycles through what matters right now ----
+  // Early warnings where family lives, new recalls for what you own, high-risk alerts, outbreaks and safety
+  // incidents in your state, and the flu/COVID/RSV outlook. If nothing is going on, it says so.
+  var TK = { i: 0, t: null, paused: false, items: [] };
+  var TKI = { warn: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>', recall: '<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    virus: '<circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>', shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/>',
+    up: '<path d="M4 17 10 11l4 4 6-7"/><path d="M15 8h5v5"/>', ok: '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>', alert: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5M12 16h.01"/>' };
+  function tickItems() {
+    var h = hhLoad(), out = [], st = state.usState, seen = {};
+    // 1. early warnings that cover a family place
+    if (!EW) loadEW(); else {
+      var places = famPlaces(h); if (!places.length && st) places = [{ st: st, who: ['You'], county: '', city: '' }];
+      places.forEach(function (p) { (ewFor(p) || []).forEach(function (x) {
+        if (x.m !== 2 || seen[x.w.key || x.w.id]) return; seen[x.w.key || x.w.id] = 1;
+        var who = p.who.filter(function (n) { return n !== 'You'; });
+        var tt = x.w.title || x.w.subject, here = p.label || p.st, inT = tt.indexOf(p.st) >= 0 || (p.label && tt.indexOf(p.label) >= 0);
+        out.push({ tone: x.w.tier === 'Warning' ? 'bad' : 'warn', ic: 'warn', k: x.w.tier === 'Warning' ? 'Warning' : 'Heads-up', t: tt + (who.length ? ' · ' + hwJoin(who) + (inT ? '' : ', ' + here) : inT ? '' : ' · ' + here), go: 'data-fpgo="1"', s: (x.w.score || 50) + (who.length ? 5 : 0) });
+      }); });
+    }
+    // 2. new recalls for things in My household
+    (h.items || []).forEach(function (it) { var n = hhNew(it); if (n) out.push({ tone: 'bad', ic: 'recall', k: 'Recall', t: (n > 1 ? n + ' new recalls' : 'New recall') + ' for ' + (it.label || 'something you watch'), go: 'data-cat="Check"', s: 95 }); });
+    // 3. high-risk alerts, outbreaks and safety incidents in your state
+    if (st) {
+      var l = state.loaded ? (placeAlerts(st) || []) : [];
+      l.filter(function (i) { return i.risk === 'High' || i.risk === 'Medium'; }).slice(0, 3).forEach(function (i) {
+        out.push({ tone: i.risk === 'High' ? 'warn' : 'info', ic: /outbreak|disease|virus|measles|flu/i.test(i.kind + ' ' + i.title) ? 'virus' : i.kind === 'Recall' ? 'recall' : 'alert', k: i.kind || 'Alert', t: i.title, go: 'data-detail="i:' + esc(i.id) + '"', s: i.risk === 'High' ? 80 : 60 });
+      });
+      if (!l.length && state.wd && state.wd.states && state.wd.states[st] && state.wd.states[st].high) {
+        var hi = state.wd.states[st].high; out.push({ tone: 'warn', ic: 'alert', k: 'Alerts', t: hi + (hi === 1 ? ' high-risk health alert' : ' high-risk health alerts') + ' in ' + st + ' today', go: 'data-cat="Alerts"', s: 70 });
+      }
+      var saf = (state.safetyByState || {})[st];
+      if (saf && saf.length) out.push({ tone: 'info', ic: 'shield', k: 'Safety', t: saf.length + (saf.length === 1 ? ' safety incident' : ' safety incidents') + ' reported in ' + st + ' this week', go: 'data-detail="t:community"', s: 40 });
+      var o = placeOutlook(st);
+      (o || []).filter(function (v) { return v.outlook === 'rise' || v.outlook === 'may_rise' || v.outlook === 'peak'; }).forEach(function (v) {
+        out.push({ tone: 'info', ic: 'up', k: 'Outlook', t: v.virus + (v.outlook === 'peak' ? ' is peaking' : v.outlook === 'rise' ? ' is rising' : ' may rise') + ' in ' + st + ' over the next 2 weeks', go: 'data-cat="Aware"', s: 30 });
+      });
+    }
+    out.sort(function (a, b) { return b.s - a.s; });
+    if (!out.length && (st || famPlaces(h).length)) out.push({ tone: 'ok', ic: 'ok', k: 'All clear', t: 'No warnings near your family today', go: 'data-cat="Alerts"', s: 0 });
+    return out.slice(0, 6);
+  }
+  function tickHtml() {
+    var l = TK.items, n = l.length; if (!n) return '';
+    if (TK.i >= n) TK.i = 0;
+    var it = l[TK.i], multi = n > 1;
+    return '<div class="tk ' + it.tone + '"><button type="button" class="tkline" ' + it.go + '><svg viewBox="0 0 24 24" aria-hidden="true">' + TKI[it.ic] + '</svg>' +
+      '<span class="tkk">' + esc(it.k) + '</span><span class="tkt">' + esc(it.t) + '</span></button>' +
+      (multi ? '<span class="tkn" aria-hidden="true">' + (TK.i + 1) + '/' + n + '</span><button type="button" class="tkb" data-tknext="1" aria-label="Next: ' + (TK.i + 2 > n ? 1 : TK.i + 2) + ' of ' + n + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>' : '') + '</div>';
+  }
+  function tickPaint() {
+    var el = $('tick'); if (!el) return;
+    var keep = TK.items[TK.i] && TK.items[TK.i].t; TK.items = tickItems();
+    var j = TK.items.map(function (x) { return x.t; }).indexOf(keep); TK.i = j >= 0 ? j : 0;
+    el.innerHTML = tickHtml();
+    var cs = $('chkhome'); if (cs && cs.parentNode && el.nextElementSibling !== cs) cs.parentNode.insertBefore(el, cs);
+    tickTimer();
+  }
+  function tickTimer() {
+    clearInterval(TK.t); TK.t = null;
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm || TK.items.length < 2) return;
+    TK.t = setInterval(function () {
+      var el = $('tick'); if (!el || TK.paused || document.hidden || !document.documentElement.classList.contains('onhome') || el.contains(document.activeElement)) return;
+      TK.i = (TK.i + 1) % TK.items.length; el.innerHTML = tickHtml();
+      var tk = el.firstChild; if (tk) { tk.classList.add('tkin'); }
+    }, 6000);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-tknext]'); if (!b) return;
+    TK.i = (TK.i + 1) % Math.max(1, TK.items.length); var el = $('tick'); el.innerHTML = tickHtml(); var nb = el.querySelector('[data-tknext]'); if (nb) nb.focus();
+  });
+  document.addEventListener('mouseover', function (e) { TK.paused = !!(e.target.closest && e.target.closest('#tick')); });
   // ---- Daily check-in on Home: the first thing both the parent and the family see each day ----
   function homeChkHtml() {
     var h = hhLoad(), list = chkAll(h), hasHome = document.documentElement.classList.contains('hhset');
@@ -6601,7 +6687,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   function hwJoin(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function hhStartPaint() {
     var el = $('hhstart'); if (!el) return;
-    try { sodPaint(); homeChkPaint(); } catch (x) {}
+    try { sodPaint(); homeChkPaint(); tickPaint(); } catch (x) {}
     requestAnimationFrame(function () { document.documentElement.classList.remove('hhwait'); });
     var h = hhLoad(), n = h.items.length, nw = hhCount(), busy = h.items.some(function (x) { return hhBusy[x.id]; });
     document.documentElement.classList.toggle('hhset', !!n);
@@ -6634,7 +6720,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     el.innerHTML = '<h2 id="hhst-h">My household</h2>' +
       '<div class="hhs-tiles" aria-live="polite">' + tile(t1) + tile(t2) + '</div>' +
       '<p class="hhs-for meta">Watching ' + [meds ? meds + (meds === 1 ? ' medicine' : ' medicines') : '', things ? things + (things === 1 ? ' thing' : ' things') : ''].filter(Boolean).join(' and ') + ' for ' + esc(who.length > 3 ? who.slice(0, 3).join(', ') + ' and ' + (who.length - 3) + ' more' : hwJoin(who)) + '.</p>' +
-      ewBanner(h) + (away.length ? '<button type="button" class="hhrowb hhs-places" data-fpgo="1"><svg class="hhic ic-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><span class="hhrt">Family places<span class="meta">' + esc(hwJoin(famPlaces(h).map(function (p) { return p.st; }).filter(function (x, i, l) { return l.indexOf(x) === i; }))) + '</span></span></button>' : '') +
+      (away.length ? '<button type="button" class="hhrowb hhs-places" data-fpgo="1"><svg class="hhic ic-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><span class="hhrt">Family places<span class="meta">' + esc(hwJoin(famPlaces(h).map(function (p) { return p.st; }).filter(function (x, i, l) { return l.indexOf(x) === i; }))) + '</span></span></button>' : '') +
       (!famLoad() && !(load('sanivius.invsnooze') > Date.now()) ? '<div class="hhs-invite"><svg class="hhic ic-ppl" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/></svg><div><b>Invite your family</b><p>' + (h.people.length > 1 ? 'Let a sister or brother see ' + esc(h.people.filter(function (x) { return x !== 'Me'; })[0]) + '’s medicines, doses and alerts too.' : 'Share the same list with the people who help you care.') + '</p><div class="hhs-invact"><button type="button" class="hhs-sec" data-invgo="1">Invite family</button><button type="button" class="linkbtn" data-invsnooze="1">Not now</button></div></div></div>' : '') +
       '<div class="hhs-act hhs-act2"><button type="button" class="hhs-go" data-cat="Check">' + (nw ? 'See the recalls' : 'Open My household') + '</button><button type="button" class="hhs-sec" data-hwopen="1">Add more</button></div>' + mailCard(h);
   }
@@ -6898,7 +6984,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   function loadEW() {
     if (EW || ewLoading) return; ewLoading = true;
     fetch(ROOT + 'warnings.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-      .then(function (d) { EW = d && d.warnings ? d : { warnings: [] }; ewLoading = false; if (state.cat === 'Check') hhPaint(); if ($('hhstart')) hhStartPaint(); });
+      .then(function (d) { EW = d && d.warnings ? d : { warnings: [] }; ewLoading = false; if (state.cat === 'Check') hhPaintBg(); if ($('hhstart')) hhStartPaint(); });
   }
   function ewMatch(w, p) {  // 2: covers this place; 1: covers parts of the state and the place has no city set; 0: no
     if (w.state !== POSTAL[p.st]) return 0;
@@ -8607,7 +8693,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(function () { if (!document.hidden) newsGo(); }, 12000); });
   }
   var widgetP = fetch(ROOT + 'widget.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (w) {
-    if (!w || !w.us || !w.states) return; state.wd = w; var up = $('updated'); if (up && w.updated && !state.generatedAt && !isNaN(new Date(w.updated))) up.textContent = 'Updated ' + new Date(w.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); var td = $('today'); if (td && !td.hidden && state.cat === 'All') td.innerHTML = todayHtml();
+    if (!w || !w.us || !w.states) return; state.wd = w; setTimeout(function () { try { tickPaint(); } catch (x) {} }, 0); var up = $('updated'); if (up && w.updated && !state.generatedAt && !isNaN(new Date(w.updated))) up.textContent = 'Updated ' + new Date(w.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); var td = $('today'); if (td && !td.hidden && state.cat === 'All') td.innerHTML = todayHtml();
     return w;
   }).catch(function () { return null; });
   var picksP = fetch(ROOT + 'picks.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; });
@@ -8627,7 +8713,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       var live = state.sources.filter(function (s) { return s.ok; }).length;
       $('updated').textContent = 'Updated ' + new Date(d.generated_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '';
       state.generatedAt = d.generated_at;
-      setTitle(); renderSide(); renderWatch(); if (state.cat === 'Check' && $('hh')) hhPaintBg(); else renderMain(); applyHash(); renderBell(); offlineNote(); setTimeout(showInstallBar, 4000); setTimeout(function () { save('sanivius.returning', 1); }, 30000);
+      setTitle(); renderSide(); renderWatch(); if (state.cat === 'Check' && $('hh')) hhPaintBg(); else renderMain(); applyHash(); renderBell(); try { tickPaint(); } catch (x) {} offlineNote(); setTimeout(showInstallBar, 4000); setTimeout(function () { save('sanivius.returning', 1); }, 30000);
     })
     .catch(function () {
       $('updated').textContent = 'Could not load news';
