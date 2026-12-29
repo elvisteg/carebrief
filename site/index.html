@@ -1333,6 +1333,14 @@ html{scroll-padding-bottom:110px}@media (max-width:640px){html{scroll-padding-bo
 .hhs-away{display:flex;flex-wrap:wrap;gap:8px}.hhs-away .hhs-sec{display:inline-flex;align-items:center;gap:6px}.hhs-away svg{width:18px;height:18px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.hhset #pillars{display:none!important}
 html.onhome #seo{display:none!important}
+.chh.list{display:block;padding:12px 14px}.chh.list h2{font-size:17px;margin:0 0 4px}.chhl{list-style:none;margin:0;padding:0}
+.chhl li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.chhl li:first-child{border-top:0}
+.chhl li>svg{flex:none;width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:9px;background:#F1F3F6;color:#5B6472;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chhl li>span{display:flex;flex-direction:column;min-width:0;flex:1}.chhl b{font-size:16px}.chhl li>span>span{font-size:14.5px;color:var(--muted)}
+.chhl li.ok>svg{background:#E9F6EE;color:#17603A}.chhl li.care>svg{background:#FFF4E5;color:#9A5B00}.chhl li.call>svg{background:#E8F0FE;color:#1F5FCC}
+.chhl .chkacts{margin-top:8px}.chh.list .chhsub{margin:4px 0 0!important}
+.chkadd{margin:0 0 14px}.chkadd .btn{display:inline-flex;align-items:center;gap:8px}.chkadd .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.chkadd .meta{margin:6px 0 0}
+[data-theme=dark] .chhl li>svg{background:#1E2633;color:#AAB4C3}[data-theme=dark] .chhl li.ok>svg{background:#12301F;color:#8FD9AE}[data-theme=dark] .chhl li.care>svg{background:#3A2A10;color:#F2C46D}[data-theme=dark] .chhl li.call>svg{background:#17284A;color:#9DBBF7}
 .chkhome:empty{display:none}.chkhome{margin:0 0 14px}
 .chh{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:20px;border:1px solid var(--line);background:var(--card);box-shadow:0 1px 2px rgba(16,24,40,.05)}
 .chh .chkic{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#E3EEF6;color:#2C6E8F}.chh .chkic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1413,7 +1421,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     </div>
     <section id="setup" class="setup" hidden aria-label="Get started"></section>
     <section id="hhstart" class="hhstart" aria-labelledby="hhst-h"><!-- first paint for new visitors; hhStartPaint() replaces it. Refresh this copy if that welcome changes. --><h2 id="hhst-h">Health and safety for your family</h2><p>Sanivius brings outbreak and disaster alerts, recalls, medicine reminders and scam protection into one app your family shares. Today they’re scattered across the CDC, FDA, CPSC, NHTSA and the National Weather Service.</p><ul class="hhs-what" aria-label="What Sanivius watches"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="7" rx="3.5"></rect><path d="M12 9v7"></path></svg>Medicines</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-1.5-1.5-5-1.6-6.3 1.4C4.3 11.6 6.4 18 9 19.6c1.2.7 2 .2 3-.3 1 .5 1.8 1 3 .3 2.6-1.6 4.7-8 3.3-11.2C17 5.4 13.5 5.5 12 7z"></path><path d="M12 7c0-1.8.8-3.2 2.5-4"></path></svg>Food</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z"></path><path d="M9.5 14h5"></path></svg>Allergies</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="9" r="1.6"></circle><circle cx="12" cy="6.5" r="1.6"></circle><circle cx="17" cy="9" r="1.6"></circle><path d="M8 16c0-2.5 1.8-4.5 4-4.5s4 2 4 4.5c0 1.6-1.6 2.5-4 2.5s-4-.9-4-2.5z"></path></svg>Pet food</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"></path><path d="M3 16h18v3H3z"></path><circle cx="7.5" cy="16.5" r="1.5"></circle><circle cx="16.5" cy="16.5" r="1.5"></circle></svg>Car</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10h12l-1.5 8h-9z"></path><path d="M9 10V7a3 3 0 0 1 6 0v3"></path></svg>Baby gear</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"></path><path d="M12 8v5M12 16h.01"></path></svg>Scams</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>Local alerts</li></ul><p class="hhs-size"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M16 14c2.6 0 4.4 1.5 5 4"></path></svg>Built for America’s 63 million family caregivers</p><div class="hhs-act"><button type="button" class="hhs-go" data-hwopen="1">Add your household</button><span class="hhs-note meta">Free during the beta · about a minute</span><button type="button" class="hhs-vid" data-vidopen="1"><span class="hhs-vthumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"></path></svg></span>Watch the 2-minute video</button></div><section class="hhs-why" aria-labelledby="hhs-why-h"><h3 id="hhs-why-h">Why families trust Sanivius</h3><ul class="hhs-trust"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path></svg><span><b>Your medicines stay on your phone.</b> We can’t see them. If you turn on backup or family sharing, they’re encrypted on your phone first.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6 6l12 12"></path></svg><span><b>We never sell your data.</b> No ads, no tracking, no cookies and no account needed.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg><span><b>Every alert says how sure it is.</b> Hundreds of different sources, checked around the clock, each alert linked to where it came from.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M16 14c2.6 0 4.4 1.5 5 4"></path></svg><span><b>Honest pricing.</b> Free during the beta. No surprise charges, and what’s free today stays free.</span></li></ul><p class="hhs-whymore"><a href="/privacy.html">How we protect your family’s information</a></p></section></section>
-<section id="chkhome" class="chkhome" aria-labelledby="chkhome-h"></section>
+<section id="chkhome" class="chkhome" aria-label="Daily check-in"></section>
 <section id="sod" class="sod" aria-labelledby="sod-h"></section>
     <section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="tdsel" style="display:inline-block">Your area</span></span></div><h2 id="today-h" class="tdline"><i class="tddot wait" aria-hidden="true"></i>Checking the latest health alerts…</h2><div class="tdrow"><span class="tdnote">Next 2 weeks:</span></div><div class="tdstats"><span class="tdst sk"><span class="tdv">Flu</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">COVID-19</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">RSV</span><b class="tdo muted">…</b></span></div><p class="tdfoot">Outlook from CDC data</p></section>
     <section id="pillars" class="pillars" aria-labelledby="pill-h"><h2 id="pill-h">How Sanivius works</h2><ol class="pgrid psteps"><li class="pcard"><span class="pnum" aria-hidden="true">1</span><b>Tell us who you look after</b><span>Add the people, medicines and things in your family’s life. It stays on your phone.</span></li><li class="pcard"><span class="pnum" aria-hidden="true">2</span><b>We watch the official sources</b><span>FDA, CPSC and NHTSA recalls twice a day, and health alerts where each person lives every 30 minutes.</span></li><li class="pcard"><span class="pnum" aria-hidden="true">3</span><b>You hear about what matters</b><span>Medicine reminders and recall alerts on your phone, shared with family if you choose.</span></li></ol></section>
@@ -3304,7 +3312,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v166';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v167';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5462,7 +5470,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   // says "I'll call" or "All good" tells the others, so nobody piles on. Three quiet days in a row: it pauses itself.
   // The link between phones (a random id) travels inside the encrypted family list. The server learns only the time
   // zone, the check-in time, the short name the person chose (like "Mom"), notification ids and today's status.
-  var chk = { st: null, at: 0, cid: '', busy: false, edit: false, err: '', offer: '' };
+  var chk = { sts: {}, ats: {}, busy: false, edit: false, err: '', offer: '', cur: '' };
   var CHKI = {
     heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
     wave: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V11M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5A6.5 6.5 0 0 1 6 18l-2.4-4a1.5 1.5 0 0 1 2.6-1.5L7 14"/>',
@@ -5471,32 +5479,45 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', pause: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
   };
   function chkI(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + CHKI[k] + '</svg>'; }
-  function chkOf(h) { return h.checkin && h.checkin.cid ? h.checkin : null; }
+  // Several people in one family can each have a check-in (a parent, a grandparent, a teenager), each on their own phone.
+  // h.checkins holds one entry per check-in id; the phone of the person who checks in keeps its id in sanivius.chkown.
+  function chkAll(h) {
+    var m = h.checkins && typeof h.checkins === 'object' ? h.checkins : {}, own = load('sanivius.chkown');
+    var out = Object.keys(m).map(function (k) { return m[k]; }).filter(function (c) { return c && c.cid && !c.off; });
+    if (h.checkin && h.checkin.cid && !m[h.checkin.cid]) out.push(h.checkin);  // older single check-in
+    return out.sort(function (a, b) { return (b.cid === own) - (a.cid === own) || String(a.label).localeCompare(String(b.label)); });
+  }
+  function chkOf(h, cid) { var want = cid || load('sanivius.chkown'), l = chkAll(h); for (var i = 0; i < l.length; i++) if (l[i].cid === want) return l[i]; return null; }
+  function chkSet(h, c) { h.checkins = h.checkins && typeof h.checkins === 'object' ? h.checkins : {}; if (h.checkin && h.checkin.cid && !h.checkins[h.checkin.cid]) h.checkins[h.checkin.cid] = h.checkin; h.checkin = null; h.checkins[c.cid] = c; }
+  function chkList(key) { var v = load(key); return Array.isArray(v) ? v : v ? [v] : []; }
+  function chkListSet(key, cid, on) { var l = chkList(key).filter(function (x) { return x !== cid; }); if (on) l.push(cid); save(key, l); }
   function chkMine(c) { return !!(c && load('sanivius.chkown') === c.cid); }
-  function chkFollowing(c) { return !!(c && load('sanivius.chkfollow') === c.cid); }
+  function chkFollowing(c) { return !!(c && chkList('sanivius.chkfollow').indexOf(c.cid) >= 0); }
   function chkTime(hhmm) { var h = +String(hhmm).slice(0, 2), m = String(hhmm).slice(3, 5); return (h % 12 || 12) + (m !== '00' ? ':' + m : '') + (h < 12 ? ' AM' : ' PM'); }
   function chkLater(hhmm, add) { var t = +hhmm.slice(0, 2) * 60 + +hhmm.slice(3, 5) + add; return ('0' + Math.floor(t / 60) % 24).slice(-2) + ':' + ('0' + t % 60).slice(-2); }
   function chkDay(iso) { try { return new Date(iso + 'T12:00:00').toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }); } catch (x) { return iso; } }
   function chkTz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (x) { return 'America/New_York'; } }
   function chkRefresh(force) {
-    var c = chkOf(hhLoad()); if (!c || chk.busy) return;
-    if (!force && chk.cid === c.cid && Date.now() - chk.at < 30000) return;
+    var l = chkAll(hhLoad()); if (!l.length || chk.busy) return;
+    var now = Date.now(), need = l.filter(function (c) { return force || !chk.sts[c.cid] || now - (chk.ats[c.cid] || 0) > 30000; }); if (!need.length) return;
     chk.busy = true;
-    fetch(PRO_API + '/checkin/' + encodeURIComponent(c.cid)).then(function (r) { return r.status === 404 ? { gone: true } : r.json(); })
-      .then(function (j) { chk.st = j; chk.at = Date.now(); chk.cid = c.cid; chk.err = ''; }).catch(function () { chk.err = 'offline'; })
+    Promise.all(need.map(function (c) {
+      return fetch(PRO_API + '/checkin/' + encodeURIComponent(c.cid)).then(function (r) { return r.status === 404 ? { gone: true } : r.json(); })
+        .then(function (j) { chk.sts[c.cid] = j; chk.ats[c.cid] = Date.now(); chk.err = ''; });
+    })).catch(function () { chk.err = 'offline'; })
       .then(function () { chk.busy = false; if ($('chk') || $('chkhome')) hhPaint(); });
   }
   function chkPost(path, body, msg) {
-    var c = chkOf(hhLoad()); if (!c) return Promise.reject(new Error('none'));
+    var c = chkOf(hhLoad(), body.cid || chk.cur); if (!c) return Promise.reject(new Error('none'));
     body.cid = c.cid;
-    return proPost(path, body).then(function (j) { if (j && j.status) { chk.st = j; chk.at = Date.now(); chk.cid = c.cid; } if (msg) toast(msg); hhPaint(); return j; })
+    return proPost(path, body).then(function (j) { if (j && j.status) { chk.sts[c.cid] = j; chk.ats[c.cid] = Date.now(); } if (msg) toast(msg); hhPaint(); return j; })
       .catch(function (e) { toast('Couldn’t reach Sanivius just now. Please try again in a minute.'); throw e; });
   }
   // Marking a medicine on the phone of the person who checks in counts as checking in.
   function chkDose() {
     var c = chkOf(hhLoad()); if (!chkMine(c)) return;
     var today = new Date().toDateString(); if (load('sanivius.chkok') === today) return;
-    save('sanivius.chkok', today); chkPost('/checkin/ok', { how: 'dose' }).catch(function () { save('sanivius.chkok', ''); });
+    save('sanivius.chkok', today); chkPost('/checkin/ok', { how: 'dose', cid: c.cid }).catch(function () { save('sanivius.chkok', ''); });
   }
   function chkLadder(by) {
     return '<ol class="chkladder">' +
@@ -5507,8 +5528,8 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   }
   function chkForm(c) {
     var by = (c && c.by) || '10:00', label = (c && c.label) || '';
-    var times = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '16:00', '18:00', '20:00'];
-    return '<form id="chkform" class="chkform"><label for="chklabel">What does your family call you?</label><input id="chklabel" class="nl-input" maxlength="24" autocomplete="off" placeholder="Mom, Dad, Grandpa Joe" value="' + esc(label) + '" required>' +
+    var times = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '15:30', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00'];
+    return '<form id="chkform" class="chkform"><label for="chklabel">What does your family call you?</label><input id="chklabel" class="nl-input" maxlength="24" autocomplete="off" placeholder="Mom, Grandpa Joe, Emma" value="' + esc(label) + '" required>' +
       '<label for="chkby">Check in by</label><select id="chkby" class="nl-input sel">' + times.map(function (t) { return '<option value="' + t + '"' + (t === by ? ' selected' : '') + '>' + chkTime(t) + '</option>'; }).join('') + '</select>' +
       chkLadder(by) +
       (pushIsOn() ? '' : isIOS() && !isStandalone() ? '<p class="chknote">' + chkI('bell') + '<span>On iPhone, the friendly reminder needs Sanivius on your Home Screen: tap Share, then Add to Home Screen, and open it from there. <button type="button" class="linkbtn" data-install="1">Show me how</button></span></p>' : '<p class="chknote">' + chkI('bell') + '<span>Turn on notifications on this phone so the friendly reminder can reach you. <button type="button" class="linkbtn" data-hhpush="1">Turn on notifications</button></span></p>') +
@@ -5518,13 +5539,19 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     return '<div class="chkst ' + cls + '">' + chkI(icon) + '<span><b>' + title + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</span></div>' + (extra || '');
   }
   function checkinHtml(h) {
-    var c = chkOf(h), mine = chkMine(c), s = chk.st && chk.cid === (c && c.cid) ? chk.st : null, out;
+    var list = chkAll(h), own = chkOf(h), out = '<div id="chk">';
+    list.forEach(function (c) { out += chkOneHtml(h, c); });
+    if (!own) out += list.length && !chk.edit ? '<div class="chkadd"><button type="button" class="btn alt" data-chk="setup">' + chkI('heart') + 'Add a daily check-in for this phone</button><p class="meta">For the person who uses this phone. Checking on a parent or a child? Set it up on their phone, then add them to your family list.</p></div>' : chkOneHtml(h, null);
+    return out + '</div>';
+  }
+  function chkOneHtml(h, c) {
+    var mine = chkMine(c), s = c ? chk.sts[c.cid] || null : null, out, hid = c ? '-' + c.cid : '';
     if (c && !s && !chk.err) setTimeout(chkRefresh, 0);
-    var head = '<section id="chk" class="dchk" aria-labelledby="chk-h"><div class="chkhd"><span class="chkic">' + chkI('heart') + '</span><div><h3 id="chk-h">Daily check-in' + (c && !mine ? ' · ' + esc(c.label) : '') + '</h3>' +
+    var head = '<section class="dchk"' + (c ? ' data-cid="' + c.cid + '"' : '') + ' aria-labelledby="chk-h' + hid + '"><div class="chkhd"><span class="chkic">' + chkI('heart') + '</span><div><h3 id="chk-h' + hid + '">Daily check-in' + (c && !mine ? ' · ' + esc(c.label) : '') + '</h3>' +
       '<p class="meta">' + (c ? (mine ? 'Your family knows you’re OK, with no phone calls needed.' : 'Know that ' + esc(c.label) + ' is OK each day, without calling to ask.') : 'An easy way for your family to know you’re OK each day, without phone calls. Marking your morning medicines counts as checking in.') + '</p></div></div>';
-    if (chk.edit) return head + chkForm(mine ? c : null) + '</section>';
+    if (chk.edit && (mine || !c)) return head + chkForm(mine ? c : null) + '</section>';
     if (!c) return head + chkLadder('10:00').replace('<ol class="chkladder">', '<ol class="chkladder mini">') +
-      '<div class="hhacts"><button type="button" class="btn" data-chk="setup">Set it up on this phone</button></div><p class="meta">Caring for a parent? Set it up together on their phone during your next visit. Then join their family list here to follow it.</p></section>';
+      '<div class="hhacts"><button type="button" class="btn" data-chk="setup">Set it up on this phone</button></div><p class="meta">Checking on a parent or a child? Set it up together on their phone. Then add them to your family list, and you’ll see their check-in here. Several people in one family can each have one.</p></section>';
     if (s && s.gone) return head + chkCard('off', 'pause', 'This check-in was turned off', mine ? 'Turn it on again anytime.' : esc(c.label) + ' can turn it on again from their phone.', mine ? '<div class="hhacts"><button type="button" class="btn alt" data-chk="setup">Turn it on again</button></div>' : '') + '</section>';
     if (!s) return head + chkCard('wait', 'clock', chk.err ? 'Can’t reach Sanivius right now' : 'Checking…', chk.err ? 'We’ll try again in a moment.' : '') + '</section>';
     var okTime = s.okAt ? clockOf(s.okAt) : '', by = chkTime(s.by), helpers = s.helpers || 0, hd = s.handled;
@@ -5554,25 +5581,26 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var nameBox = nameEdit === 'chk' ? '<form class="namef" data-namef="1"><label for="namef-in">Your first name</label><div class="namefrow"><input id="namef-in" class="nl-input" maxlength="24" autocomplete="given-name" placeholder="Ana" value="' + esc(myName()) + '"><button class="btn" type="submit">Save</button></div><span class="meta">The family sees it when you say you’ll call.</span></form>'
       : !myName() ? '<p class="meta"><button type="button" class="linkbtn" data-namego="chk">Add your name</button> so the family sees who’s calling.</p>' : '';
     return head + out + nameBox +
+      (pushIsOn() ? '<label class="chhdaily"><input type="checkbox" data-chkdaily="1"' + (chkList('sanivius.chkdaily').indexOf(c.cid) >= 0 ? ' checked' : '') + '><span>Also tell me each day when ' + name + ' checks in</span></label>' : '') +
       '<p class="meta chkstop"><button type="button" class="linkbtn" data-chk="unfollow">Stop notes for me</button></p></section>';
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-chk]'); if (!t) return;
-    var a = t.dataset.chk, h = hhLoad(), c = chkOf(h);
+    var sec = t.closest('[data-cid]'), a = t.dataset.chk, h = hhLoad(), c = chkOf(h, sec ? sec.dataset.cid : ''); chk.cur = c ? c.cid : '';
     if (a === 'setup' || a === 'edit') { chk.edit = true; hhPaint(); setTimeout(function () { var i = $('chklabel'); if (i) i.focus(); }, 40); return; }
     if (a === 'cancel') { chk.edit = false; hhPaint(); return; }
-    if (a === 'ok') { save('sanivius.chkok', new Date().toDateString()); chkPost('/checkin/ok', { how: 'ok' }, 'Thanks! Your family knows you’re OK.').catch(function () {}); return; }
+    if (a === 'ok') { if (chkMine(c)) save('sanivius.chkok', new Date().toDateString()); chkPost('/checkin/ok', { how: 'ok' }, 'Thanks! Your family knows you’re OK.').catch(function () {}); return; }
     if (a === 'skip') { chkPost('/checkin/pause', { days: 0 }, 'Skipping today. Enjoy your day.').catch(function () {}); return; }
     if (a === 'p3' || a === 'p7') { chkPost('/checkin/pause', { days: a === 'p3' ? 3 : 7 }, 'Paused. Nobody gets notes until then.').catch(function () {}); return; }
     if (a === 'resume') { chkPost('/checkin/pause', { days: -1 }, 'Daily check-in is on again.').catch(function () {}); return; }
     if (a === 'off') {
       if (!confirm('Turn off daily check-in? Your family helpers will stop getting notes.')) return;
-      chkPost('/checkin', { on: false }).catch(function () {}).then(function () { h = hhLoad(); h.checkin = { cid: '', u: Date.now() }; save('sanivius.home', h); save('sanivius.chkown', ''); chk.st = null; famPush(); hhPaint(); toast('Daily check-in is off.'); });
+      chkPost('/checkin', { on: false }).catch(function () {}).then(function () { h = hhLoad(); chkSet(h, { cid: c.cid, off: true, u: Date.now() }); save('sanivius.home', h); save('sanivius.chkown', ''); delete chk.sts[c.cid]; famPush(); hhPaint(); toast('Daily check-in is off.'); });
       return;
     }
     if (a === 'follow' || a === 'unfollow') {
-      pushSubId().then(function (sub) { return chkPost('/checkin/follow', { sub: sub, name: myName(), on: a === 'follow', daily: load('sanivius.chkdaily') === c.cid }); })
-        .then(function () { save('sanivius.chkfollow', a === 'follow' ? c.cid : ''); hhPaint(); toast(a === 'follow' ? 'We’ll let you know, just once, if ' + c.label + ' hasn’t checked in.' : 'You won’t get check-in notes.'); })
+      pushSubId().then(function (sub) { return chkPost('/checkin/follow', { sub: sub, name: myName(), on: a === 'follow', daily: chkList('sanivius.chkdaily').indexOf(c.cid) >= 0 }); })
+        .then(function () { chkListSet('sanivius.chkfollow', c.cid, a === 'follow'); hhPaint(); toast(a === 'follow' ? 'We’ll let you know, just once, if ' + c.label + ' hasn’t checked in.' : 'You won’t get check-in notes.'); })
         .catch(function () { toast('Turn on notifications on this phone first.'); });
       return;
     }
@@ -5588,16 +5616,18 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       return proPost('/checkin', { cid: cid, tz: chkTz(), by: by, label: label, sub: sub || undefined });
     }).then(function (j) {
       var fresh = !(c && c.cid === cid);
-      h = hhLoad(); h.checkin = { cid: cid, label: label, by: by, u: Date.now() }; save('sanivius.home', h); save('sanivius.chkown', cid);
-      chk.edit = false; chk.st = j && j.status ? j : null; chk.cid = cid; chk.at = Date.now(); famPush(); hhPaint();
-      if (fresh) { save('sanivius.chkok', new Date().toDateString()); chkPost('/checkin/ok', { how: 'ok' }).catch(function () {}); }  // setting it up counts as today's check-in
+      h = hhLoad(); chkSet(h, { cid: cid, label: label, by: by, u: Date.now() }); save('sanivius.home', h); save('sanivius.chkown', cid);
+      chk.edit = false; if (j && j.status) { chk.sts[cid] = j; chk.ats[cid] = Date.now(); } famPush(); hhPaint();
+      if (fresh) { save('sanivius.chkok', new Date().toDateString()); chkPost('/checkin/ok', { how: 'ok', cid: cid }).catch(function () {}); }  // setting it up counts as today's check-in
       toast('Daily check-in is on. Tomorrow, check in by ' + chkTime(by) + '.');
     }).catch(function () { toast('Couldn’t reach Sanivius just now. Please try again in a minute.'); });
   });
   // ---- Daily check-in on Home: the first thing both the parent and the family see each day ----
   function homeChkHtml() {
-    var h = hhLoad(), c = chkOf(h), hasHome = document.documentElement.classList.contains('hhset');
-    if (!c) {
+    var h = hhLoad(), list = chkAll(h), hasHome = document.documentElement.classList.contains('hhset');
+    if (list.length === 1) return '<div data-cid="' + list[0].cid + '">' + homeChkOne(list[0]) + '</div>';
+    if (list.length > 1) return homeChkList(list);
+    {
       if (!hasHome || load('sanivius.chkoffer') > Date.now()) return '';
       var them = chk.offer === 'them';
       return '<div class="chh offer">' + '<span class="chkic">' + chkI('heart') + '</span><div class="chhb"><h2 id="chkhome-h">Start a daily check-in</h2>' +
@@ -5607,18 +5637,20 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
           '<div class="chhacts"><button type="button" class="btn" data-chkgo="me">For me</button><button type="button" class="btn alt" data-chkgo="them">For someone I look after</button><button type="button" class="linkbtn" data-chkgo="later">Not now</button></div>') +
         '</div></div>';
     }
-    var s = chk.st && chk.cid === c.cid ? chk.st : null, mine = chkMine(c), name = esc(c.label);
-    if (!s) { if (!chk.err) setTimeout(chkRefresh, 0); return '<div class="chh wait"><span class="chkic">' + chkI('heart') + '</span><div class="chhb"><h2 id="chkhome-h">Daily check-in</h2><p>' + (chk.err ? 'Can’t reach Sanivius right now.' : 'Checking…') + '</p></div></div>'; }
+  }
+  function homeChkOne(c) {
+    var s = chk.sts[c.cid] || null, mine = chkMine(c), name = esc(c.label);
+    if (!s) { if (!chk.err) setTimeout(chkRefresh, 0); return '<div class="chh wait"><span class="chkic">' + chkI('heart') + '</span><div class="chhb"><h2>Daily check-in</h2><p>' + (chk.err ? 'Can’t reach Sanivius right now.' : 'Checking…') + '</p></div></div>'; }
     if (s.gone) return '';
     var okTime = s.okAt ? clockOf(s.okAt) : '', by = chkTime(s.by);
-    var row = function (cls, icon, title, sub, extra) { return '<div class="chh ' + cls + '"><span class="chkic">' + chkI(icon) + '</span><div class="chhb"><h2 id="chkhome-h">' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + (extra || '') + '</div></div>'; };
+    var row = function (cls, icon, title, sub, extra) { return '<div class="chh ' + cls + '"><span class="chkic">' + chkI(icon) + '</span><div class="chhb"><h2>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + (extra || '') + '</div></div>'; };
     if (mine) {
       if (s.status === 'ok') return row('ok', 'ok', 'You checked in today' + (okTime ? ' at ' + esc(okTime) : ''), 'Your family can see you’re OK.');
       if (s.status === 'paused' || s.status === 'skipped') return row('pause', 'pause', s.status === 'skipped' ? 'Skipping today' : 'Daily check-in is paused', '', '<button type="button" class="linkbtn" data-chk="resume">Start again now</button>');
       return '<div class="chh me"><button type="button" class="chkbig" data-chk="ok">' + chkI('wave') + '<span>I’m OK today</span></button><p class="meta chkby">' +
         (s.status === 'late' || s.status === 'handled' ? 'Your family got a calm note. Tap so they can see you’re fine.' : 'Check in by ' + by + '. Marking your medicines counts too.') + '</p></div>';
     }
-    var follow = chkFollowing(c), daily = load('sanivius.chkdaily') === c.cid;
+    var follow = chkFollowing(c), daily = chkList('sanivius.chkdaily').indexOf(c.cid) >= 0;
     var dailyBox = follow && pushIsOn() ? '<label class="chhdaily"><input type="checkbox" data-chkdaily="1"' + (daily ? ' checked' : '') + '><span>Also tell me each day when ' + name + ' checks in</span></label>' : '';
     var notFollow = follow ? '' : '<p class="chhsub"><button type="button" class="linkbtn" data-chkgo="hh">Get a note if ' + name + ' hasn’t checked in</button></p>';
     if (s.status === 'ok') return row('ok', 'ok', name + ' checked in' + (okTime ? ' at ' + esc(okTime) : ''), s.okHow === 'dose' ? 'Marked their medicines today. All good.' : s.okHow === 'helper' ? esc(s.okBy) + ' talked with ' + name + '. All good.' : 'All good today.', dailyBox + notFollow);
@@ -5627,6 +5659,24 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     if (s.status === 'handled') return row('call', 'phone', esc(s.handled.by) + ' is calling ' + name, 'No need for everyone to call.');
     if (s.status === 'paused' || s.status === 'skipped') return row('pause', 'pause', name + (s.status === 'skipped' ? ' is skipping today' : ' is taking a break from check-ins'), '');
     return row('wait', 'clock', 'Waiting for ' + name + '’s check-in', name + ' usually checks in by ' + by + '. Nothing to do yet.', dailyBox + notFollow);
+  }
+  // Two or more people: one short line each, so Home stays short. Anyone late gets the "I'll call" buttons.
+  function homeChkList(list) {
+    var big = '', rows = '';
+    list.forEach(function (c) {
+      var s = chk.sts[c.cid] || null, mine = chkMine(c), name = esc(c.label);
+      if (!s) { if (!chk.err) setTimeout(chkRefresh, 0); rows += '<li class="wait">' + chkI('clock') + '<span><b>' + name + '</b><span>' + (chk.err ? 'Can’t reach Sanivius right now' : 'Checking…') + '</span></span></li>'; return; }
+      if (s.gone) return;
+      if (mine && s.status !== 'ok' && s.status !== 'paused' && s.status !== 'skipped') { big = '<div data-cid="' + c.cid + '">' + homeChkOne(c) + '</div>'; return; }
+      var t = s.okAt ? clockOf(s.okAt) : '', who = mine ? 'You' : name;
+      if (s.status === 'ok') rows += '<li class="ok">' + chkI('ok') + '<span><b>' + who + '</b><span>Checked in' + (t ? ' at ' + esc(t) : '') + '</span></span></li>';
+      else if (s.status === 'late') rows += '<li class="care" data-cid="' + c.cid + '">' + chkI('users') + '<span><b>' + name + '</b><span>Hasn’t checked in yet. Usually it’s nothing.</span>' +
+        '<span class="chkacts"><button type="button" class="chkbig call" data-chk="calling">' + chkI('phone') + '<span>I’ll call ' + name + '</span></button><button type="button" class="chkbig sm" data-chk="fine">' + chkI('ok') + '<span>All good, we talked</span></button></span></span></li>';
+      else if (s.status === 'handled') rows += '<li class="call">' + chkI('phone') + '<span><b>' + name + '</b><span>' + esc(s.handled.by) + ' is calling</span></span></li>';
+      else if (s.status === 'paused' || s.status === 'skipped') rows += '<li class="pause">' + chkI('pause') + '<span><b>' + who + '</b><span>' + (s.status === 'skipped' ? 'Skipping today' : 'Taking a break') + '</span></span></li>';
+      else rows += '<li class="wait">' + chkI('clock') + '<span><b>' + name + '</b><span>Usually checks in by ' + chkTime(s.by) + '</span></span></li>';
+    });
+    return big + (rows ? '<div class="chh list"><div class="chhb"><h2>Daily check-ins</h2><ul class="chhl">' + rows + '</ul><p class="chhsub"><button type="button" class="linkbtn" data-chkgo="hh">Notes and settings</button></p></div></div>' : '');
   }
   function homeChkPaint() {
     var el = $('chkhome'); if (!el) return;
@@ -5646,9 +5696,9 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   });
   document.addEventListener('change', function (e) {
     if (!e.target.dataset || e.target.dataset.chkdaily == null) return;
-    var on = e.target.checked, c = chkOf(hhLoad()); if (!c) return;
-    pushSubId().then(function (sub) { return chkPost('/checkin/follow', { sub: sub, name: myName(), on: true, daily: on }); })
-      .then(function () { save('sanivius.chkdaily', on ? c.cid : ''); toast(on ? 'We’ll send a quiet note each day when ' + c.label + ' checks in.' : 'Only a note if ' + c.label + ' hasn’t checked in.'); homeChkPaint(); })
+    var sec = e.target.closest('[data-cid]'), on = e.target.checked, c = chkOf(hhLoad(), sec ? sec.dataset.cid : ''); if (!c) return;
+    pushSubId().then(function (sub) { return chkPost('/checkin/follow', { sub: sub, name: myName(), on: true, daily: on, cid: c.cid }); })
+      .then(function () { chkListSet('sanivius.chkdaily', c.cid, on); toast(on ? 'We’ll send a quiet note each day when ' + c.label + ' checks in.' : 'Only a note if ' + c.label + ' hasn’t checked in.'); homeChkPaint(); })
       .catch(function () { e.target.checked = !on; });
   });
   // Tapping the reminder ("?checkin=ok") checks in right away; helper notes ("?checkin=1") open the card.
@@ -5657,7 +5707,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var okNow = /[?&]checkin=ok/.test(q);
     try { history.replaceState(null, '', location.pathname + location.hash); } catch (x) {}
     setTimeout(function () {
-      var c = chkOf(hhLoad()); if (okNow && chkMine(c)) { save('sanivius.chkok', new Date().toDateString()); chkPost('/checkin/ok', { how: 'ok' }, 'Thanks! Your family knows you’re OK.').catch(function () {}); }
+      var c = chkOf(hhLoad()); if (okNow && chkMine(c)) { save('sanivius.chkok', new Date().toDateString()); chkPost('/checkin/ok', { how: 'ok', cid: c.cid }, 'Thanks! Your family knows you’re OK.').catch(function () {}); }
       state.cat = 'Check'; renderTabs(); renderMain(); chkRefresh(true);
       var n = 0; (function go() { var el = $('chk'); if (el) el.scrollIntoView({ block: 'start' }); else if (++n < 20) setTimeout(go, 150); })();
     }, 600);
@@ -6899,9 +6949,16 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     localFor(ast, function (d) { done(areaResolve(ast, v, d)); });
     setTimeout(function () { if (state.localData[POSTAL[ast]] === null) toast('Couldn’t load cities for ' + ast + '. Try again.'); }, 4000);
   });
-  function famDoc(h) { return { checkin: h.checkin || null, log: logPrune(h.log || {}), people: h.people, where: h.where || {}, area: h.area || {}, del: h.del || {}, items: h.items.map(function (it) { return { id: it.id, type: it.type, label: it.label, who: it.who, data: it.data, u: it.u || 0 }; }) }; }
+  function famDoc(h) { var cks = {}; chkAll(h).forEach(function (c) { cks[c.cid] = c; }); Object.keys(h.checkins || {}).forEach(function (k) { if (h.checkins[k] && h.checkins[k].off) cks[k] = h.checkins[k]; }); return { checkins: cks, checkin: null, log: logPrune(h.log || {}), people: h.people, where: h.where || {}, area: h.area || {}, del: h.del || {}, items: h.items.map(function (it) { return { id: it.id, type: it.type, label: it.label, who: it.who, data: it.data, u: it.u || 0 }; }) }; }
   function famMerge(h, doc) {  // newest change wins for each item; removals travel as tombstones
-    if (doc.checkin && typeof doc.checkin === 'object' && (+doc.checkin.u || 0) > ((h.checkin && +h.checkin.u) || 0)) { var dc = doc.checkin; h.checkin = /^[A-Za-z0-9_-]{20,32}$/.test(dc.cid || '') ? { cid: dc.cid, label: String(dc.label || '').slice(0, 24), by: /^\d\d:\d\d$/.test(dc.by || '') ? dc.by : '10:00', u: +dc.u } : { cid: '', u: +dc.u }; }
+    var inC = {}; if (doc.checkins && typeof doc.checkins === 'object') Object.keys(doc.checkins).forEach(function (k) { inC[k] = doc.checkins[k]; });
+    if (doc.checkin && typeof doc.checkin === 'object' && doc.checkin.cid && !inC[doc.checkin.cid]) inC[doc.checkin.cid] = doc.checkin;  // older phones
+    Object.keys(inC).forEach(function (k) {
+      var dc = inC[k]; if (!dc || !/^[A-Za-z0-9_-]{20,32}$/.test(k) || dc.cid !== k) return;
+      var mine = (h.checkins && h.checkins[k]) || (h.checkin && h.checkin.cid === k ? h.checkin : null);
+      if ((+dc.u || 0) <= ((mine && +mine.u) || 0)) return;
+      chkSet(h, dc.off ? { cid: k, off: true, u: +dc.u } : { cid: k, label: String(dc.label || '').slice(0, 24), by: /^\d\d:\d\d$/.test(dc.by || '') ? dc.by : '10:00', u: +dc.u });
+    });
     if (doc.log && typeof doc.log === 'object') { var L = h.log || {}; Object.keys(logPrune(doc.log)).forEach(function (day) { var dd = doc.log[day] || {}; L[day] = L[day] || {}; Object.keys(dd).forEach(function (id) { L[day][id] = L[day][id] || {}; Object.keys(dd[id] || {}).forEach(function (t) { var r = dd[id][t], m = L[day][id][t]; if (r && /^\d\d:\d\d$/.test(t) && (!m || (+r.at || 0) > (+m.at || 0))) L[day][id][t] = { by: String(r.by || '').slice(0, 24), at: +r.at || 0, off: r.off ? true : undefined }; }); }); }); h.log = logPrune(L); }
     var del = h.del || {}; Object.keys(doc.del || {}).forEach(function (id) { del[id] = Math.max(del[id] || 0, doc.del[id]); });
     var byId = {}; h.items.forEach(function (it) { byId[it.id] = it; });
