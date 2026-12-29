@@ -1341,7 +1341,7 @@ html.onhome #seo{display:none!important}
 .tkk{flex:none;align-self:center;font-size:12.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.7)}
 .tkt{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;line-height:1.3;font-weight:600}@media (min-width:760px){.tkt{-webkit-line-clamp:1;display:block;white-space:nowrap;text-overflow:ellipsis}}@media (max-width:479px){.tkk{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.tkline{gap:9px;padding-left:12px}}
 .tkn{flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.tkb{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.tkb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.tkb:hover{background:rgba(0,0,0,.05)}
+.tk .tkpz svg{width:16px;height:16px}.tk .tkpz{width:34px}.tkb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.tkb:hover{background:rgba(0,0,0,.05)}
 .tk.bad{background:#FDECEA;border-color:#F5C9C4;color:#7A1A14}.tk.warn{background:#FFF4E5;border-color:#F6D9A8;color:#6B3F00}.tk.info{background:#EEF4FD;border-color:#CFE0F7;color:#183E7A}.tk.ok{background:#E9F6EE;border-color:#CDEBD8;color:#0F4A2B}
 .tk.ok .tkt{font-weight:600}.tkin{animation:tkin .35s ease}@keyframes tkin{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.tkin{animation:none}}
@@ -3331,7 +3331,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v171';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v172';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5699,7 +5699,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   // ---- Today near your family: a one-line banner on Home that cycles through what matters right now ----
   // Early warnings where family lives, new recalls for what you own, high-risk alerts, outbreaks and safety
   // incidents in your state, and the flu/COVID/RSV outlook. If nothing is going on, it says so.
-  var TK = { i: 0, t: null, paused: false, items: [] };
+  var TK = { i: 0, t: null, paused: false, stop: false, items: [] };
   var TKI = { warn: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>', recall: '<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
     virus: '<circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>', shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/>',
     up: '<path d="M4 17 10 11l4 4 6-7"/><path d="M15 8h5v5"/>', ok: '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>', alert: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5M12 16h.01"/>' };
@@ -5712,9 +5712,20 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
         if (x.m !== 2 || seen[x.w.key || x.w.id]) return; seen[x.w.key || x.w.id] = 1;
         var who = p.who.filter(function (n) { return n !== 'You'; });
         var tt = x.w.title || x.w.subject, here = p.label || p.st, inT = tt.indexOf(p.st) >= 0 || (p.label && tt.indexOf(p.label) >= 0);
-        out.push({ tone: x.w.tier === 'Warning' ? 'bad' : 'warn', ic: 'warn', k: x.w.tier === 'Warning' ? 'Warning' : 'Heads-up', t: tt + (who.length ? ' · ' + hwJoin(who) + (inT ? '' : ', ' + here) : inT ? '' : ' · ' + here), go: 'data-fpgo="1"', s: (x.w.score || 50) + (who.length ? 5 : 0) });
+        out.push({ tone: x.w.tier === 'Warning' ? 'bad' : 'warn', ic: 'warn', k: x.w.tier === 'Warning' ? 'Warning' : 'Heads-up', t: tt + (who.length ? ' · ' + hwJoin(who) + (inT ? '' : ', ' + here) : inT ? '' : ' · ' + here), go: 'data-fpgo="' + esc(fpKey(p)) + '"', s: (x.w.score || 50) + (who.length ? 5 : 0), pk: fpKey(p) });
       }); });
     }
+    // 1b. one line for every family place, so each home is one tap away
+    var withEW = {}; out.forEach(function (x) { if (x.pk) withEW[x.pk] = 1; });
+    famPlaces(h).forEach(function (p) {
+      var pk = fpKey(p); if (withEW[pk]) return;
+      var who = p.who.map(function (n) { return n === 'You' ? 'You' : n; }), here = p.label ? p.label + ', ' + (POSTAL[p.st] || p.st) : p.st;
+      var al = state.loaded ? placeAlerts(p.st) : null, w = !al && state.wd && state.wd.states ? state.wd.states[p.st] : null;
+      var n = al ? al.length : w ? w.alerts : null, hi = al ? al.filter(function (i) { return i.risk === 'High'; }).length : w ? w.high : 0;
+      if (n == null) return;
+      out.push({ tone: hi ? 'warn' : n ? 'info' : 'ok', ic: hi || n ? 'alert' : 'ok', k: 'Family place', t: hwJoin(who) + ' · ' + here + ': ' + (hi ? hi + ' high-risk ' + (hi === 1 ? 'alert' : 'alerts') : n ? n + (n === 1 ? ' health alert' : ' health alerts') + (al ? ' this week' : ' today') : 'all clear' + (al ? ' this week' : ' today')),
+        go: 'data-fpgo="' + esc(pk) + '"', s: hi ? 55 : n ? 25 : 10 + (p.who.indexOf('You') >= 0 ? 0 : 1), pk: pk });
+    });
     // 2. new recalls for things in My household
     (h.items || []).forEach(function (it) { var n = hhNew(it); if (n) out.push({ tone: 'bad', ic: 'recall', k: 'Recall', t: (n > 1 ? n + ' new recalls' : 'New recall') + ' for ' + (it.label || 'something you watch'), go: 'data-cat="Check"', s: 95 }); });
     // 3. high-risk alerts, outbreaks and safety incidents in your state
@@ -5734,16 +5745,19 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       });
     }
     out.sort(function (a, b) { return b.s - a.s; });
-    if (!out.length && (st || famPlaces(h).length)) out.push({ tone: 'ok', ic: 'ok', k: 'All clear', t: 'No warnings near your family today', go: 'data-cat="Alerts"', s: 0 });
-    return out.slice(0, 6);
+    if (!out.length && st) out.push({ tone: 'ok', ic: 'ok', k: 'All clear', t: 'No warnings near your family today', go: 'data-cat="Alerts"', s: 0 });
+    return out.slice(0, 8);
   }
+  function fpKey(p) { return String(p.st + '|' + (p.county || '') + '|' + (p.city || '')).replace(/[^A-Za-z0-9|]+/g, '-'); }
   function tickHtml() {
     var l = TK.items, n = l.length; if (!n) return '';
     if (TK.i >= n) TK.i = 0;
     var it = l[TK.i], multi = n > 1;
     return '<div class="tk ' + it.tone + '"><button type="button" class="tkline" ' + it.go + '><svg viewBox="0 0 24 24" aria-hidden="true">' + TKI[it.ic] + '</svg>' +
       '<span class="tkk">' + esc(it.k) + '</span><span class="tkt">' + esc(it.t) + '</span></button>' +
-      (multi ? '<span class="tkn" aria-hidden="true">' + (TK.i + 1) + '/' + n + '</span><button type="button" class="tkb" data-tknext="1" aria-label="Next: ' + (TK.i + 2 > n ? 1 : TK.i + 2) + ' of ' + n + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>' : '') + '</div>';
+      (multi ? '<span class="tkn" aria-hidden="true">' + (TK.i + 1) + '/' + n + '</span>' +
+        '<button type="button" class="tkb tkpz" data-tkpause="1" aria-pressed="' + (TK.stop ? 'true' : 'false') + '" aria-label="' + (TK.stop ? 'Play' : 'Pause') + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (TK.stop ? '<path d="M8 5v14l11-7z"/>' : '<path d="M9 5v14M15 5v14"/>') + '</svg></button>' +
+        '<button type="button" class="tkb" data-tknext="1" aria-label="Next: ' + (TK.i + 2 > n ? 1 : TK.i + 2) + ' of ' + n + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>' : '') + '</div>';
   }
   function tickPaint() {
     var el = $('tick'); if (!el) return;
@@ -5755,19 +5769,23 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   }
   function tickTimer() {
     clearInterval(TK.t); TK.t = null;
-    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm || TK.items.length < 2) return;
+    if (TK.items.length < 2 || TK.stop) return;
     TK.t = setInterval(function () {
-      var el = $('tick'); if (!el || TK.paused || document.hidden || !document.documentElement.classList.contains('onhome') || el.contains(document.activeElement)) return;
+      var el = $('tick'); if (!el || TK.paused || document.hidden || !document.documentElement.classList.contains('onhome')) return;
+      var a = document.activeElement; if (a && el.contains(a) && a.matches && a.matches(':focus-visible')) return;  // someone is using the buttons with a keyboard
       TK.i = (TK.i + 1) % TK.items.length; el.innerHTML = tickHtml();
-      var tk = el.firstChild; if (tk) { tk.classList.add('tkin'); }
-    }, 6000);
+      var tk = el.firstChild; if (tk) tk.classList.add('tkin');
+    }, 5000);
   }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-tknext]'); if (!b) return;
-    TK.i = (TK.i + 1) % Math.max(1, TK.items.length); var el = $('tick'); el.innerHTML = tickHtml(); var nb = el.querySelector('[data-tknext]'); if (nb) nb.focus();
+    var b = e.target.closest && e.target.closest('[data-tknext],[data-tkpause]'); if (!b) return;
+    var el = $('tick');
+    if (b.dataset.tkpause) { TK.stop = !TK.stop; el.innerHTML = tickHtml(); tickTimer(); var pb = el.querySelector('[data-tkpause]'); if (pb) pb.focus(); return; }
+    TK.i = (TK.i + 1) % Math.max(1, TK.items.length); el.innerHTML = tickHtml(); tickTimer(); var nb = el.querySelector('[data-tknext]'); if (nb) nb.focus();
   });
-  document.addEventListener('mouseover', function (e) { TK.paused = !!(e.target.closest && e.target.closest('#tick')); });
+  if (window.matchMedia && matchMedia('(hover: hover)').matches) {  // computers: hold still while the mouse is over it
+    document.addEventListener('mouseover', function (e) { TK.paused = !!(e.target.closest && e.target.closest('#tick')); });
+  }
   // ---- Daily check-in on Home: the first thing both the parent and the family see each day ----
   function homeChkHtml() {
     var h = hhLoad(), list = chkAll(h), hasHome = document.documentElement.classList.contains('hhset');
@@ -6940,7 +6958,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var d = t.dataset;
     if (d.hwopen) { e.preventDefault(); hwOpen(); return; }
     if (d.hwstate) { if ($('ic-box')) closeDetail(); hwGoState(d.hwstate); return; }
-    if (d.fpgo) { state.cat = 'Check'; hhForm = ''; renderTabs(); renderMain(); setTimeout(function () { var x = $('fp-h'); if (x) x.scrollIntoView({ block: 'start' }); }, 80); return; }
+    if (d.fpgo) { state.cat = 'Check'; hhForm = ''; renderTabs(); renderMain(); setTimeout(function () { var x = (d.fpgo !== '1' && document.getElementById('fp-' + d.fpgo)) || $('fp-h'); if (x) { x.scrollIntoView({ block: 'start' }); if (x.focus) try { x.focus({ preventScroll: true }); } catch (y) {} } }, 80); return; }
     if (!hw) return;
     if (d.hwclose || d.hwdone) { hwClose(); return; }
     if (d.hwnext) { hwNext(); return; }
@@ -7072,7 +7090,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       var whoTxt = p.who.map(function (w) { return w === 'You' ? 'You' : esc(w); }).join(', ');
       var pill = !al ? '' : tone === 'alert' ? (hi ? hi + ' high-risk' : 'Warning') : tone === 'watch' ? 'Heads-up' : 'All clear';
       var RI = { hi: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>', lo: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>' };
-      return '<li class="fpcard t-' + tone + '"><div class="fphead"><div class="fptop"><span class="fpwho">' + whoTxt + '</span>' + (nw ? '<span class="fpnew">' + nw + ' new</span>' : '') + '</div>' +
+      return '<li class="fpcard t-' + tone + '" id="fp-' + esc(fpKey(p)) + '" tabindex="-1"><div class="fphead"><div class="fptop"><span class="fpwho">' + whoTxt + '</span>' + (nw ? '<span class="fpnew">' + nw + ' new</span>' : '') + '</div>' +
         '<div class="fpstrow"><h4 class="fpst">' + esc(p.label ? p.label + ', ' + (POSTAL[p.st] || p.st) : p.st) + '</h4>' + (pill ? '<span class="fppill">' + esc(pill) + '</span>' : '') + '</div>' +
         '<p class="fpline">' + (!al ? 'Checking alerts…' : al.length ? al.length + (ewn ? ' other' : '') + (al.length === 1 ? ' alert' : ' alerts') + ' this week' : (ewn ? 'No other alerts this week' : 'No alerts this week')) + '</p></div>' +
         '<div class="fpbody">' + ewHtml(p) +
