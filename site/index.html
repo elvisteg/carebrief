@@ -1333,6 +1333,8 @@ html{scroll-padding-bottom:110px}@media (max-width:640px){html{scroll-padding-bo
 .hhs-away{display:flex;flex-wrap:wrap;gap:8px}.hhs-away .hhs-sec{display:inline-flex;align-items:center;gap:6px}.hhs-away svg{width:18px;height:18px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.hhset #pillars{display:none!important}
 html.onhome #seo{display:none!important}
+.chkmail{margin:10px 0 6px}.chkmail summary{display:flex;align-items:center;gap:8px;font-weight:700}.chkmail summary svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chkmail .meta{margin:6px 0 8px}.chkmails{list-style:none;margin:8px 0 0;padding:0}.chkmails li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}
 .chh.list{display:block;padding:12px 14px}.chh.list h2{font-size:17px;margin:0 0 4px}.chhl{list-style:none;margin:0;padding:0}
 .chhl li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.chhl li:first-child{border-top:0}
 .chhl li>svg{flex:none;width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:9px;background:#F1F3F6;color:#5B6472;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -3312,7 +3314,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v168';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v169';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5472,6 +5474,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   // zone, the check-in time, the short name the person chose (like "Mom"), notification ids and today's status.
   var chk = { sts: {}, ats: {}, busy: false, edit: false, err: '', offer: '', cur: '' };
   var CHKI = {
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/>',
     heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
     wave: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V11M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5A6.5 6.5 0 0 1 6 18l-2.4-4a1.5 1.5 0 0 1 2.6-1.5L7 14"/>',
     bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>', users: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/>',
@@ -5536,6 +5539,37 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       (pushIsOn() ? '' : isIOS() && !isStandalone() ? '<p class="chknote">' + chkI('bell') + '<span>On iPhone, the friendly reminder needs Sanivius on your Home Screen: tap Share, then Add to Home Screen, and open it from there. <button type="button" class="linkbtn" data-install="1">Show me how</button></span></p>' : '<p class="chknote">' + chkI('bell') + '<span>Turn on notifications on this phone so the friendly reminder can reach you. <button type="button" class="linkbtn" data-hhpush="1">Turn on notifications</button></span></p>') +
       '<div class="hhacts"><button class="btn" type="submit">' + (c ? 'Save' : 'Turn on daily check-in') + '</button><button type="button" class="linkbtn" data-chk="cancel">Cancel</button></div></form>';
   }
+  // Email backup: family members without the app (or without notifications) get the same calm notes by email.
+  // The address goes to the Sanivius server only for this, must be confirmed from the inbox, and every email has a stop link.
+  function chkMailMine(cid) { var m = load('sanivius.chkemails') || {}; return Array.isArray(m[cid]) ? m[cid] : []; }
+  function chkMailBox(c, s, mine) {
+    var list = chkMailMine(c.cid), name = esc(c.label), pend = (s && s.emailsPending) || 0, id = 'chkmail-' + c.cid;
+    return '<details class="fold chkmail"' + (chk.mailOpen === c.cid ? ' open' : '') + '><summary>' + chkI('mail') + (mine ? 'Add a family member by email' : 'Get these notes by email') + '</summary>' +
+      '<p class="meta">' + (mine ? 'For family who don’t use Sanivius. If you haven’t checked in, they get the same calm note by email.' : 'Works without the app or notifications. You get the same calm note by email if ' + name + ' hasn’t checked in.') + ' They confirm from their inbox first, and every email has a stop link.</p>' +
+      '<form class="chkmailf namefrow" data-cid="' + c.cid + '"><label class="sr" for="' + id + '">Email address</label><input id="' + id + '" class="nl-input" type="email" autocomplete="email" inputmode="email" placeholder="' + (mine ? 'son@example.com' : 'you@example.com') + '" required><button class="btn" type="submit">Send</button></form>' +
+      (list.length ? '<ul class="chkmails">' + list.map(function (a) { return '<li><span>' + esc(a) + '</span><button type="button" class="linkbtn" data-chkmailoff="' + esc(a) + '" data-cid="' + c.cid + '">Remove</button></li>'; }).join('') + '</ul>' : '') +
+      (pend ? '<p class="meta">' + pend + (pend === 1 ? ' address is' : ' addresses are') + ' waiting for confirmation from the inbox.</p>' : '') + '</details>';
+  }
+  document.addEventListener('submit', function (e) {
+    var f = e.target; if (!f.classList || !f.classList.contains('chkmailf')) return; e.preventDefault();
+    var cid = f.dataset.cid, c = chkOf(hhLoad(), cid), inp = f.querySelector('input'), addr = (inp.value || '').trim().toLowerCase(); if (!c || !addr) return;
+    var btn = f.querySelector('button'); btn.disabled = true;
+    proPost('/checkin/email', { cid: cid, email: addr, name: chkMine(c) ? '' : myName(), by: chkMine(c) ? c.label : (myName() || '') })
+      .then(function (j) {
+        var m = load('sanivius.chkemails') || {}; m[cid] = (Array.isArray(m[cid]) ? m[cid] : []).filter(function (x) { return x !== addr; }).concat([addr]).slice(-5); save('sanivius.chkemails', m);
+        if (j && j.status) { chk.sts[cid] = j; chk.ats[cid] = Date.now(); }
+        chk.mailOpen = cid; inp.value = ''; hhPaint(); toast('We sent a confirmation to ' + addr + '. Notes start once it’s confirmed.');
+      }, function (err) { toast(err && err.message && !/^\d+$/.test(err.message) ? err.message : 'Couldn’t reach Sanivius just now. Please try again in a minute.'); })
+      .then(function () { btn.disabled = false; });
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-chkmailoff]'); if (!b) return;
+    var cid = b.dataset.cid, addr = b.dataset.chkmailoff;
+    proPost('/checkin/email', { cid: cid, email: addr, on: false }).then(function (j) {
+      var m = load('sanivius.chkemails') || {}; m[cid] = (m[cid] || []).filter(function (x) { return x !== addr; }); save('sanivius.chkemails', m);
+      if (j && j.status) { chk.sts[cid] = j; chk.ats[cid] = Date.now(); } chk.mailOpen = cid; hhPaint(); toast('Emails to ' + addr + ' stopped.');
+    }, function () { toast('Couldn’t reach Sanivius just now. Please try again in a minute.'); });
+  });
   function chkCard(cls, icon, title, sub, extra) {
     return '<div class="chkst ' + cls + '">' + chkI(icon) + '<span><b>' + title + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</span></div>' + (extra || '');
   }
@@ -5562,14 +5596,15 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       else if (s.status === 'skipped') out = chkCard('pause', 'sun', 'Skipping today', 'Enjoy your day. Check-ins start again tomorrow.');
       else out = (s.status === 'late' || s.status === 'handled' ? chkCard('care', 'users', hd && hd.what === 'calling' ? esc(hd.by) + ' is calling to say hi' : 'Your family got a calm note', 'Tap below so they can see you’re fine. Nobody is worried; they’re just checking.') : '') +
         '<button type="button" class="chkbig" data-chk="ok">' + chkI('wave') + '<span>I’m OK today</span></button><p class="meta chkby">Check in by ' + by + '.' + (c.kid || s.kid ? '' : ' Marking your medicines counts too.') + '</p>';
-      return head + out + '<p class="chkhelp">' + chkI('users') + (helpers ? helpers + (helpers === 1 ? ' family helper follows' : ' family helpers follow') + ' your check-in.' : 'No family helpers yet. Share your family list, and then they can tap “Tell me” on their phones.') + '</p>' +
+      var em = s.emails || 0;
+      return head + out + '<p class="chkhelp">' + chkI('users') + (helpers || em ? (helpers ? helpers + (helpers === 1 ? ' family helper follows' : ' family helpers follow') + ' your check-in' : 'Your check-in') + (em ? (helpers ? ', plus ' : ' goes to ') + em + (em === 1 ? ' email address' : ' email addresses') : '') + '.' : 'No family helpers yet. Share your family list, or add a family email below.') + '</p>' + chkMailBox(c, s, true) +
         '<details class="fold chkmore"><summary>Skip, pause or change</summary><div class="chkopts">' +
         (s.status !== 'skipped' && s.status !== 'ok' ? '<button type="button" class="chip" data-chk="skip">Skip today</button>' : '') + '<button type="button" class="chip" data-chk="p3">Pause 3 days</button><button type="button" class="chip" data-chk="p7">Pause a week</button>' +
         (s.status === 'paused' || s.status === 'skipped' ? '<button type="button" class="chip" data-chk="resume">Start again now</button>' : '') + '<button type="button" class="chip" data-chk="edit">Change time or name</button><button type="button" class="linkbtn chkoff" data-chk="off">Turn off daily check-in</button></div></details></section>';
     }
     var name = esc(c.label), follow = chkFollowing(c);
     if (!follow) return head + chkCard('wait', 'bell', 'Get one calm note if ' + name + ' hasn’t checked in', name + ' checks in by ' + by + '. If there’s still no check-in an hour later, we’ll let you know, just once.') +
-      (pushIsOn() ? '<div class="hhacts"><button type="button" class="btn" data-chk="follow">Tell me</button></div>' : (isIOS() && !isStandalone() ? '<p class="meta">On iPhone, notes need Sanivius on your Home Screen first.</p><div class="hhacts"><button type="button" class="btn alt" data-install="1">Show me how to install</button></div>' : '<div class="hhacts"><button type="button" class="btn alt" data-hhpush="1">Turn on notifications first</button></div>')) + '</section>';
+      (pushIsOn() ? '<div class="hhacts"><button type="button" class="btn" data-chk="follow">Tell me</button></div>' : (isIOS() && !isStandalone() ? '<p class="meta">On iPhone, notes need Sanivius on your Home Screen first.</p><div class="hhacts"><button type="button" class="btn alt" data-install="1">Show me how to install</button></div>' : '<div class="hhacts"><button type="button" class="btn alt" data-hhpush="1">Turn on notifications first</button></div>')) + chkMailBox(c, s, false) + '</section>';
     var mineCall = hd && hd.what === 'calling' && hd.by === (myName() || 'Someone in the family');
     if (s.status === 'ok') out = chkCard('ok', 'ok', name + ' checked in' + (okTime ? ' at ' + esc(okTime) : ''), s.okHow === 'dose' ? 'Marked their medicines today. All good.' : s.okHow === 'helper' ? esc(s.okBy) + ' talked with ' + name + '. All good.' : 'All good today.');
     else if (s.status === 'paused') out = chkCard('pause', 'pause', name + ' is taking a break from check-ins', s.auto ? 'It paused after a few quiet days. A friendly call is a nice idea.' : 'Until ' + esc(chkDay(s.paused)) + '.');
@@ -5579,11 +5614,12 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     else if (s.status === 'late') out = chkCard('care', 'users', name + ' hasn’t checked in yet', c.kid || s.kid ? 'Maybe still out, or the phone is on silent. A quick call or text?' : 'Usually it’s nothing: a busy morning or a phone in another room. A quick call to say hi?',
       '<div class="chkacts"><button type="button" class="chkbig call" data-chk="calling">' + chkI('phone') + '<span>I’ll call ' + name + '</span></button><button type="button" class="chkbig sm" data-chk="fine">' + chkI('ok') + '<span>All good, we talked</span></button></div>');
     else out = chkCard('wait', 'clock', 'Not yet today', name + ' usually checks in by ' + by + '. We’ll only let you know if there’s still no check-in an hour later.');
+    var mailBox = chkMailBox(c, s, false);
     var nameBox = nameEdit === 'chk' ? '<form class="namef" data-namef="1"><label for="namef-in">Your first name</label><div class="namefrow"><input id="namef-in" class="nl-input" maxlength="24" autocomplete="given-name" placeholder="Ana" value="' + esc(myName()) + '"><button class="btn" type="submit">Save</button></div><span class="meta">The family sees it when you say you’ll call.</span></form>'
       : !myName() ? '<p class="meta"><button type="button" class="linkbtn" data-namego="chk">Add your name</button> so the family sees who’s calling.</p>' : '';
     return head + out + nameBox +
       (pushIsOn() ? '<label class="chhdaily"><input type="checkbox" data-chkdaily="1"' + (chkList('sanivius.chkdaily').indexOf(c.cid) >= 0 ? ' checked' : '') + '><span>Also tell me each day when ' + name + ' checks in</span></label>' : '') +
-      '<p class="meta chkstop"><button type="button" class="linkbtn" data-chk="unfollow">Stop notes for me</button></p></section>';
+      mailBox + '<p class="meta chkstop"><button type="button" class="linkbtn" data-chk="unfollow">Stop notes for me</button></p></section>';
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-chk]'); if (!t) return;
@@ -6354,8 +6390,11 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var el = $('hh');
     if (el && state.cat === 'Check') {
       var keep = {}, act = document.activeElement, fid = act && el.contains(act) ? act.id : '';
-      if (bg) Array.prototype.forEach.call(el.querySelectorAll('input[id],select[id],textarea[id]'), function (i) { if (i.type !== 'file') keep[i.id] = i.type === 'checkbox' || i.type === 'radio' ? i.checked : i.value; });
+      var dkey = function (d) { var c = d.closest('[data-cid]'); return (c ? c.dataset.cid : '') + '|' + d.className + '|' + ((d.querySelector('summary') || {}).textContent || ''); }, opened = {};
+      if (bg) { Array.prototype.forEach.call(el.querySelectorAll('input[id],select[id],textarea[id]'), function (i) { if (i.type !== 'file') keep[i.id] = i.type === 'checkbox' || i.type === 'radio' ? i.checked : i.value; });
+        Array.prototype.forEach.call(el.querySelectorAll('details'), function (d) { opened[dkey(d)] = d.open; }); }
       el.innerHTML = hhHtml();
+      if (bg) Array.prototype.forEach.call(el.querySelectorAll('details'), function (d) { var k = dkey(d); if (k in opened) d.open = opened[k]; });
       Object.keys(keep).forEach(function (id) { var n = $(id); if (n && el.contains(n)) { if (n.type === 'checkbox' || n.type === 'radio') n.checked = keep[id]; else n.value = keep[id]; } });
       if (fid) { var f = $(fid); if (f) try { f.focus({ preventScroll: true }); } catch (x) {} }
     } try { hhStartPaint(); if (hw && hwSteps()[hw.step] === 'done') hwPaint(); } catch (x) {} }
@@ -8565,7 +8604,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       var live = state.sources.filter(function (s) { return s.ok; }).length;
       $('updated').textContent = 'Updated ' + new Date(d.generated_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '';
       state.generatedAt = d.generated_at;
-      setTitle(); renderSide(); renderWatch(); renderMain(); applyHash(); renderBell(); offlineNote(); setTimeout(showInstallBar, 4000); setTimeout(function () { save('sanivius.returning', 1); }, 30000);
+      setTitle(); renderSide(); renderWatch(); if (state.cat === 'Check' && $('hh')) hhPaintBg(); else renderMain(); applyHash(); renderBell(); offlineNote(); setTimeout(showInstallBar, 4000); setTimeout(function () { save('sanivius.returning', 1); }, 30000);
     })
     .catch(function () {
       $('updated').textContent = 'Could not load news';

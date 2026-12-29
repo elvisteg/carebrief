@@ -253,3 +253,45 @@ console.log('checkin ok');
   globalThis.fetch = old;
   console.log('kid check-in ok');
 }
+
+// ---- Email backup for check-in notes ----
+{
+  const { runCheckins, checkinMail } = await import('../../pro/pro.js');
+  env.BREVO_API_KEY = 'xkeysib-test';
+  const cid = 'mailTestCheckin_abcdefghi', mails = [], pushes = [];
+  const old = globalThis.fetch;
+  globalThis.fetch = async (url, opts = {}) => {
+    url = String(url);
+    if (url.startsWith('https://api.brevo.com/')) { mails.push(JSON.parse(opts.body)); return new Response('{}', { status: 201 }); }
+    if (url.startsWith('https://api.onesignal.com/')) { pushes.push(JSON.parse(opts.body)); return new Response('{}'); }
+    throw new Error('unexpected ' + url);
+  };
+  await call('/checkin', 'POST', { cid, tz: 'America/New_York', by: '10:00', label: 'Mom' });
+  assert.equal((await call('/checkin/email', 'POST', { cid, email: 'not-an-email', name: 'Luis' })).status, 400);
+  let r = await call('/checkin/email', 'POST', { cid, email: 'Luis@Example.com', name: 'Luis' });
+  assert.equal(r.status, 200); const st = await r.json(); assert.equal(st.emails, 0); assert.equal(st.emailsPending, 1);
+  assert.equal(mails.length, 1); assert.equal(mails[0].to[0].email, 'luis@example.com'); assert.match(mails[0].subject, /^Confirm: check-in notes for Mom/);
+  const link = mails[0].textContent.match(/https:\/\/\S+\/m\/confirm\?\S+/)[0];
+  // an unconfirmed address gets nothing when Mom is late
+  mails.length = 0; await runCheckins(env, new Date('2027-01-05T16:05:00Z')); assert.equal(mails.length, 0);
+  // confirm from the email link (no Origin header, like a mail app)
+  const u = new URL(link); let page = await worker.fetch(new Request('https://x' + u.pathname + u.search), env);
+  assert.equal(page.status, 200); assert.match(await page.text(), /You’re all set/);
+  // late the next day: one email, with I'll call / All good / stop links
+  await runCheckins(env, new Date('2027-01-06T16:05:00Z'));
+  const late = mails.find((m) => /hasn’t checked in yet/.test(m.subject)); assert.ok(late, 'late email');
+  assert.match(late.textContent, /I'll call: https/); assert.match(late.htmlContent, /Stop these emails/); assert.match(late.htmlContent, /911/);
+  // "I'll call" from the email tells app helpers too
+  const call1 = new URL(late.textContent.match(/I'll call: (\S+)/)[1]);
+  pushes.length = 0; page = await worker.fetch(new Request('https://x' + call1.pathname + call1.search), env);
+  assert.match(await page.text(), /Thanks for calling/);
+  let s2 = await (await call('/checkin/' + cid, 'GET')).json(); assert.equal(s2.status, 'handled'); assert.equal(s2.handled.by, 'Luis');
+  // stop link removes the address
+  const stop = new URL(late.textContent.match(/Stop these emails: (\S+)/)[1]);
+  page = await worker.fetch(new Request('https://x' + stop.pathname + stop.search), env); assert.match(await page.text(), /Emails stopped/);
+  s2 = await (await call('/checkin/' + cid, 'GET')).json(); assert.equal(s2.emails, 0);
+  // bad token
+  page = await worker.fetch(new Request('https://x/m/fine?c=' + cid + '&t=AAAAAAAAAAAAAAAAAAAA'), env); assert.match(await page.text(), /expired/);
+  globalThis.fetch = old; delete env.BREVO_API_KEY;
+  console.log('email backup ok');
+}

@@ -253,7 +253,7 @@ export function checkinStatus(c, d = new Date()) {
   const late = mins(now.hhmm) >= mins(c.by) + (c.grace || 60);
   const status = c.ok === now.date ? 'ok' : paused ? 'paused' : c.skip === now.date ? 'skipped' : c.handled && c.handled.date === now.date ? 'handled' : late ? 'late' : mins(now.hhmm) >= mins(c.by) ? 'due' : 'waiting';
   return { status, today: now.date, by: c.by, label: c.label, okAt: c.ok === now.date ? c.okAt : 0, okHow: c.ok === now.date ? c.okHow : '', okBy: c.ok === now.date ? (c.okBy || '') : '',
-    paused, auto: !!(paused && c.auto), kid: !!c.kid, handled: c.handled && c.handled.date === now.date ? { by: c.handled.by, what: c.handled.what, at: c.handled.at } : null, helpers: Object.keys(c.helpers || {}).length };
+    paused, auto: !!(paused && c.auto), kid: !!c.kid, emails: Object.values(c.emails || {}).filter((e) => e && e.ok).length, emailsPending: Object.values(c.emails || {}).filter((e) => e && !e.ok).length, handled: c.handled && c.handled.date === now.date ? { by: c.handled.by, what: c.handled.what, at: c.handled.at } : null, helpers: Object.keys(c.helpers || {}).length };
 }
 function helperSubs(c, except) { return Object.keys(c.helpers || {}).filter((s) => s !== except && UUID.test(s)); }
 const CHK_URL = 'https://sanivius.com/?checkin=1#checkin';
@@ -262,7 +262,7 @@ export async function runCheckins(env, d = new Date()) {
   do {
     const page = await env.PRO_KV.list({ prefix: 'c:', cursor, limit: 1000 });
     for (const k of page.keys) {
-      const c = JSON.parse((await env.PRO_KV.get(k.name)) || 'null'); if (!c || !c.by) continue;
+      const c = JSON.parse((await env.PRO_KV.get(k.name)) || 'null'); if (!c || !c.by) continue; c.cid = k.name.slice(2);
       let now; try { now = localNow(c.tz, d); } catch { continue; }
       let changed = false;
       if (c.pausedUntil && c.pausedUntil <= now.date) { c.pausedUntil = ''; c.auto = false; changed = true; }
@@ -278,6 +278,7 @@ export async function runCheckins(env, d = new Date()) {
           c.miss = c.lastMiss === dayShift(now.date, -1) ? (c.miss || 0) + 1 : 1; c.lastMiss = now.date;
           const third = c.miss >= 3;
           if (await push(env, helperSubs(c), { title: `${c.label} hasn’t checked in yet`, body: third ? `It’s the third day in a row, so a call is a good idea. We’ll pause the daily check-in now so nobody gets nagged; ${c.label} can restart it anytime.` : c.kid ? `It’s past ${chkClock(c.by)}. Maybe still out, or the phone is on silent. A quick call or text? Tap to let the family know you’ve got it.` : 'Usually it’s nothing: a busy morning or a phone in another room. A quick call to say hi? Tap to let the family know you’ve got it.', url: CHK_URL, ttl: 8 * 3600 })) sent++;
+          sent += await mailHelpers(env, c, 'late', { third }).catch(() => 0);
           if (third) { c.pausedUntil = '9999-12-31'; c.auto = true; if (c.owner && UUID.test(c.owner)) await push(env, [c.owner], { title: 'Daily check-in is paused', body: 'No worries. Tap “I’m OK” in Sanivius whenever you like to start it again.', url: 'https://sanivius.com/#checkin', ttl: 24 * 3600 }); }
         }
       }
@@ -286,6 +287,84 @@ export async function runCheckins(env, d = new Date()) {
     cursor = page.list_complete ? null : page.cursor;
   } while (cursor);
   return sent;
+}
+// ---- Email backup for check-in notes: family members who don't have the app (or notifications) can get the
+// same calm notes by email. Each address must be confirmed from the email itself, every email has a one-click
+// stop link, and a check-in holds at most 5 addresses. Sent through Brevo, the same service as the daily email.
+const EMAIL_RE = /^[^\s@<>"'(),;:]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$/;
+function tok() { const a = new Uint8Array(18); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/[+/=]/g, (x) => ({ '+': '-', '/': '_', '=': '' }[x])); }
+const escH = (s) => String(s).replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+function mailLink(base, cid, t, a) { return `${base}/m/${a}?c=${encodeURIComponent(cid)}&t=${encodeURIComponent(t)}`; }
+export function checkinMail(kind, c, e, base, extra = {}) {
+  const L = escH(c.label), stop = mailLink(base, c.cid, e.tok, 'stop');
+  const btn = (href, txt, bg) => `<a href="${href}" style="display:inline-block;margin:6px 8px 6px 0;padding:12px 18px;border-radius:12px;background:${bg};color:#fff;font-weight:700;text-decoration:none;font-size:16px">${txt}</a>`;
+  let subject, lead, body, actions = '';
+  if (kind === 'confirm') {
+    subject = `Confirm: check-in notes for ${c.label}`;
+    lead = extra.by && extra.by === c.label ? `${L} added this email to their daily check-in on Sanivius.` : `${escH(extra.by || 'Someone in your family')} added this email to ${L}’s daily check-in on Sanivius.`;
+    body = `If ${L} hasn’t checked in by ${chkClock(c.by)}, we’ll send you one calm note an hour later. Nothing else, and never ads.`;
+    actions = btn(mailLink(base, c.cid, e.tok, 'confirm'), 'Yes, send me these notes', '#1F5FCC') + '<p style="font-size:15px;line-height:1.5;color:#5B6472;margin:10px 0 0">Didn’t expect this? Just ignore it. We won’t email you again.</p>';
+  } else if (kind === 'late') {
+    subject = `${c.label} hasn’t checked in yet`;
+    lead = extra.third ? `It’s the third day in a row, so a call is a good idea.` : c.kid ? `It’s past ${chkClock(c.by)}. Maybe still out, or the phone is on silent.` : 'Usually it’s nothing: a busy morning or a phone in another room.';
+    body = extra.third ? `We’ve paused the daily check-in so nobody gets nagged. ${L} can restart it anytime.` : (c.kid ? 'A quick call or text?' : 'A quick call to say hi?') + ' Tap below so the rest of the family knows, and nobody piles on.';
+    actions = extra.third ? '' : btn(mailLink(base, c.cid, e.tok, 'calling'), `I’ll call ${L}`, '#B3261E') + btn(mailLink(base, c.cid, e.tok, 'fine'), 'All good, we talked', '#17603A');
+  } else if (kind === 'calling') { subject = `${extra.by} is calling ${c.label}`; lead = 'No need for everyone to call.'; body = 'We’ll let you know when they’ve talked.'; }
+  else { subject = `${c.label} is OK`; lead = extra.by ? `${escH(extra.by)} checked in with ${L}. All good.` : `${L} checked in. All good today.`; body = ''; }
+  const html = `<!doctype html><html><body style="margin:0;background:#F5F7FA;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#101828"><div style="max-width:520px;margin:0 auto;padding:24px 18px">` +
+    `<p style="font-weight:800;font-size:18px;margin:0 0 14px;color:#1F5FCC">Sanivius</p><div style="background:#fff;border:1px solid #E4E7EC;border-radius:16px;padding:20px">` +
+    `<h1 style="font-size:22px;line-height:1.25;margin:0 0 10px">${escH(subject)}</h1><p style="font-size:16px;line-height:1.5;margin:0 0 8px">${lead}</p>${body ? `<p style="font-size:16px;line-height:1.5;margin:0 0 8px">${body}</p>` : ''}${actions}</div>` +
+    `<p style="font-size:13px;color:#5B6472;line-height:1.5;margin:16px 4px 0">` + (kind === 'confirm' ? 'Someone in your family entered this address on ' : `You get this because you follow ${L}’s daily check-in on `) + `<a href="https://sanivius.com/" style="color:#1F5FCC">Sanivius</a>. ` +
+    (kind === 'confirm' ? '' : `<a href="${stop}" style="color:#5B6472">Stop these emails</a>.`) + ' Sanivius is not an emergency service. In an emergency, call 911.</p></div></body></html>';
+  const text = `${subject}\n\n${lead.replace(/<[^>]+>/g, '')}\n${body.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '')}\n\n` +
+    (kind === 'confirm' ? `Confirm: ${mailLink(base, c.cid, e.tok, 'confirm')}\n` : kind === 'late' && !extra.third ? `I'll call: ${mailLink(base, c.cid, e.tok, 'calling')}\nAll good, we talked: ${mailLink(base, c.cid, e.tok, 'fine')}\n` : '') +
+    (kind === 'confirm' ? '' : `\nStop these emails: ${stop}\n`) + 'Sanivius is not an emergency service. In an emergency, call 911.';
+  return { subject, html, text, stop };
+}
+async function sendMail(env, to, m) {
+  const key = (String(env.BREVO_API_KEY || '').match(/xkeysib-[A-Za-z0-9-]+/) || [String(env.BREVO_API_KEY || '').trim()])[0];
+  if (!key) return false;
+  const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': key, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ sender: { name: 'Sanivius', email: 'alerts@sanivius.com' }, to: [{ email: to }], subject: m.subject, htmlContent: m.html, textContent: m.text, headers: { 'List-Unsubscribe': `<${m.stop}>` }, tags: ['checkin'] }) });
+  return r.ok;
+}
+function mailBase(env) { return env.PUBLIC_URL || 'https://sanivius-pro.elvisteg.workers.dev'; }
+async function mailHelpers(env, c, kind, extra = {}, exceptTok = '') {
+  const base = mailBase(env); let n = 0;
+  for (const [addr, e] of Object.entries(c.emails || {})) if (e && e.ok && e.tok !== exceptTok && await sendMail(env, addr, checkinMail(kind, c, e, base, extra))) n++;
+  return n;
+}
+function mailPage(title, text) {
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escH(title)} · Sanivius</title></head>` +
+    `<body style="margin:0;background:#F5F7FA;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#101828"><main style="max-width:480px;margin:40px auto;padding:0 18px"><p style="font-weight:800;font-size:18px;color:#1F5FCC">Sanivius</p>` +
+    `<div style="background:#fff;border:1px solid #E4E7EC;border-radius:16px;padding:22px"><h1 style="font-size:24px;margin:0 0 10px">${escH(title)}</h1><p style="font-size:17px;line-height:1.5;margin:0">${text}</p></div>` +
+    `<p style="margin:18px 4px"><a href="https://sanivius.com/" style="color:#1F5FCC;font-weight:700">Open Sanivius</a></p></main></body></html>`, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+}
+// Links in the emails. They work without the app: confirm, "I'll call", "All good", stop.
+async function mailLinkApi(env, url) {
+  const a = url.pathname.slice(3), cid = url.searchParams.get('c') || '', t = url.searchParams.get('t') || '';
+  if (!CHECKIN_ID.test(cid) || !/^[A-Za-z0-9_-]{16,40}$/.test(t)) return mailPage('This link has expired', 'Open Sanivius to see the latest.');
+  const key = 'c:' + cid, c = JSON.parse((await env.PRO_KV.get(key)) || 'null'); if (c) c.cid = cid;
+  const ent = c && Object.entries(c.emails || {}).find(([, e]) => e && e.tok === t);
+  if (!c || !ent) return mailPage('This link has expired', 'You may have stopped these emails, or the check-in was turned off.');
+  const [addr, e] = ent, L = escH(c.label);
+  let now; try { now = localNow(c.tz); } catch { now = localNow('America/New_York'); }
+  const save = () => env.PRO_KV.put(key, JSON.stringify(c), { expirationTtl: 400 * 86400 });
+  if (a === 'confirm') { e.ok = true; await save(); return mailPage('You’re all set', `We’ll email you only if ${L} hasn’t checked in by ${chkClock(c.by)}, plus one line when it’s sorted. Every email has a stop link.`); }
+  if (a === 'stop') { delete c.emails[addr]; await save(); return mailPage('Emails stopped', `You won’t get check-in emails for ${L} anymore.`); }
+  if (a === 'calling' || a === 'fine') {
+    if (!e.ok) { e.ok = true; }
+    const name = e.name || 'Someone in the family', st = checkinStatus(c);
+    if (st.status === 'ok') { await save(); return mailPage(`${c.label} is OK`, `${L} already checked in today. All good.`); }
+    if (a === 'calling' && st.handled && st.handled.what === 'calling') { await save(); return mailPage(`${st.handled.by} is calling`, `${escH(st.handled.by)} is already calling ${L}. No need for everyone to call.`); }
+    c.handled = { date: now.date, by: name, what: a, at: Date.now() };
+    if (a === 'fine') { c.ok = now.date; c.okAt = Date.now(); c.okHow = 'helper'; c.okBy = name; c.miss = 0; if (c.auto) { c.pausedUntil = ''; c.auto = false; } }
+    await save();
+    await push(env, helperSubs(c), a === 'calling' ? { title: `${name} is calling ${c.label}`, body: 'No need for everyone to call. You’ll see the update in Sanivius.', url: CHK_URL, ttl: 4 * 3600 } : { title: `${c.label} is OK`, body: `${name} checked in with them. All good.`, url: CHK_URL, ttl: 8 * 3600 });
+    await mailHelpers(env, c, a === 'calling' ? 'calling' : 'ok', { by: name }, e.tok);
+    return mailPage(a === 'calling' ? 'Thanks for calling' : 'Thanks', a === 'calling' ? `The family knows you’re calling ${L}. When you’ve talked, tap “All good, we talked” in the email.` : `The family knows ${L} is OK.`);
+  }
+  return mailPage('This link has expired', 'Open Sanivius to see the latest.');
 }
 async function checkinApi(env, path, method, body, cors) {
   const g = /^\/checkin\/([A-Za-z0-9_-]+)$/.exec(path);
@@ -296,7 +375,7 @@ async function checkinApi(env, path, method, body, cors) {
   }
   if (method !== 'POST') return null;
   const cid = String(body.cid || ''); if (!CHECKIN_ID.test(cid)) return json({ error: 'Bad check-in' }, 400, cors);
-  const key = 'c:' + cid, c = JSON.parse((await env.PRO_KV.get(key)) || 'null');
+  const key = 'c:' + cid, c = JSON.parse((await env.PRO_KV.get(key)) || 'null'); if (c) c.cid = cid;
   const store = async (x) => { await env.PRO_KV.put(key, JSON.stringify(x), { expirationTtl: 400 * 86400 }); return json(checkinStatus(x), 200, cors); };
   if (path === '/checkin') {
     if (body.on === false) { await env.PRO_KV.delete(key); return json({ ok: true, off: true }, 200, cors); }
@@ -312,13 +391,14 @@ async function checkinApi(env, path, method, body, cors) {
       const what = body.what === 'calling' ? 'calling' : 'fine', name = shortName(body.name, 'Someone in the family'), from = UUID.test(String(body.sub || '')) ? String(body.sub) : '';
       c.handled = { date: now.date, by: name, what, at: Date.now() };
       if (what === 'fine') { c.ok = now.date; c.okAt = Date.now(); c.okHow = 'helper'; c.okBy = name; c.miss = 0; if (c.auto) { c.pausedUntil = ''; c.auto = false; } }
+      await mailHelpers(env, c, what === 'calling' ? 'calling' : 'ok', { by: name }).catch(() => 0);
       await push(env, helperSubs(c, from), what === 'calling' ? { title: `${name} is calling ${c.label}`, body: 'No need for everyone to call. You’ll see the update in Sanivius.', url: CHK_URL, ttl: 4 * 3600 } : { title: `${c.label} is OK`, body: `${name} checked in with them. All good.`, url: CHK_URL, ttl: 8 * 3600 });
       return store(c);
     }
     const already = c.ok === now.date, wereTold = c.sent && c.sent.date === now.date && c.sent.helpers;
     c.ok = now.date; c.okAt = Date.now(); c.okHow = body.how === 'dose' ? 'dose' : 'ok'; c.okBy = ''; c.miss = 0;
     if (c.pausedUntil && c.auto) { c.pausedUntil = ''; c.auto = false; }
-    if (!already && wereTold) await push(env, helperSubs(c), { title: `${c.label} checked in`, body: 'All good today.', url: CHK_URL, ttl: 8 * 3600 });
+    if (!already && wereTold) { await push(env, helperSubs(c), { title: `${c.label} checked in`, body: 'All good today.', url: CHK_URL, ttl: 8 * 3600 }); await mailHelpers(env, c, 'ok').catch(() => 0); }
     else if (!already) {  // helpers who asked for a quiet daily "all good"
       const daily = Object.entries(c.helpers || {}).filter(([s, h]) => h && h.daily && UUID.test(s)).map(([s]) => s);
       if (daily.length) await push(env, daily, { title: `${c.label} checked in ✓`, body: c.okHow === 'dose' ? 'Marked their medicines. All good today.' : 'All good today.', url: CHK_URL, ttl: 8 * 3600 });
@@ -330,6 +410,20 @@ async function checkinApi(env, path, method, body, cors) {
     if (days < 0) { c.pausedUntil = ''; c.auto = false; c.skip = ''; }
     else if (days === 0) c.skip = now.date;
     else c.pausedUntil = dayShift(now.date, Math.min(days, 30));
+    return store(c);
+  }
+  if (path === '/checkin/email') {
+    const addr = String(body.email || '').trim().toLowerCase(); if (!EMAIL_RE.test(addr)) return json({ error: 'Please check the email address' }, 400, cors);
+    c.emails = c.emails || {};
+    if (body.on === false) { delete c.emails[addr]; return store(c); }
+    const had = c.emails[addr];
+    if (!had && Object.keys(c.emails).length >= 5) return json({ error: 'This check-in already has 5 email addresses' }, 400, cors);
+    if (had && had.ok) return store(c);
+    if (had && Date.now() - (had.at || 0) < 10 * 60000) return json({ error: 'We just sent a confirmation. Please check that inbox (and spam).' }, 429, cors);
+    const e = { name: shortName(body.name, ''), tok: tok(), ok: false, at: Date.now() };
+    c.emails[addr] = e;
+    const sentOk = await sendMail(env, addr, checkinMail('confirm', c, e, mailBase(env), { by: shortName(body.by || body.name, '') }));
+    if (!sentOk) { delete c.emails[addr]; return json({ error: 'We couldn’t send the email just now. Please try again later.' }, 502, cors); }
     return store(c);
   }
   if (path === '/checkin/follow') {
@@ -495,6 +589,10 @@ export default {
     const cors = ORIGINS.includes(origin) ? { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS', 'access-control-allow-headers': 'content-type', vary: 'Origin' } : {};
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (url.pathname === '/' || url.pathname === '/health') return json({ ok: true, service: 'sanivius-pro' }, 200, cors);
+    if (req.method === 'GET' && /^\/m\/(confirm|stop|calling|fine)$/.test(url.pathname)) {  // links inside check-in emails
+      if (await limited(env, req.headers.get('CF-Connecting-IP') || 'unknown', 'mail', 30)) return mailPage('Please wait a minute', 'Too many taps. Try again in a minute.');
+      return mailLinkApi(env, url);
+    }
     if (!cors['access-control-allow-origin']) return json({ error: 'Not allowed from this site' }, 403, cors);
     const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
     if (await limited(env, ip, 'all', 60)) return json({ error: 'Too many requests. Try again in a minute.' }, 429, cors);
@@ -536,7 +634,8 @@ export default {
       await env.PRO_KV.put('m:' + sub, '', { metadata: { tz, at, last: old.last || '' } });
       return json({ ok: true, on: true, at }, 200, cors);
     }
-    if (url.pathname === '/checkin' || url.pathname.startsWith('/checkin/')) { const r = await checkinApi(env, url.pathname, req.method, body, cors); if (r) return r; }
+    if (url.pathname === '/checkin' || url.pathname.startsWith('/checkin/')) {
+      if (url.pathname === '/checkin/email' && await limited(env, ip, 'cem', 3)) return json({ error: 'Too many requests. Try again in a minute.' }, 429, cors); const r = await checkinApi(env, url.pathname, req.method, body, cors); if (r) return r; }
     const fm = /^\/family\/([A-Za-z0-9_-]+)$/.exec(url.pathname);
     if (fm) {
       const id = fm[1]; if (!FAMILY_ID.test(id)) return json({ error: 'Bad family code' }, 400, cors);

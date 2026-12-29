@@ -1,7 +1,7 @@
 name: Deploy Sanivius Pro server
 # Puts pro/pro.js (recall watch, medicine reminders, encrypted family sync) on Cloudflare Workers.
-# Needs repository SECRETS: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, and the OneSignal REST key (same secret the
-# site's notifications use). The public OneSignal App ID comes from the repository VARIABLE ONESIGNAL_APP_ID.
+# Needs repository SECRETS: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, the OneSignal REST key (same secret the
+# site's notifications use) and BREVO_API_KEY (check-in emails; same key as the daily email). The public OneSignal App ID comes from the repository VARIABLE ONESIGNAL_APP_ID.
 # Keys go to Cloudflare through standard input and are never printed.
 on:
   workflow_dispatch:
@@ -23,6 +23,7 @@ jobs:
       S2: ${{ secrets.ONESIGNAL_REST_API_KEY }}
       S3: ${{ secrets.ONE_SIGNAL_API_KEY }}
       S4: ${{ secrets.ONESIGNAL_KEY }}
+      B1: ${{ secrets.BREVO_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,6 +55,8 @@ jobs:
           [ -n "$APP" ] && printf '%s' "$APP" | npx -y wrangler@4 secret put ONESIGNAL_APP_ID >/dev/null && echo "push app id stored"
           [ -n "$KEY" ] && printf '%s' "$KEY" | npx -y wrangler@4 secret put ONESIGNAL_API_KEY >/dev/null && echo "push key stored"
           [ -z "$APP$KEY" ] && echo "push keys missing: alerts and reminders will not send" || true
+          MAIL="$(printf '%s' "$B1" | grep -oE 'xkeysib-[A-Za-z0-9-]+' | head -1)"
+          [ -n "$MAIL" ] && printf '%s' "$MAIL" | npx -y wrangler@4 secret put BREVO_API_KEY >/dev/null && echo "email key stored" || echo "email key missing: check-in emails will not send"
       - name: Live check
         if: steps.keys.outputs.ok == 'yes'
         run: |
