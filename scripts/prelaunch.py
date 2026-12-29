@@ -84,7 +84,8 @@ for u in sorted(internal):
         broken.append(f"{getattr(e, 'code', 'ERR')} {u}")
 if broken: P(f"{len(broken)} broken links on the site: {broken[:10]}")
 else: N(f"all {len(internal)} internal links and files load")
-ext_bad = []
+ext_bad, ext_unsure = [], []
+ROBOT_404 = ('fda.gov', 'ftc.gov')
 for u, where in sorted(external.items()):
     try:
         s = get(u, method="HEAD", timeout=15)[0]
@@ -96,9 +97,12 @@ for u, where in sorted(external.items()):
             except Exception: s = 0
     except Exception:
         s = 0
+    if s == 404 and any(urllib.parse.urlparse(u).netloc.endswith(d) for d in ROBOT_404):
+        ext_unsure.append(u); continue  # these sites answer 404 to robots on cloud servers; the pages load for people
     if s == 404 or s == 410 or (s >= 500) or s == 0: ext_bad.append(f"{s or 'no answer'} {u} (on {sorted(where)[0].replace(BASE, '/')})")
 if ext_bad: P(f"{len(ext_bad)} outside links look broken: {ext_bad[:12]}")
 for x in ext_bad: print('  outside link:', x)
+if ext_unsure: N(f"{len(ext_unsure)} FDA/FTC links couldn’t be checked from GitHub (those sites turn robots away); check a few by hand")
 else: N(f"all {len(external)} outside links answer")
 
 # ---------- 2. data freshness ----------

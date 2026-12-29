@@ -384,7 +384,6 @@ guide(
         ("How often should I check for recalls?", "At least twice a year, and before buying a used car. Or add your car to Sanivius, which checks NHTSA for you."),
     ],
     sources=[("NHTSA: Check for recalls by VIN or license plate", "https://www.nhtsa.gov/recalls"),
-             ("NHTSA: Recalls look-up by VIN", "https://vinrcl.safercar.gov"),
              ("New Jersey MVC: Check if your vehicle has a recall", "https://www.nj.gov/mvc/vehicles/recall.htm"),
              ("Florida HSMV: Vehicle safety recalls", "https://www.flhsmv.gov/recalls")],
     cta=("Never miss a car recall again", "Add your car to My household. Sanivius checks NHTSA recalls twice a day and alerts you if a new one covers your make, model and year.", "./#setup", "Add your car"),
