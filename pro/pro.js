@@ -245,6 +245,7 @@ const CHECKIN_ID = /^[A-Za-z0-9_-]{20,32}$/;
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const mins = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
 export function dayShift(date, n) { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+const chkClock = (t) => { const h = +t.slice(0, 2), m = t.slice(3, 5); return (h % 12 || 12) + (m !== '00' ? ':' + m : '') + (h < 12 ? ' AM' : ' PM'); };
 const shortName = (x, dflt) => clean(String(x || '').replace(/[<>]/g, ''), 24) || dflt;
 export function checkinStatus(c, d = new Date()) {
   let now; try { now = localNow(c.tz, d); } catch { now = localNow('America/New_York', d); }
@@ -252,7 +253,7 @@ export function checkinStatus(c, d = new Date()) {
   const late = mins(now.hhmm) >= mins(c.by) + (c.grace || 60);
   const status = c.ok === now.date ? 'ok' : paused ? 'paused' : c.skip === now.date ? 'skipped' : c.handled && c.handled.date === now.date ? 'handled' : late ? 'late' : mins(now.hhmm) >= mins(c.by) ? 'due' : 'waiting';
   return { status, today: now.date, by: c.by, label: c.label, okAt: c.ok === now.date ? c.okAt : 0, okHow: c.ok === now.date ? c.okHow : '', okBy: c.ok === now.date ? (c.okBy || '') : '',
-    paused, auto: !!(paused && c.auto), handled: c.handled && c.handled.date === now.date ? { by: c.handled.by, what: c.handled.what, at: c.handled.at } : null, helpers: Object.keys(c.helpers || {}).length };
+    paused, auto: !!(paused && c.auto), kid: !!c.kid, handled: c.handled && c.handled.date === now.date ? { by: c.handled.by, what: c.handled.what, at: c.handled.at } : null, helpers: Object.keys(c.helpers || {}).length };
 }
 function helperSubs(c, except) { return Object.keys(c.helpers || {}).filter((s) => s !== except && UUID.test(s)); }
 const CHK_URL = 'https://sanivius.com/?checkin=1#checkin';
@@ -276,7 +277,7 @@ export async function runCheckins(env, d = new Date()) {
           c.sent.helpers = true; changed = true;
           c.miss = c.lastMiss === dayShift(now.date, -1) ? (c.miss || 0) + 1 : 1; c.lastMiss = now.date;
           const third = c.miss >= 3;
-          if (await push(env, helperSubs(c), { title: `${c.label} hasn’t checked in yet`, body: third ? `It’s the third day in a row, so a call is a good idea. We’ll pause the daily check-in now so nobody gets nagged; ${c.label} can restart it anytime.` : 'Usually it’s nothing: a busy morning or a phone in another room. A quick call to say hi? Tap to let the family know you’ve got it.', url: CHK_URL, ttl: 8 * 3600 })) sent++;
+          if (await push(env, helperSubs(c), { title: `${c.label} hasn’t checked in yet`, body: third ? `It’s the third day in a row, so a call is a good idea. We’ll pause the daily check-in now so nobody gets nagged; ${c.label} can restart it anytime.` : c.kid ? `It’s past ${chkClock(c.by)}. Maybe still out, or the phone is on silent. A quick call or text? Tap to let the family know you’ve got it.` : 'Usually it’s nothing: a busy morning or a phone in another room. A quick call to say hi? Tap to let the family know you’ve got it.', url: CHK_URL, ttl: 8 * 3600 })) sent++;
           if (third) { c.pausedUntil = '9999-12-31'; c.auto = true; if (c.owner && UUID.test(c.owner)) await push(env, [c.owner], { title: 'Daily check-in is paused', body: 'No worries. Tap “I’m OK” in Sanivius whenever you like to start it again.', url: 'https://sanivius.com/#checkin', ttl: 24 * 3600 }); }
         }
       }
@@ -302,7 +303,7 @@ async function checkinApi(env, path, method, body, cors) {
     const tz = String(body.tz || ''); try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); } catch { return json({ error: 'Bad time zone' }, 400, cors); }
     const by = String(body.by || ''); if (!HHMM.test(by)) return json({ error: 'Bad time' }, 400, cors);
     const owner = UUID.test(String(body.sub || '')) ? String(body.sub) : (c && c.owner) || '';
-    return store({ ...(c || { helpers: {}, miss: 0 }), tz, by, grace: 60, label: shortName(body.label, 'Your family member'), owner });
+    return store({ ...(c || { helpers: {}, miss: 0 }), tz, by, grace: 60, label: shortName(body.label, 'Your family member'), owner, kid: body.kid === true });
   }
   if (!c) return json({ error: 'Not found' }, 404, cors);
   let now; try { now = localNow(c.tz); } catch { now = localNow('America/New_York'); }

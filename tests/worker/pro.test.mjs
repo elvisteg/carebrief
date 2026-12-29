@@ -237,3 +237,19 @@ console.log('checkin ok');
   globalThis.fetch = old;
   console.log('daily all-good note ok');
 }
+
+// ---- A child's check-in: kid-friendly note to family ----
+{
+  const { runCheckins } = await import('../../pro/pro.js');
+  const cid = 'kidTestCheckin_abcdefghij', H = '55555555-5555-4555-8555-555555555555';
+  let r = await call('/checkin', 'POST', { cid, tz: 'America/New_York', by: '15:30', label: 'Emma', kid: true });
+  assert.equal((await r.json()).kid, true);
+  await call('/checkin/follow', 'POST', { cid, sub: H, name: 'Ana' });
+  const old = globalThis.fetch, seen = [];
+  globalThis.fetch = async (url, opts = {}) => { if (String(url).startsWith('https://api.onesignal.com/')) { seen.push(JSON.parse(opts.body)); return new Response('{}'); } throw new Error('unexpected ' + url); };
+  await runCheckins(env, new Date('2027-01-05T21:35:00Z'));  // 4:35 PM in New York
+  const note = seen.find((x) => (x.include_subscription_ids || []).includes(H));
+  assert.ok(note); assert.equal(note.headings.en, 'Emma hasn’t checked in yet'); assert.match(note.contents.en, /past 3:30 PM\. Maybe still out/);
+  globalThis.fetch = old;
+  console.log('kid check-in ok');
+}
