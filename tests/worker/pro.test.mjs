@@ -219,3 +219,21 @@ console.log('checkin ok');
   globalThis.fetch = old;
   console.log('morning note ok');
 }
+
+// ---- Daily check-in: helpers who opt in get a quiet "checked in" note ----
+{
+  const cid = 'dailyTestCheckin_abcdefgh';
+  const H1 = '11111111-1111-4111-8111-111111111111', H2 = '22222222-2222-4222-8222-222222222222', OW = '33333333-3333-4333-8333-333333333333';
+  await call('/checkin', 'POST', { cid, tz: 'America/New_York', by: '10:00', label: 'Mom', sub: OW });
+  await call('/checkin/follow', 'POST', { cid, sub: H1, name: 'Ana', daily: true });
+  await call('/checkin/follow', 'POST', { cid, sub: H2, name: 'Luis' });
+  const old = globalThis.fetch, seen = [];
+  globalThis.fetch = async (url, opts = {}) => { if (String(url).startsWith('https://api.onesignal.com/')) { seen.push(JSON.parse(opts.body)); return new Response('{}'); } throw new Error('unexpected ' + url); };
+  await call('/checkin/ok', 'POST', { cid, how: 'dose' });
+  assert.equal(seen.length, 1); assert.deepEqual(seen[0].include_subscription_ids, [H1]);
+  assert.equal(seen[0].headings.en, 'Mom checked in ✓'); assert.match(seen[0].contents.en, /Marked their medicines/);
+  seen.length = 0; await call('/checkin/ok', 'POST', { cid, how: 'ok' }); assert.equal(seen.length, 0);  // only once a day
+  await call('/checkin/follow', 'POST', { cid, sub: H1, name: 'Ana', daily: false });
+  globalThis.fetch = old;
+  console.log('daily all-good note ok');
+}

@@ -318,6 +318,10 @@ async function checkinApi(env, path, method, body, cors) {
     c.ok = now.date; c.okAt = Date.now(); c.okHow = body.how === 'dose' ? 'dose' : 'ok'; c.okBy = ''; c.miss = 0;
     if (c.pausedUntil && c.auto) { c.pausedUntil = ''; c.auto = false; }
     if (!already && wereTold) await push(env, helperSubs(c), { title: `${c.label} checked in`, body: 'All good today.', url: CHK_URL, ttl: 8 * 3600 });
+    else if (!already) {  // helpers who asked for a quiet daily "all good"
+      const daily = Object.entries(c.helpers || {}).filter(([s, h]) => h && h.daily && UUID.test(s)).map(([s]) => s);
+      if (daily.length) await push(env, daily, { title: `${c.label} checked in ✓`, body: c.okHow === 'dose' ? 'Marked their medicines. All good today.' : 'All good today.', url: CHK_URL, ttl: 8 * 3600 });
+    }
     return store(c);
   }
   if (path === '/checkin/pause') {
@@ -330,7 +334,7 @@ async function checkinApi(env, path, method, body, cors) {
   if (path === '/checkin/follow') {
     const sub = String(body.sub || ''); if (!UUID.test(sub)) return json({ error: 'Turn on notifications first' }, 400, cors);
     c.helpers = c.helpers || {};
-    if (body.on === false) delete c.helpers[sub]; else if (Object.keys(c.helpers).length < 10 || c.helpers[sub]) c.helpers[sub] = { name: shortName(body.name, '') };
+    if (body.on === false) delete c.helpers[sub]; else if (Object.keys(c.helpers).length < 10 || c.helpers[sub]) c.helpers[sub] = { name: shortName(body.name, ''), daily: body.daily === true };
     return store(c);
   }
   return null;
