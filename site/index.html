@@ -1333,6 +1333,9 @@ html{scroll-padding-bottom:110px}@media (max-width:640px){html{scroll-padding-bo
 .hhs-away{display:flex;flex-wrap:wrap;gap:8px}.hhs-away .hhs-sec{display:inline-flex;align-items:center;gap:6px}.hhs-away svg{width:18px;height:18px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.hhset #pillars{display:none!important}
 html.onhome #seo{display:none!important}
+.scor{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--muted);font-size:14px}.scor:before,.scor:after{content:"";flex:1;height:1px;background:var(--line)}
+.scpicbtn{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;min-height:54px;font-size:17px;cursor:pointer}.scpicbtn svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#scpic:focus-visible+*,.scpicbtn:focus-within{outline:3px solid var(--brand)}
 .chkmail{margin:10px 0 6px}.chkmail summary{display:flex;align-items:center;gap:8px;font-weight:700}.chkmail summary svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chkmail .meta{margin:6px 0 8px}.chkmails{list-style:none;margin:8px 0 0;padding:0}.chkmails li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}
 .chh.list{display:block;padding:12px 14px}.chh.list h2{font-size:17px;margin:0 0 4px}.chhl{list-style:none;margin:0;padding:0}
@@ -3314,7 +3317,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v169';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v170';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -4914,7 +4917,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   // voice from a real one (nobody reliably can), so it checks what the caller WANTS and helps you verify WHO it is.
   // Everything runs on this phone. Nothing typed or pasted here is sent anywhere.
   var scam = { step: 0, how: '', who: '', pay: [], flags: [], text: '', res: null, qr: null, drill: null };
-  function scReset(step) { scam = { step: step || 0, how: '', who: '', pay: [], flags: [], text: '', res: null, qr: null, drill: null }; }
+  function scReset(step) { scam = { step: step || 0, how: '', who: '', pay: [], flags: [], text: '', res: null, qr: null, drill: null, ocr: null }; }
   function shieldLoad() { var s = load('sanivius.shield'); s = s && typeof s === 'object' ? s : {}; return { word: String(s.word || '').slice(0, 40), nums: Array.isArray(s.nums) ? s.nums.filter(function (n) { return n && n.name && n.phone; }).slice(0, 8) : [], helper: typeof s.helper === 'number' ? s.helper : -1 }; }
   function shieldSave(s) { save('sanivius.shield', s); }
   function telOf(p) { return String(p || '').replace(/[^\d+]/g, ''); }
@@ -5108,6 +5111,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/>', phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
     msg: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', stop: '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M9 9l6 6M15 9l-6 6"/>', care: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
     ok: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>', key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>', users: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 9"/>',
     qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM19 14h1M14 19h1M18 18h2v2h-2z"/>',
     target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>', book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/>', video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
@@ -5132,7 +5136,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var reported = (state.items || []).filter(function (i) { return i.kind === 'Scam and fraud' && withinDays(i.published, 30) && (!st || !(i.states || []).length || (i.states || []).indexOf(st) >= 0); }).slice(0, 3);
     return '<div class="ameta qhead"><span class="kic k-safe" aria-hidden="true"><svg viewBox="0 0 24 24">' + SCIC.shield + '</svg></span><span class="abadge">Quick check</span></div><h2>Is this a scam?</h2>' +
       '<button type="button" class="scbig scnow" data-scgo="1">' + scI('phone') + '<span><b>Someone is asking me for money or private information</b><span>4 quick taps · a call, text, email, video call, QR code or at the door</span></span></button>' +
-      '<button type="button" class="scbig scmsg" data-scgo="msg">' + scI('msg') + '<span><b>Check a text or email</b><span>Paste it here. We show the warning signs, who really sent it and where its links go.</span></span></button>' +
+      '<button type="button" class="scbig scmsg" data-scgo="msg">' + scI('msg') + '<span><b>Check a text or email</b><span>Paste it, or use a screenshot. We show the warning signs, who really sent it and where its links go.</span></span></button>' +
       '<div class="scduo"><button type="button" class="scbig scqr" data-scgo="qr">' + scI('qr') + '<span><b>Check a QR code</b><span>See where it goes before you open it</span></span></button>' +
       '<button type="button" class="scbig scprac" data-scgo="drill">' + scI('target') + '<span><b>Practice: spot the scam</b><span>' + SC_DRILL.length + ' real-world tricks · 3 minutes' + (+load('sanivius.scdrill') ? ' · best ' + load('sanivius.scdrill') + '/' + SC_DRILL.length : '') + '</span></span></button></div>' +
       (set ? '<div class="scshield ok">' + scI('shield') + '<span><b>Your shield is ready</b><span>Code word saved · ' + sh.nums.length + (sh.nums.length === 1 ? ' real number' : ' real numbers') + (sh.nums[sh.helper] ? ' · helper: ' + esc(sh.nums[sh.helper].name) : '') + '</span></span><button type="button" class="chip" data-detail="t:shield">Edit</button></div>' + scCallRows(sh)
@@ -5198,7 +5202,12 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var r = scam.res, sh = shieldLoad();
     var head = '<div class="scnav"><button type="button" class="scback" data-scgo="0">' + scI('back') + '<span>Back</span></button></div><h2 class="scq" tabindex="-1">Check a text or email</h2>' +
       '<form id="scmsgf"><label for="scmsg">Paste or type the message</label><textarea id="scmsg" class="nl-input" rows="6" autocomplete="off" placeholder="For example: USPS: Your package is on hold. Pay the $1.99 fee at usps-redelivery.top">' + esc(scam.text) + '</textarea>' +
-      '<button class="btn scnext" type="submit">Check this message</button></form><p class="meta" style="margin:6px 0 0">For an email, include the sender’s address too (tap the name at the top of the email to see it). It stays on this phone. To paste: press and hold in the box, then tap Paste.</p>';
+      '<button class="btn scnext" type="submit">Check this message</button></form>' +
+      '<div class="scor"><span>or</span></div><label class="btn alt scpicbtn" for="scpic">' + scI('image') + '<span>Use a screenshot or photo of it</span></label><input type="file" id="scpic" accept="image/*" class="sr">' +
+      (scam.ocr && scam.ocr.busy ? '<p class="meta" role="status" id="scocrp"><span class="spin"></span> Reading the words in your picture… (the first time this takes a few seconds)</p>' :
+        scam.ocr && scam.ocr.err ? '<p class="meta" role="alert">We couldn’t read words in that picture. Try a screenshot instead of a photo, or a closer, sharper photo.</p>' :
+        scam.ocr && scam.ocr.done ? '<p class="meta">We read the words in your picture, on this phone. If a word or link looks wrong, fix it in the box and tap Check again.</p>' : '') +
+      '<p class="meta" style="margin:6px 0 0">To take a screenshot on iPhone, press the side button and volume up together. For an email, include the sender’s address too (tap the name at the top). Everything stays on this phone. To paste: press and hold in the box, then tap Paste.</p>';
     if (!r) return head;
     var lv = r.level, linksHtml = r.links.length ? '<h3 class="subh">Where the links really go</h3><ul class="sclinks">' + r.links.map(function (l) {
       return '<li class="' + (l.bad.length ? 'bad' : l.real ? 'ok' : 'care') + '"><b>' + esc(l.root || l.host) + '</b>' + (l.bad.length ? l.bad.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') : l.real ? '<span>This is the real ' + esc(scBrandName(l.brand)) + ' website. Still, go there yourself instead of tapping the link.</span>' : '<span>We don’t know this website. Don’t sign in or pay there.</span>') + '</li>';
@@ -5439,6 +5448,20 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       var txt = 'Scammers can now copy our voices with AI. Let’s pick a family code word, so if anyone calls “in trouble” asking for money, we can ask for it. Let’s agree on the word by phone or in person, not by text.';
       if (navigator.share) navigator.share({ title: 'Our family code word', text: txt }).catch(function () {}); else { try { navigator.clipboard.writeText(txt); toast('Message copied. Paste it to your family.'); } catch (x) {} }
     }
+  });
+  // A screenshot or photo of a message: read its words on this phone, then run the same check
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'scpic' || !e.target.files || !e.target.files[0]) return;
+    var f = e.target.files[0], url = URL.createObjectURL(f); scam.ocr = { busy: true }; scam.res = null; showDetail();
+    loadLib('Tesseract', 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js').then(function (T) { return T.recognize(url, 'eng'); })
+      .then(function (r) {
+        URL.revokeObjectURL(url);
+        var text = ((r && r.data && r.data.text) || '').replace(/[ \t]+/g, ' ')
+          .replace(/([A-Za-z0-9])([-.@\/])[ ]*\n[ ]*(?=[a-z0-9])/g, '$1$2')  // web and email addresses that wrapped onto the next line
+          .replace(/\n{3,}/g, '\n\n').trim();
+        if (text.replace(/[^A-Za-z]/g, '').length < 12) { scam.ocr = { err: 1 }; showDetail(); return; }
+        scam.text = text.slice(0, 5000); scam.res = scamCheckText(scam.text); scam.ocr = { done: 1 }; showDetail(); scFocus();
+      }, function () { URL.revokeObjectURL(url); scam.ocr = { err: 1 }; showDetail(); });
   });
   document.addEventListener('change', function (e) {
     if (e.target.id !== 'scqrfile' || !e.target.files || !e.target.files[0]) return;
