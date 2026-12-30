@@ -484,6 +484,9 @@ header.sopen .top{flex-wrap:wrap}header.sopen .hbtns{flex:1 1 0}}
 .wbox{border:1px solid #f3c9a8;background:#fff7ed;border-radius:10px;padding:8px 12px;margin:10px 0}.wbox h3{font:600 15px Public Sans,system-ui,sans-serif;margin:0 0 4px;color:#9a3412}
 .wbox ul{margin:0;padding-left:18px}.wbox li{font-size:14px;margin:2px 0}
 [data-theme=dark] .wbox{background:#3a2516;border-color:#7c4a26}[data-theme=dark] .wbox h3,[data-theme=dark] .wline{color:#fdba74}
+.cbox{border:1px solid #cfd6e4;background:#f4f6fb;border-radius:10px;padding:8px 12px;margin:10px 0}.cbox h3{font:600 15px Public Sans,system-ui,sans-serif;margin:0 0 4px;color:#33415c}
+.cbox p{font-size:14px;margin:4px 0}.cbox details{margin-top:4px}.cbox summary{font-size:13.5px;font-weight:600;cursor:pointer}
+.mf-court>summary{color:#33415c}[data-theme=dark] .cbox{background:#1c2333;border-color:#3a4660}[data-theme=dark] .cbox h3,[data-theme=dark] .mf-court>summary{color:#c7d2fe}
 
 .scanbtn{width:100%;margin:2px 0 10px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--card);color:var(--ink);border:2px dashed var(--line);font-weight:600}
 .btn.scanbtn,[data-theme=dark] .btn.scanbtn{background:var(--card);color:var(--accent)}.scanbtn span{font-size:20px}.scanmsg{padding:10px 0;font-size:15px}
@@ -3331,7 +3334,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v174';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v175';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -4178,6 +4181,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   function letterLi(w) { return '<li><a href="' + esc(safeUrl(w.u)) + '" target="_blank" rel="noopener">FDA warning letter to ' + esc(w.c) + '</a> <span class="meta" style="margin:0">' + esc(new Date(w.d + 'T12:00:00').toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })) + '</span></li>'; }
   function annotateWarnings(root, words, texts) {
     if (!root) return;
+    annotateCourt(root, words, texts);
     loadWarnings().then(function (letters) {
       if (!letters.length) return;
       root.querySelectorAll('.fdarow[data-firm]:not([data-w])').forEach(function (li) {
@@ -4196,6 +4200,82 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
         (texts || []).forEach(function (t) { lettersInText(t, letters).forEach(function (w) { if (m.indexOf(w) < 0) m.push(w); }); });
         if (box && m.length && !box.querySelector('.wbox')) box.insertAdjacentHTML('beforeend', '<div class="wbox"><h3>FDA warning letters</h3><ul>' + m.slice(0, 4).map(letterLi).join('') + '</ul></div>');
       }
+    });
+  }
+
+  // ---------- In court: big product-injury lawsuits grouped in federal court (court.json, from the JPML list) ----------
+  // Matching happens here on the phone, so the medicines on a family's list never leave it.
+  var courtP = null;
+  function loadCourt() {
+    if (!courtP) courtP = fetch(ROOT + 'court.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    return courtP;
+  }
+  function courtNorm(t) { return ' ' + String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' '; }
+  function courtFor(text, d) {
+    var t = courtNorm(text); if (t.length < 4) return [];
+    return ((d && d.c) || []).filter(function (c) {
+      return (c.t || []).some(function (w) { return t.indexOf(' ' + w + ' ') >= 0; }) && !(c.x || []).some(function (w) { return t.indexOf(' ' + w + ' ') >= 0; });
+    });
+  }
+  var COURT_DO = {
+    med: 'Don’t stop or change a medicine because of a lawsuit. If you’re worried, ask your doctor or pharmacist.',
+    device: 'Don’t remove or stop using a medical device on your own. Ask your doctor if you have questions.',
+    baby: 'Check recalls for the exact product you have, and ask your pediatrician if you have questions.',
+    car: 'Check your car for open recalls with your VIN. Recall repairs are free.',
+    home: 'Check recalls for the exact product you have.', other: 'Check recalls for the exact product you have.'
+  };
+  function courtSame(a, b) { return a && b && (a.t || [])[0] === (b.t || [])[0]; }
+  function courtLines(list) {  // related cases about the same product read as one story
+    return list.map(function (c, k) {
+      var n = '<b>' + Number(c.p).toLocaleString() + ' lawsuit' + (c.p === 1 ? '' : 's') + '</b>';
+      if (k && courtSame(list[k - 1], c) && c.m) return '<p>Another ' + n + ' are about ' + esc(c.m.replace(/^The claims are about /, '')) + '</p>';
+      return '<p>' + n + ' in federal court say ' + esc(c.l) + ' caused harm.' + (c.m ? ' ' + esc(c.m) : '') + '</p>';
+    }).join('');
+  }
+  function courtMore(list, d) {
+    var dt = d.report_date ? new Date(d.report_date + 'T12:00:00').toLocaleDateString([], { month: 'long', year: 'numeric' }) : '';
+    var kinds = list.map(function (c) { return c.k; }).filter(function (x, k, a) { return a.indexOf(x) === k; });
+    var courts = list.map(function (c) { return c.ct; }).filter(function (x, k, a) { return x && a.indexOf(x) === k; });
+    return (courts.length ? '<p>The cases are grouped in the federal court for ' + courts.map(esc).join(' and ') + '.</p>' : '') +
+      '<p>' + kinds.map(function (k) { return esc(COURT_DO[k] || COURT_DO.other); }).join(' ') + '</p>' +
+      '<p class="meta" style="margin:4px 0 0">When many people sue over the same product, federal courts group the cases together. Source: <a href="' + esc(safeUrl(d.source || 'https://www.jpml.uscourts.gov/')) + '" target="_blank" rel="noopener">list of grouped cases from the U.S. Judicial Panel on Multidistrict Litigation</a>' + (dt ? ', ' + esc(dt) : '') + '.</p>';
+  }
+  function courtBox(list, d) {
+    return '<div class="cbox"><h3>In court</h3>' + courtLines(list.slice(0, 3)) +
+      '<p>These are claims. A court has not decided them.</p><details><summary>What this means</summary>' + courtMore(list.slice(0, 3), d) + '</details></div>';
+  }
+  function courtFold(list, d) {
+    var n = list.slice(0, 3).reduce(function (s, c) { return s + c.p; }, 0);
+    return '<details class="mf-fold mf-court"><summary>In court: ' + n.toLocaleString() + ' lawsuit' + (n === 1 ? '' : 's') + ' (claims, not proven)</summary><div class="cbox">' +
+      courtLines(list.slice(0, 3)) + '<p>A court has not decided these claims.</p>' + courtMore(list.slice(0, 3), d) + '</div></details>';
+  }
+  function annotateCourt(root, words, texts) {
+    if (!root) return;
+    loadCourt().then(function (d) {
+      if (!d.c || !d.c.length) return;
+      root.querySelectorAll('.dwarn:not([data-c])').forEach(function (el) {
+        el.setAttribute('data-c', '1');
+        var m = courtFor(el.getAttribute('data-wtext'), d);
+        if (m.length) el.insertAdjacentHTML('afterend', courtBox(m, d));
+      });
+      var box = root.querySelector('.medrow'), top = box && box.querySelector('.medtop');
+      var txt = [(top && top.textContent) || ''].concat(words || [], texts || []).join(' ');
+      var target = box || root;
+      if ((box || (words && words.length) || (texts && texts.length)) && !target.querySelector(':scope > .cbox')) {
+        var m2 = courtFor(txt, d);
+        if (m2.length) target.insertAdjacentHTML('beforeend', courtBox(m2, d));
+      }
+    });
+  }
+  function courtSlot(text) { setTimeout(fillCourtSlots, 0); return '<div data-courtslot="' + esc(text) + '"></div>'; }
+  function fillCourtSlots() {
+    var els = document.querySelectorAll('[data-courtslot]:not([data-done])'); if (!els.length) return;
+    loadCourt().then(function (d) {
+      els.forEach(function (el) {
+        el.setAttribute('data-done', '1');
+        var m = courtFor(el.getAttribute('data-courtslot'), d);
+        el.innerHTML = m.length ? courtFold(m, d) : '';
+      });
     });
   }
 
@@ -7236,6 +7316,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
         (medUndo && medUndo.id === it.id ? '<span class="meta" role="status" style="margin:0">Added ' + medUndo.added + '. <button type="button" class="linkbtn" data-medundo="1">Undo</button></span>' : '<button type="button" class="chip" data-medrefill="' + esc(it.id) + '">Refilled</button>') + '</div>' : '') +
       (d.until && !medDone(it) ? '<p class="meta" style="margin:2px 0 0">Last day: ' + esc(medDate(d.until)) + '</p>' : '')) +
       (mi.expDays != null ? '<p class="meta" style="margin:2px 0 0">' + (mi.expDays < 0 ? '<b>Expired</b>' : 'Expires ' + esc(d.expires)) + '</p>' : '') +
+      courtSlot(it.label + ' ' + (d.name || '') + ' ' + (d.generic || '') + ' ' + ((BRANDS && BRANDS[String(it.label || '').toLowerCase().replace(/[^a-z]/g, '')]) || '')) +
       '<div class="hhacts"><button type="button" class="chip edchip" data-mededit="' + esc(it.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>Edit dose, times and supply</button></div></div>';
   }
   // Pet food: the bag's best-by date, purchase date and lot code. Recalls name the best-by dates and lot codes they
@@ -7285,6 +7366,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var line = bits.join(' · ');
     return '<div class="medcab">' + (line ? '<p class="meta" style="margin:0 0 4px">Your item: ' + line + '</p>' : '<p class="meta" style="margin:0 0 4px">Add the model number and date made to check recalls faster.</p>') +
       (hasRows && line ? '<p class="meta" style="margin:0 0 6px"><b>Compare with the recall:</b> it covers your item only if its model numbers or dates match yours.</p>' : '') +
+      courtSlot(it.label + ' ' + (d.brand || '') + ' ' + (d.model || '')) +
       '<div class="hhacts"><button type="button" class="chip edchip" data-gearedit="' + esc(it.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>' + (line ? 'Edit product details' : 'Add model number and dates') + '</button></div></div>';
   }
   function medDate(ymd) { try { return new Date(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch (x) { return ymd; } }
@@ -7585,6 +7667,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
         (m.generic && m.generic !== m.name.toLowerCase() ? ' <span class="mf-sub">' + esc(m.generic) + '</span>' : '') + '</div><span class="mf-pill t-' + st.tone + '">' + esc(st.text) + '</span></div>' +
         '<button class="x mf-x" data-medrm="' + k + '" aria-label="Remove ' + esc(m.name) + '">✕</button></div>' +
         '<div class="riskslot" data-riskslot="' + esc(m.name + '|' + (m.generic || '')) + '"></div>' +
+        courtSlot(m.name + ' ' + (m.generic || '')) +
         (st.sh.length ? '<p class="mf-note">' + st.sh.slice(0, 3).map(function (d) { return esc(d.name) + (d.since ? ' (since ' + esc(d.since) + ')' : ''); }).join('; ') + '. <a href="https://dps.fda.gov/drugshortages" target="_blank" rel="noopener">FDA details</a></p>' : '') +
         (st.news.length ? '<details class="mf-fold"><summary>' + st.news.length + (st.news.length === 1 ? ' notice' : ' notices') + '</summary><ul class="medlist">' + st.news.map(function (i) { return '<li><a href="' + esc(safeUrl(i.url)) + '" target="_blank" rel="noopener" data-detail="i:' + esc(i.id) + '">' + esc(i.title) + '</a> <span class="meta" style="margin:0">' + esc(i.source) + ', ' + ago(i.published) + '</span></li>'; }).join('') + '</ul></details>' : '') +
         '<button type="button" class="mf-go" data-medopen="' + esc(m.name) + '">Full check and early warning <span aria-hidden="true">›</span></button></article>';

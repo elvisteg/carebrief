@@ -1,0 +1,667 @@
+{
+"report_date": "2026-07-01",
+"source": "https://www.jpml.uscourts.gov/sites/jpml/files/Pending_MDL_Dockets_By_Actions_Pending-July-1-2026.pdf",
+"cases": [
+{
+"n": 2738,
+"label": "Johnson & Johnson talc baby powder",
+"kind": "home",
+"terms": [
+"johnson s baby powder",
+"johnson johnson baby powder",
+"j j baby powder",
+"j j talc",
+"shower to shower"
+],
+"not": [],
+"note": "The claims are about talc powder and cancer.",
+"pend": 68435,
+"total": 71121,
+"court": "the District of New Jersey",
+"name": ""
+},
+{
+"n": 2846,
+"label": "Bard hernia mesh",
+"kind": "device",
+"terms": [
+"bard hernia mesh",
+"ventralex",
+"perfix",
+"3dmax",
+"kugel"
+],
+"not": [],
+"note": "The claims are about mesh failing after hernia repair.",
+"pend": 23382,
+"total": 25181,
+"court": "the Southern District of Ohio",
+"name": ""
+},
+{
+"n": 3060,
+"label": "hair relaxers",
+"kind": "home",
+"terms": [
+"hair relaxer",
+"hair relaxers",
+"relaxer",
+"chemical straightener"
+],
+"not": [],
+"note": "The claims are about cancers after long-term use.",
+"pend": 11877,
+"total": 16059,
+"court": "the Northern District of Illinois",
+"name": ""
+},
+{
+"n": 2789,
+"label": "heartburn medicines called proton pump inhibitors (PPIs)",
+"kind": "med",
+"terms": [
+"omeprazole",
+"esomeprazole",
+"lansoprazole",
+"dexlansoprazole",
+"pantoprazole",
+"rabeprazole",
+"prilosec",
+"nexium",
+"prevacid",
+"dexilant",
+"protonix",
+"aciphex",
+"zegerid",
+"proton pump inhibitor",
+"proton pump inhibitors"
+],
+"not": [],
+"note": "The claims are about kidney problems after long-term use.",
+"pend": 11321,
+"total": 18706,
+"court": "the District of New Jersey",
+"name": ""
+},
+{
+"n": 2666,
+"label": "Bair Hugger warming blankets",
+"kind": "device",
+"terms": [
+"bair hugger"
+],
+"not": [],
+"note": "The claims are about infections after joint replacement surgery.",
+"pend": 8411,
+"total": 10712,
+"court": "the District of Minnesota",
+"name": ""
+},
+{
+"n": 2570,
+"label": "Cook IVC filters",
+"kind": "device",
+"terms": [
+"cook ivc filter",
+"cook celect",
+"gunther tulip"
+],
+"not": [],
+"note": "The claims are about blood clot filters breaking or moving.",
+"pend": 6536,
+"total": 11473,
+"court": "the Southern District of Indiana",
+"name": ""
+},
+{
+"n": 3140,
+"label": "the Depo-Provera birth control shot",
+"kind": "med",
+"terms": [
+"depo provera",
+"depo subq provera",
+"depoprovera"
+],
+"not": [],
+"note": "The claims are about brain tumors called meningiomas.",
+"pend": 5830,
+"total": 5916,
+"court": "the Northern District of Florida",
+"name": ""
+},
+{
+"n": 2974,
+"label": "the Paragard IUD",
+"kind": "device",
+"terms": [
+"paragard"
+],
+"not": [],
+"note": "The claims are about the IUD breaking during removal.",
+"pend": 4111,
+"total": 4409,
+"court": "the Northern District of Georgia",
+"name": ""
+},
+{
+"n": 2741,
+"label": "Roundup weed killer",
+"kind": "home",
+"terms": [
+"roundup weed",
+"roundup weedkiller",
+"roundup weed killer",
+"roundup herbicide",
+"roundup glyphosate"
+],
+"not": [],
+"note": "The claims are about a blood cancer (non-Hodgkin lymphoma).",
+"pend": 3920,
+"total": 5308,
+"court": "the Northern District of California",
+"name": ""
+},
+{
+"n": 3094,
+"label": "GLP-1 medicines such as Ozempic, Wegovy and Mounjaro",
+"kind": "med",
+"terms": [
+"ozempic",
+"wegovy",
+"rybelsus",
+"semaglutide",
+"mounjaro",
+"zepbound",
+"tirzepatide",
+"saxenda",
+"victoza",
+"liraglutide",
+"trulicity",
+"dulaglutide",
+"byetta",
+"bydureon",
+"exenatide",
+"glp 1"
+],
+"not": [],
+"note": "The claims are about stomach and bowel problems, such as gastroparesis and blockages.",
+"pend": 3848,
+"total": 3882,
+"court": "the Eastern District of Pennsylvania",
+"name": ""
+},
+{
+"n": 3081,
+"label": "Bard implanted ports",
+"kind": "device",
+"terms": [
+"bard port",
+"bard implanted port",
+"powerport"
+],
+"not": [],
+"note": "The claims are about ports breaking, moving or causing infections.",
+"pend": 3564,
+"total": 3784,
+"court": "the District of Arizona",
+"name": ""
+},
+{
+"n": 3029,
+"label": "Covidien hernia mesh",
+"kind": "device",
+"terms": [
+"covidien hernia mesh",
+"parietex",
+"symbotex"
+],
+"not": [],
+"note": "The claims are about mesh failing after hernia repair.",
+"pend": 2425,
+"total": 2431,
+"court": "the District of Massachusetts",
+"name": ""
+},
+{
+"n": 3044,
+"label": "Exactech knee, hip and ankle implants",
+"kind": "device",
+"terms": [
+"exactech"
+],
+"not": [],
+"note": "The claims are about implant plastic wearing out early.",
+"pend": 1838,
+"total": 1847,
+"court": "the Eastern District of New York",
+"name": ""
+},
+{
+"n": 3092,
+"label": "Suboxone film",
+"kind": "med",
+"terms": [
+"suboxone"
+],
+"not": [],
+"note": "The claims are about tooth decay from the film that dissolves in the mouth.",
+"pend": 1832,
+"total": 1908,
+"court": "the Northern District of Ohio",
+"name": ""
+},
+{
+"n": 2921,
+"label": "Allergan Biocell textured breast implants",
+"kind": "device",
+"terms": [
+"biocell",
+"allergan breast implant",
+"textured breast implant",
+"textured breast implants"
+],
+"not": [],
+"note": "The claims are about a rare lymphoma (BIA-ALCL).",
+"pend": 1496,
+"total": 1578,
+"court": "the District of New Jersey",
+"name": ""
+},
+{
+"n": 2875,
+"label": "valsartan, losartan and irbesartan blood pressure medicines",
+"kind": "med",
+"terms": [
+"valsartan",
+"losartan",
+"irbesartan",
+"diovan",
+"cozaar",
+"avapro",
+"hyzaar",
+"exforge",
+"avalide"
+],
+"not": [],
+"note": "The claims are about lots recalled from 2018 on for an impurity called NDMA, not every pill.",
+"pend": 1418,
+"total": 1629,
+"court": "the District of New Jersey",
+"name": ""
+},
+{
+"n": 2924,
+"label": "Zantac (ranitidine)",
+"kind": "med",
+"terms": [
+"zantac",
+"ranitidine"
+],
+"not": [
+"zantac 360",
+"famotidine"
+],
+"note": "The claims are about cancer. Zantac was taken off the US market in 2020; today’s Zantac 360 is a different medicine (famotidine).",
+"pend": 847,
+"total": 15018,
+"court": "the Southern District of Florida",
+"name": ""
+},
+{
+"n": 3026,
+"label": "Abbott formula for premature babies",
+"kind": "baby",
+"terms": [
+"similac",
+"neosure",
+"preterm formula",
+"preemie formula"
+],
+"not": [],
+"note": "The claims are about formula given to premature babies and a bowel disease called NEC.",
+"pend": 810,
+"total": 1016,
+"court": "the Northern District of Illinois",
+"name": ""
+},
+{
+"n": 3014,
+"label": "recalled Philips CPAP and BiPAP machines",
+"kind": "device",
+"terms": [
+"dreamstation",
+"philips respironics",
+"philips cpap",
+"philips bipap",
+"philips ventilator"
+],
+"not": [],
+"note": "The claims are about sound-dampening foam inside recalled machines breaking down.",
+"pend": 623,
+"total": 1032,
+"court": "the Western District of Pennsylvania",
+"name": ""
+},
+{
+"n": 2243,
+"label": "Fosamax (alendronate)",
+"kind": "med",
+"terms": [
+"fosamax",
+"alendronate"
+],
+"not": [],
+"note": "The claims are about thigh bone fractures.",
+"pend": 550,
+"total": 1293,
+"court": "the District of New Jersey",
+"name": ""
+},
+{
+"n": 3101,
+"label": "baby food brands",
+"kind": "baby",
+"terms": [
+"baby food",
+"beech nut",
+"gerber",
+"earth s best",
+"happy baby",
+"sprout organic",
+"parent s choice"
+],
+"not": [],
+"note": "The claims are about heavy metals in baby food.",
+"pend": 473,
+"total": 489,
+"court": "the Northern District of California",
+"name": ""
+},
+{
+"n": 3125,
+"label": "AngioDynamics implanted ports",
+"kind": "device",
+"terms": [
+"angiodynamics",
+"navilyst",
+"smartport",
+"bioflo port"
+],
+"not": [],
+"note": "The claims are about ports breaking, moving or causing infections.",
+"pend": 401,
+"total": 422,
+"court": "the Southern District of California",
+"name": ""
+},
+{
+"n": 2973,
+"label": "Elmiron (pentosan polysulfate)",
+"kind": "med",
+"terms": [
+"elmiron",
+"pentosan"
+],
+"not": [],
+"note": "The claims are about eye damage.",
+"pend": 286,
+"total": 1988,
+"court": "the District of New Jersey",
+"name": ""
+},
+{
+"n": 2740,
+"label": "Taxotere (docetaxel)",
+"kind": "med",
+"terms": [
+"taxotere",
+"docetaxel"
+],
+"not": [],
+"note": "The claims are about permanent hair loss.",
+"pend": 203,
+"total": 15572,
+"court": "the Eastern District of Louisiana",
+"name": ""
+},
+{
+"n": 3087,
+"label": "Onewheel boards",
+"kind": "home",
+"terms": [
+"onewheel",
+"future motion"
+],
+"not": [],
+"note": "The claims are about boards stopping suddenly and throwing riders.",
+"pend": 160,
+"total": 163,
+"court": "the Northern District of California",
+"name": ""
+},
+{
+"n": 2753,
+"label": "Atrium C-Qur hernia mesh",
+"kind": "device",
+"terms": [
+"c qur"
+],
+"not": [],
+"note": "The claims are about mesh failing after hernia repair.",
+"pend": 149,
+"total": 3592,
+"court": "the District of New Hampshire",
+"name": ""
+},
+{
+"n": 3163,
+"label": "GLP-1 medicines such as Ozempic and Wegovy",
+"kind": "med",
+"terms": [
+"ozempic",
+"wegovy",
+"rybelsus",
+"semaglutide",
+"mounjaro",
+"zepbound",
+"tirzepatide",
+"saxenda",
+"victoza",
+"liraglutide",
+"trulicity",
+"dulaglutide",
+"byetta",
+"bydureon",
+"exenatide",
+"glp 1"
+],
+"not": [],
+"note": "The claims are about a rare eye condition (NAION) that can cause vision loss.",
+"pend": 146,
+"total": 146,
+"court": "the Eastern District of Pennsylvania",
+"name": ""
+},
+{
+"n": 3023,
+"label": "Taxotere (docetaxel)",
+"kind": "med",
+"terms": [
+"taxotere",
+"docetaxel"
+],
+"not": [],
+"note": "The claims are about eye injuries (blocked tear ducts).",
+"pend": 142,
+"total": 433,
+"court": "the Eastern District of Louisiana",
+"name": ""
+},
+{
+"n": 2197,
+"label": "DePuy ASR hip implants",
+"kind": "device",
+"terms": [
+"depuy asr",
+"asr hip"
+],
+"not": [],
+"note": "The claims are about metal hip implants failing.",
+"pend": 114,
+"total": 10454,
+"court": "the Northern District of Ohio",
+"name": ""
+},
+{
+"n": 2599,
+"label": "Takata airbags",
+"kind": "car",
+"terms": [
+"takata"
+],
+"not": [],
+"note": "The claims are about airbag inflators that can explode.",
+"pend": 78,
+"total": 350,
+"court": "the Southern District of Florida",
+"name": ""
+},
+{
+"n": 3043,
+"label": "acetaminophen (Tylenol)",
+"kind": "med",
+"terms": [
+"acetaminophen",
+"tylenol",
+"paracetamol"
+],
+"not": [],
+"note": "The claims are about use during pregnancy.",
+"pend": 58,
+"total": 722,
+"court": "the Southern District of New York",
+"name": ""
+},
+{
+"n": 2768,
+"label": "Stryker LFIT V40 hip parts",
+"kind": "device",
+"terms": [
+"lfit",
+"v40"
+],
+"not": [],
+"note": "The claims are about hip implant parts corroding.",
+"pend": 48,
+"total": 1239,
+"court": "the District of Massachusetts",
+"name": ""
+},
+{
+"n": 2905,
+"label": "ZF-TRW airbag control units",
+"kind": "car",
+"terms": [
+"zf trw",
+"zf trw",
+"airbag control unit"
+],
+"not": [],
+"note": "The claims are about airbags that may not open in a crash.",
+"pend": 28,
+"total": 28,
+"court": "the Central District of California",
+"name": ""
+},
+{
+"n": 2938,
+"label": "Evenflo booster seats",
+"kind": "baby",
+"terms": [
+"evenflo"
+],
+"not": [],
+"note": "The claims are about how the Big Kid booster seat was marketed.",
+"pend": 28,
+"total": 28,
+"court": "the District of Massachusetts",
+"name": ""
+},
+{
+"n": 3181,
+"label": "Boston Scientific spinal cord stimulators",
+"kind": "device",
+"terms": [
+"spinal cord stimulator",
+"spinal cord stimulators"
+],
+"not": [],
+"note": "The claims are about devices that failed or had to be removed.",
+"pend": 24,
+"total": 24,
+"court": "the Central District of California",
+"name": ""
+},
+{
+"n": 3051,
+"label": "ARC airbag inflators",
+"kind": "car",
+"terms": [
+"arc automotive",
+"arc airbag",
+"arc inflator",
+"arc inflators"
+],
+"not": [],
+"note": "The claims are about airbag inflators that can explode.",
+"pend": 24,
+"total": 24,
+"court": "the Northern District of Georgia",
+"name": ""
+},
+{
+"n": 3172,
+"label": "the Cartiva toe implant",
+"kind": "device",
+"terms": [
+"cartiva"
+],
+"not": [],
+"note": "The claims are about the implant failing.",
+"pend": 21,
+"total": 21,
+"court": "the Eastern District of Arkansas",
+"name": ""
+},
+{
+"n": 3050,
+"label": "Chantix (varenicline)",
+"kind": "med",
+"terms": [
+"chantix",
+"varenicline"
+],
+"not": [],
+"note": "The claims are about recalled lots with an impurity (a nitrosamine).",
+"pend": 17,
+"total": 17,
+"court": "the Southern District of New York",
+"name": ""
+},
+{
+"n": 3040,
+"label": "Chrysler Pacifica plug-in hybrids",
+"kind": "car",
+"terms": [
+"pacifica hybrid",
+"pacifica plug in"
+],
+"not": [],
+"note": "The claims are about a battery fire recall.",
+"pend": 11,
+"total": 13,
+"court": "the Eastern District of Michigan",
+"name": ""
+}
+]
+}

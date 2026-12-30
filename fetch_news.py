@@ -1006,6 +1006,13 @@ def main():
             {"c": w["company"], "k": w["key"], "n": w["num"], "d": w["date"], "u": w["url"]} for w in letters]}, ensure_ascii=False))
     except Exception as exc:  # noqa: BLE001
         print(f"[warn] FDA warning letters: {exc}")
+    try:  # big product-injury lawsuits in federal court (court_cases.py), loaded by the site only for medicine, recall and product cards
+        import court_cases
+        cd = court_cases.fetch(now)
+        (out.parent / "court.json").write_text(json.dumps(court_cases.site_json(cd, now), ensure_ascii=False, separators=(",", ":")))
+        print(f"Court cases: {len(cd.get('cases', []))} product cases from the list of {cd.get('report_date') or 'unknown date'}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] court cases: {exc}")
     print(f"Translations this run: {_via['deepl']} by DeepL, {_via['google']} by Google, {len(_cache)} cached")
     print(f"HEALTH feeds={len(sources)} failed={sum(1 for x in sources if not x['ok'])} seconds={round(time.time() - run_start)}")
     try:

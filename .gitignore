@@ -8,3 +8,4 @@ site/news.json
 site/alerts*.xml
 site/local/
 site/feeds/
+site/court.json
