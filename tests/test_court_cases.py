@@ -57,8 +57,11 @@ class CourtCasesTest(unittest.TestCase):
             self.assertNotIn(n, cc.SKIP)
 
     def test_real_pdf_layout(self):
-        from reportlab.lib.pagesizes import letter, landscape
-        from reportlab.pdfgen import canvas
+        try:
+            from reportlab.lib.pagesizes import letter, landscape
+            from reportlab.pdfgen import canvas
+        except ImportError:
+            self.skipTest("reportlab not installed")
         import io
         buf = io.BytesIO()
         c = canvas.Canvas(buf, pagesize=landscape(letter))
