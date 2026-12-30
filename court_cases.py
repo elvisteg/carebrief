@@ -66,7 +66,9 @@ CASES = {
     2666: ("Bair Hugger warming blankets", "device", ["bair hugger"], [], "The claims are about infections after joint replacement surgery."),
     3044: ("Exactech knee, hip and ankle implants", "device", ["exactech"], [], "The claims are about implant plastic wearing out early."),
     2921: ("Allergan Biocell textured breast implants", "device", ["biocell", "allergan breast implant", "textured breast implant", "textured breast implants"], [], "The claims are about a rare lymphoma (BIA-ALCL)."),
-    3181: ("Boston Scientific spinal cord stimulators", "device", ["spinal cord stimulator", "spinal cord stimulators"], [], "The claims are about devices that failed or had to be removed."),
+    3181: ("Boston Scientific spinal cord stimulators", "device", ["boston scientific spinal cord stimulator", "boston scientific spinal cord stimulators", "wavewriter"], [], "The claims are about injuries linked to these devices."),
+    3079: ("Tepezza (teprotumumab)", "med", ["tepezza", "teprotumumab"], [], "The claims are about hearing loss and ringing in the ears."),
+    3180: ("Dupixent (dupilumab)", "med", ["dupixent", "dupilumab"], [], "The claims are about a rare lymphoma that affects the skin (CTCL)."),
     3172: ("the Cartiva toe implant", "device", ["cartiva"], [], "The claims are about the implant failing."),
     2768: ("Stryker LFIT V40 hip parts", "device", ["lfit", "v40"], [], "The claims are about hip implant parts corroding."),
     2197: ("DePuy ASR hip implants", "device", ["depuy asr", "asr hip"], [], "The claims are about metal hip implants failing."),
@@ -83,6 +85,17 @@ CASES = {
     2905: ("ZF-TRW airbag control units", "car", ["zf trw", "zf-trw", "airbag control unit"], [], "The claims are about airbags that may not open in a crash."),
     3040: ("Chrysler Pacifica plug-in hybrids", "car", ["pacifica hybrid", "pacifica plug in"], [], "The claims are about a battery fire recall."),
 }
+# New cases are often matched by name before their number is known here.
+NAME_CASES = [
+    (r"\bByHeart\b", ("ByHeart infant formula", "baby", ["byheart"], [], "The claims are about infant botulism linked to ByHeart formula, which was recalled in November 2025.")),
+    (r"\bTepezza\b", CASES[3079]),
+    (r"\bDupixent\b", CASES[3180]),
+    (r"\bAbbott\b.*Spinal Cord Stimulator", ("Abbott spinal cord stimulators", "device", ["abbott spinal cord stimulator", "abbott spinal cord stimulators"], [], "The claims are about injuries linked to these devices.")),
+    (r"\bNevro\b", ("Nevro spinal cord stimulators", "device", ["nevro", "senza"], [], "The claims are about injuries linked to these devices.")),
+    (r"\bAirtag\b", ("Apple AirTags", "home", ["airtag", "airtags"], [], "The claims are about AirTags being used to track people without their consent.")),
+    (r"\bMONAT\b", ("MONAT hair care products", "home", ["monat"], [], "The claims are about hair loss and scalp problems.")),
+]
+SKIP_NAME = re.compile(r"Turnout Gear|Firefighting Foam|AFFF|Paraquat|Earplug|Vaccine|Gardasil|Social Media", re.I)
 # Product cases that are outside the family core (farm chemicals, military gear, emissions, theft) or vaccines,
 # where a lawsuit line could mislead more than it helps.
 SKIP = {2873, 3004, 2885, 1358, 3078, 2672, 3052, 2814, 3047, 3036, 2848, 2913, 2151, 3015}
@@ -118,9 +131,9 @@ def pick(rows):
     """Keep family product cases, add the plain-language description."""
     out, new = [], []
     for r in rows:
-        if r["n"] in SKIP or r["pend"] < MIN_PENDING or not re.search(r"products? liability", r["name"], re.I):
+        if r["n"] in SKIP or SKIP_NAME.search(r["name"]) or r["pend"] < MIN_PENDING or not re.search(r"products? liability", r["name"], re.I):
             continue
-        c = CASES.get(r["n"])
+        c = CASES.get(r["n"]) or next((v for rx, v in NAME_CASES if re.search(rx, r["name"], re.I)), None)
         if c:
             label, kind, terms, nots, note = c
         else:  # a new case nobody has described yet: match only on its own short name, and log it for a look
@@ -183,6 +196,8 @@ def fetch(now, cache_path=".cache/court.json", seed_path="data/court_seed.json",
                 break
             except Exception:  # noqa: BLE001
                 pass
+    if have and have.get("rows"):  # descriptions change more often than the list, so apply the current ones
+        have["cases"] = pick(have["rows"])[0]
     if have and have.get("checked") and cache_path and os.path.exists(cache_path):
         try:
             if now - dt.datetime.fromisoformat(have["checked"]) < dt.timedelta(hours=REFRESH_HOURS):
@@ -205,7 +220,8 @@ def fetch(now, cache_path=".cache/court.json", seed_path="data/court_seed.json",
         if not data[:5] == b"%PDF-":
             continue
         try:
-            cases, new = pick(parse_text(pdf_text(data)))
+            rows = parse_text(pdf_text(data))
+            cases, new = pick(rows)
         except Exception as exc:  # noqa: BLE001
             print(f"[warn] court cases: could not read {url}: {exc}")
             break
@@ -214,7 +230,7 @@ def fetch(now, cache_path=".cache/court.json", seed_path="data/court_seed.json",
             break
         for n in new:
             print(f"[court] new product case without a plain description yet: {n}")
-        result = {"report_date": rd, "source": url, "cases": cases}
+        result = {"report_date": rd, "source": url, "cases": cases, "rows": rows}
         break
     out = result or have or {"report_date": "", "source": "", "cases": []}
     out["checked"] = now.isoformat()

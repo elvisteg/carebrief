@@ -49,8 +49,15 @@ class CourtCasesTest(unittest.TestCase):
         self.assertEqual((g["label"], g["terms"], g["kind"]), ("Glowkid Night Light", ["glowkid night light"], "other"))
         self.assertEqual(len(new), 2)
 
+    def test_named_new_cases_and_skips(self):
+        text = ("SDNY A (U.S. District Judge) MDL -3190   IN RE: ByHeart, Inc., Infant Formula Marketing, Sales Practices, and Products Liability Litigation 120 120\n"
+                "SC B (U.S. District Judge) MDL -3191   IN RE: Non-AFFF Firefighter Turnout Gear Marketing, Sales Practices, and Products Liability Litigation 50 50\n")
+        cases, new = cc.pick(cc.parse_text(text))
+        self.assertEqual([(c["label"], c["kind"]) for c in cases], [("ByHeart infant formula", "baby")])
+        self.assertEqual(new, [])
+
     def test_every_described_case_says_what_is_claimed(self):
-        for n, (label, kind, terms, nots, note) in cc.CASES.items():
+        for n, (label, kind, terms, nots, note) in list(cc.CASES.items()) + [(0, v) for _, v in cc.NAME_CASES]:
             self.assertTrue(note.startswith("The claims are about"), n)
             self.assertIn(kind, ("med", "device", "baby", "home", "car"))
             self.assertTrue(terms)
