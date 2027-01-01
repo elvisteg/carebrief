@@ -235,6 +235,16 @@ console.log('checkin ok');
   seen.length = 0; await call('/checkin/ok', 'POST', { cid, how: 'ok' }); assert.equal(seen.length, 0);  // only once a day
   await call('/checkin/follow', 'POST', { cid, sub: H1, name: 'Ana', daily: false });
   globalThis.fetch = old;
+  {  // opening Sanivius checks in automatically, and the daily note says so
+    const cid2 = 'openTestCheckin_abcdefghij';
+    await call('/checkin', 'POST', { cid: cid2, tz: 'America/New_York', by: '10:00', label: 'Dad', sub: OW });
+    await call('/checkin/follow', 'POST', { cid: cid2, sub: H1, name: 'Ana', daily: true });
+    seen.length = 0; globalThis.fetch = async (url, opts = {}) => { if (String(url).startsWith('https://api.onesignal.com/')) { seen.push(JSON.parse(opts.body)); return new Response('{}'); } throw new Error('unexpected ' + url); };
+    const r = await (await call('/checkin/ok', 'POST', { cid: cid2, how: 'open' })).json();
+    assert.equal(r.okHow, 'open'); assert.equal(seen.length, 1); assert.match(seen[0].contents.en, /Opened Sanivius/);
+    const r2 = await (await call('/checkin/ok', 'POST', { cid: cid2, how: 'sneaky' })).json(); assert.equal(r2.okHow, 'ok', 'unknown ways count as a plain check-in');
+    globalThis.fetch = old;
+  }
   console.log('daily all-good note ok');
 }
 

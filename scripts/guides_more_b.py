@@ -84,7 +84,7 @@ def add(guide):
                  ("ASPCA: The top 10 pet toxins of 2025", "https://www.aspca.org/node/70174"),
                  ("ASPCApro: People foods pets should never eat", "https://www.aspcapro.org/resource/people-foods-pets-should-never-eat"),
                  ("AAHA: Household pet toxins", "https://www.aaha.org/resources/household-pet-toxins/")],
-        cta=("Get pet food recall alerts", "Add your pet’s food brands to My household. Sanivius checks FDA pet food recalls twice a day and alerts you if one matches.", "./#setup", "Add pet food"),
+        cta=("Get pet food recall alerts", "Add your pet’s food brands to Scan Check. Sanivius checks FDA pet food recalls twice a day and alerts you if one matches.", "./#setup", "Add pet food"),
         related=["check-pet-food-recall", "babyproofing-checklist", "check-food-recall"],
     )
 
@@ -124,7 +124,7 @@ def add(guide):
                  ("NHTSA: FCA Do Not Drive warning for unrepaired Takata recalls", "https://nhtsa.gov/press-releases/do-not-drive-warning-unrepaired-takata-chrysler-dodge-jeep"),
                  ("NHTSA: Deadly air bag replacements", "https://www.nhtsa.gov/air-bags/deadly-air-bag-replacements"),
                  ("NHTSA: Ban on sale and import of defective air bag inflators", "https://nhtsa.gov/press-releases/banning-sale-import-deadly-air-bag-inflators")],
-        cta=("Let Sanivius watch your family’s cars", "Add each car’s make, model and year to My household. Sanivius checks NHTSA for new recalls twice a day.", "./#setup", "Add your cars"),
+        cta=("Let Sanivius watch your family’s cars", "Add each car’s make, model and year to Scan Check. Sanivius checks NHTSA for new recalls twice a day.", "./#setup", "Add your cars"),
         related=["check-car-recall-by-vin", "check-car-seat-recall", "scams-targeting-older-adults"],
     )
 
@@ -212,7 +212,7 @@ def add(guide):
                  ("CDC: Older adult falls data", "https://www.cdc.gov/falls/data-research/index.html"),
                  ("CDC: Older adult fall prevention, key points", "https://www.cdc.gov/falls/about/"),
                  ("CDC: Older adult falls fact sheet (PDF)", "https://stacks.cdc.gov/view/cdc/106356/cdc_106356_DS1.pdf")],
-        cta=("Keep Mom’s medicines and doctors in one place", "My household keeps your parent’s medicines, doses and times in one list you can share with siblings and take to the medicine review.", "./#setup", "Start a list"),
+        cta=("Keep Mom’s medicines and doctors in one place", "Scan Check keeps your parent’s medicines, doses and times in one list you can share with siblings and take to the medicine review.", "./#setup", "Start a list"),
         related=["manage-parent-medicines-long-distance", "check-drug-interactions", "heat-wave-older-adults"],
     )
 

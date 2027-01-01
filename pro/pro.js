@@ -396,12 +396,12 @@ async function checkinApi(env, path, method, body, cors) {
       return store(c);
     }
     const already = c.ok === now.date, wereTold = c.sent && c.sent.date === now.date && c.sent.helpers;
-    c.ok = now.date; c.okAt = Date.now(); c.okHow = body.how === 'dose' ? 'dose' : 'ok'; c.okBy = ''; c.miss = 0;
+    c.ok = now.date; c.okAt = Date.now(); c.okHow = body.how === 'dose' || body.how === 'open' ? body.how : 'ok'; c.okBy = ''; c.miss = 0;
     if (c.pausedUntil && c.auto) { c.pausedUntil = ''; c.auto = false; }
     if (!already && wereTold) { await push(env, helperSubs(c), { title: `${c.label} checked in`, body: 'All good today.', url: CHK_URL, ttl: 8 * 3600 }); await mailHelpers(env, c, 'ok').catch(() => 0); }
     else if (!already) {  // helpers who asked for a quiet daily "all good"
       const daily = Object.entries(c.helpers || {}).filter(([s, h]) => h && h.daily && UUID.test(s)).map(([s]) => s);
-      if (daily.length) await push(env, daily, { title: `${c.label} checked in ✓`, body: c.okHow === 'dose' ? 'Marked their medicines. All good today.' : 'All good today.', url: CHK_URL, ttl: 8 * 3600 });
+      if (daily.length) await push(env, daily, { title: `${c.label} checked in ✓`, body: c.okHow === 'dose' ? 'Marked their medicines. All good today.' : c.okHow === 'open' ? 'Opened Sanivius. All good today.' : 'All good today.', url: CHK_URL, ttl: 8 * 3600 });
     }
     return store(c);
   }

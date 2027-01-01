@@ -117,7 +117,7 @@ for f, key in (("news.json", "generated_at"), ("widget.json", "generated_at"), (
         P(f"{f}: could not read freshness ({e})")
 
 # ---------- 3. in a browser: accessibility, layout, weight ----------
-ROOT = ["", "about.html", "methodology.html", "privacy.html", "terms.html", "partners.html", "pro.html", "feeds.html", "unsubscribe.html", "states/texas/", "states/california/"]
+ROOT = ["", "about.html", "methodology.html", "privacy.html", "terms.html", "pro.html", "feeds.html", "unsubscribe.html", "states/texas/", "states/california/"]
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     for name, vp, mobile in (("phone", {"width": 390, "height": 844}, True), ("small phone", {"width": 320, "height": 640}, True), ("desktop", {"width": 1366, "height": 900}, False)):

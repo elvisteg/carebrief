@@ -140,7 +140,7 @@ guide(
     sources=[("NHTSA: Recalls lookup for vehicles, car seats and equipment", "https://www.nhtsa.gov/recalls"),
              ("Safe Kids Worldwide: Register your car seat and check for recalls", "https://www.safekids.org/node/30774"),
              ("Indiana University School of Medicine: Car seat recalls", "https://preventinjury.medicine.iu.edu/child-passenger-safety/selecting-the-best-car-seat/recalls")],
-    cta=("Let Sanivius watch your car seat", "Add your car seat to My household and Sanivius checks NHTSA for new recalls twice a day. You get an alert if one matches.", "./#setup", "Add your car seat"),
+    cta=("Let Sanivius watch your car seat", "Add your car seat to Scan Check and Sanivius checks NHTSA for new recalls twice a day. You get an alert if one matches.", "./#setup", "Add your car seat"),
     related=["safe-sleep-baby-product-recalls", "check-car-recall-by-vin", "check-food-recall"],
 )
 
@@ -180,7 +180,7 @@ guide(
              ("CPSC: Rules banning inclined sleepers and crib bumpers (2023)", "https://cpsc.gov/Newsroom/News-Releases/2023/CPSC-Approves-Rules-Implementing-Bans-on-Inclined-Sleepers-for-Infants-and-Crib-Bumpers"),
              ("CPSC: Safe Sleep for Babies Act guidance", "https://www.cpsc.gov/Business--Manufacturing/Business-Education/Business-Guidance/Safe-Sleep-for-Babies-Act-Business-Guidance"),
              ("CPSC: Check your baby’s sleep space (Baby Safety Month)", "https://www.cpsc.gov/Newsroom/News-Releases/2023/CPSC-Urges-Parents-and-Caregivers-to-Check-Babys-Sleep-Space-During-Baby-Safety-Month-Shares-Dos-and-Donts-for-Infant-Sleep-Safety")],
-    cta=("Get alerts for your baby gear", "Add your crib, bassinet, stroller or car seat to My household. Sanivius checks CPSC and NHTSA recalls twice a day and tells you if one matches.", "./#setup", "Add your baby gear"),
+    cta=("Get alerts for your baby gear", "Add your crib, bassinet, stroller or car seat to Scan Check. Sanivius checks CPSC and NHTSA recalls twice a day and tells you if one matches.", "./#setup", "Add your baby gear"),
     related=["check-car-seat-recall", "check-food-recall", "scams-targeting-older-adults"],
 )
 
@@ -271,7 +271,7 @@ guide(
              ("FDA: 7 things to know about drug shortage management", "https://www.fda.gov/drugs/news-events-human-drugs/7-things-know-about-drug-shortage-management"),
              ("FDA: Compounding when drugs are on FDA’s drug shortages list", "https://www.fda.gov/drugs/human-drug-compounding/compounding-when-drugs-are-fdas-drug-shortages-list"),
              ("FDA: What FDA cannot require of drug makers (infographic)", "https://www.fda.gov/Drugs/DrugSafety/DrugShortages/ucm441585.htm")],
-    cta=("Hear about shortages before your refill", "Add your family’s medicines to My household. Sanivius checks FDA’s shortage list and recalls twice a day, and warns you early so you can plan the next refill.", "./#setup", "Add your medicines"),
+    cta=("Hear about shortages before your refill", "Add your family’s medicines to Scan Check. Sanivius checks FDA’s shortage list and recalls twice a day, and warns you early so you can plan the next refill.", "./#setup", "Add your medicines"),
     related=["manage-parent-medicines-long-distance", "check-food-recall", "scams-targeting-older-adults"],
 )
 
@@ -351,7 +351,7 @@ guide(
              ("FDA: How to report a pet food complaint", "https://www.fda.gov/petfoodcomplaints"),
              ("FDA: Pet Food Safety Reporting Portal FAQ", "https://www.fda.gov/animal-veterinary/report-problem/pet-food-safety-reporting-portal-frequently-asked-questions"),
              ("ASPCA: Should I worry if my pet’s food is recalled?", "https://www.aspca.org/news/should-i-worry-if-my-pets-food-recalled")],
-    cta=("Let Sanivius watch your pet’s food", "Add your pet and their food brand to My household. Sanivius checks FDA pet food recalls twice a day and alerts you if one matches.", "./#setup", "Add your pet"),
+    cta=("Let Sanivius watch your pet’s food", "Add your pet and their food brand to Scan Check. Sanivius checks FDA pet food recalls twice a day and alerts you if one matches.", "./#setup", "Add your pet"),
     related=["check-food-recall", "check-car-seat-recall", "scams-targeting-older-adults"],
 )
 
@@ -386,7 +386,7 @@ guide(
     sources=[("NHTSA: Check for recalls by VIN or license plate", "https://www.nhtsa.gov/recalls"),
              ("New Jersey MVC: Check if your vehicle has a recall", "https://www.nj.gov/mvc/vehicles/recall.htm"),
              ("Florida HSMV: Vehicle safety recalls", "https://www.flhsmv.gov/recalls")],
-    cta=("Never miss a car recall again", "Add your car to My household. Sanivius checks NHTSA recalls twice a day and alerts you if a new one covers your make, model and year.", "./#setup", "Add your car"),
+    cta=("Never miss a car recall again", "Add your car to Scan Check. Sanivius checks NHTSA recalls twice a day and alerts you if a new one covers your make, model and year.", "./#setup", "Add your car"),
     related=["check-car-seat-recall", "scams-targeting-older-adults", "heat-wave-older-adults"],
 )
 

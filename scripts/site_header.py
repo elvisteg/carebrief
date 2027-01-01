@@ -40,7 +40,7 @@ def head_extra(root=''):
     return CSS + '<script src="' + (root or '') + 'sub.js" defer></script>'
 
 
-PAGES = ['about', 'card', 'data', 'feeds', 'methodology', 'partners', 'privacy', 'pro', 'terms', 'unsubscribe']
+PAGES = ['about', 'card', 'feeds', 'methodology', 'privacy', 'pro', 'terms', 'unsubscribe']
 
 if __name__ == '__main__':
     base = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'site')

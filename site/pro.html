@@ -65,7 +65,7 @@ h2{font-size:clamp(23px,3.4vw,30px);letter-spacing:-.02em;margin:0 0 6px;line-he
 .feat{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));margin:16px 0 0;padding:0;list-style:none}
 .feat li{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .feat .ic{flex:0 0 46px;height:46px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:22px}
-.feat h3{margin:1px 0 4px;font-size:17px;line-height:1.3}.feat p{margin:0;font-size:15px;color:var(--muted)}
+.feat h3 .tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#EAF0FA;color:#1F4FA8;font-size:12.5px;font-weight:600;vertical-align:middle}.feat h3{margin:1px 0 4px;font-size:17px;line-height:1.3}.feat p{margin:0;font-size:15px;color:var(--muted)}
 .feat .eg{margin:8px 0 0;font-size:13.5px;color:var(--muted);font-style:italic}
 .feat li.top{grid-column:1/-1;border-color:color-mix(in srgb,#1F5FCC 35%,var(--line));background:linear-gradient(135deg,var(--brand2),var(--card) 70%)}
 @media (min-width:760px){#what .feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -158,21 +158,12 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
 </section>
 
 <section id="what" aria-labelledby="what-h">
-  <h2 id="what-h">What Pro does for you</h2>
+  <h2 id="what-h">Three tools that protect your family</h2>
   <ul class="feat four">
-    <li class="top"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><div><h3>Daily check-in, with no blame</h3><p>Mom checks in just by marking her morning medicines, or with one tap. Not yet? She gets one friendly reminder. Still quiet an hour later? Her family helpers get one calm note, and the first who says “I’ll call” lets the others know, so nobody piles on. It pauses itself after 3 quiet days.</p></div></li>
-    <li class="featew"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/></svg></span><div><h3>Early warnings where family lives</h3><p>Heat waves, floods, storms and outbreaks near each family place, down to the county, with how sure we are and what to do.</p></div></li>
-    <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><div><h3>Recall alerts for what you own</h3><p>Medicines, food brands, the car, car seats and baby gear, toys, pet food and food allergies, checked with the FDA, USDA, CPSC and NHTSA twice a day.</p></div></li>
-    <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="m9.2 7.9 5.6 8.2"/></svg></span><div><h3>Medicines, handled</h3><p>Dose reminders, refill alerts at 7 and 3 days left, expiration dates, shortage alerts and a Call button for your pharmacy when a medicine needs it.</p></div></li>
-    <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><h3>A shared dose log</h3><p>When anyone in the family marks a dose, everyone sees it: “Evening · taken 8:12 PM by Luis.” No more “did Mom get her pills?” calls.</p></div></li>
-    <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 19"/></svg></span><div><h3>Shared with your family</h3><p>One list for up to 6 people in 2 homes. Invite a sister or brother with one link. It’s encrypted on your phone, so we can’t read it.</p></div></li>
-  </ul>
-  <h2 id="free-h" style="margin-top:28px">Safety that stays free, for everyone</h2>
-  <ul class="feat">
-    <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="M12 8v5M12 16h.01"/></svg></span><div><h3>Is this a scam?</h3><p>Someone asking for money, a strange call or text? Three taps tell you to stop, even when a voice was copied with AI. Paste a message to see where its links really go.</p></div></li>
-    <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></svg></span><div><h3>Scam shield</h3><p>A family code word, the real numbers to call back, and one person to text when something feels wrong. Kept only on your phone.</p></div></li>
-    <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><div><h3>Is it recalled?</h3><p>Type, say or scan a food, medicine, car seat or product, or search everything a company has recalled.</p></div></li>
-    <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg></span><div><h3>Emergency card</h3><p>Allergies, medicines, conditions and your doctor, printed for your wallet and ready to copy to your phone’s lock screen.</p></div></li>
+    <li class="top"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/></svg></span><div><h3>Scam Shield <span class="tag">Free for everyone</span></h3><p>Check any call, text, email, link, QR code or screenshot in a few taps. It names the trick and tells you exactly what to do next, even when a voice was copied with AI. Includes a family code word, a practice drill and a daily “Scam or real?” example.</p></div></li>
+    <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 8.5v7M11 8.5v7M13.5 8.5v7M16 8.5v7"/></svg></span><div><h3>Scan Check <span class="tag">Free to look up · Pro watches</span></h3><p>Scan or type any medicine, food, car seat, toy or car and see recalls from the FDA, USDA, CDC, CPSC and NHTSA in seconds. With Pro, everything you save is checked twice a day, with medicine reminders and refill alerts.</p></div></li>
+    <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><div><h3>Health &amp; Safety Alerts <span class="tag">Free for your state · Pro for each family place</span></h3><p>Outbreaks, recalls, severe weather and safety warnings, with a 2-week flu, COVID-19 and RSV outlook. Pro adds early warnings near every place your family lives, down to the county, and an optional morning note.</p></div></li>
+    <li><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><div><h3>Daily check-in <span class="tag">Pro</span></h3><p>See each day that Mom is OK, without calling to ask. Opening Sanivius checks her in, so there’s nothing to remember. If she hasn’t, she gets one friendly reminder, then the family gets one calm note.</p></div></li>
   </ul>
 </section>
 
@@ -180,11 +171,11 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
   <h2 id="plans-h">Free and Pro</h2>
   <div class="plans">
     <div class="plan"><h3>Free</h3><p class="price">Always free</p>
-      <ul><li>Alerts for your state, county and city</li><li>Is this a scam? and your scam shield</li><li>Is it recalled? by product, company or barcode</li><li>Is anything coming? and community safety</li><li>Health and safety threat grade</li><li>2-week flu, COVID-19 and RSV outlook</li><li>Emergency card</li><li>Daily email</li></ul>
+      <ul><li>Scam Shield: check anything, family code word and practice</li><li>Scan Check: look up any medicine, food, product or car</li><li>Health &amp; Safety Alerts for your state, county and city</li><li>2-week flu, COVID-19 and RSV outlook</li></ul>
       <a class="btn alt" href="./">Use Sanivius free</a></div>
     <div class="plan pro"><h3>Pro</h3><p class="price"><b class="amt">Free</b> during the beta, for the whole family</p>
-      <ul><li>Everything in Free</li><li class="plus">Daily check-in with calm family notes</li><li class="plus">Early warnings for each family place</li><li class="plus">Recall alerts for medicines, food, car, baby gear, toys, pet food and allergies</li><li class="plus">Medicine reminders, refill alerts and pharmacy call</li><li class="plus">Shared dose log</li><li class="plus">Family sharing, up to 6 people in 2 homes</li></ul>
-      <a class="btn" href="./#setup">Start free</a></div>
+      <ul><li>Everything in Free</li><li class="plus">Scan Check watches what you save, twice a day</li><li class="plus">Medicine reminders and refill alerts</li><li class="plus">Early warnings for each family place</li><li class="plus">Daily check-in, automatic when they open Sanivius</li><li class="plus">Shared with up to 6 family members</li></ul>
+      <a class="btn" href="./">Start free</a></div>
   </div>
 </section>
 
@@ -192,11 +183,10 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
   <h2 id="faq-h">Questions</h2>
   <details><summary>How much will Pro cost?</summary><p>Pro is free during the beta and covers your whole family. We’ll set the price after hearing from beta testers and email you before any plan starts. You’ll never be charged unless you choose a plan.</p></details>
   <details><summary>Is my family’s information private?</summary><p>Yes. Medicine lists stay on your phone. Refill alerts need only the dates a medicine runs out, the daily check-in only whether someone checked in, and shared lists are encrypted so we can’t read them. Your scam shield never leaves your phone. We never sell your data, and there are no ads. <a href="privacy.html">How we protect your information</a></p></details>
-  <details><summary>How does the daily check-in work?</summary><p>Your parent picks a time, like 10 AM. Marking their medicines, or tapping “I’m OK”, counts as checking in. If nothing by then, they get one friendly reminder. An hour later, the family members who follow it get one calm note. Our server never learns which medicine was marked, and the check-in pauses itself after 3 quiet days so nobody gets nagged.</p></details>
+  <details><summary>How does the daily check-in work?</summary><p>Your parent picks a time, like 10 AM. Just opening Sanivius on their phone counts as checking in, so there’s nothing to remember. Marking their medicines or tapping “I’m OK” counts too. If nothing by then, they get one friendly reminder. An hour later, the family members who follow it get one calm note. Our server never learns which medicine was marked, and the check-in pauses itself after 3 quiet days so nobody gets nagged.</p></details>
   <details><summary>Can Sanivius tell if a voice was copied with AI?</summary><p>No app can reliably tell a copied voice from a real one, so we don’t pretend to. Instead, Is this a scam? checks what the caller wants (gift cards, crypto, codes, secrecy) and helps you check who it really is, with your family code word and a call back to a number you saved. That works against AI scams and old ones alike.</p></details>
   <details><summary>Will safety alerts stay free?</summary><p>Yes. Alerts that keep people safe, the scam check and the recall search will always be free. Pro pays for the extra work of watching your family every day: check-ins, their places, medicines and things.</p></details>
   <details><summary>Is Sanivius medical advice?</summary><p>No. Sanivius gathers public information and labels how sure each alert is. For your own health, talk to your doctor or pharmacist. In an emergency, call 911.</p></details>
-  <p class="meta orgs">A school, clinic or business? See <a href="partners.html">Sanivius for organizations</a>.</p>
 </section>
 
 <section class="final" id="final" aria-labelledby="final-h">
@@ -206,7 +196,7 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:20px 0 ca
 </section>
 </main>
 <div class="sticky" id="sticky" aria-hidden="true"><a class="btn" href="./#setup" tabindex="-1">Start free</a></div>
-<footer class="sfoot"><div class="wrap"><p><a href="./">Home</a> · <a href="guides/">Blog</a> · <a href="daily-email.html">Daily email</a> · <a href="pro.html">Sanivius Pro</a> · <a href="partners.html">For organizations</a> · <a href="about.html">About</a> · <a href="press.html">Investors and press</a> · <a href="methodology.html">Sources and methods</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a><br>Not medical advice. Every alert links to its source.</p></div></footer>
+<footer class="sfoot"><div class="wrap"><p><a href="./">Home</a> · <a href="guides/">Blog</a> · <a href="daily-email.html">Daily email</a> · <a href="pro.html">Sanivius Pro</a> · <a href="about.html">About</a> · <a href="press.html">Investors and press</a> · <a href="methodology.html">Sources and methods</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a><br>Not medical advice. Every alert links to its source.</p></div></footer>
 <script>
 (function(){var bar=document.getElementById('sticky'),hero=document.getElementById('heroctas'),fin=document.getElementById('final');if(!('IntersectionObserver' in window))return;
 var seen={hero:true,fin:false};function upd(){var on=!seen.hero&&!seen.fin;bar.classList.toggle('on',on);document.body.classList.toggle('hasbar',on)}

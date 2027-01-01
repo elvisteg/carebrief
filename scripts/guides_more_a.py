@@ -44,7 +44,7 @@ def add(guide):
                  ("FDA: Disposal of unused medicines, what you should know", "https://fda.gov/drugs/safe-disposal-medicines/disposal-unused-medicines-what-you-should-know"),
                  ("FDA: Dispose non-flush list medicine in trash", "https://www.fda.gov/drugs/disposal-unused-medicines-what-you-should-know/drug-disposal-dispose-non-flush-list-medicine-trash"),
                  ("DEA: National Prescription Drug Take Back Day", "https://www.dea.gov/press-releases/2026/04/22/dea-hosts-30th-national-prescription-drug-take-back-day-saturday-april")],
-        cta=("Keep every medicine list current", "Add the medicines your family takes to My household. Sanivius reminds you of doses and expiration dates, and checks FDA recalls twice a day.", "./#setup", "Add medicines"),
+        cta=("Keep every medicine list current", "Add the medicines your family takes to Scan Check. Sanivius reminds you of doses and expiration dates, and checks FDA recalls twice a day.", "./#setup", "Add medicines"),
         related=["is-expired-medicine-safe", "manage-parent-medicines-long-distance", "check-if-medicine-is-recalled"],
     )
 
@@ -87,7 +87,7 @@ def add(guide):
         sources=[("FDA: Don’t be tempted to use expired medicines", "https://www.fda.gov/drugs/safe-disposal-medicines/dont-be-tempted-use-expired-medicines"),
                  ("FDA: Where and how to dispose of unused medicines", "https://www.fda.gov/consumers/consumer-updates/where-and-how-dispose-unused-medicines"),
                  ("Cleveland Clinic: Can you take expired medicine?", "https://health.clevelandclinic.org/can-you-take-expired-medicine")],
-        cta=("Get a heads-up before medicines expire", "Add each medicine’s expiration date in My household. Sanivius reminds you before it runs out of date and checks for recalls twice a day.", "./#setup", "Add medicines"),
+        cta=("Get a heads-up before medicines expire", "Add each medicine’s expiration date in Scan Check. Sanivius reminds you before it runs out of date and checks for recalls twice a day.", "./#setup", "Add medicines"),
         related=["how-to-dispose-of-old-medicines", "medicine-shortage-what-to-do", "power-outage-food-and-medicine"],
     )
 
@@ -170,7 +170,7 @@ def add(guide):
         sources=[("FDA: Grapefruit juice and some drugs don’t mix", "https://www.fda.gov/consumers/consumer-updates/grapefruit-juice-and-some-drugs-dont-mix"),
                  ("AARP: Food and drug interaction safety guide", "https://www.aarp.org/health/drugs-supplements/info-2022/food-medication-interaction.html"),
                  ("Mayo Clinic: Grapefruit and medication interactions", "https://www.mayoclinic.org/healthy-lifestyle/consumer-health/expert-answers/food-and-nutrition/faq-20057918")],
-        cta=("Keep one medicine list for the whole family", "My household keeps every medicine, dose and time in one list you can share with siblings and show the pharmacist, and checks FDA recalls twice a day.", "./#setup", "Start your list"),
+        cta=("Keep one medicine list for the whole family", "Scan Check keeps every medicine, dose and time in one list you can share with siblings and show the pharmacist, and checks FDA recalls twice a day.", "./#setup", "Start your list"),
         related=["acetaminophen-safe-dose", "manage-parent-medicines-long-distance", "check-if-medicine-is-recalled"],
     )
 
@@ -208,7 +208,7 @@ def add(guide):
                  ("FDA: Don’t double up on acetaminophen", "https://www.fda.gov/consumers/consumer-updates/dont-double-acetaminophen"),
                  ("FDA: Don’t overuse acetaminophen", "https://www.fda.gov/consumers/consumer-updates/dont-overuse-acetaminophen"),
                  ("FDA: Acetaminophen information by drug class", "https://www.fda.gov/drugs/information-drug-class/acetaminophen")],
-        cta=("See every medicine in one place", "Add your family’s medicines to My household to spot two products with the same ingredient, get dose reminders, and hear about recalls.", "./#setup", "Add medicines"),
+        cta=("See every medicine in one place", "Add your family’s medicines to Scan Check to spot two products with the same ingredient, get dose reminders, and hear about recalls.", "./#setup", "Add medicines"),
         related=["check-drug-interactions", "is-expired-medicine-safe", "check-if-medicine-is-recalled"],
     )
 
@@ -250,7 +250,7 @@ def add(guide):
                  ("NHTSA: Car seat recommendations for children (PDF)", "https://www.nhtsa.gov/sites/nhtsa.gov/files/nhtsacarseatrecommendations.pdf"),
                  ("NHTSA: Find a car seat inspection station", "https://www.nhtsa.gov/carseatinspection"),
                  ("Utah Department of Public Safety: Rear-facing", "https://clickit.utah.gov/rear-facing/")],
-        cta=("Get car seat recall alerts", "Add your car seat to My household and Sanivius checks NHTSA for new car seat recalls twice a day.", "./#setup", "Add your car seat"),
+        cta=("Get car seat recall alerts", "Add your car seat to Scan Check and Sanivius checks NHTSA for new car seat recalls twice a day.", "./#setup", "Add your car seat"),
         related=["check-car-seat-recall", "babyproofing-checklist", "safe-sleep-baby-product-recalls"],
     )
 
@@ -300,7 +300,7 @@ def add(guide):
         sources=[("CPSC: Childproofing your home", "https://www.cpsc.gov/safety-education/safety-guides/kids-and-babies/Childproofing-Your-Home?language=en"),
                  ("CPSC: Button cell and coin battery FAQs", "https://www.cpsc.gov/FAQ/Button-Cell-and-Coin-Battery-FAQs"),
                  ("CPSC: Reese’s Law leads to a new federal safety standard", "https://www.cpsc.gov/Newsroom/News-Releases/2023/Making-Families-Safer-from-Button-Cell-or-Coin-Battery-Dangers-Reeses-Law-Leads-to-New-Federal-Mandatory-Safety-Standard")],
-        cta=("Get recall alerts for baby gear", "Add your crib, stroller, high chair and other baby gear to My household. Sanivius checks CPSC recalls twice a day.", "./#setup", "Add baby gear"),
+        cta=("Get recall alerts for baby gear", "Add your crib, stroller, high chair and other baby gear to Scan Check. Sanivius checks CPSC recalls twice a day.", "./#setup", "Add baby gear"),
         related=["safe-sleep-baby-product-recalls", "when-to-turn-car-seat-forward-facing", "check-baby-formula-recall"],
     )
 
@@ -337,7 +337,7 @@ def add(guide):
         sources=[("FDA: Powdered infant formula recall, what to know", "https://www.fda.gov/consumers/powdered-infant-formula-recall-what-know"),
                  ("FDA: Investigation of Cronobacter infections, powdered infant formula", "https://www.fda.gov/food/outbreaks-foodborne-illness/fda-investigation-cronobacter-infections-powdered-infant-formula-february-2022"),
                  ("HealthyChildren.org (AAP): What to know about infant formula recalls", "https://healthychildren.org/English/tips-tools/ask-the-pediatrician/Pages/What-should-I-know-about-the-infant-formula-recall.aspx")],
-        cta=("Know about formula recalls fast", "Sanivius checks FDA recalls twice a day. Use Quick check to look up a can, or get recall alerts in your daily email.", "./#quick", "Check a product"),
+        cta=("Know about formula recalls fast", "Sanivius checks FDA recalls twice a day. Use Scan Check to look up a can, or get recall alerts in your daily email.", "./#quick", "Check a product"),
         related=["check-food-recall", "babyproofing-checklist", "safe-sleep-baby-product-recalls"],
     )
 

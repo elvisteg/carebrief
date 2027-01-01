@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>(function(){try{var t=localStorage.getItem("sanivius.theme");t=t?JSON.parse(t):(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <script>(function(){try{var z=+JSON.parse(localStorage.getItem("sanivius.size")||"0");z=z>=1.3?1.35:z>=1.2?1.25:1.15;var d=document.documentElement;d.style.setProperty("--zoom",z);d.setAttribute("data-textsize",z>1.3?"xl":z>1.2?"l":"m")}catch(e){}})()</script>
-<script>(function(){var d=document.documentElement;if(location.hash.length<2)d.classList.add("onhome");try{var h=JSON.parse(localStorage.getItem("sanivius.home")||"null");if(h&&h.items&&h.items.length){d.classList.add("hhset","hhwait");setTimeout(function(){d.classList.remove("hhwait")},4000)}}catch(e){}})()</script>
+<script>(function(){var d=document.documentElement;if(location.hash.length<2)d.classList.add("onhome");try{var h=JSON.parse(localStorage.getItem("sanivius.home")||"null");var st=JSON.parse(localStorage.getItem("sanivius.state")||"null"),u=localStorage.getItem("sanivius.p3used");if(h&&h.items&&h.items.length)d.classList.add("hhset");if(st||(h&&h.items&&h.items.length))d.classList.add("tickres");if((h&&h.items&&h.items.length)||st||u||(h&&h.checkins&&Object.keys(h.checkins).length)){d.classList.add("ret","hhwait");setTimeout(function(){d.classList.remove("hhwait")},4000)}}catch(e){}})()</script>
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="Sanivius: US health alerts" href="https://sanivius.com/feeds/us.xml">
@@ -1219,6 +1219,40 @@ html[data-theme=dark] .seohi{color:inherit!important}
 }
 .askguide{background:#fff;border:1px solid #E3E8EF;border-radius:12px;padding:10px 12px;margin:8px 0}.askguide p{margin:0 0 6px}.askguide ul{margin:0 0 6px;padding-left:20px}.askguide li{margin:3px 0}[data-theme=dark] .askguide{background:rgba(255,255,255,.06)}
 </style>
+<style>/* The three products: Scam Shield, Scan Check, Health & Safety Alerts */
+.p-scam{--pc:#5B33C2;--pbg:#EFE9FC}.p-scan{--pc:#0B7263;--pbg:#E2F3EF}.p-alert{--pc:#1F5FCC;--pbg:#E6EEFB}
+[data-theme=dark] .p-scam{--pc:#B9A2F7;--pbg:#2A2148}[data-theme=dark] .p-scan{--pc:#6FD3C0;--pbg:#123530}[data-theme=dark] .p-alert{--pc:#8FB8FF;--pbg:#172B4D}
+.pic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--pbg);color:var(--pc)}
+.pic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#hhstart.hhstart{display:block!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 20px!important}
+#hhstart>h2{font:800 30px/1.12 Public Sans,system-ui,sans-serif;letter-spacing:-.01em;margin:6px 0 8px;max-width:22ch;color:var(--ink)}
+.p3sub{font-size:17px;margin:0 0 18px;color:var(--muted)}.p3sub b{color:var(--ink)}
+.p3{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.p3c{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--pc);border-radius:16px;padding:18px 18px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.p3c h3{font:700 21px/1.2 Public Sans,system-ui,sans-serif;margin:6px 0 0;color:var(--ink)}
+.p3c p{margin:0 0 6px;font-size:16px;line-height:1.5;color:var(--muted);flex:1}
+.p3go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:999px;border:0;background:var(--pc);color:#fff;font:700 16.5px Public Sans,system-ui,sans-serif;cursor:pointer}
+[data-theme=dark] .p3go{color:#0C1322}.p3go:hover{filter:brightness(1.08)}.p3go:focus-visible,.p3m:focus-visible,.ptool:focus-visible{outline:3px solid var(--pc);outline-offset:3px}
+.p3also{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;font-size:15.5px;color:var(--ink)}.p3also svg,.p3trust svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.p3trust{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;font-size:15px;color:var(--muted)}.p3trust li{display:flex;gap:10px;align-items:flex-start}
+.p3foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:16px 0 0;font-size:15px}.p3foot a{color:var(--accent)}
+.p3row{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.p3m{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;color:var(--ink);font:inherit;min-height:72px}
+.p3m .p3mt{flex:1;min-width:0;display:flex;flex-direction:column}.p3m b{font:700 17px/1.25 Public Sans,system-ui,sans-serif}.p3m .p3mt>span{font-size:14.5px;color:var(--muted);margin-top:2px}
+.p3m.p3bad .p3mt>span{color:var(--hi);font-weight:600}.p3ar{font-size:24px;color:var(--muted);line-height:1}.p3m:hover{border-color:var(--pc)}
+.ptab{margin:6px 0 18px}.ptop{display:flex;gap:14px;align-items:flex-start;margin:0 0 16px}
+.ptop h2{font:800 28px/1.15 Public Sans,system-ui,sans-serif;margin:0 0 4px;color:var(--ink)}.ptop p{margin:0;font-size:16px;line-height:1.5;color:var(--muted)}
+.ptbody{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.ptools{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.ptool{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink);min-height:60px}
+.ptool b{font-size:16px}.ptool span{font-size:14px;color:var(--muted)}
+#hhstart>.p3,#hhstart>.p3row{max-width:none}#hhstart .p3sub{margin:0 0 18px!important}#hhstart .p3also{margin-top:18px!important}#hhstart>h2{max-width:22ch}#sodtab{margin:0 0 20px}.lead>.ptab,.lead>#sodtab,.lead>.hh{flex:1 1 100%;min-width:0}.ptbody .mine-add .nl-input{width:0}.ptab,.ptbody{max-width:100%;box-sizing:border-box}
+html:not(.ret) #chkhome{display:none!important}
+html.onhome main .col{display:flex!important;flex-direction:column!important;align-items:stretch!important}html.onhome main .col>#chkhome,html.onhome main .col>#today,html.onhome main .col>#tick{max-width:760px;box-sizing:border-box}html.onhome main .col>*{grid-column:auto!important;grid-row:auto!important}
+html.onhome main .col>#tick{order:-2}html.onhome main .col>#hhstart{order:-1}
+html.ret.hhwait #hhstart{min-height:314px}html.tickres.onhome #tick:empty{display:block;min-height:62px;visibility:hidden}
+@media (min-width:760px){.p3{grid-template-columns:repeat(3,minmax(0,1fr))}.p3row{grid-template-columns:repeat(3,minmax(0,1fr))}.p3m{flex-direction:column;align-items:flex-start;gap:10px;padding:16px}.p3ar{display:none}.ptools{grid-template-columns:repeat(3,minmax(0,1fr))}html.ret.hhwait #hhstart{min-height:156px}#hhstart>h2{font-size:36px}}
+</style>
 <style>/* footer: same look as Home */footer.sfoot{border-top:1px solid #E3E8EF!important;border-left:0!important;border-right:0!important;border-bottom:0!important;background:transparent!important;padding:20px 0!important;font-size:13px!important;line-height:1.9!important;color:#586577!important}footer.sfoot p{margin:0;font-size:13px;color:inherit!important;line-height:inherit!important}footer.sfoot a{color:inherit!important;text-decoration:underline!important;font-weight:400!important}footer.sfoot .wrap{max-width:1040px!important;width:auto!important;margin:0 auto!important;padding:0 32px!important;box-sizing:border-box!important}@media (max-width:640px){footer.sfoot .wrap{padding:0 16px!important}}@media (max-width:380px){footer.sfoot .wrap{padding:0 10px!important}}[data-theme=dark] footer.sfoot{border-top-color:#22304A!important;color:#A3B1C8!important}</style><style>/* Home: start card and guided household setup */
 .hhstart{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .hhstart:empty{display:none}
@@ -1433,6 +1467,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
 <nav aria-label="Categories"><div class="wrap" id="tabs"></div><div class="wrap mnav" id="mnav"></div></nav>
 <main class="wrap">
   <div class="col">
+    <div id="ptabtop"></div>
     <div id="ahead" hidden>
       <div id="scopebar" hidden></div>
       <div class="chips" id="kindbar" hidden></div>
@@ -1441,15 +1476,13 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       <p id="alert-note" class="meta" hidden></p>
     </div>
     <section id="setup" class="setup" hidden aria-label="Get started"></section>
-    <section id="hhstart" class="hhstart" aria-labelledby="hhst-h"><!-- first paint for new visitors; hhStartPaint() replaces it. Refresh this copy if that welcome changes. --><h2 id="hhst-h">Health and safety for your family</h2><p>Sanivius brings outbreak and disaster alerts, recalls, medicine reminders and scam protection into one app your family shares. Today they’re scattered across the CDC, FDA, CPSC, NHTSA and the National Weather Service.</p><ul class="hhs-what" aria-label="What Sanivius watches"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="7" rx="3.5"></rect><path d="M12 9v7"></path></svg>Medicines</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-1.5-1.5-5-1.6-6.3 1.4C4.3 11.6 6.4 18 9 19.6c1.2.7 2 .2 3-.3 1 .5 1.8 1 3 .3 2.6-1.6 4.7-8 3.3-11.2C17 5.4 13.5 5.5 12 7z"></path><path d="M12 7c0-1.8.8-3.2 2.5-4"></path></svg>Food</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z"></path><path d="M9.5 14h5"></path></svg>Allergies</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="9" r="1.6"></circle><circle cx="12" cy="6.5" r="1.6"></circle><circle cx="17" cy="9" r="1.6"></circle><path d="M8 16c0-2.5 1.8-4.5 4-4.5s4 2 4 4.5c0 1.6-1.6 2.5-4 2.5s-4-.9-4-2.5z"></path></svg>Pet food</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"></path><path d="M3 16h18v3H3z"></path><circle cx="7.5" cy="16.5" r="1.5"></circle><circle cx="16.5" cy="16.5" r="1.5"></circle></svg>Car</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10h12l-1.5 8h-9z"></path><path d="M9 10V7a3 3 0 0 1 6 0v3"></path></svg>Baby gear</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"></path><path d="M12 8v5M12 16h.01"></path></svg>Scams</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>Local alerts</li></ul><p class="hhs-size"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M16 14c2.6 0 4.4 1.5 5 4"></path></svg>Built for America’s 63 million family caregivers</p><div class="hhs-act"><button type="button" class="hhs-go" data-hwopen="1">Add your household</button><span class="hhs-note meta">Free during the beta · about a minute</span><button type="button" class="hhs-vid" data-vidopen="1"><span class="hhs-vthumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"></path></svg></span>Watch the 2-minute video</button></div><section class="hhs-why" aria-labelledby="hhs-why-h"><h3 id="hhs-why-h">Why families trust Sanivius</h3><ul class="hhs-trust"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path></svg><span><b>Your medicines stay on your phone.</b> We can’t see them. If you turn on backup or family sharing, they’re encrypted on your phone first.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6 6l12 12"></path></svg><span><b>We never sell your data.</b> No ads, no tracking, no cookies and no account needed.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg><span><b>Every alert says how sure it is.</b> Hundreds of different sources, checked around the clock, each alert linked to where it came from.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M16 14c2.6 0 4.4 1.5 5 4"></path></svg><span><b>Honest pricing.</b> Free during the beta. No surprise charges, and what’s free today stays free.</span></li></ul><p class="hhs-whymore"><a href="/privacy.html">How we protect your family’s information</a></p></section></section>
 <section id="tick" class="tick" aria-label="Today near your family"></section>
+    <section id="hhstart" class="hhstart" aria-labelledby="hhst-h"><!-- first paint for new visitors; p3NewHtml() draws the same. Refresh this copy if that changes. --><h2 id="hhst-h">Protect your family from scams, recalls and outbreaks</h2><p class="p3sub">Three tools in one app. <b>Free during the beta.</b> No account needed.</p><div class="p3"><article class="p3c p-scam"><span class="pic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"></path><path d="m8.8 12 2.3 2.3 4.2-4.6"></path></svg></span><h3>Scam Shield</h3><p>Got a strange call, text, email or QR code? Find out in a few taps if it’s a scam, and exactly what to do next.</p><button type="button" class="p3go" data-cat="Scam">Check a message</button></article><article class="p3c p-scan"><span class="pic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"></path><path d="M8 8.5v7M11 8.5v7M13.5 8.5v7M16 8.5v7"></path></svg></span><h3>Scan Check</h3><p>Scan or type any medicine, food, car seat, toy or car. See recalls in seconds, and save it so we keep checking for you.</p><button type="button" class="p3go" data-cat="Check">Scan something</button></article><article class="p3c p-alert"><span class="pic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path><path d="M3.5 8.5a9 9 0 0 1 2-4M20.5 8.5a9 9 0 0 0-2-4"></path></svg></span><h3>Health &amp; Safety Alerts</h3><p>Outbreaks, recalls and disasters where your family lives, with early warnings so you have time to prepare.</p><button type="button" class="p3go" data-cat="Alerts">See alerts near you</button></article></div><p class="p3also"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M16 14c2.6 0 4.4 1.5 5 4"></path></svg><span><b>Also included:</b> a daily check-in that lets your family know you’re OK, every time you open Sanivius.</span></p><ul class="p3trust"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path></svg>Your medicines and family list stay on your phone.</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6 6l12 12"></path></svg>No ads, and we never sell your data.</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg>Every alert links to the official source.</li></ul><div class="p3foot"><button type="button" class="hhs-vid" data-vidopen="1"><span class="hhs-vthumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"></path></svg></span>Watch the 2-minute video</button><a href="privacy.html">How we protect your information</a></div></section>
 <section id="chkhome" class="chkhome" aria-label="Daily check-in"></section>
-<section id="sod" class="sod" aria-labelledby="sod-h"></section>
     <section id="today" class="today" aria-labelledby="today-h" aria-live="polite"><div class="tdtop"><span class="tdk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="tdsel" style="display:inline-block">Your area</span></span></div><h2 id="today-h" class="tdline"><i class="tddot wait" aria-hidden="true"></i>Checking the latest health alerts…</h2><div class="tdrow"><span class="tdnote">Next 2 weeks:</span></div><div class="tdstats"><span class="tdst sk"><span class="tdv">Flu</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">COVID-19</span><b class="tdo muted">…</b></span><span class="tdst sk"><span class="tdv">RSV</span><b class="tdo muted">…</b></span></div><p class="tdfoot">Outlook from CDC data</p></section>
-    <section id="pillars" class="pillars" aria-labelledby="pill-h"><h2 id="pill-h">How Sanivius works</h2><ol class="pgrid psteps"><li class="pcard"><span class="pnum" aria-hidden="true">1</span><b>Tell us who you look after</b><span>Add the people, medicines and things in your family’s life. It stays on your phone.</span></li><li class="pcard"><span class="pnum" aria-hidden="true">2</span><b>We watch the official sources</b><span>FDA, CPSC and NHTSA recalls twice a day, and health alerts where each person lives every 30 minutes.</span></li><li class="pcard"><span class="pnum" aria-hidden="true">3</span><b>You hear about what matters</b><span>Medicine reminders and recall alerts on your phone, shared with family if you choose.</span></li></ol></section>
     <section id="seo" class="seoinfo" aria-labelledby="seo-h"><!--SEO--><h2 id="seo-h">Health threats by state</h2><p class="meta">Outbreaks, recalls, safety notices, severe weather and health scams for every US state, updated about every 30 minutes.</p><details class="seost"><summary>Choose a state</summary><ul class="seostates"><li><a href="states/alabama/">Alabama</a></li><li><a href="states/alaska/">Alaska</a></li><li><a href="states/arizona/">Arizona</a></li><li><a href="states/arkansas/">Arkansas</a></li><li><a href="states/california/">California</a></li><li><a href="states/colorado/">Colorado</a></li><li><a href="states/connecticut/">Connecticut</a></li><li><a href="states/delaware/">Delaware</a></li><li><a href="states/district-of-columbia/">District of Columbia</a></li><li><a href="states/florida/">Florida</a></li><li><a href="states/georgia/">Georgia</a></li><li><a href="states/hawaii/">Hawaii</a></li><li><a href="states/idaho/">Idaho</a></li><li><a href="states/illinois/">Illinois</a></li><li><a href="states/indiana/">Indiana</a></li><li><a href="states/iowa/">Iowa</a></li><li><a href="states/kansas/">Kansas</a></li><li><a href="states/kentucky/">Kentucky</a></li><li><a href="states/louisiana/">Louisiana</a></li><li><a href="states/maine/">Maine</a></li><li><a href="states/maryland/">Maryland</a></li><li><a href="states/massachusetts/">Massachusetts</a></li><li><a href="states/michigan/">Michigan</a></li><li><a href="states/minnesota/">Minnesota</a></li><li><a href="states/mississippi/">Mississippi</a></li><li><a href="states/missouri/">Missouri</a></li><li><a href="states/montana/">Montana</a></li><li><a href="states/nebraska/">Nebraska</a></li><li><a href="states/nevada/">Nevada</a></li><li><a href="states/new-hampshire/">New Hampshire</a></li><li><a href="states/new-jersey/">New Jersey</a></li><li><a href="states/new-mexico/">New Mexico</a></li><li><a href="states/new-york/">New York</a></li><li><a href="states/north-carolina/">North Carolina</a></li><li><a href="states/north-dakota/">North Dakota</a></li><li><a href="states/ohio/">Ohio</a></li><li><a href="states/oklahoma/">Oklahoma</a></li><li><a href="states/oregon/">Oregon</a></li><li><a href="states/pennsylvania/">Pennsylvania</a></li><li><a href="states/puerto-rico/">Puerto Rico</a></li><li><a href="states/rhode-island/">Rhode Island</a></li><li><a href="states/south-carolina/">South Carolina</a></li><li><a href="states/south-dakota/">South Dakota</a></li><li><a href="states/tennessee/">Tennessee</a></li><li><a href="states/texas/">Texas</a></li><li><a href="states/utah/">Utah</a></li><li><a href="states/vermont/">Vermont</a></li><li><a href="states/virginia/">Virginia</a></li><li><a href="states/washington/">Washington</a></li><li><a href="states/west-virginia/">West Virginia</a></li><li><a href="states/wisconsin/">Wisconsin</a></li><li><a href="states/wyoming/">Wyoming</a></li></ul></details><!--/SEO--></section>
     <section id="stay" class="stay" aria-labelledby="stay-h" hidden></section>
-    <script>try{var _h=JSON.parse(localStorage.getItem("sanivius.home")||"null");if(_h&&_h.items&&_h.items.length)document.getElementById("hhstart").innerHTML=""}catch(e){}if(location.hash.length<2)document.documentElement.classList.add("onhome");if(location.hash.length>1){document.getElementById("today").hidden=document.getElementById("seo").hidden=document.getElementById("stay").hidden=true}</script>
+    <script>try{if(document.documentElement.classList.contains("ret"))document.getElementById("hhstart").innerHTML=""}catch(e){}if(location.hash.length<2)document.documentElement.classList.add("onhome");if(location.hash.length>1){document.getElementById("today").hidden=document.getElementById("seo").hidden=document.getElementById("stay").hidden=true}</script>
     <section id="strip" class="evboard" hidden aria-label="Threat watch summary"></section>
     <section class="lead" id="lead" aria-label="Top stories"><div class="skel" aria-hidden="true"><div class="sk sk-hero"></div><div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line s"></div></div></div></section>
     <section id="latestsec" aria-label="Latest">
@@ -1488,7 +1521,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       </form>
       <iframe name="al-frame" title="Sign-up" style="display:none"></iframe>
       <div id="al-msg" class="meta" role="status"></div>
-      <div class="meta">By signing up you agree to the <a href="terms.html">Terms</a>. Your email is kept by our email service, Brevo, only to send this briefing. <a href="privacy.html">Privacy</a> · <a href="feeds.html">RSS feeds</a></div></section>
+      <div class="meta">By signing up you agree to the <a href="terms.html">Terms</a>. Your email is kept by our email service, Brevo, only to send this briefing. <a href="privacy.html">Privacy</a></div></section>
     <section class="panel hide-m" id="watch" hidden><h2 class="label" style="margin-bottom:8px">My watchlist</h2>
       <p style="margin:0 0 10px;font-size:15px;line-height:1.5;color:#3b424d">Follow a disease, state, country or any keyword. Matches collect under My feed and matching events are starred. Saved only in this browser.</p>
       <form id="wf"><label for="wi" style="position:absolute;left:-9999px">Disease or country to follow</label>
@@ -1499,7 +1532,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     <div id="trending" hidden></div>
   </aside>
 </main>
-<footer class="sfoot"><div class="wrap"><p><a href="./">Home</a> · <a href="guides/">Blog</a> · <a href="daily-email.html">Daily email</a> · <a href="pro.html">Sanivius Pro</a> · <a href="partners.html">For organizations</a> · <a href="about.html">About</a> · <a href="press.html">Investors and press</a> · <a href="methodology.html">Sources and methods</a> · <a href="feeds.html">RSS feeds</a> · <a href="display.html">Lobby display</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a> · <button id="shareapp" class="linkbtn footlink" type="button">Share</button> · <a href="#" data-foottheme="1">Light or dark</a><span id="installbtn" hidden> · <button class="linkbtn footlink" type="button">Install the app</button></span><br>Not medical advice. Every alert links to its source.</p></div></footer>
+<footer class="sfoot"><div class="wrap"><p><a href="./">Home</a> · <a href="guides/">Blog</a> · <a href="daily-email.html">Daily email</a> · <a href="pro.html">Sanivius Pro</a> · <a href="about.html">About</a> · <a href="press.html">Investors and press</a> · <a href="methodology.html">Sources and methods</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="mailto:hello@sanivius.com">hello@sanivius.com</a> · <button id="shareapp" class="linkbtn footlink" type="button">Share</button> · <a href="#" data-foottheme="1">Light or dark</a><span id="installbtn" hidden> · <button class="linkbtn footlink" type="button">Install the app</button></span><br>Not medical advice. Every alert links to its source.</p></div></footer>
 
 <input type="file" id="scanfile" accept="image/*" capture="environment" hidden aria-hidden="true" tabindex="-1">
 <script>
@@ -1623,9 +1656,9 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     } else { location.hash = 'event=' + id; toast('Link is in the address bar'); }
   }
   function applyHash() {
-    if (/^#check\b/.test(location.hash || '')) { state.cat = 'Check'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
+    if (/^#(check|scan)\b/.test(location.hash || '')) { state.cat = 'Check'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     if (/^#setup\b/.test(location.hash || '')) { try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} state.cat = 'All'; renderTabs(); renderMain(); setTimeout(hwOpen, 50); return; }
-    if (/^#quick\b/.test(location.hash || '')) { state.cat = 'Quick'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
+    if (/^#(quick|scam)\b/.test(location.hash || '')) { state.cat = 'Scam'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     if (/^#alerts\b/.test(location.hash || '')) { state.cat = 'Alerts'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     if (/^#aware\b/.test(location.hash || '')) { state.cat = 'Aware'; renderTabs(); renderMain(); try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {} return; }
     var it = /item=([A-Za-z0-9]+)/.exec(location.hash || '');
@@ -1820,7 +1853,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   function detailHtml(ref) {
     if (ref.type === 't') {
       var QK = { recall: 'rc', med: 'rx', device: 'rc', food: 'rc', product: 'rc', car: 'rc', parking: 'ev', community: 'safe', pharmacy: 'rx', coming: 'wx', grade: 'prov', place: 'care', er: 'care' }, qk = QK[ref.id] || 'news';
-      return TOOLS[ref.id]().replace('<div class="ameta"><span class="abadge">Quick check</span>', '<div class="ameta qhead"><span class="kic k-' + qk + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + KIC[qk] + '</svg></span><span class="abadge">Quick check</span>');
+      return TOOLS[ref.id]().replace('<div class="ameta"><span class="abadge">Quick check</span>', '<div class="ameta qhead"><span class="kic k-' + qk + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + KIC[qk] + '</svg></span><span class="abadge">' + ({ scam: 'Scam Shield', shield: 'Scam Shield', coming: 'Alerts', community: 'Alerts', grade: 'Alerts', parking: 'Alerts', er: 'Alerts', place: 'Alerts' }[ref.id] || 'Scan Check') + '</span>');
     }
     var h = '', rel = relatedTo(ref);
     if (ref.type === 'i') {
@@ -1855,7 +1888,8 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   var dstack = [];
   function showDetail() {
     var sh = $('dsheet'), cur = dstack[dstack.length - 1];
-    if (!cur) { if (sh) sh.remove(); document.body.style.overflow = ''; return; }
+    if (!cur) { if (sh) sh.remove(); document.body.style.overflow = ''; pageIds(false); return; }
+    pageIds(true);
     if (!sh) {
       sh = document.createElement('div'); sh.id = 'dsheet'; sh.className = 'dsheet';
       sh.innerHTML = '<div class="dpanel" role="dialog" aria-modal="true" aria-label="Details"><div class="dbar"><button data-dback="1" aria-label="Back">←</button><span class="dcrumb"></span><button type="button" class="dhome" data-dhome="1">Home</button><button class="listenbtn" data-listen="detail" aria-label="Listen to this page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg> Listen</button><button data-dclose="1" aria-label="Close">✕</button></div><div class="dbody"></div></div>';
@@ -1863,7 +1897,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       sh.addEventListener('click', function (ev) { if (ev.target === sh) closeDetail(); });
     }
     sh.querySelector('[data-dback]').style.visibility = dstack.length > 1 ? 'visible' : 'hidden';
-    var prev = dstack[dstack.length - 2], pt = prev ? (prev.type === 't' ? 'Quick checks' : prev.type === 'i' ? (findItem(prev.id) || {}).title : (function (e) { return e ? e.disease + ' in ' + evPlace(e) : ''; })(findEvent(prev.id))) : '';
+    var prev = dstack[dstack.length - 2], pt = prev ? (prev.type === 't' ? 'Checks' : prev.type === 'i' ? (findItem(prev.id) || {}).title : (function (e) { return e ? e.disease + ' in ' + evPlace(e) : ''; })(findEvent(prev.id))) : '';
     sh.querySelector('.dcrumb').textContent = prev ? 'Back to: ' + (pt || 'previous') : '';
     stopSpeak(); sh.querySelector('.dbody').innerHTML = detailHtml(cur); annotateWarnings(sh.querySelector('.dbody'));
     var dl = sh.querySelector('[data-listen="detail"]'); if (dl) dl.hidden = cur.type === 't' && cur.id !== 'community';  // tools have their own microphone; one voice button is enough
@@ -1874,6 +1908,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   var dOpener = null;
   function openDetail(refStr, fromHistory) {
     var p = refStr.split(':'), ref = { type: p[0], id: p.slice(1).join(':') };
+    if (refStr === 't:recall' && !dstack.length && state.cat === 'Check' && $('trecin')) { var ri = $('trecin'); ri.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { ri.focus({ preventScroll: true }); }, 300); return true; }
     if (!dstack.length && document.activeElement && document.activeElement !== document.body) dOpener = document.activeElement;
     if (ref.type === 't' ? !TOOLS[ref.id] : ref.type === 'i' ? !findItem(ref.id) : !findEvent(ref.id)) return false;
     dstack.push(ref); showDetail();
@@ -1980,14 +2015,15 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     Alerts: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5"/><path d="M12 17.2v.3"/>',
     News: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 9h10M7 12.5h10M7 16h6"/>',
     Games: '<rect x="2.5" y="7.5" width="19" height="10" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/>',
-    Check: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><circle cx="17" cy="9" r="2.4"/><path d="M16.2 14.3c2.5.1 4.2 1.8 4.8 4.4"/>',
+    Check: '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 8.5v7M11 8.5v7M13.5 8.5v7M16 8.5v7"/>',
     Quick: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/><path d="M7.8 10.6l2 2 3.6-4"/>',
+    Scam: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/>',
     Card: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.5 1.7-2.2 3-2.2s2.4.7 3 2.2M14 10h4.5M14 13.5h3"/>',
     Mine: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
   };
   function renderTabs() {
     var inAlerts = state.cat === 'Alerts', inMine = state.cat === 'Mine', news = inNews(), today = state.cat === 'All';
-    var top = [['All', 'Home', today], ['Alerts', 'Alerts', inAlerts], ['Quick', '<span class="lfull">Quick check</span><span class="lshort">Check</span>', state.cat === 'Quick'], ['Check', '<span class="lfull">My household</span><span class="lshort">Household</span>' + (hhCount() ? '<span class="tabn" aria-label="' + hhCount() + ' new recalls">' + (hhCount() > 9 ? '9+' : hhCount()) + '</span>' : ''), state.cat === 'Check']].concat(PRO_FEED ? [['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]] : []);
+    var top = [['All', 'Home', today], ['Scam', '<span class="lfull">Scam Shield</span><span class="lshort">Scam</span>', state.cat === 'Scam'], ['Check', '<span class="lfull">Scan Check</span><span class="lshort">Scan</span>' + (hhCount() ? '<span class="tabn" aria-label="' + hhCount() + ' new recalls">' + (hhCount() > 9 ? '9+' : hhCount()) + '</span>' : ''), state.cat === 'Check'], ['Alerts', 'Alerts', inAlerts]].concat(PRO_FEED ? [['Mine', 'My feed' + (mineCount() ? '<span class="tabn" aria-label="' + mineCount() + ' new">' + (mineCount() > 9 ? '9+' : mineCount()) + '</span>' : ''), inMine]] : []);
     $('tabs').innerHTML = top.map(function (t) { return '<button class="tab" data-cat="' + t[0] + '" aria-pressed="' + t[2] + '">' + t[1] + '</button>'; }).join('');
     $('mnav').innerHTML = '<div class="seg seg4 seg5 bnav" role="group" aria-label="Section">' + top.map(function (t) {
       return '<button data-cat="' + t[0] + '" aria-pressed="' + t[2] + '"' + (t[2] ? ' aria-current="page"' : '') + '><svg class="bni" viewBox="0 0 24 24" aria-hidden="true">' + (TAB_ICONS[t[0]] || '') + '</svg><span class="bnl">' + t[1] + '</span></button>';
@@ -2411,7 +2447,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var panel = sectioned && nNew ? '<button type="button" class="awmini" data-cat="Aware" data-awjump="aw-new"><span><b>' + nNew + (nNew === 1 ? ' outbreak is' : ' outbreaks are') + ' new or rising</b> · see Trends</span><span aria-hidden="true">›</span></button>' : '';
     if (false) panel += box('Medical outbreaks', outs.length, 'From US health agencies. Symptoms or exposure? Contact your doctor or local health department.', outs, 'disease|outbreak');
     if (false) panel += box('Early signals', sigs.length, '<b>Unverified</b> leads from local media and blogs, often before an official notice. Check official sources.', sigs, 'disease|signal');
-    panel = '';  // quick look-ups have their own tab
+    panel = '';
     $('lead').innerHTML = panel;
     $('latest-tools').textContent = '';
     $('latest-title').textContent = (state.kind ? GROUP_NAME[state.kind] : 'Top alerts') + (here ? ' for ' + state.usState : state.usState && !state.country ? ' across the US' : '');
@@ -3334,7 +3370,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v175';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v176';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3810,7 +3846,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
           '<label for="phmyphone">Phone number</label><input id="phmyphone" class="nl-input" type="tel" autocomplete="off" inputmode="tel" placeholder="(555) 123-4567" value="' + esc(my ? my.phone : '') + '">' +
           '<button class="btn" type="submit">Save</button>' + (my ? '<button type="button" class="linkbtn" data-phcancel="1" style="margin-top:4px">Cancel</button>' : '<span class="meta" style="margin:2px 0 0">Or find it under “Find another pharmacy” below and tap Save.</span>') + '</form>';
       return '<div class="ameta"><span class="abadge">Quick check</span></div><h2>Your pharmacy</h2>' + top +
-        '<p class="meta" style="margin:8px 0 0">Medicines that need a refill, are in shortage or are recalled get a Call button in My household.</p>' +
+        '<p class="meta" style="margin:8px 0 0">Medicines that need a refill, are in shortage or are recalled get a Call button in Scan Check.</p>' +
         (st ? '<h3 class="subh">Pharmacy news ' + (a && a.label ? 'near ' + esc(a.label) : 'in ' + esc(st)) + '</h3>' + (closures.length ? '<ul class="medlist">' + closures.map(linkRow).join('') + '</ul>' : '<p class="meta">No pharmacy closures, outages or strikes reported in ' + esc(st) + ' in the last 30 days.</p>') : '') +
         '<div class="nextbox"><h3>Good to know</h3><ul>' +
         '<li><b>Call ahead</b> for a medicine in short supply; stock differs from store to store.</li>' +
@@ -3833,7 +3869,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       comingWait();
       var others = h.people.filter(function (p) { return p !== 'Me'; }).length;
       return head + '<div id="ic-box">' + famPlacesHtml(h) + '</div>' +
-        (pl.length < 2 ? '<p class="meta" style="margin:10px 0 0">' + (others ? 'Add where your family members live' : 'Look after a parent or relative in another place? Add them') + ' in My household to watch their home too. <button type="button" class="linkbtn" data-tohh="1">Open My household</button></p>' : '');
+        (pl.length < 2 ? '<p class="meta" style="margin:10px 0 0">' + (others ? 'Add where your family members live' : 'Look after a parent or relative in another place? Add them') + ' in Scan Check to watch their home too. <button type="button" class="linkbtn" data-tohh="1">Open Scan Check</button></p>' : '');
     },
     grade: function () {
       var st = state.usState, v = GR && st && GR.states[st];
@@ -4569,7 +4605,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   }
   function scanWatch(out, short) {  // every scan result ends with an honest note and a way to keep watching
     if (!out || out.querySelector('.scanwatch')) return;
-    out.insertAdjacentHTML('beforeend', '<p class="meta scanwatch">' + (short ? '' : 'No recall found doesn’t guarantee a product is safe: always compare the label with the alert. ') + '<button type="button" class="linkbtn" data-hwopen="1">Add it to My household</button> and we’ll check for new recalls twice a day.</p>');
+    out.insertAdjacentHTML('beforeend', '<p class="meta scanwatch">' + (short ? '' : 'No recall found doesn’t guarantee a product is safe: always compare the label with the alert. ') + '<button type="button" class="linkbtn" data-hwopen="1">Save it in Scan Check</button> and we’ll check for new recalls twice a day.</p>');
   }
   function scanUnknown(out, o) {  // o: { tool, kind: 'med'|'device'|'goods', code, label, recalls, shortages, lot, exp }
     var nR = o.recalls.length, nS = o.shortages.length, h = '';
@@ -5228,7 +5264,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   function scamStart() {
     var sh = shieldLoad(), st = state.usState, set = sh.word && sh.nums.length;
     var reported = (state.items || []).filter(function (i) { return i.kind === 'Scam and fraud' && withinDays(i.published, 30) && (!st || !(i.states || []).length || (i.states || []).indexOf(st) >= 0); }).slice(0, 3);
-    return '<div class="ameta qhead"><span class="kic k-safe" aria-hidden="true"><svg viewBox="0 0 24 24">' + SCIC.shield + '</svg></span><span class="abadge">Quick check</span></div><h2>Is this a scam?</h2>' +
+    return '<div class="ameta qhead"><span class="kic k-safe" aria-hidden="true"><svg viewBox="0 0 24 24">' + SCIC.shield + '</svg></span><span class="abadge">Scam Shield</span></div><h2>Is this a scam?</h2>' +
       '<button type="button" class="scbig scnow" data-scgo="1">' + scI('phone') + '<span><b>Someone is asking me for money or private information</b><span>4 quick taps · a call, text, email, video call, QR code or at the door</span></span></button>' +
       '<button type="button" class="scbig scmsg" data-scgo="msg">' + scI('msg') + '<span><b>Check a text or email</b><span>Paste it, or use a screenshot. We show the warning signs, who really sent it and where its links go.</span></span></button>' +
       '<div class="scduo"><button type="button" class="scbig scqr" data-scgo="qr">' + scI('qr') + '<span><b>Check a QR code</b><span>See where it goes before you open it</span></span></button>' +
@@ -5489,16 +5525,11 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       (q[3] && SC_TYPE[q[4]] ? scTypesHtml([q[4]]) : '') +
       '<div class="sodacts"><button type="button" class="btn alt" data-sodshare="1">Send to family</button><button type="button" class="btn alt" data-detail="t:scam">Is this a scam?</button><button type="button" class="linkbtn" data-sodmin="1">Done for today</button></div>';
   }
-  function sodPaint() {
-    var el = $('sod'); if (!el) return;
-    el.innerHTML = sodHtml();
-    var hs = $('hhstart'), set = document.documentElement.classList.contains('hhset');  // top of Home for returning families; below the welcome for new visitors
-    if (hs && hs.parentNode) { if (set && el.nextElementSibling !== hs) hs.parentNode.insertBefore(el, hs); else if (!set && hs.nextElementSibling !== el) hs.parentNode.insertBefore(el, hs.nextSibling); }
-  }
+  function sodPaint() { var el = $('sodtab'); if (el) el.innerHTML = sodHtml(); }  // Scam or real? lives on the Scam Shield page
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-sod],[data-sodmin],[data-sodopen],[data-sodshare]'); if (!b) return;
     var t = sodToday(), st = load('sanivius.sod') || {};
-    if (b.dataset.sod != null) { save('sanivius.sod', { d: t.day, p: +b.dataset.sod }); sodPaint(); var a = document.querySelector('#sod .sodans'); if (a) { a.setAttribute('tabindex', '-1'); a.focus({ preventScroll: true }); } return; }
+    if (b.dataset.sod != null) { save('sanivius.sod', { d: t.day, p: +b.dataset.sod }); sodPaint(); var a = document.querySelector('#sodtab .sodans'); if (a) { a.setAttribute('tabindex', '-1'); a.focus({ preventScroll: true }); } return; }
     if (b.dataset.sodmin) { st.min = 1; save('sanivius.sod', st); sodPaint(); return; }
     if (b.dataset.sodopen) { delete st.min; save('sanivius.sod', st); sodPaint(); return; }
     if (b.dataset.sodshare) {
@@ -5519,6 +5550,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var d = t.dataset;
     if (d.scread) { if (speaking === t) { stopSpeak(); return; } speak(d.scread, t); return; }
     stopSpeak();
+    if (d.scgo && t.closest('.scpage')) { var top0 = dstack[dstack.length - 1]; if (!top0 || top0.type !== 't' || top0.id !== 'scam') { scReset(1); dstack.push({ type: 't', id: 'scam' }); try { history.pushState({ detail: dstack.length }, ''); } catch (x) {} } }
     if (d.scgo) { var keepTxt = scam.text; if (d.scgo === 'msg') { scam.step = 'msg'; scam.res = null; } else if (d.scgo === 'qr') { scReset('qr'); } else if (d.scgo === 'drill') { scReset('drill'); scam.drill = { i: 0, picks: [] }; } else if (d.scgo === '0') { scReset(0); scam.text = keepTxt; } else { scReset(1); } showDetail(); scFocus(); return; }
     if (d.scdrill != null) { scam.drill.picks[scam.drill.i] = +d.scdrill; showDetail(); scFocus(); return; }
     if (d.scdnext) { scam.drill.i++; showDetail(); scFocus(); return; }
@@ -5633,6 +5665,18 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     return proPost(path, body).then(function (j) { if (j && j.status) { chk.sts[c.cid] = j; chk.ats[c.cid] = Date.now(); } if (msg) toast(msg); hhPaint(); return j; })
       .catch(function (e) { toast('Couldn’t reach Sanivius just now. Please try again in a minute.'); throw e; });
   }
+  // Opening Sanivius on the phone of the person who checks in counts as checking in: no daily tap to remember.
+  var chkAutoAt = 0;
+  function chkAuto() {
+    if (document.visibilityState !== 'visible' || Date.now() - chkAutoAt < 60000) return;
+    var c = chkOf(hhLoad()); if (!chkMine(c)) return;
+    var today = new Date().toDateString(); if (load('sanivius.chkok') === today) return;
+    chkAutoAt = Date.now(); save('sanivius.chkok', today);
+    proPost('/checkin/ok', { how: 'open', cid: c.cid }).then(function (j) { if (j && j.status) { chk.sts[c.cid] = j; chk.ats[c.cid] = Date.now(); } try { homeChkPaint(); if (state.cat === 'Check' && $('hh')) hhPaintBg(); } catch (x) {} })
+      .catch(function () { save('sanivius.chkok', ''); });
+  }
+  setTimeout(chkAuto, 1500);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(chkAuto, 800); });
   // Marking a medicine on the phone of the person who checks in counts as checking in.
   function chkDose() {
     var c = chkOf(hhLoad()); if (!chkMine(c)) return;
@@ -5641,7 +5685,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   }
   function chkLadder(by, kid) {
     return '<ol class="chkladder">' +
-      '<li class="r1">' + chkI('wave') + '<span><b>You check in</b><span>' + (kid ? 'Tap “I’m OK”. That’s it.' : 'Tap “I’m OK” or just mark your medicines. That’s it.') + '</span></span></li>' +
+      '<li class="r1">' + chkI('wave') + '<span><b>Just open Sanivius</b><span>Opening it on this phone checks you in. You can also tap “I’m OK”' + (kid ? '' : ' or mark your medicines') + '.</span></span></li>' +
       '<li class="r2">' + chkI('bell') + '<span><b>No check-in by ' + chkTime(by) + '?</b><span>You get one friendly reminder. Only you see it.</span></span></li>' +
       '<li class="r3">' + chkI('users') + '<span><b>Still no check-in by ' + chkTime(chkLater(by, 60)) + '?</b><span>Your family helpers get one calm note. The first one to call lets the others know, so nobody piles on.</span></span></li></ol>' +
       '<p class="meta chkfine">After 3 quiet days in a row, it pauses itself so nobody gets nagged. You can skip a day or pause it anytime.</p>';
@@ -5700,7 +5744,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var mine = chkMine(c), s = c ? chk.sts[c.cid] || null : null, out, hid = c ? '-' + c.cid : '';
     if (c && !s && !chk.err) setTimeout(chkRefresh, 0);
     var head = '<section class="dchk"' + (c ? ' data-cid="' + c.cid + '"' : '') + ' aria-labelledby="chk-h' + hid + '"><div class="chkhd"><span class="chkic">' + chkI('heart') + '</span><div><h3 id="chk-h' + hid + '">Daily check-in' + (c && !mine ? ' · ' + esc(c.label) : '') + '</h3>' +
-      '<p class="meta">' + (c ? (mine ? 'Your family knows you’re OK, with no phone calls needed.' : 'Know that ' + esc(c.label) + ' is OK each day, without calling to ask.') : 'An easy way for your family to know you’re OK each day, without phone calls. Marking your morning medicines counts as checking in.') + '</p></div></div>';
+      '<p class="meta">' + (c ? (mine ? 'Your family knows you’re OK, with no phone calls needed.' : 'Know that ' + esc(c.label) + ' is OK each day, without calling to ask.') : 'An easy way for your family to know you’re OK each day, without phone calls. Opening Sanivius checks you in, so there’s nothing to remember.') + '</p></div></div>';
     if (chk.edit && (mine || !c)) return head + chkForm(mine ? c : null) + '</section>';
     if (!c) return head + chkLadder('10:00').replace('<ol class="chkladder">', '<ol class="chkladder mini">') +
       '<div class="hhacts"><button type="button" class="btn" data-chk="setup">Set it up on this phone</button></div><p class="meta">Checking on a parent or a child? Set it up together on their phone. Then add them to your family list, and you’ll see their check-in here. Several people in one family can each have one.</p></section>';
@@ -5708,7 +5752,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     if (!s) return head + chkCard('wait', 'clock', chk.err ? 'Can’t reach Sanivius right now' : 'Checking…', chk.err ? 'We’ll try again in a moment.' : '') + '</section>';
     var okTime = s.okAt ? clockOf(s.okAt) : '', by = chkTime(s.by), helpers = s.helpers || 0, hd = s.handled;
     if (mine) {
-      if (s.status === 'ok') out = chkCard('ok', 'ok', 'You checked in today' + (okTime ? ' at ' + esc(okTime) : ''), s.okHow === 'dose' ? 'You marked your medicines. Your family can see you’re OK.' : s.okHow === 'helper' ? esc(s.okBy) + ' let the family know you’re OK.' : 'Your family can see you’re OK.');
+      if (s.status === 'ok') out = chkCard('ok', 'ok', 'You checked in today' + (okTime ? ' at ' + esc(okTime) : ''), s.okHow === 'dose' ? 'You marked your medicines. Your family can see you’re OK.' : s.okHow === 'open' ? 'Checked in when you opened Sanivius. Your family can see you’re OK.' : s.okHow === 'helper' ? esc(s.okBy) + ' let the family know you’re OK.' : 'Your family can see you’re OK.');
       else if (s.status === 'paused') out = chkCard('pause', 'pause', s.auto ? 'Paused after a few quiet days' : 'Paused until ' + esc(chkDay(s.paused)), s.auto ? 'No worries. Tap below whenever you like to start again.' : 'Nobody gets notes until then.', '<button type="button" class="chkbig" data-chk="ok">' + chkI('wave') + '<span>I’m OK today</span></button>');
       else if (s.status === 'skipped') out = chkCard('pause', 'sun', 'Skipping today', 'Enjoy your day. Check-ins start again tomorrow.');
       else out = (s.status === 'late' || s.status === 'handled' ? chkCard('care', 'users', hd && hd.what === 'calling' ? esc(hd.by) + ' is calling to say hi' : 'Your family got a calm note', 'Tap below so they can see you’re fine. Nobody is worried; they’re just checking.') : '') +
@@ -5723,7 +5767,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     if (!follow) return head + chkCard('wait', 'bell', 'Get one calm note if ' + name + ' hasn’t checked in', name + ' checks in by ' + by + '. If there’s still no check-in an hour later, we’ll let you know, just once.') +
       (pushIsOn() ? '<div class="hhacts"><button type="button" class="btn" data-chk="follow">Tell me</button></div>' : (isIOS() && !isStandalone() ? '<p class="meta">On iPhone, notes need Sanivius on your Home Screen first.</p><div class="hhacts"><button type="button" class="btn alt" data-install="1">Show me how to install</button></div>' : '<div class="hhacts"><button type="button" class="btn alt" data-hhpush="1">Turn on notifications first</button></div>')) + chkMailBox(c, s, false) + '</section>';
     var mineCall = hd && hd.what === 'calling' && hd.by === (myName() || 'Someone in the family');
-    if (s.status === 'ok') out = chkCard('ok', 'ok', name + ' checked in' + (okTime ? ' at ' + esc(okTime) : ''), s.okHow === 'dose' ? 'Marked their medicines today. All good.' : s.okHow === 'helper' ? esc(s.okBy) + ' talked with ' + name + '. All good.' : 'All good today.');
+    if (s.status === 'ok') out = chkCard('ok', 'ok', name + ' checked in' + (okTime ? ' at ' + esc(okTime) : ''), s.okHow === 'dose' ? 'Marked their medicines today. All good.' : s.okHow === 'open' ? 'Opened Sanivius today. All good.' : s.okHow === 'helper' ? esc(s.okBy) + ' talked with ' + name + '. All good.' : 'All good today.');
     else if (s.status === 'paused') out = chkCard('pause', 'pause', name + ' is taking a break from check-ins', s.auto ? 'It paused after a few quiet days. A friendly call is a nice idea.' : 'Until ' + esc(chkDay(s.paused)) + '.');
     else if (s.status === 'skipped') out = chkCard('pause', 'sun', name + ' is skipping today', 'Check-ins start again tomorrow.');
     else if (s.status === 'handled') out = chkCard('call', 'phone', mineCall ? 'You’re calling ' + name : esc(hd.by) + ' is calling ' + name, mineCall ? 'When you’ve talked, let the family know.' : 'No need for everyone to call. You’ll see the update here.',
@@ -5868,7 +5912,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   }
   // ---- Daily check-in on Home: the first thing both the parent and the family see each day ----
   function homeChkHtml() {
-    var h = hhLoad(), list = chkAll(h), hasHome = document.documentElement.classList.contains('hhset');
+    var h = hhLoad(), list = chkAll(h), hasHome = document.documentElement.classList.contains('ret');
     if (list.length === 1) return '<div data-cid="' + list[0].cid + '">' + homeChkOne(list[0]) + '</div>';
     if (list.length > 1) return homeChkList(list);
     {
@@ -5877,7 +5921,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       return '<div class="chh offer">' + '<span class="chkic">' + chkI('heart') + '</span><div class="chhb"><h2 id="chkhome-h">Start a daily check-in</h2>' +
         (them ? '<p>Set it up on their phone during your next visit: it takes a minute. Then add them to your family list, and you’ll see each day that they’re OK.</p>' +
           '<div class="chhacts"><button type="button" class="btn" data-invgo="1">Add them to my family list</button><button type="button" class="linkbtn" data-chkgo="back">Back</button></div>'
-          : '<p>One tap a day lets your family know everyone is OK, with no phone calls. Who is it for?</p>' +
+          : '<p>Your family sees you’re OK every time you open Sanivius. No calls, no daily tap. Who is it for?</p>' +
           '<div class="chhacts"><button type="button" class="btn" data-chkgo="me">For me</button><button type="button" class="btn alt" data-chkgo="them">For someone I look after</button><button type="button" class="linkbtn" data-chkgo="later">Not now</button></div>') +
         '</div></div>';
     }
@@ -5897,7 +5941,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var follow = chkFollowing(c), daily = chkList('sanivius.chkdaily').indexOf(c.cid) >= 0;
     var dailyBox = follow && pushIsOn() ? '<label class="chhdaily"><input type="checkbox" data-chkdaily="1"' + (daily ? ' checked' : '') + '><span>Also tell me each day when ' + name + ' checks in</span></label>' : '';
     var notFollow = follow ? '' : '<p class="chhsub"><button type="button" class="linkbtn" data-chkgo="hh">Get a note if ' + name + ' hasn’t checked in</button></p>';
-    if (s.status === 'ok') return row('ok', 'ok', name + ' checked in' + (okTime ? ' at ' + esc(okTime) : ''), s.okHow === 'dose' ? 'Marked their medicines today. All good.' : s.okHow === 'helper' ? esc(s.okBy) + ' talked with ' + name + '. All good.' : 'All good today.', dailyBox + notFollow);
+    if (s.status === 'ok') return row('ok', 'ok', name + ' checked in' + (okTime ? ' at ' + esc(okTime) : ''), s.okHow === 'dose' ? 'Marked their medicines today. All good.' : s.okHow === 'open' ? 'Opened Sanivius today. All good.' : s.okHow === 'helper' ? esc(s.okBy) + ' talked with ' + name + '. All good.' : 'All good today.', dailyBox + notFollow);
     if (s.status === 'late') return row('care', 'users', name + ' hasn’t checked in yet', c.kid || s.kid ? 'Maybe still out, or the phone is on silent. A quick call or text?' : 'Usually it’s nothing. A quick call to say hi?',
       '<div class="chkacts"><button type="button" class="chkbig call" data-chk="calling">' + chkI('phone') + '<span>I’ll call ' + name + '</span></button><button type="button" class="chkbig sm" data-chk="fine">' + chkI('ok') + '<span>All good, we talked</span></button></div>');
     if (s.status === 'handled') return row('call', 'phone', esc(s.handled.by) + ' is calling ' + name, 'No need for everyone to call.');
@@ -5925,7 +5969,6 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   function homeChkPaint() {
     var el = $('chkhome'); if (!el) return;
     el.innerHTML = homeChkHtml();
-    var sod = $('sod'); if (sod && sod.parentNode && el.nextElementSibling !== sod) sod.parentNode.insertBefore(el, sod);
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-chkgo]'); if (!t) return;
@@ -6413,16 +6456,38 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var t = ev.target.closest && ev.target.closest('[data-cat="Card"]'); if (!t) return;
     ev.preventDefault(); ev.stopImmediatePropagation(); location.href = ROOT + 'card.html';
   }, true);
-  function renderQuick() {  // Quick check: look something up right now
+  // ---------- The three products: Scam Shield, Scan Check and Health & Safety Alerts ----------
+  var P3 = {
+    scam: { name: 'Scam Shield', go: 'Scam', ic: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/>',
+      what: 'Got a strange call, text, email or QR code? Find out in a few taps if it’s a scam, and exactly what to do next.', cta: 'Check a message' },
+    scan: { name: 'Scan Check', go: 'Check', ic: '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 8.5v7M11 8.5v7M13.5 8.5v7M16 8.5v7"/>',
+      what: 'Scan or type any medicine, food, car seat, toy or car. See recalls in seconds, and save it so we keep checking for you.', cta: 'Scan something' },
+    alert: { name: 'Health & Safety Alerts', go: 'Alerts', ic: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M3.5 8.5a9 9 0 0 1 2-4M20.5 8.5a9 9 0 0 0-2-4"/>',
+      what: 'Outbreaks, recalls and disasters where your family lives, with early warnings so you have time to prepare.', cta: 'See alerts near you' }
+  };
+  function p3Icon(k) { return '<span class="pic" aria-hidden="true"><svg viewBox="0 0 24 24">' + P3[k].ic + '</svg></span>'; }
+  function ptabHead(k, line) { return '<div class="ptop">' + p3Icon(k) + '<div><h2 id="ptab-h">' + esc(P3[k].name) + '</h2><p>' + line + '</p></div></div>'; }
+  // A form shown in the page uses ids that tool pop-ups also use, so it gives them up while a pop-up is open.
+  function pageIds(off) { document.querySelectorAll('#lead [data-pgid]').forEach(function (el) { el.id = off ? '' : el.getAttribute('data-pgid'); }); }
+  function renderScam() {
     $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
-    var QD = { 'Is this a scam?': 'Someone asking for money, a strange call or text? Check it in 3 taps.', 'Is it recalled?': 'Type, say or scan a food, medicine, car seat or product.', 'Is anything coming?': 'Early warnings, outbreaks and weather where your family lives.', 'Threat grade': 'A to F: how many threats are active in your state right now.', 'Community safety': 'Safety incidents and major events in your city or state.' };
-    var qh = checksHtml().replace('Type it, say it or scan it', 'Look something up right now').replace(/<b>([^<]+)<\/b>/g, function (m, t) { return QD[t] ? m + '<span class="qd">' + QD[t] + '</span>' : m; });
-    $('lead').innerHTML = '<section class="checks chktab qpage" aria-labelledby="checks-h">' + qh + '</section>' +
-      '<p class="qnote">Want us to watch something for you? <button type="button" class="linkbtn" data-hwopen="1">Add it to My household</button> and we’ll check official recall lists twice a day.</p><p class="qnote">How-to help: <a href="' + ROOT + 'guides/">Family safety guides</a> on checking car seat, car, food and pet food recalls, medicine shortages, heat and scams.</p>';
+    var body = scamStart().replace(/^<div class="ameta qhead">[\s\S]*?<\/div><h2>[^<]*<\/h2>/, '');
+    $('lead').innerHTML = '<section class="ptab p-scam" aria-labelledby="ptab-h">' + ptabHead('scam', 'Check a call, text, email, link or QR code before you answer, click or pay.') + '<div class="ptbody scpage">' + body + '</div></section>' +
+      '<section id="sodtab" class="sod" aria-labelledby="sod-h">' + sodHtml() + '</section>';
+  }
+  function scanPageHtml() {
+    var form = TOOLS.recall().replace(/^<div class="ameta">[\s\S]*?<\/div><h2>[^<]*<\/h2>(<p style="margin:0 0 10px">[^<]*<\/p>)?/, '').replace(/ id="(trec|trecin|tres)"/g, ' id="$1" data-pgid="$1"');
+    return '<section class="ptab p-scan" aria-labelledby="ptab-h">' + ptabHead('scan', 'Scan the barcode or label, or type the name. We check the FDA, USDA, CDC, CPSC and NHTSA recall lists for you.') +
+      '<div class="ptbody">' + form + '</div></section>';
+  }
+  function alertsPageHtml() {
+    var tool = function (id, b, t) { return '<button type="button" class="ptool" data-detail="t:' + id + '"><b>' + b + '</b><span>' + t + '</span></button>'; };
+    return '<section class="ptab p-alert" aria-labelledby="ptab-h">' + ptabHead('alert', 'Outbreaks, recalls, disasters and safety warnings' + (state.usState ? ' in ' + esc(state.usState) : ' where your family lives') + ', from official sources.') +
+      '<div class="ptools">' + tool('coming', 'Is anything coming?', 'Early warnings for the next 2 weeks') + tool('community', 'Community safety', 'Incidents and warnings near you') + tool('grade', 'Threat grade', 'A to F for your state today') + '</div></section>';
   }
   function renderCheck() {
     $('latest-title').textContent = ''; $('latest-tools').textContent = ''; $('more').hidden = true; $('grid').innerHTML = ''; $('grid').className = 'grid';
-    $('lead').innerHTML = '<section id="hh" class="hh" aria-labelledby="hh-h">' + hhHtml() + '</section>';
+    $('lead').innerHTML = scanPageHtml() + '<section id="hh" class="hh" aria-labelledby="hh-h">' + hhHtml() + '</section>';
     hhRun(false); famPull();
   }
   // ---------- My household: cars, baby gear and products, pets, allergies and medicines, watched for recalls ----------
@@ -6541,7 +6606,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var queue = due.slice(), work = function () { var it = queue.shift(); return it ? one(it).then(work) : Promise.resolve(); };
     return Promise.all([work(), work()]).then(function () {
       var after = hhCount(); renderTabs();
-      if (after > before && !force) toast(after - before === 1 ? 'New recall for something in My household' : (after - before) + ' new recalls for My household');
+      if (after > before && !force) toast(after - before === 1 ? 'New recall for something you saved' : (after - before) + ' new recalls for things you saved');
     });
   }
   function hhStatus(it) {
@@ -6583,14 +6648,14 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   }
   function hhHtml() {
     var h = hhLoad(), n = h.items.length;
-    return '<div class="hhhd"><div><h2 id="hh-h">My household <span class="hhpro">Free during the beta</span></h2><p class="meta">Medicines, food, the car, baby gear, toys, pet food and allergies, watched for recalls twice a day. Saved on this phone, shared only if you choose. <a href="privacy.html#household">Privacy</a> · <a href="pro.html">What Pro adds</a></p><div class="hhtools" role="group" aria-label="Emergency and pharmacy"><a class="hhtool t-card" href="card.html"><span class="hhti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg></span><span>Emergency card</span></a><button type="button" class="hhtool t-er" data-detail="t:er"><span class="hhti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V8l8-5 8 5v13"/><path d="M12 10v6M9 13h6M9 21v-3h6v3"/></svg></span><span>Going to the ER</span></button><button type="button" class="hhtool t-sc" data-detail="t:shield"><span class="hhti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="M12 8v5M12 16h.01"/></svg></span><span>Scam shield</span></button><button type="button" class="hhtool t-ph" data-detail="t:pharmacy"><span class="hhti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/></svg></span><span>Your pharmacy</span></button></div></div></div>' +
-      checkinHtml(h) + (n ? '<ul class="hhlist">' + h.items.map(function (it) { return hhRowHtml(it, h); }).join('') + '</ul>' : '') +
+    return '<div class="hhhd"><div><h2 id="hh-h">Things we watch for you</h2><p class="meta">Save a medicine, food, car, car seat, toy or pet food and we check it for recalls twice a day. Saved on this phone, shared only if you choose. <a href="privacy.html#household">Privacy</a></p></div></div>' +
+      (n ? '<ul class="hhlist">' + h.items.map(function (it) { return hhRowHtml(it, h); }).join('') + '</ul>' : '') +
       (n || h.people.length > 1 ? famPlacesHtml(h) : '') +
       (!n && !hhForm ? '<div class="hhstartbtn"><button type="button" class="hhs-go" data-hwopen="1">Set up in about a minute</button><span class="meta">We’ll ask who you look after and what to watch.</span></div>' : '') +
       (hhForm ? hhFormHtml(hhForm, h) : '<div class="hhaddwrap"><h3 class="hhaddh" id="hhadd-h">' + (n ? 'Add more to watch' : 'Or add one thing') + '</h3><div class="hhadd" role="group" aria-labelledby="hhadd-h">' + Object.keys(HH_TYPES).map(function (k) { return '<button type="button" class="hhaddt" data-hhadd="' + k + '" aria-label="Add ' + esc(HH_TYPES[k].name.toLowerCase()) + '"><svg class="hhic ic-' + k + '" viewBox="0 0 24 24" aria-hidden="true">' + HH_TYPES[k].ic + '</svg><span>' + esc(k === 'gear' ? 'Baby gear' : HH_TYPES[k].name) + '</span></button>'; }).join('') + '</div></div>') +
       '<details class="hhpeople hhrowd"><summary><svg class="hhic ic-ppl" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/></svg><span class="hhrt">People<span class="meta">' + h.people.map(esc).join(', ') + '</span></span><span class="hhcnt">' + h.people.length + '</span></summary><div class="hhpl">' + h.people.map(function (p, k) { return '<span class="chip">' + esc(p) + (k ? ' <button type="button" class="hhx" data-hhpdel="' + k + '" aria-label="Remove ' + esc(p) + '">✕</button>' : '') + '</span>'; }).join('') +
       (h.people.length < 6 ? '<form id="hhpform" class="hhpform"><label class="sr" for="hhpin">Name</label><input id="hhpin" class="nl-input" maxlength="24" placeholder="Add a person, e.g. Mom"><button class="btn" type="submit">Add</button></form>' : '') +
-      '</div><p class="meta" style="margin:6px 0 0">Tag things by person, like Mom’s medicines or the baby’s car seat. Pro covers your whole family: up to 6 people in 2 homes.</p></details>' + proPanelsHtml(h);
+      '</div><p class="meta" style="margin:6px 0 0">Tag things by person, like Mom’s medicines or the baby’s car seat.</p></details>' + checkinHtml(h) + proPanelsHtml(h);
   }
   function hhPaintBg() { hhPaint(true); }  // background refreshes must never wipe what someone is typing
   function hhPaint(bg) {
@@ -6659,7 +6724,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       }
       add.push(mk(cap1(md.name), md));
     }
-    if (h.items.length + add.length > 40) { msg.textContent = 'My household holds up to 40 things.'; return; }
+    if (h.items.length + add.length > 40) { msg.textContent = 'You can save up to 40 things.'; return; }
     h.items = add.concat(h.items); hhChange(h); hhForm = ''; hhOpen = add.length === 1 ? add[0].id : ''; hhPaint();
     hhRun(true, add.map(function (x) { return x.id; }));
   }
@@ -6783,45 +6848,39 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   var hw = null;
   function hwStates(sel) { return Object.keys(POSTAL).sort().map(function (n) { return '<option' + (n === sel ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join(''); }
   function hwJoin(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function p3Card(k) {
+    var p = P3[k];
+    return '<article class="p3c p-' + k + '">' + p3Icon(k) + '<h3>' + esc(p.name) + '</h3><p>' + p.what + '</p><button type="button" class="p3go" data-cat="' + p.go + '">' + esc(p.cta) + '</button></article>';
+  }
+  function p3Mini(k, line, bad) {
+    return '<button type="button" class="p3m p-' + k + (bad ? ' p3bad' : '') + '" data-cat="' + P3[k].go + '">' + p3Icon(k) + '<span class="p3mt"><b>' + esc(P3[k].name) + '</b><span>' + esc(line) + '</span></span><span class="p3ar" aria-hidden="true">›</span></button>';
+  }
+  // Someone who has used Sanivius gets the short Home: banner, the three tools, check-in. Matches the class the first script sets.
+  function p3Ret() { var h = hhLoad(); return !!(h.items.length || load('sanivius.state') || chkAll(h).length || load('sanivius.p3used')); }
+  function p3NewHtml() {
+    return '<h2 id="hhst-h">Protect your family from scams, recalls and outbreaks</h2>' +
+      '<p class="p3sub">Three tools in one app. <b>Free during the beta.</b> No account needed.</p>' +
+      '<div class="p3">' + p3Card('scam') + p3Card('scan') + p3Card('alert') + '</div>' +
+      '<p class="p3also">' + hwSvg('fam') + '<span><b>Also included:</b> a daily check-in that lets your family know you’re OK, every time you open Sanivius.</span></p>' +
+      '<ul class="p3trust"><li>' + hwSvg('lock') + 'Your medicines and family list stay on your phone.</li><li>' + hwSvg('noad') + 'No ads, and we never sell your data.</li><li>' + hwSvg('check') + 'Every alert links to the official source.</li></ul>' +
+      '<div class="p3foot"><button type="button" class="hhs-vid" data-vidopen="1"><span class="hhs-vthumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"/></svg></span>Watch the 2-minute video</button><a href="' + ROOT + 'privacy.html">How we protect your information</a></div>';
+  }
   function hhStartPaint() {
     var el = $('hhstart'); if (!el) return;
-    try { sodPaint(); homeChkPaint(); tickPaint(); } catch (x) {}
+    try { homeChkPaint(); tickPaint(); } catch (x) {}
     requestAnimationFrame(function () { document.documentElement.classList.remove('hhwait'); });
-    var h = hhLoad(), n = h.items.length, nw = hhCount(), busy = h.items.some(function (x) { return hhBusy[x.id]; });
+    var h = hhLoad(), n = h.items.length, nw = hhCount(), busy = h.items.some(function (x) { return hhBusy[x.id]; }), ret = p3Ret();
     document.documentElement.classList.toggle('hhset', !!n);
-    if (!n) {
-      el.innerHTML = '<h2 id="hhst-h">Health and safety for your family</h2>' +
-        '<p>Sanivius brings outbreak and disaster alerts, recalls, medicine reminders and scam protection into one app your family shares. Today they’re scattered across the CDC, FDA, CPSC, NHTSA and the National Weather Service.</p>' +
-        '<ul class="hhs-what" aria-label="What Sanivius watches"><li>' + hwSvg('med') + 'Medicines</li><li>' + hwSvg('food') + 'Food</li><li>' + hwSvg('allergy') + 'Allergies</li><li>' + hwSvg('pet') + 'Pet food</li><li>' + hwSvg('car') + 'Car</li><li>' + hwSvg('gear') + 'Baby gear</li><li>' + hwSvg('scam') + 'Scams</li><li>' + hwSvg('alert') + 'Local alerts</li></ul>' +
-        '<p class="hhs-size">' + hwSvg('fam') + 'Built for America’s 63 million family caregivers</p>' +
-        '<div class="hhs-act"><button type="button" class="hhs-go" data-hwopen="1">Add your household</button><span class="hhs-note meta">Free during the beta · about a minute</span><button type="button" class="hhs-vid" data-vidopen="1"><span class="hhs-vthumb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"/></svg></span>Watch the 2-minute video</button>' + (isStandalone() || load('sanivius.iosready') ? '<button type="button" class="linkbtn hhs-restore" data-cat="Check">Already set up? Restore your list</button>' : '') + '</div>' +
-        '<section class="hhs-why" aria-labelledby="hhs-why-h"><h3 id="hhs-why-h">Why families trust Sanivius</h3><ul class="hhs-trust">' +
-        '<li>' + hwSvg('lock') + '<span><b>Your medicines stay on your phone.</b> We can’t see them. If you turn on backup or family sharing, they’re encrypted on your phone first.</span></li>' +
-        '<li>' + hwSvg('noad') + '<span><b>We never sell your data.</b> No ads, no tracking, no cookies and no account needed.</span></li>' +
-        '<li>' + hwSvg('check') + '<span><b>Every alert says how sure it is.</b> Hundreds of different sources, checked around the clock, each alert linked to where it came from.</span></li>' +
-        '<li>' + hwSvg('fam') + '<span><b>Honest pricing.</b> Free during the beta. No surprise charges, and what’s free today stays free.</span></li>' +
-        '</ul><p class="hhs-whymore"><a href="' + ROOT + 'privacy.html">How we protect your family’s information</a></p></section>' + (PAGE_STATE && POSTAL[PAGE_STATE] && !load('sanivius.emailed') && !mailSnoozed() ? mailCardHtml(PAGE_STATE, '', 'A daily safety email for ' + PAGE_STATE, PAGE_STATE) : '');
-      return;
-    }
-    var SVI = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
-    var lowN = h.items.filter(function (it) { if (it.type !== 'med' || medDone(it)) return false; var mi = medInfo(it); return mi.days != null && mi.days <= 7; }).length;
-    var meds = h.items.filter(function (x) { return x.type === 'med'; }).length, things = n - meds;
-    var t1 = busy ? ['wait', SVI('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'), 'Checking…', 'for recalls']
-      : nw ? ['bad', SVI('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'), nw === 1 ? '1 new recall' : nw + ' new recalls', 'Tap to see what to do']
-      : ['ok', SVI('<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'), 'No new recalls', 'Checked twice a day'];
-    var t2 = !meds ? ['muted', SVI('<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/>'), 'No medicines', 'Add them for reminders']
-      : lowN ? ['warn', SVI('<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/>'), lowN === 1 ? '1 medicine low' : lowN + ' medicines low', 'Time to call the pharmacy']
-      : ['ok', SVI('<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/>'), meds + (meds === 1 ? ' medicine' : ' medicines'), 'Supply on track'];
-    var tile = function (t) { return '<button type="button" class="hhs-tile ' + t[0] + '" data-cat="Check"><span class="hhs-ti">' + t[1] + '</span><span class="hhs-tt"><b>' + esc(t[2]) + '</b><span>' + esc(t[3]) + '</span></span></button>'; };
-    var where = h.where || {}, away = h.people.filter(function (p) { return where[p] && where[p] !== state.usState; });
-    var who = h.people.map(function (p) { return p === 'Me' ? 'you' : p; });
-    el.innerHTML = '<h2 id="hhst-h">My household</h2>' +
-      '<div class="hhs-tiles" aria-live="polite">' + tile(t1) + tile(t2) + '</div>' +
-      '<p class="hhs-for meta">Watching ' + [meds ? meds + (meds === 1 ? ' medicine' : ' medicines') : '', things ? things + (things === 1 ? ' thing' : ' things') : ''].filter(Boolean).join(' and ') + ' for ' + esc(who.length > 3 ? who.slice(0, 3).join(', ') + ' and ' + (who.length - 3) + ' more' : hwJoin(who)) + '.</p>' +
-      (away.length ? '<button type="button" class="hhrowb hhs-places" data-fpgo="1"><svg class="hhic ic-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><span class="hhrt">Family places<span class="meta">' + esc(hwJoin(famPlaces(h).map(function (p) { return p.st; }).filter(function (x, i, l) { return l.indexOf(x) === i; }))) + '</span></span></button>' : '') +
-      (!famLoad() && !(load('sanivius.invsnooze') > Date.now()) ? '<div class="hhs-invite"><svg class="hhic ic-ppl" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/></svg><div><b>Invite your family</b><p>' + (h.people.length > 1 ? 'Let a sister or brother see ' + esc(h.people.filter(function (x) { return x !== 'Me'; })[0]) + '’s medicines, doses and alerts too.' : 'Share the same list with the people who help you care.') + '</p><div class="hhs-invact"><button type="button" class="hhs-sec" data-invgo="1">Invite family</button><button type="button" class="linkbtn" data-invsnooze="1">Not now</button></div></div></div>' : '') +
-      '<div class="hhs-act hhs-act2"><button type="button" class="hhs-go" data-cat="Check">' + (nw ? 'See the recalls' : 'Open My household') + '</button><button type="button" class="hhs-sec" data-hwopen="1">Add more</button></div>' + mailCard(h);
+    document.documentElement.classList.toggle('ret', ret);
+    if (!ret) { if (!el.querySelector('.p3c')) el.innerHTML = p3NewHtml(); return; }
+    var st = state.usState, a = todayAlerts();
+    var scan = busy ? 'Checking for recalls…' : nw ? (nw === 1 ? '1 new recall: see what to do' : nw + ' new recalls: see what to do') : n ? 'Watching ' + n + (n === 1 ? ' thing' : ' things') + ' · no new recalls' : 'Scan a medicine, food or product';
+    var al = !st ? 'Choose your state' : !a ? 'Checking ' + st + '…' : a.hi ? a.hi + ' high-risk ' + (a.hi === 1 ? 'alert' : 'alerts') + ' in ' + st + ' today' : a.n ? a.n + (a.n === 1 ? ' alert' : ' alerts') + ' in ' + st + ' today' : 'No new alerts in ' + st + ' today';
+    el.innerHTML = '<h2 id="hhst-h" class="sr">Your tools</h2><div class="p3row">' + p3Mini('scam', 'Check a call, text, email or QR code') + p3Mini('scan', scan, nw > 0) + p3Mini('alert', al, !!(a && a.hi)) + '</div>';
   }
+  document.addEventListener('click', function (e) {  // after the first use of any tool, Home turns into the short version
+    var t = e.target.closest && e.target.closest('.p3go,[data-cat="Scam"],[data-cat="Check"],[data-cat="Alerts"]'); if (t && !load('sanivius.p3used')) save('sanivius.p3used', 1);
+  }, true);
   // After setup: offer the daily email for the place that matters most (a family member's home first), once, until it is
   // taken or put off. The state and city go into the sign-up form; nothing is sent until the person submits it.
   function mailCard(h) {
@@ -7275,7 +7334,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var a = hhAlerts(), fam = famLoad(), on = pushIsOn(), hasMeds = h.items.some(function (it) { return it.type === 'med'; });
     var iosWeb = isIOS() && !isStandalone();
     var alerts = '<section class="hhsec" aria-labelledby="hha-h"><h3 id="hha-h">Phone alerts</h3>' + (iosWeb ? '<p class="meta">On iPhone, reminders and recall alerts work in the Sanivius app on your Home Screen. It keeps its own copy of your list, so we’ll back it up first and you’ll restore it there.</p>' +
-        '<ol class="hhsteps"><li>Tap <b>Get ready</b>. We back up your list and copy its link.</li><li>Add Sanivius to your Home Screen: tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>Open Sanivius from your Home Screen, go to <b>My household</b>, tap <b>Restore</b> and paste the link. Then turn on notifications.</li></ol>' +
+        '<ol class="hhsteps"><li>Tap <b>Get ready</b>. We back up your list and copy its link.</li><li>Add Sanivius to your Home Screen: tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>Open Sanivius from your Home Screen, go to <b>Scan Check</b>, tap <b>Restore</b> and paste the link. Then turn on notifications.</li></ol>' +
         '<button type="button" class="btn alt" data-hhios="1">Get ready</button>'
       : !on ? '<p class="meta">Get an early warning when danger is looming where your family lives, a phone alert when something you own is recalled, and medicine reminders at the times you set.</p><button type="button" class="btn alt" data-hhpush="1">Turn on notifications</button>'
       : '<label class="hhtog"><input type="checkbox" data-hhalert="warnings"' + (a.warnings !== false ? ' checked' : '') + '> Early warnings where your family lives</label>' +
@@ -8014,18 +8073,20 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     $('more').hidden = list.length <= state.shown;
   }
   function renderMain() {
-    if (state.cat === 'Games' || inNews()) { state.cat = 'All'; renderTabs(); }  // Games and the News tab were removed; old links land on Home
+    if (state.cat === 'Games' || inNews()) { state.cat = 'All'; renderTabs(); }
+    if (state.cat === 'Quick') { state.cat = 'Scam'; renderTabs(); }  // Quick check became Scam Shield, Scan Check and Alerts  // Games and the News tab were removed; old links land on Home
     document.documentElement.classList.toggle('onhome', state.cat === 'All' && !state.q);
     document.documentElement.classList.toggle('ongames', state.cat === 'Games');
-    if (!state.loaded && state.cat !== 'All' && state.cat !== 'Games' && state.cat !== 'Check' && state.cat !== 'Quick') {  // the news file is still on its way
+    if (!state.loaded && state.cat !== 'All' && state.cat !== 'Games' && state.cat !== 'Check' && state.cat !== 'Quick' && state.cat !== 'Scam') {  // the news file is still on its way
       if (typeof newsGo === 'function') newsGo();
       renderStrip(); try { renderKinds(); } catch (x) {}
       $('lead').innerHTML = '<div class="empty" role="status">Loading the latest data…</div>'; if ($('grid')) $('grid').innerHTML = ''; if ($('more')) $('more').hidden = true;
       return;
     }
     renderStrip();
+    if ($('ptabtop')) $('ptabtop').innerHTML = state.cat === 'Alerts' ? alertsPageHtml() : '';
     if (state.cat === 'Check') { renderKinds(); renderCheck(); return; }
-    if (state.cat === 'Quick') { renderKinds(); renderQuick(); return; }
+    if (state.cat === 'Scam') { renderKinds(); renderScam(); return; }
     if (state.cat === 'Mine') { renderKinds(); renderMine(); return; }
     if (state.cat === 'Aware') { renderKinds(); renderAware(); return; }
     if (state.cat === 'Mine' && !PRO_FEED) { state.cat = 'All'; renderTabs(); }
@@ -8508,7 +8569,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
         'Try other words, or browse <button type="button" class="linkbtn" data-cat="Alerts" data-askclose="1">Alerts</button>. Your state or local health department is the best source for anything else.');
     }
     if (!safety && (carBrand || /\b(car|truck|suv|vehicle|car ?seat|booster|crib|stroller|bassinet|high ?chair|baby gear|pet food|dog food|cat food|allerg\w*|medicines?|medications?|pills?|prescriptions?)\b/i.test(q)) && (intent === 'recall' || /\b(remind|reminder|track|keep track|watch)\b/i.test(q) || howtoStrong))
-      tips.push('<b>Want Sanivius to watch it for you?</b> Add it to My household and we’ll check official recall lists twice a day. <button type="button" class="linkbtn" data-hwopen="1" data-askclose="1">Add your household</button>');
+      tips.push('<b>Want Sanivius to watch it for you?</b> Save it in Scan Check and we’ll check official recall lists twice a day. <button type="button" class="linkbtn" data-hwopen="1" data-askclose="1">Add your household</button>');
     var P = function (l) { return '<p>' + l + '</p>'; };
     return { html: lines.map(P).join('') + (found.length ? '' : cards), after: tips.map(P).join('') + (found.length ? cards : ''), sources: srcs, local: true };
   }
@@ -8794,7 +8855,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(function () { if (!document.hidden) newsGo(); }, 12000); });
   }
   var widgetP = fetch(ROOT + 'widget.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (w) {
-    if (!w || !w.us || !w.states) return; state.wd = w; setTimeout(function () { try { tickPaint(); } catch (x) {} }, 0); var up = $('updated'); if (up && w.updated && !state.generatedAt && !isNaN(new Date(w.updated))) up.textContent = 'Updated ' + new Date(w.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); var td = $('today'); if (td && !td.hidden && state.cat === 'All') td.innerHTML = todayHtml();
+    if (!w || !w.us || !w.states) return; state.wd = w; setTimeout(function () { try { tickPaint(); if (state.cat === 'All') hhStartPaint(); } catch (x) {} }, 0); var up = $('updated'); if (up && w.updated && !state.generatedAt && !isNaN(new Date(w.updated))) up.textContent = 'Updated ' + new Date(w.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); var td = $('today'); if (td && !td.hidden && state.cat === 'All') td.innerHTML = todayHtml();
     return w;
   }).catch(function () { return null; });
   var picksP = fetch(ROOT + 'picks.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; });

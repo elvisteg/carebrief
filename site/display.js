@@ -148,7 +148,6 @@
       '<li><b>Chromecast:</b> open the link in Chrome on a computer, then choose ⋮ → Cast → Cast tab.</li>' +
       '<li>Turn off the TV or computer’s sleep timer so the screen stays on. The display refreshes its data every 10 minutes by itself.</li></ul>' +
       '<h2>Good to know</h2><ul><li>It shows public information only and collects nothing about the people watching it.</li><li>It’s general information, not medical advice, and says so on screen with “In an emergency, call 911”.</li>' +
-      '<li>Want a custom version for your organization? See <a href="partners.html">Sanivius for organizations</a> or email <a href="mailto:hello@sanivius.com">hello@sanivius.com</a>.</li></ul></main>';
     function link() { var u = location.origin + location.pathname + '?state=' + encodeURIComponent($('s').value) + ($('n').value.trim() ? '&name=' + encodeURIComponent($('n').value.trim()) : '') + '&theme=' + $('t').value + '&speed=' + $('sp').value; $('lnk').textContent = u; $('open').href = u; return u; }
     ['s', 'n', 't', 'sp'].forEach(function (id) { $(id).addEventListener('input', link); $(id).addEventListener('change', link); });
     try { var saved = JSON.parse(localStorage.getItem('sanivius.state') || 'null'); if (saved && STATES[saved]) $('s').value = saved; } catch (e) {}
