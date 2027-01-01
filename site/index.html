@@ -1283,11 +1283,23 @@ html:not(.onhome) #today{margin:0 0 14px}#ptabtools .ptools{margin:0 0 18px}#pta
 .wtx{flex:1;min-width:0;display:flex;flex-direction:column}.wtx b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wtx span{font-size:13.5px;color:var(--muted)}
 .wrow .hhst{flex:none;font-size:13.5px}.wrow.isnew{background:#FFF6F5}
 html.onhome main .col>#today{order:0}
+.acct{background:linear-gradient(160deg,#1F5FCC,#2E6FE0);color:#fff;border-radius:20px;padding:16px 16px 14px;margin:0 0 12px}
+.acct-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.acct-hi{display:block;font-size:14.5px;opacity:.85}.acct h2#hhst-h{font:800 24px/1.15 Public Sans,system-ui,sans-serif!important;margin:2px 0 0!important;color:#fff!important;max-width:none!important}
+.acct-man{flex:none;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;font:700 14px Public Sans,system-ui,sans-serif;cursor:pointer;min-height:38px}
+.acct-man:hover{background:rgba(255,255,255,.26)}.acct-man:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.acct-ppl{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 18px}
+.acct-ppl li{display:flex;align-items:center;gap:9px}.acct-ppl .av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.acct-ppl b{display:block;font-size:15px}.acct-ppl li>span:last-child>span{display:block;font-size:13px;opacity:.85}
+.acct-st{display:flex;gap:9px;align-items:flex-start;margin:14px 0 0;padding:10px 12px;border-radius:12px;font-size:14.5px;line-height:1.4}
+.acct-st svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.acct-st.ok{background:rgba(255,255,255,.16);color:#fff!important}#hhstart .acct p.acct-st{opacity:1!important}#hhstart .acct p.acct-st.ok{color:#fff!important}#hhstart .acct p.acct-st.bad{color:#8A1C14!important}.acct-st.bad{background:#FFF1EF;color:#8A1C14}
+.wh3{font:700 18px/1.2 Public Sans,system-ui,sans-serif;margin:0}
 #sodtab{margin:0 0 20px}.lead>.ptab,.lead>#sodtab,.lead>.hh{flex:1 1 100%;min-width:0}.ptbody .mine-add .nl-input{width:0}.ptab,.ptbody{max-width:100%;box-sizing:border-box}
 html:not(.ret) #chkhome{display:none!important}
 html.onhome main .col{display:flex!important;flex-direction:column!important;align-items:stretch!important}html.onhome main .col>#chkhome,html.onhome main .col>#today,html.onhome main .col>#tick,html.onhome main .col>#homex,html.onhome.ret main .col>#hhstart{max-width:760px;box-sizing:border-box}html.onhome main .col>*{grid-column:auto!important;grid-row:auto!important}
 html.onhome main .col>#tick{order:-2}html.onhome main .col>#hhstart{order:-1}
-html.ret.hhwait #hhstart{min-height:260px}html.tickres.onhome #tick:empty{display:block;min-height:62px;visibility:hidden}
+html.ret.hhwait #hhstart{min-height:470px}html.tickres.onhome #tick:empty{display:block;min-height:62px;visibility:hidden}
 @media (min-width:760px){.p3keep{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.p3{grid-template-columns:repeat(3,minmax(0,1fr))}.p3row{grid-template-columns:repeat(3,minmax(0,1fr))}.p3m{flex-direction:column;align-items:flex-start;gap:10px;padding:16px}.p3ar{display:none}.ptools{grid-template-columns:repeat(3,minmax(0,1fr))}html.ret.hhwait #hhstart{min-height:186px}#hhstart h2#hhst-h{font-size:36px}.p3hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:32px}.p3hero h2#hhst-h{max-width:none!important}}
 </style>
 <style>/* footer: same look as Home */footer.sfoot{border-top:1px solid #E3E8EF!important;border-left:0!important;border-right:0!important;border-bottom:0!important;background:transparent!important;padding:20px 0!important;font-size:13px!important;line-height:1.9!important;color:#586577!important}footer.sfoot p{margin:0;font-size:13px;color:inherit!important;line-height:inherit!important}footer.sfoot a{color:inherit!important;text-decoration:underline!important;font-weight:400!important}footer.sfoot .wrap{max-width:1040px!important;width:auto!important;margin:0 auto!important;padding:0 32px!important;box-sizing:border-box!important}@media (max-width:640px){footer.sfoot .wrap{padding:0 16px!important}}@media (max-width:380px){footer.sfoot .wrap{padding:0 10px!important}}[data-theme=dark] footer.sfoot{border-top-color:#22304A!important;color:#A3B1C8!important}</style><style>/* Home: start card and guided household setup */
@@ -3410,7 +3422,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v184';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v185';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -6879,6 +6891,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
 
   // ---------- Home: who we are + 30-second household setup ----------
   var HW_IC = {
+    warn: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
     scan: '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 8.5v7M11 8.5v7M13.5 8.5v7M16 8.5v7"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 9"/>',
     med: HH_TYPES.med.ic, car: HH_TYPES.car.ic, gear: HH_TYPES.gear.ic, pet: HH_TYPES.pet.ic, allergy: HH_TYPES.allergy.ic, food: HH_TYPES.food.ic,
@@ -6956,7 +6969,22 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       return '<li><button type="button" class="wrow' + (nw ? ' isnew' : '') + '" data-cat="Check"><svg class="hhic ic-' + esc(it.type) + '" viewBox="0 0 24 24" aria-hidden="true">' + (T.ic || '') + '</svg>' +
         '<span class="wtx"><b>' + esc(String(it.label || '').replace(/^(.+?)\s+\1$/i, '$1')) + '</b><span>' + esc(T.name || '') + (h.people.length > 1 && it.who ? ' · ' + esc(it.who) : '') + '</span></span>' + hhStatus(it) + '</button></li>';
     }).join('');
-    el.innerHTML = '<div class="wcard"><div class="whd"><h2 id="hhst-h">Things we watch</h2><button type="button" class="linkbtn" data-cat="Check">' + (n ? 'See all' + (n > 6 ? ' ' + n : '') : 'Add') + '</button></div>' +
+    // Account-style header: greeting, the family with where each lives, and one status line
+    var hr = new Date().getHours(), hi = hr < 5 ? 'Good evening' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+    var where = h.where || {}, areas = h.area || {}, AVC = ['#1F5FCC', '#0B7263', '#5B33C2', '#B45309', '#B3261E', '#0E7490'];
+    var ppl = (h.people.length ? h.people : ['Me']).slice(0, 6).map(function (pn, k) {
+      var me = pn === 'Me', st = me ? homeState() : (where[pn] || ''), ar = areas[pn] && areas[pn].county ? areas[pn] : null;
+      var place = st ? (ar && ar.state === st ? (ar.label || ar.county) + ', ' : '') + (POSTAL[st] || st) : 'Add where they live';
+      return '<li><span class="av" style="background:' + AVC[k % AVC.length] + '" aria-hidden="true">' + esc((me ? 'You' : pn).charAt(0).toUpperCase()) + '</span><span><b>' + esc(me ? 'You' : pn) + '</b><span>' + esc(place) + '</span></span></li>';
+    }).join('');
+    var al0 = todayAlerts(), st0 = state.usState, bits = [];
+    if (nw) bits.push('<b>' + nw + (nw === 1 ? ' new recall' : ' new recalls') + '</b>');
+    if (al0 && al0.hi) bits.push('<b>' + al0.hi + ' high-risk ' + (al0.hi === 1 ? 'alert' : 'alerts') + ' in ' + esc(st0) + '</b>');
+    var need = bits.length;
+    var acct = '<div class="acct"><div class="acct-top"><div><span class="acct-hi">' + hi + '</span><h2 id="hhst-h">Your family</h2></div><button type="button" class="acct-man" data-cat="Check">Manage</button></div>' +
+      '<ul class="acct-ppl">' + ppl + '</ul>' +
+      '<p class="acct-st ' + (need ? 'bad' : 'ok') + '">' + (need ? hwSvg('warn') + '<span>Needs you: ' + bits.join(' · ') + '</span>' : hwSvg('check') + '<span>All clear today. We’re watching ' + n + (n === 1 ? ' thing' : ' things') + (st0 ? ' and ' + esc(st0) : '') + ' for you.</span>') + '</p></div>';
+    el.innerHTML = acct + '<div class="wcard"><div class="whd"><h3 class="wh3">Things we watch</h3><button type="button" class="linkbtn" data-cat="Check">' + (n ? 'See all' + (n > 6 ? ' ' + n : '') : 'Add') + '</button></div>' +
       (n ? '<ul class="wlist">' + rows + '</ul><p class="meta" style="margin:8px 0 0">Checked for recalls twice a day.</p>'
          : '<p class="meta">Save a medicine, food, car, car seat or toy and we’ll check it for recalls twice a day.</p><button type="button" class="p3go" data-cat="Check" style="--pc:#0B7263">Save something to watch</button>') + '</div>';
     try { paintToday(); } catch (x) {}
