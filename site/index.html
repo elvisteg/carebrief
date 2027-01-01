@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>(function(){try{var t=localStorage.getItem("sanivius.theme");t=t?JSON.parse(t):(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <script>(function(){try{var z=+JSON.parse(localStorage.getItem("sanivius.size")||"0");z=z>=1.3?1.35:z>=1.2?1.25:1.15;var d=document.documentElement;d.style.setProperty("--zoom",z);d.setAttribute("data-textsize",z>1.3?"xl":z>1.2?"l":"m")}catch(e){}})()</script>
-<script>(function(){var d=document.documentElement;if(location.hash.length<2)d.classList.add("onhome");try{var h=JSON.parse(localStorage.getItem("sanivius.home")||"null");var st=JSON.parse(localStorage.getItem("sanivius.state")||"null");if(h&&h.items&&h.items.length)d.classList.add("hhset");if(st||(h&&h.items&&h.items.length))d.classList.add("tickres");if((h&&h.items&&h.items.length)||localStorage.getItem("sanivius.family")||(h&&h.checkins&&Object.keys(h.checkins).length)){d.classList.add("ret","hhwait");setTimeout(function(){d.classList.remove("hhwait")},4000)}}catch(e){}})()</script>
+<script>(function(){var d=document.documentElement;if(location.hash.length<2)d.classList.add("onhome");try{var h=JSON.parse(localStorage.getItem("sanivius.home")||"null");var st=JSON.parse(localStorage.getItem("sanivius.state")||"null");if(h&&h.items&&h.items.length)d.classList.add("hhset");if(!localStorage.getItem("sanivius.signout")&&(st||(h&&h.items&&h.items.length)))d.classList.add("tickres");if(!localStorage.getItem("sanivius.signout")&&((h&&h.items&&h.items.length)||localStorage.getItem("sanivius.family")||(h&&h.checkins&&Object.keys(h.checkins).length))){d.classList.add("ret","hhwait");setTimeout(function(){d.classList.remove("hhwait")},4000)}}catch(e){}})()</script>
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="Sanivius: US health alerts" href="https://sanivius.com/feeds/us.xml">
@@ -1295,6 +1295,11 @@ html.onhome main .col>#today{order:0}
 .acct-st svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
 .acct-st.ok{background:rgba(255,255,255,.16);color:#fff!important}#hhstart .acct p.acct-st{opacity:1!important}#hhstart .acct p.acct-st.ok{color:#fff!important}#hhstart .acct p.acct-st.bad{color:#8A1C14!important}.acct-st.bad{background:#FFF1EF;color:#8A1C14}
 .wh3{font:700 18px/1.2 Public Sans,system-ui,sans-serif;margin:0}
+.signout{margin:6px 0 24px;text-align:center}.signout p{font-size:15px;text-align:left;margin:0 0 10px}.signout .chips{justify-content:flex-start}
+.p3back{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#EEF4FE;border:1px solid #C9DAF8;border-radius:14px;padding:10px 12px;margin:16px 0 0;font-size:15px;color:var(--ink)}
+.p3back svg{flex:none;width:20px;height:20px;fill:none;stroke:#1F5FCC;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.p3back span{flex:1;min-width:150px}
+.acct-man.dark{background:#1F5FCC;border-color:#1F5FCC}
+[data-theme=dark] .p3back{background:#172B4D;border-color:#2B4676}
 #sodtab{margin:0 0 20px}.lead>.ptab,.lead>#sodtab,.lead>.hh{flex:1 1 100%;min-width:0}.ptbody .mine-add .nl-input{width:0}.ptab,.ptbody{max-width:100%;box-sizing:border-box}
 html:not(.ret) #chkhome{display:none!important}
 html.onhome main .col{display:flex!important;flex-direction:column!important;align-items:stretch!important}html.onhome main .col>#chkhome,html.onhome main .col>#today,html.onhome main .col>#tick,html.onhome main .col>#homex,html.onhome.ret main .col>#hhstart{max-width:760px;box-sizing:border-box}html.onhome main .col>*{grid-column:auto!important;grid-row:auto!important}
@@ -3422,7 +3427,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v185';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v186';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -5725,7 +5730,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   // Opening Sanivius on the phone of the person who checks in counts as checking in: no daily tap to remember.
   var chkAutoAt = 0;
   function chkAuto() {
-    if (document.visibilityState !== 'visible' || Date.now() - chkAutoAt < 60000) return;
+    if (document.visibilityState !== 'visible' || Date.now() - chkAutoAt < 60000 || load('sanivius.signout')) return;
     var c = chkOf(hhLoad()); if (!chkMine(c)) return;
     var today = new Date().toDateString(); if (load('sanivius.chkok') === today) return;
     chkAutoAt = Date.now(); save('sanivius.chkok', today);
@@ -5941,6 +5946,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
         '<button type="button" class="tkb" data-tknext="1" aria-label="Next: ' + (TK.i + 2 > n ? 1 : TK.i + 2) + ' of ' + n + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>' : '') + '</div>';
   }
   function tickPaint() {
+    if (load('sanivius.signout') && $('tick')) { $('tick').innerHTML = ''; return; }  // signed out on this phone: no family places on show
     var el = $('tick'); if (!el) return;
     var keep = TK.items[TK.i] && TK.items[TK.i].t; TK.items = tickItems();
     var j = TK.items.map(function (x) { return x.t; }).indexOf(keep); TK.i = j >= 0 ? j : 0;
@@ -6911,6 +6917,16 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   var hw = null;
   function hwStates(sel) { return Object.keys(POSTAL).sort().map(function (n) { return '<option' + (n === sel ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join(''); }
   function hwJoin(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+
+  // Sign out on this phone: Home goes back to the public version and automatic check-ins pause here. Nothing is deleted.
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-signout],[data-signoutyes],[data-signoutno],[data-signin]'); if (!t) return;
+    var box = $('signout');
+    if (t.dataset.signout && box) { box.innerHTML = '<p><b>Sign out on this phone?</b> Home will show the public page and automatic check-ins will pause on this phone. Your family and saved things stay on this phone, so you can sign back in anytime.</p><div class="chips"><button type="button" class="chip" data-signoutyes="1">Sign out</button><button type="button" class="chip" data-signoutno="1">Cancel</button></div>'; var y = box.querySelector('[data-signoutyes]'); if (y) y.focus(); return; }
+    if (t.dataset.signoutno && box) { box.innerHTML = '<button type="button" class="linkbtn" data-signout="1">Sign out on this phone</button>'; box.querySelector('button').focus(); return; }
+    if (t.dataset.signoutyes) { save('sanivius.signout', 1); document.documentElement.classList.remove('ret'); var hx = $('homex'); if (hx) hx.innerHTML = ''; var td = $('today'); if (td) td.hidden = true; $('hhstart').innerHTML = ''; hhStartPaint(); window.scrollTo(0, 0); toast('Signed out on this phone.'); return; }
+    if (t.dataset.signin) { save('sanivius.signout', ''); $('hhstart').innerHTML = ''; hhStartPaint(); window.scrollTo(0, 0); toast('Welcome back.'); }
+  });
   function p3Card(k) {
     var p = P3[k];
     return '<article class="p3c p-' + k + '">' + p3Icon(k) + '<h3>' + esc(p.name) + '</h3><p>' + p.what + '</p><button type="button" class="p3go" data-cat="' + p.go + '">' + esc(p.cta) + '</button></article>';
@@ -6919,7 +6935,8 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     return '<button type="button" class="p3m p-' + k + (bad ? ' p3bad' : '') + '" data-cat="' + P3[k].go + '">' + p3Icon(k) + '<span class="p3mt"><b>' + esc(P3[k].name) + '</b><span>' + esc(line) + '</span></span><span class="p3ar" aria-hidden="true">›</span></button>';
   }
   // Someone who has used Sanivius gets the short Home: banner, the three tools, check-in. Matches the class the first script sets.
-  function p3Ret() { var h = hhLoad(); return !!(h.items.length || chkAll(h).length || famLoad()); }
+  function p3Set() { var h = hhLoad(); return !!(h.items.length || chkAll(h).length || famLoad()); }
+  function p3Ret() { return p3Set() && !load('sanivius.signout'); }
   // One box for everything (like a scam checker or a search engine): a pasted message or link goes to Scam Shield,
   // a product or medicine goes to Scan Check. The tabs hold the tools; Home only asks "what do you want to check?"
   function ckaHtml(big) {
@@ -6962,7 +6979,13 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var h = hhLoad(), n = h.items.length, nw = hhCount(), busy = h.items.some(function (x) { return hhBusy[x.id]; }), ret = p3Ret();
     document.documentElement.classList.toggle('hhset', !!n);
     document.documentElement.classList.toggle('ret', ret);
-    if (!ret) { if (!el.querySelector('.p3c')) el.innerHTML = p3NewHtml(); if ($('homex')) $('homex').innerHTML = ''; return; }
+    if (!ret) {
+      if (!el.querySelector('.p3c')) el.innerHTML = p3NewHtml(); if ($('homex')) $('homex').innerHTML = '';
+      var back = el.querySelector('.p3back');
+      if (p3Set() && load('sanivius.signout')) { if (!back) el.insertAdjacentHTML('beforeend', '<div class="p3back">' + hwSvg('fam') + '<span>Your family is saved on this phone.</span><button type="button" class="acct-man dark" data-signin="1">Sign back in</button></div>'); }
+      else if (back) back.remove();
+      return;
+    }
     // The personal Home: what the family watches, with each thing's recall status, then the home state's alerts below
     var rows = h.items.slice(0, 6).map(function (it) {
       var T = HH_TYPES[it.type] || {}, nw = hhNew(it);
@@ -6989,7 +7012,8 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
          : '<p class="meta">Save a medicine, food, car, car seat or toy and we’ll check it for recalls twice a day.</p><button type="button" class="p3go" data-cat="Check" style="--pc:#0B7263">Save something to watch</button>') + '</div>';
     try { paintToday(); } catch (x) {}
     var hx = $('homex');
-    if (hx && !hx.querySelector('#sodhome')) hx.innerHTML = '<section id="sodhome" class="sod" aria-labelledby="sod-h">' + sodHtml() + '</section>';
+    if (hx && !hx.querySelector('#sodhome')) hx.innerHTML = '<section id="sodhome" class="sod" aria-labelledby="sod-h">' + sodHtml() + '</section>' +
+      '<div class="signout" id="signout"><button type="button" class="linkbtn" data-signout="1">Sign out on this phone</button></div>';
   }
   document.addEventListener('click', function (e) {  // after the first use of any tool, Home turns into the short version
     var t = e.target.closest && e.target.closest('.p3go,[data-cat="Scam"],[data-cat="Check"],[data-cat="Alerts"]'); if (t && !load('sanivius.p3used')) save('sanivius.p3used', 1);
