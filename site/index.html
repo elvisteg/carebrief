@@ -1275,11 +1275,19 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .p3price{margin:20px 0 0;padding:14px 16px;border-radius:14px;background:#EEF4FE;font-size:15.5px;color:var(--ink)}.p3price a{color:#1F5FCC;font-weight:700}
 [data-theme=dark] .p3price{background:#172B4D}
 .homex{display:none}html.onhome.ret .homex{display:block}.homex #sodhome{margin:0 0 12px}
-html:not(.onhome) #today{margin:0 0 14px}#ptabtools .ptools{margin:0 0 18px}#ptabtop .ptab{margin-bottom:12px}#sodtab{margin:0 0 20px}.lead>.ptab,.lead>#sodtab,.lead>.hh{flex:1 1 100%;min-width:0}.ptbody .mine-add .nl-input{width:0}.ptab,.ptbody{max-width:100%;box-sizing:border-box}
+html:not(.onhome) #today{margin:0 0 14px}#ptabtools .ptools{margin:0 0 18px}#ptabtop .ptab{margin-bottom:12px}.wcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px}
+.wcard h2#hhst-h{font:700 19px/1.2 Public Sans,system-ui,sans-serif!important;margin:0!important;max-width:none!important}.whd .linkbtn{white-space:nowrap}.whd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}.whd h2{font:700 19px/1.2 Public Sans,system-ui,sans-serif;margin:0}
+.wlist{list-style:none;margin:0;padding:0}.wlist li+li{border-top:1px solid var(--line)}
+.wrow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 2px;background:none;border:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-height:56px}
+.wrow .hhic{flex:none;width:36px;height:36px;padding:7px;box-sizing:border-box;border-radius:10px}
+.wtx{flex:1;min-width:0;display:flex;flex-direction:column}.wtx b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wtx span{font-size:13.5px;color:var(--muted)}
+.wrow .hhst{flex:none;font-size:13.5px}.wrow.isnew{background:#FFF6F5}
+html.onhome main .col>#today{order:0}
+#sodtab{margin:0 0 20px}.lead>.ptab,.lead>#sodtab,.lead>.hh{flex:1 1 100%;min-width:0}.ptbody .mine-add .nl-input{width:0}.ptab,.ptbody{max-width:100%;box-sizing:border-box}
 html:not(.ret) #chkhome{display:none!important}
 html.onhome main .col{display:flex!important;flex-direction:column!important;align-items:stretch!important}html.onhome main .col>#chkhome,html.onhome main .col>#today,html.onhome main .col>#tick,html.onhome main .col>#homex,html.onhome.ret main .col>#hhstart{max-width:760px;box-sizing:border-box}html.onhome main .col>*{grid-column:auto!important;grid-row:auto!important}
 html.onhome main .col>#tick{order:-2}html.onhome main .col>#hhstart{order:-1}
-html.ret.hhwait #hhstart{min-height:186px}html.tickres.onhome #tick:empty{display:block;min-height:62px;visibility:hidden}
+html.ret.hhwait #hhstart{min-height:260px}html.tickres.onhome #tick:empty{display:block;min-height:62px;visibility:hidden}
 @media (min-width:760px){.p3keep{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.p3{grid-template-columns:repeat(3,minmax(0,1fr))}.p3row{grid-template-columns:repeat(3,minmax(0,1fr))}.p3m{flex-direction:column;align-items:flex-start;gap:10px;padding:16px}.p3ar{display:none}.ptools{grid-template-columns:repeat(3,minmax(0,1fr))}html.ret.hhwait #hhstart{min-height:186px}#hhstart h2#hhst-h{font-size:36px}.p3hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:32px}.p3hero h2#hhst-h{max-width:none!important}}
 </style>
 <style>/* footer: same look as Home */footer.sfoot{border-top:1px solid #E3E8EF!important;border-left:0!important;border-right:0!important;border-bottom:0!important;background:transparent!important;padding:20px 0!important;font-size:13px!important;line-height:1.9!important;color:#586577!important}footer.sfoot p{margin:0;font-size:13px;color:inherit!important;line-height:inherit!important}footer.sfoot a{color:inherit!important;text-decoration:underline!important;font-weight:400!important}footer.sfoot .wrap{max-width:1040px!important;width:auto!important;margin:0 auto!important;padding:0 32px!important;box-sizing:border-box!important}@media (max-width:640px){footer.sfoot .wrap{padding:0 16px!important}}@media (max-width:380px){footer.sfoot .wrap{padding:0 10px!important}}[data-theme=dark] footer.sfoot{border-top-color:#22304A!important;color:#A3B1C8!important}</style><style>/* Home: start card and guided household setup */
@@ -3402,7 +3410,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v183';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v184';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3591,7 +3599,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   function loadGrades() {
     if (grTried) return; grTried = true;
     fetch(ROOT + 'grades.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d && d.states) { GR = d; var td = $('today'); if (td && !td.hidden && state.cat === 'Alerts') td.innerHTML = todayHtml(); } }).catch(function () {});
+      .then(function (d) { if (d && d.states) { GR = d; var td = $('today'); if (td && !td.hidden && (state.cat === 'Alerts' || state.cat === 'All')) td.innerHTML = todayHtml(); } }).catch(function () {});
   }
   function gradeHtml() {
     loadGrades();
@@ -3669,7 +3677,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   }
   function paintToday() {  // "Health alerts where you live": state picker, today's alerts and the 2-week outlook, on the Alerts page
     var td = $('today'); if (!td) return;
-    var on = state.cat === 'Alerts' && !state.q && !state.country;
+    var on = (state.cat === 'Alerts' || (state.cat === 'All' && p3Ret())) && !state.q && !state.country;
     td.hidden = !on; if (on) { td.innerHTML = todayHtml(); try { fillToday(); } catch (x) {} }
   }
   function renderStrip() {
@@ -6942,10 +6950,18 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     document.documentElement.classList.toggle('hhset', !!n);
     document.documentElement.classList.toggle('ret', ret);
     if (!ret) { if (!el.querySelector('.p3c')) el.innerHTML = p3NewHtml(); if ($('homex')) $('homex').innerHTML = ''; return; }
-    if (!el.querySelector('#ckaf')) el.innerHTML = '<h2 id="hhst-h" class="sr">Check anything</h2>' + ckaHtml(false);
+    // The personal Home: what the family watches, with each thing's recall status, then the home state's alerts below
+    var rows = h.items.slice(0, 6).map(function (it) {
+      var T = HH_TYPES[it.type] || {}, nw = hhNew(it);
+      return '<li><button type="button" class="wrow' + (nw ? ' isnew' : '') + '" data-cat="Check"><svg class="hhic ic-' + esc(it.type) + '" viewBox="0 0 24 24" aria-hidden="true">' + (T.ic || '') + '</svg>' +
+        '<span class="wtx"><b>' + esc(String(it.label || '').replace(/^(.+?)\s+\1$/i, '$1')) + '</b><span>' + esc(T.name || '') + (h.people.length > 1 && it.who ? ' · ' + esc(it.who) : '') + '</span></span>' + hhStatus(it) + '</button></li>';
+    }).join('');
+    el.innerHTML = '<div class="wcard"><div class="whd"><h2 id="hhst-h">Things we watch</h2><button type="button" class="linkbtn" data-cat="Check">' + (n ? 'See all' + (n > 6 ? ' ' + n : '') : 'Add') + '</button></div>' +
+      (n ? '<ul class="wlist">' + rows + '</ul><p class="meta" style="margin:8px 0 0">Checked for recalls twice a day.</p>'
+         : '<p class="meta">Save a medicine, food, car, car seat or toy and we’ll check it for recalls twice a day.</p><button type="button" class="p3go" data-cat="Check" style="--pc:#0B7263">Save something to watch</button>') + '</div>';
+    try { paintToday(); } catch (x) {}
     var hx = $('homex');
-    if (hx && !hx.querySelector('#sodhome')) hx.innerHTML = '<section id="sodhome" class="sod" aria-labelledby="sod-h">' + sodHtml() + '</section>' +
-      '<button type="button" class="p3vmini" data-vidopen="1"><span class="p3vthumb"><img src="' + ROOT + 'video/thumb.jpg?v=1" width="960" height="540" alt=""><span class="p3play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7v10l8-5z"/></svg></span></span><span><b>Watch the 2-minute video</b><span>Why we built Sanivius</span></span></button>';
+    if (hx && !hx.querySelector('#sodhome')) hx.innerHTML = '<section id="sodhome" class="sod" aria-labelledby="sod-h">' + sodHtml() + '</section>';
   }
   document.addEventListener('click', function (e) {  // after the first use of any tool, Home turns into the short version
     var t = e.target.closest && e.target.closest('.p3go,[data-cat="Scam"],[data-cat="Check"],[data-cat="Alerts"]'); if (t && !load('sanivius.p3used')) save('sanivius.p3used', 1);
@@ -8372,7 +8388,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   }
   function fillToday() {
     if (todayOut || state.wd) return;
-    var go = function () { loadOutlook().then(function (d) { todayOut = d || { national: null }; var td = $('today'); if (td && !td.hidden && state.cat === 'Alerts') td.innerHTML = todayHtml(); }); };
+    var go = function () { loadOutlook().then(function (d) { todayOut = d || { national: null }; var td = $('today'); if (td && !td.hidden && (state.cat === 'Alerts' || state.cat === 'All')) td.innerHTML = todayHtml(); }); };
     if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 600);
   }
 
@@ -8380,7 +8396,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   var mutePop = null, muteOpener = null;
   function muteApply() {
     muteCfg = null; muteShow = false; renderKinds(); renderMain(); renderBell();
-    var td = $('today'); if (td && !td.hidden && state.cat === 'Alerts') td.innerHTML = todayHtml();
+    var td = $('today'); if (td && !td.hidden && (state.cat === 'Alerts' || state.cat === 'All')) td.innerHTML = todayHtml();
   }
   function muteSave(t, w) { save('sanivius.mute', { t: t, w: w }); muteApply(); muteRender(); }
   function muteRender(focusSel) {
