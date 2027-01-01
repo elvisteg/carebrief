@@ -1254,12 +1254,17 @@ html[data-theme=dark] .seohi{color:inherit!important}
 .p3play svg{width:20px;height:20px;fill:#fff;margin-left:3px}
 .p3vid:hover .p3play{background:#3B78E7}.p3vid:focus-visible{outline:3px solid #1F5FCC;outline-offset:3px}
 #hhstart .p3hero .p3sub{margin:0!important}
+.p3vmini{display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;padding:8px 14px 8px 8px;background:var(--card);border:1px solid var(--line);border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.p3vmini>span:last-child{display:flex;flex-direction:column}.p3vmini b{font-size:16px}.p3vmini>span:last-child span{font-size:14px;color:var(--muted)}
+.p3vthumb{position:relative;flex:none;width:112px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;display:block}.p3vthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.p3vthumb .p3play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px}.p3vthumb .p3play svg{width:15px;height:15px}
+.p3vmini:hover{border-color:#1F5FCC}.p3vmini:focus-visible{outline:3px solid #1F5FCC;outline-offset:3px}
 #sodtab{margin:0 0 20px}.lead>.ptab,.lead>#sodtab,.lead>.hh{flex:1 1 100%;min-width:0}.ptbody .mine-add .nl-input{width:0}.ptab,.ptbody{max-width:100%;box-sizing:border-box}
 html:not(.ret) #chkhome{display:none!important}
 html.onhome main .col{display:flex!important;flex-direction:column!important;align-items:stretch!important}html.onhome main .col>#chkhome,html.onhome main .col>#today,html.onhome main .col>#tick{max-width:760px;box-sizing:border-box}html.onhome main .col>*{grid-column:auto!important;grid-row:auto!important}
 html.onhome main .col>#tick{order:-2}html.onhome main .col>#hhstart{order:-1}
-html.ret.hhwait #hhstart{min-height:314px}html.tickres.onhome #tick:empty{display:block;min-height:62px;visibility:hidden}
-@media (min-width:760px){.p3{grid-template-columns:repeat(3,minmax(0,1fr))}.p3row{grid-template-columns:repeat(3,minmax(0,1fr))}.p3m{flex-direction:column;align-items:flex-start;gap:10px;padding:16px}.p3ar{display:none}.ptools{grid-template-columns:repeat(3,minmax(0,1fr))}html.ret.hhwait #hhstart{min-height:156px}#hhstart h2#hhst-h{font-size:36px}.p3hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:32px}.p3hero h2#hhst-h{max-width:none!important}}
+html.ret.hhwait #hhstart{min-height:398px}html.tickres.onhome #tick:empty{display:block;min-height:62px;visibility:hidden}
+@media (min-width:760px){.p3{grid-template-columns:repeat(3,minmax(0,1fr))}.p3row{grid-template-columns:repeat(3,minmax(0,1fr))}.p3m{flex-direction:column;align-items:flex-start;gap:10px;padding:16px}.p3ar{display:none}.ptools{grid-template-columns:repeat(3,minmax(0,1fr))}html.ret.hhwait #hhstart{min-height:240px}#hhstart h2#hhst-h{font-size:36px}.p3hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:32px}.p3hero h2#hhst-h{max-width:none!important}}
 </style>
 <style>/* footer: same look as Home */footer.sfoot{border-top:1px solid #E3E8EF!important;border-left:0!important;border-right:0!important;border-bottom:0!important;background:transparent!important;padding:20px 0!important;font-size:13px!important;line-height:1.9!important;color:#586577!important}footer.sfoot p{margin:0;font-size:13px;color:inherit!important;line-height:inherit!important}footer.sfoot a{color:inherit!important;text-decoration:underline!important;font-weight:400!important}footer.sfoot .wrap{max-width:1040px!important;width:auto!important;margin:0 auto!important;padding:0 32px!important;box-sizing:border-box!important}@media (max-width:640px){footer.sfoot .wrap{padding:0 16px!important}}@media (max-width:380px){footer.sfoot .wrap{padding:0 10px!important}}[data-theme=dark] footer.sfoot{border-top-color:#22304A!important;color:#A3B1C8!important}</style><style>/* Home: start card and guided household setup */
 .hhstart{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
@@ -3378,7 +3383,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v179';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v180';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -6886,7 +6891,8 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var st = state.usState, a = todayAlerts();
     var scan = busy ? 'Checking for recalls…' : nw ? (nw === 1 ? '1 new recall: see what to do' : nw + ' new recalls: see what to do') : n ? 'Watching ' + n + (n === 1 ? ' thing' : ' things') + ' · no new recalls' : 'Scan a medicine, food or product';
     var al = !st ? 'Choose your state' : !a ? 'Checking ' + st + '…' : a.hi ? a.hi + ' high-risk ' + (a.hi === 1 ? 'alert' : 'alerts') + ' in ' + st + ' today' : a.n ? a.n + (a.n === 1 ? ' alert' : ' alerts') + ' in ' + st + ' today' : 'No new alerts in ' + st + ' today';
-    el.innerHTML = '<h2 id="hhst-h" class="sr">Your tools</h2><div class="p3row">' + p3Mini('scam', 'Check a call, text, email or QR code') + p3Mini('scan', scan, nw > 0) + p3Mini('alert', al, !!(a && a.hi)) + '</div>';
+    el.innerHTML = '<h2 id="hhst-h" class="sr">Your tools</h2><div class="p3row">' + p3Mini('scam', 'Check a call, text, email or QR code') + p3Mini('scan', scan, nw > 0) + p3Mini('alert', al, !!(a && a.hi)) + '</div>' +
+      '<button type="button" class="p3vmini" data-vidopen="1"><span class="p3vthumb"><img src="' + ROOT + 'video/thumb.jpg?v=1" width="960" height="540" alt=""><span class="p3play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7v10l8-5z"/></svg></span></span><span><b>Watch the 2-minute video</b><span>Why we built Sanivius</span></span></button>';
   }
   document.addEventListener('click', function (e) {  // after the first use of any tool, Home turns into the short version
     var t = e.target.closest && e.target.closest('.p3go,[data-cat="Scam"],[data-cat="Check"],[data-cat="Alerts"]'); if (t && !load('sanivius.p3used')) save('sanivius.p3used', 1);
