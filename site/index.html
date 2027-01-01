@@ -1313,6 +1313,13 @@ html:not(.ret) .acctbtn{display:none!important}
 .am-yes{background:#1F5FCC;color:#fff;border:0}.am-no{background:none;border:1px solid var(--line);color:var(--ink)}
 [data-theme=dark] .acctmenu>button:hover,[data-theme=dark] .acctmenu>button:focus-visible{background:#1C2B45}
 @media (max-width:359px){html.ret #mailbtn{display:none!important}}
+.av1{display:grid;place-items:center;border-radius:50%;background:#1F5FCC;color:#fff;font:800 15px Public Sans,system-ui,sans-serif;flex:none}
+.av1 svg{width:60%;height:60%;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.av1.sm{width:32px;height:32px;box-shadow:0 0 0 2px var(--card,#fff)}.av1.lg{width:46px;height:46px;font-size:20px}
+.acctbtn:hover .av1,.acctbtn[aria-expanded=true] .av1{box-shadow:0 0 0 2px var(--card,#fff),0 0 0 4px #9DBCF0}
+.am-h span.av1{display:grid;color:#fff;margin:0;font-size:20px;line-height:1}.am-me{display:flex;gap:12px;align-items:flex-start}.am-me .linkbtn{display:block;font-size:14px;padding:0;margin:2px 0 4px;min-height:0}
+.am-form{padding:8px 10px}.am-form label{display:block;font-weight:700;margin:0 0 6px}.am-form input{width:100%;box-sizing:border-box}
+.av1{filter:none!important}
 #sodtab{margin:0 0 20px}.lead>.ptab,.lead>#sodtab,.lead>.hh{flex:1 1 100%;min-width:0}.ptbody .mine-add .nl-input{width:0}.ptab,.ptbody{max-width:100%;box-sizing:border-box}
 html:not(.ret) #chkhome{display:none!important}
 html.onhome main .col{display:flex!important;flex-direction:column!important;align-items:stretch!important}html.onhome main .col>#chkhome,html.onhome main .col>#today,html.onhome main .col>#tick,html.onhome main .col>#homex,html.onhome.ret main .col>#hhstart{max-width:760px;box-sizing:border-box}html.onhome main .col>*{grid-column:auto!important;grid-row:auto!important}
@@ -3440,7 +3447,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v188';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v189';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -6933,9 +6940,13 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
 
   // Account menu (top bar, set-up families only): manage the family, or sign out on this phone. Signing out hides the
   // family Home and pauses automatic check-ins here; nothing is deleted, and Sign back in restores it.
+  function myName() { return String(load('sanivius.myname') || '').trim().slice(0, 40); }
+  function acctAv(size) { var n = myName(); return '<span class="av1 ' + size + '" aria-hidden="true">' + (n ? esc(n.charAt(0).toUpperCase()) : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 19.5c.9-3.3 3.4-5 6.5-5s5.6 1.7 6.5 5"/></svg>') + '</span>'; }
   function acctMenuHtml() {
     var h = hhLoad(), n = h.items.length, ppl = (h.people.length ? h.people : ['Me']).map(function (x) { return x === 'Me' ? 'You' : x; });
-    return '<div class="am-h"><b>Your family</b><span>' + esc(ppl.slice(0, 4).join(', ')) + (ppl.length > 4 ? '…' : '') + ' · ' + n + (n === 1 ? ' thing' : ' things') + ' watched</span></div>' +
+    var nm = myName();
+    return '<div class="am-h am-me">' + acctAv('lg') + '<div><b>' + (nm ? esc(nm) : 'Your account') + '</b><button type="button" class="linkbtn" data-amname="1">' + (nm ? 'Edit your name' : 'Add your name') + '</button>' +
+      '<span>Your family: ' + esc(ppl.slice(0, 4).join(', ')) + (ppl.length > 4 ? '…' : '') + ' · ' + n + (n === 1 ? ' thing' : ' things') + ' watched</span></div></div>' +
       '<button type="button" role="menuitem" data-cat="Check" data-amclose="1">' + hwSvg('fam') + 'Manage family and saved things</button>' +
       '<button type="button" role="menuitem" data-signout="1">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg>' + 'Sign out on this phone</button>';
   }
@@ -6948,13 +6959,18 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       m.innerHTML = acctMenuHtml(); m.hidden = false; b.setAttribute('aria-expanded', 'true'); var f = m.querySelector('button'); if (f) f.focus(); return;
     }
     if (m && !m.hidden && !(e.target.closest && e.target.closest('#acctmenu'))) acctClose(false);
-    var t = e.target.closest && e.target.closest('[data-signout],[data-signoutyes],[data-signoutno],[data-signin],[data-amclose]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-signout],[data-signoutyes],[data-signoutno],[data-signin],[data-amclose],[data-amname]'); if (!t) return;
     if (t.dataset.amclose) { acctClose(false); return; }
+    if (t.dataset.amname && m) { m.innerHTML = '<form class="am-form" id="amnamef"><label for="amname">Your first name</label><input id="amname" class="nl-input" maxlength="40" autocomplete="given-name" value="' + esc(myName()) + '"><p class="meta" style="margin:6px 0 0">Only on this phone. It’s used to greet you.</p><div class="am-acts"><button type="submit" class="am-yes">Save</button><button type="button" class="am-no" data-signoutno="1">Cancel</button></div></form>'; $('amname').focus(); return; }
     if (t.dataset.signout && m) { m.innerHTML = '<div class="am-h"><b>Sign out on this phone?</b><span>Home will show the public page and automatic check-ins will pause on this phone. Your family and saved things stay saved, so you can sign back in anytime.</span></div><div class="am-acts"><button type="button" class="am-yes" data-signoutyes="1">Sign out</button><button type="button" class="am-no" data-signoutno="1">Cancel</button></div>'; m.querySelector('.am-yes').focus(); return; }
     if (t.dataset.signoutno) { m.innerHTML = acctMenuHtml(); m.querySelector('button').focus(); return; }
     if (t.dataset.signoutyes) { acctClose(false); save('sanivius.signout', 1); document.documentElement.classList.remove('ret'); var hx = $('homex'); if (hx) hx.innerHTML = ''; var td = $('today'); if (td) td.hidden = true; $('hhstart').innerHTML = ''; if (state.cat !== 'All') { state.cat = 'All'; renderTabs(); renderMain(); } hhStartPaint(); window.scrollTo(0, 0); toast('Signed out on this phone.'); return; }
     if (t.dataset.signin) { save('sanivius.signout', ''); $('hhstart').innerHTML = ''; hhStartPaint(); window.scrollTo(0, 0); toast('Welcome back.'); }
   });
+  document.addEventListener('submit', function (e) {
+    if (!e.target || e.target.id !== 'amnamef') return; e.preventDefault();
+    save('sanivius.myname', ($('amname').value || '').trim().slice(0, 40)); var m = $('acctmenu'); m.innerHTML = acctMenuHtml(); m.querySelector('button').focus(); hhStartPaint();
+  }, true);
   document.addEventListener('keydown', function (e) { var m = $('acctmenu'); if (m && !m.hidden && e.key === 'Escape') { e.preventDefault(); acctClose(true); } });
   function p3Card(k) {
     var p = P3[k];
@@ -7009,8 +7025,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     document.documentElement.classList.toggle('hhset', !!n);
     document.documentElement.classList.toggle('ret', ret);
     var ab = $('acctbtn'); if (ab) { ab.hidden = !ret; if (ret) {
-      var fp = (h.people.length ? h.people : ['Me']).slice(0, 2), AC = ['#1F5FCC', '#0B7263'];
-      ab.innerHTML = '<span class="avs' + (fp.length > 1 ? ' two' : '') + '" aria-hidden="true">' + fp.map(function (pn, k) { return '<i style="background:' + AC[k] + '">' + esc((pn === 'Me' ? 'You' : pn).charAt(0).toUpperCase()) + '</i>'; }).join('') + '</span>';
+      ab.innerHTML = acctAv('sm'); ab.setAttribute('aria-label', myName() ? 'Your account, ' + myName() : 'Your account');
     } }
     if (!ret) {
       if (!el.querySelector('.p3c')) el.innerHTML = p3NewHtml(); if ($('homex')) $('homex').innerHTML = '';
@@ -7031,13 +7046,13 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var ppl = (h.people.length ? h.people : ['Me']).slice(0, 6).map(function (pn, k) {
       var me = pn === 'Me', st = me ? homeState() : (where[pn] || ''), ar = areas[pn] && areas[pn].county ? areas[pn] : null;
       var place = st ? (ar && ar.state === st ? (ar.label || ar.county) + ', ' : '') + (POSTAL[st] || st) : 'Add where they live';
-      return '<li><span class="av" style="background:' + AVC[k % AVC.length] + '" aria-hidden="true">' + esc((me ? 'You' : pn).charAt(0).toUpperCase()) + '</span><span><b>' + esc(me ? 'You' : pn) + '</b><span>' + esc(place) + '</span></span></li>';
+      return '<li><span class="av" style="background:' + AVC[k % AVC.length] + '" aria-hidden="true">' + esc((me ? (myName() || 'You') : pn).charAt(0).toUpperCase()) + '</span><span><b>' + esc(me ? 'You' : pn) + '</b><span>' + esc(place) + '</span></span></li>';
     }).join('');
     var al0 = todayAlerts(), st0 = state.usState, bits = [];
     if (nw) bits.push('<b>' + nw + (nw === 1 ? ' new recall' : ' new recalls') + '</b>');
     if (al0 && al0.hi) bits.push('<b>' + al0.hi + ' high-risk ' + (al0.hi === 1 ? 'alert' : 'alerts') + ' in ' + esc(st0) + '</b>');
     var need = bits.length;
-    var acct = '<div class="acct"><div class="acct-top"><div><span class="acct-hi">' + hi + '</span><h2 id="hhst-h">Your family</h2></div></div>' +
+    var acct = '<div class="acct"><div class="acct-top"><div><span class="acct-hi">' + hi + (myName() ? ', ' + esc(myName()) : '') + '</span><h2 id="hhst-h">Your family</h2></div></div>' +
       '<ul class="acct-ppl">' + ppl + '</ul>' +
       '<p class="acct-st ' + (need ? 'bad' : 'ok') + '">' + (need ? hwSvg('warn') + '<span>Needs you: ' + bits.join(' · ') + '</span>' : hwSvg('check') + '<span>All clear today. We’re watching ' + n + (n === 1 ? ' thing' : ' things') + (st0 ? ' and ' + esc(st0) : '') + ' for you.</span>') + '</p></div>';
     el.innerHTML = acct + '<div class="wcard"><div class="whd"><h3 class="wh3">Things we watch</h3><button type="button" class="linkbtn" data-cat="Check">' + (n ? 'See all' + (n > 6 ? ' ' + n : '') : 'Add') + '</button></div>' +
