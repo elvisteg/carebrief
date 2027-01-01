@@ -1300,6 +1300,16 @@ html.onhome main .col>#today{order:0}
 .p3back svg{flex:none;width:20px;height:20px;fill:none;stroke:#1F5FCC;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.p3back span{flex:1;min-width:150px}
 .acct-man.dark{background:#1F5FCC;border-color:#1F5FCC}
 [data-theme=dark] .p3back{background:#172B4D;border-color:#2B4676}
+.acctbtn{color:#fff!important;background:#1F5FCC!important;border-radius:50%!important}.acctbtn:hover{background:#174EAD!important}
+html:not(.ret) .acctbtn{display:none!important}
+.acctmenu{position:fixed;z-index:60;top:60px;right:12px;width:min(330px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 48px rgba(14,26,43,.22);padding:8px}
+.am-h{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}.am-h b{display:block;font-size:16px;color:var(--ink)}.am-h span{display:block;font-size:14px;color:var(--muted);margin-top:2px;line-height:1.4}
+.acctmenu>button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 10px;border:0;background:none;border-radius:10px;font:600 15.5px Public Sans,system-ui,sans-serif;color:var(--ink);text-align:left;cursor:pointer}
+.acctmenu>button:hover,.acctmenu>button:focus-visible{background:#EEF4FE;outline:none}.acctmenu svg{flex:none;width:20px;height:20px;fill:none;stroke:#1F5FCC;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.am-acts{display:flex;gap:8px;padding:8px 10px 6px}.am-acts button{flex:1;min-height:44px;border-radius:999px;font:700 15px Public Sans,system-ui,sans-serif;cursor:pointer}
+.am-yes{background:#1F5FCC;color:#fff;border:0}.am-no{background:none;border:1px solid var(--line);color:var(--ink)}
+[data-theme=dark] .acctmenu>button:hover,[data-theme=dark] .acctmenu>button:focus-visible{background:#1C2B45}
+@media (max-width:359px){html.ret #mailbtn{display:none!important}}
 #sodtab{margin:0 0 20px}.lead>.ptab,.lead>#sodtab,.lead>.hh{flex:1 1 100%;min-width:0}.ptbody .mine-add .nl-input{width:0}.ptab,.ptbody{max-width:100%;box-sizing:border-box}
 html:not(.ret) #chkhome{display:none!important}
 html.onhome main .col{display:flex!important;flex-direction:column!important;align-items:stretch!important}html.onhome main .col>#chkhome,html.onhome main .col>#today,html.onhome main .col>#tick,html.onhome main .col>#homex,html.onhome.ret main .col>#hhstart{max-width:760px;box-sizing:border-box}html.onhome main .col>*{grid-column:auto!important;grid-row:auto!important}
@@ -1515,7 +1525,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
 <header><div class="wrap top">
   <div class="brandcol"><h1 class="sr">Sanivius: health and safety for your family</h1><a class="logo" href="./" aria-label="Sanivius home" translate="no"><i></i><span id="site-name" translate="no">Sanivius</span></a></div>
   <div id="sbar" class="sbar"><label for="q" style="position:absolute;left:-9999px">Search headlines</label><input id="q" class="search" type="search" enterkeyhint="search" placeholder="Search threats, alerts and news"><button class="tool micbtn" type="button" data-mic="q" aria-label="Search by voice" title="Search by voice"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="sclose" class="tool" type="button" aria-label="Close search" title="Close search">✕</button></div>
-  <div class="hbtns"><button id="sizebtn" class="tool" type="button" aria-haspopup="dialog" aria-label="Text size" title="Text size"><span aria-hidden="true">A<small>A</small></span></button><button id="langbtn" class="tool" type="button" aria-haspopup="dialog" aria-label="Language / Idioma" title="Language / Idioma"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="langcode" class="langcode" hidden></span></button><div class="updated"><i></i><span id="updated">Loading…</span><span class="tools"><button id="theme" class="tool" type="button" aria-label="Switch to dark mode" title="Light or dark"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="tsize" class="tool" type="button" aria-label="Change text size" title="Text size">Aa</button></span></div><button id="mailbtn" class="tool" type="button" aria-haspopup="dialog" aria-label="Get the daily email" title="Daily email"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3.8 7 8.2 6 8.2-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button id="bell" class="tool" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="npanel" aria-label="Notifications" title="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 15v1.5h15V15L18 12.5V9a6 6 0 0 0-6-6zM10 18.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="nbadge" id="nbadge" hidden></span></button></div>
+  <div class="hbtns"><button id="sizebtn" class="tool" type="button" aria-haspopup="dialog" aria-label="Text size" title="Text size"><span aria-hidden="true">A<small>A</small></span></button><button id="langbtn" class="tool" type="button" aria-haspopup="dialog" aria-label="Language / Idioma" title="Language / Idioma"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="langcode" class="langcode" hidden></span></button><div class="updated"><i></i><span id="updated">Loading…</span><span class="tools"><button id="theme" class="tool" type="button" aria-label="Switch to dark mode" title="Light or dark"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button id="tsize" class="tool" type="button" aria-label="Change text size" title="Text size">Aa</button></span></div><button id="mailbtn" class="tool" type="button" aria-haspopup="dialog" aria-label="Get the daily email" title="Daily email"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3.8 7 8.2 6 8.2-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button id="bell" class="tool" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="npanel" aria-label="Notifications" title="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 15v1.5h15V15L18 12.5V9a6 6 0 0 0-6-6zM10 18.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="nbadge" id="nbadge" hidden></span></button><button id="acctbtn" class="tool acctbtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="acctmenu" aria-label="Your family account" title="Your family"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><div id="acctmenu" class="acctmenu" role="menu" aria-label="Your family" hidden></div>
 </div></header>
 <div id="npanel" class="npanel" role="dialog" aria-labelledby="ntitle" hidden></div>
 <nav aria-label="Categories"><div class="wrap" id="tabs"></div><div class="wrap mnav" id="mnav"></div></nav>
@@ -3427,7 +3437,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v186';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v187';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -6918,15 +6928,31 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   function hwStates(sel) { return Object.keys(POSTAL).sort().map(function (n) { return '<option' + (n === sel ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join(''); }
   function hwJoin(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 
-  // Sign out on this phone: Home goes back to the public version and automatic check-ins pause here. Nothing is deleted.
+  // Account menu (top bar, set-up families only): manage the family, or sign out on this phone. Signing out hides the
+  // family Home and pauses automatic check-ins here; nothing is deleted, and Sign back in restores it.
+  function acctMenuHtml() {
+    var h = hhLoad(), n = h.items.length, ppl = (h.people.length ? h.people : ['Me']).map(function (x) { return x === 'Me' ? 'You' : x; });
+    return '<div class="am-h"><b>Your family</b><span>' + esc(ppl.slice(0, 4).join(', ')) + (ppl.length > 4 ? '…' : '') + ' · ' + n + (n === 1 ? ' thing' : ' things') + ' watched</span></div>' +
+      '<button type="button" role="menuitem" data-cat="Check" data-amclose="1">' + hwSvg('fam') + 'Manage family and saved things</button>' +
+      '<button type="button" role="menuitem" data-signout="1">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg>' + 'Sign out on this phone</button>';
+  }
+  function acctClose(focusBtn) { var m = $('acctmenu'), b = $('acctbtn'); if (m) m.hidden = true; if (b) { b.setAttribute('aria-expanded', 'false'); if (focusBtn) b.focus(); } }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-signout],[data-signoutyes],[data-signoutno],[data-signin]'); if (!t) return;
-    var box = $('signout');
-    if (t.dataset.signout && box) { box.innerHTML = '<p><b>Sign out on this phone?</b> Home will show the public page and automatic check-ins will pause on this phone. Your family and saved things stay on this phone, so you can sign back in anytime.</p><div class="chips"><button type="button" class="chip" data-signoutyes="1">Sign out</button><button type="button" class="chip" data-signoutno="1">Cancel</button></div>'; var y = box.querySelector('[data-signoutyes]'); if (y) y.focus(); return; }
-    if (t.dataset.signoutno && box) { box.innerHTML = '<button type="button" class="linkbtn" data-signout="1">Sign out on this phone</button>'; box.querySelector('button').focus(); return; }
-    if (t.dataset.signoutyes) { save('sanivius.signout', 1); document.documentElement.classList.remove('ret'); var hx = $('homex'); if (hx) hx.innerHTML = ''; var td = $('today'); if (td) td.hidden = true; $('hhstart').innerHTML = ''; hhStartPaint(); window.scrollTo(0, 0); toast('Signed out on this phone.'); return; }
+    var m = $('acctmenu'), b = $('acctbtn');
+    if (e.target.closest && e.target.closest('#acctbtn')) {
+      if (!m.hidden) { acctClose(false); return; }
+      var r = b.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 8) + 'px'; m.style.right = Math.max(12, Math.round(window.innerWidth - r.right)) + 'px';
+      m.innerHTML = acctMenuHtml(); m.hidden = false; b.setAttribute('aria-expanded', 'true'); var f = m.querySelector('button'); if (f) f.focus(); return;
+    }
+    if (m && !m.hidden && !(e.target.closest && e.target.closest('#acctmenu'))) acctClose(false);
+    var t = e.target.closest && e.target.closest('[data-signout],[data-signoutyes],[data-signoutno],[data-signin],[data-amclose]'); if (!t) return;
+    if (t.dataset.amclose) { acctClose(false); return; }
+    if (t.dataset.signout && m) { m.innerHTML = '<div class="am-h"><b>Sign out on this phone?</b><span>Home will show the public page and automatic check-ins will pause on this phone. Your family and saved things stay saved, so you can sign back in anytime.</span></div><div class="am-acts"><button type="button" class="am-yes" data-signoutyes="1">Sign out</button><button type="button" class="am-no" data-signoutno="1">Cancel</button></div>'; m.querySelector('.am-yes').focus(); return; }
+    if (t.dataset.signoutno) { m.innerHTML = acctMenuHtml(); m.querySelector('button').focus(); return; }
+    if (t.dataset.signoutyes) { acctClose(false); save('sanivius.signout', 1); document.documentElement.classList.remove('ret'); var hx = $('homex'); if (hx) hx.innerHTML = ''; var td = $('today'); if (td) td.hidden = true; $('hhstart').innerHTML = ''; if (state.cat !== 'All') { state.cat = 'All'; renderTabs(); renderMain(); } hhStartPaint(); window.scrollTo(0, 0); toast('Signed out on this phone.'); return; }
     if (t.dataset.signin) { save('sanivius.signout', ''); $('hhstart').innerHTML = ''; hhStartPaint(); window.scrollTo(0, 0); toast('Welcome back.'); }
   });
+  document.addEventListener('keydown', function (e) { var m = $('acctmenu'); if (m && !m.hidden && e.key === 'Escape') { e.preventDefault(); acctClose(true); } });
   function p3Card(k) {
     var p = P3[k];
     return '<article class="p3c p-' + k + '">' + p3Icon(k) + '<h3>' + esc(p.name) + '</h3><p>' + p.what + '</p><button type="button" class="p3go" data-cat="' + p.go + '">' + esc(p.cta) + '</button></article>';
@@ -6979,6 +7005,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var h = hhLoad(), n = h.items.length, nw = hhCount(), busy = h.items.some(function (x) { return hhBusy[x.id]; }), ret = p3Ret();
     document.documentElement.classList.toggle('hhset', !!n);
     document.documentElement.classList.toggle('ret', ret);
+    var ab = $('acctbtn'); if (ab) ab.hidden = !ret;
     if (!ret) {
       if (!el.querySelector('.p3c')) el.innerHTML = p3NewHtml(); if ($('homex')) $('homex').innerHTML = '';
       var back = el.querySelector('.p3back');
@@ -7012,8 +7039,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
          : '<p class="meta">Save a medicine, food, car, car seat or toy and we’ll check it for recalls twice a day.</p><button type="button" class="p3go" data-cat="Check" style="--pc:#0B7263">Save something to watch</button>') + '</div>';
     try { paintToday(); } catch (x) {}
     var hx = $('homex');
-    if (hx && !hx.querySelector('#sodhome')) hx.innerHTML = '<section id="sodhome" class="sod" aria-labelledby="sod-h">' + sodHtml() + '</section>' +
-      '<div class="signout" id="signout"><button type="button" class="linkbtn" data-signout="1">Sign out on this phone</button></div>';
+    if (hx && !hx.querySelector('#sodhome')) hx.innerHTML = '<section id="sodhome" class="sod" aria-labelledby="sod-h">' + sodHtml() + '</section>';
   }
   document.addEventListener('click', function (e) {  // after the first use of any tool, Home turns into the short version
     var t = e.target.closest && e.target.closest('.p3go,[data-cat="Scam"],[data-cat="Check"],[data-cat="Alerts"]'); if (t && !load('sanivius.p3used')) save('sanivius.p3used', 1);
