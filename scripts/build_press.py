@@ -75,18 +75,16 @@ BODY = STYLE + """<div class="pk">
 <h2>Business model</h2>
 <table>
   <tr><th>Plan</th><th>For</th><th>Price</th></tr>
-  <tr><td><b>Sanivius</b></td><td>Everyone: alerts, outlook, official guidance</td><td class="n">Free</td></tr>
-  <tr><td><b>Sanivius Pro</b></td><td>The whole family, up to 6 people in 2 homes: early warnings where each lives, Scan Check recall alerts, medicine cabinet with reminders, family sharing, AI answers</td><td class="n">$5.99 a month (free during the beta)</td></tr>
-  <tr><td><b>Partner</b></td><td>Schools, senior living, clinics, employers: branded card, county detail, weekly briefing</td><td class="n">Annual license (2027)</td></tr>
-  <tr><td><b>Sanivius Data</b></td><td>Health brands, pharma, insurers, public health: feed and daily history</td><td class="n">Subscription, free trial</td></tr>
+  <tr><td><b>Sanivius</b></td><td>Everyone: Scam Shield, Scan Check look-ups, alerts for your state and the 2-week outlook</td><td class="n">Free</td></tr>
+  <tr><td><b>Sanivius Pro</b></td><td>The whole family, up to 6 people in 2 homes: early warnings where each lives, Scan Check recall alerts, medicine cabinet with reminders, family sharing, AI answers</td><td class="n">$4.99 a month or $49 a year per family (free during the beta)</td></tr>
 </table>
 
 <h2>Market size</h2>
-<p>The core market is family caregivers. Sanivius estimates it at <b>over $1 billion a year</b> in subscriptions, inside a total of about $4.5 billion if every caregiver paid for Pro:</p>
+<p>The core market is family caregivers. Sanivius estimates it at <b>over $700 million a year</b> in subscriptions, inside a total of about $3.1 billion if every caregiver paid for Pro:</p>
 <table>
   <tr><th>Market</th><th>Basis</th><th>Per year</th></tr>
-  <tr><td><b>Total (TAM)</b></td><td>63 million family caregivers × Pro at $71.88 a year</td><td class="n">≈ $4.5B</td></tr>
-  <tr class="tot"><td>Core (SAM)</td><td>About 15 million intensive caregivers (nearly 1 in 4 give 40+ hours of care a week) × Pro at $71.88 a year</td><td class="n">Over $1B</td></tr>
+  <tr><td><b>Total (TAM)</b></td><td>63 million family caregivers × Pro at $49 a year</td><td class="n">≈ $3.1B</td></tr>
+  <tr class="tot"><td>Core (SAM)</td><td>About 15 million intensive caregivers (nearly 1 in 4 give 40+ hours of care a week) × Pro at $49 a year</td><td class="n">Over $700M</td></tr>
 </table>
 <p>Later growth on top of the core, not counted above:</p>
 <table>
