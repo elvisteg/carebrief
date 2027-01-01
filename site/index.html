@@ -1300,7 +1300,10 @@ html.onhome main .col>#today{order:0}
 .p3back svg{flex:none;width:20px;height:20px;fill:none;stroke:#1F5FCC;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.p3back span{flex:1;min-width:150px}
 .acct-man.dark{background:#1F5FCC;border-color:#1F5FCC}
 [data-theme=dark] .p3back{background:#172B4D;border-color:#2B4676}
-.acctbtn{color:#fff!important;background:#1F5FCC!important;border-radius:50%!important}.acctbtn:hover{background:#174EAD!important}
+.acctbtn{width:auto!important;min-width:44px;padding:0 4px!important;background:none!important;border-radius:999px!important}
+.acctbtn .avs{display:inline-flex;align-items:center}.acctbtn .avs i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 14px Public Sans,system-ui,sans-serif;box-shadow:0 0 0 2px var(--card,#fff)}
+.acctbtn .avs.two i+i{margin-left:-9px}.acctbtn:hover .avs i,.acctbtn[aria-expanded=true] .avs i{box-shadow:0 0 0 2px var(--card,#fff),0 0 0 4px #9DBCF0}
+.acctbtn:focus-visible{outline:3px solid #1F5FCC;outline-offset:2px}.acctbtn .avs i,.acct-ppl .av{filter:none!important}@media (max-width:359px){.acctbtn .avs.two i+i{display:none}.acctbtn{min-width:38px}}
 html:not(.ret) .acctbtn{display:none!important}
 .acctmenu{position:fixed;z-index:60;top:60px;right:12px;width:min(330px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 48px rgba(14,26,43,.22);padding:8px}
 .am-h{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}.am-h b{display:block;font-size:16px;color:var(--ink)}.am-h span{display:block;font-size:14px;color:var(--muted);margin-top:2px;line-height:1.4}
@@ -3437,7 +3440,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v187';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v188';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -7005,7 +7008,10 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var h = hhLoad(), n = h.items.length, nw = hhCount(), busy = h.items.some(function (x) { return hhBusy[x.id]; }), ret = p3Ret();
     document.documentElement.classList.toggle('hhset', !!n);
     document.documentElement.classList.toggle('ret', ret);
-    var ab = $('acctbtn'); if (ab) ab.hidden = !ret;
+    var ab = $('acctbtn'); if (ab) { ab.hidden = !ret; if (ret) {
+      var fp = (h.people.length ? h.people : ['Me']).slice(0, 2), AC = ['#1F5FCC', '#0B7263'];
+      ab.innerHTML = '<span class="avs' + (fp.length > 1 ? ' two' : '') + '" aria-hidden="true">' + fp.map(function (pn, k) { return '<i style="background:' + AC[k] + '">' + esc((pn === 'Me' ? 'You' : pn).charAt(0).toUpperCase()) + '</i>'; }).join('') + '</span>';
+    } }
     if (!ret) {
       if (!el.querySelector('.p3c')) el.innerHTML = p3NewHtml(); if ($('homex')) $('homex').innerHTML = '';
       var back = el.querySelector('.p3back');
@@ -7031,7 +7037,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     if (nw) bits.push('<b>' + nw + (nw === 1 ? ' new recall' : ' new recalls') + '</b>');
     if (al0 && al0.hi) bits.push('<b>' + al0.hi + ' high-risk ' + (al0.hi === 1 ? 'alert' : 'alerts') + ' in ' + esc(st0) + '</b>');
     var need = bits.length;
-    var acct = '<div class="acct"><div class="acct-top"><div><span class="acct-hi">' + hi + '</span><h2 id="hhst-h">Your family</h2></div><button type="button" class="acct-man" data-cat="Check">Manage</button></div>' +
+    var acct = '<div class="acct"><div class="acct-top"><div><span class="acct-hi">' + hi + '</span><h2 id="hhst-h">Your family</h2></div></div>' +
       '<ul class="acct-ppl">' + ppl + '</ul>' +
       '<p class="acct-st ' + (need ? 'bad' : 'ok') + '">' + (need ? hwSvg('warn') + '<span>Needs you: ' + bits.join(' · ') + '</span>' : hwSvg('check') + '<span>All clear today. We’re watching ' + n + (n === 1 ? ' thing' : ' things') + (st0 ? ' and ' + esc(st0) : '') + ' for you.</span>') + '</p></div>';
     el.innerHTML = acct + '<div class="wcard"><div class="whd"><h3 class="wh3">Things we watch</h3><button type="button" class="linkbtn" data-cat="Check">' + (n ? 'See all' + (n > 6 ? ' ' + n : '') : 'Add') + '</button></div>' +
