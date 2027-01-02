@@ -248,6 +248,8 @@ export function dayShift(date, n) { const d = new Date(date + 'T12:00:00Z'); d.s
 const chkClock = (t) => { const h = +t.slice(0, 2), m = t.slice(3, 5); return (h % 12 || 12) + (m !== '00' ? ':' + m : '') + (h < 12 ? ' AM' : ' PM'); };
 const shortName = (x, dflt) => clean(String(x || '').replace(/[<>]/g, ''), 24) || dflt;
 export function checkinStatus(c, d = new Date()) {
+  // Asked, not yet accepted: someone in the family sent a link and the person hasn't said yes yet.
+  if (!c.by) return { status: 'asked', label: c.label, kid: !!c.kid, from: (c.req && c.req.from) || '', askedAt: (c.req && c.req.at) || 0, helpers: Object.keys(c.helpers || {}).length };
   let now; try { now = localNow(c.tz, d); } catch { now = localNow('America/New_York', d); }
   const paused = c.pausedUntil && c.pausedUntil > now.date ? c.pausedUntil : '';
   const late = mins(now.hhmm) >= mins(c.by) + (c.grace || 60);
@@ -377,12 +379,25 @@ async function checkinApi(env, path, method, body, cors) {
   const cid = String(body.cid || ''); if (!CHECKIN_ID.test(cid)) return json({ error: 'Bad check-in' }, 400, cors);
   const key = 'c:' + cid, c = JSON.parse((await env.PRO_KV.get(key)) || 'null'); if (c) c.cid = cid;
   const store = async (x) => { await env.PRO_KV.put(key, JSON.stringify(x), { expirationTtl: 400 * 86400 }); return json(checkinStatus(x), 200, cors); };
+  if (path === '/checkin/ask') {
+    // "Ask for check-ins": a family member makes a personal link for someone. Nothing runs (no reminders, no
+    // notes) until that person opens the link and says yes. An unanswered request expires after 30 days.
+    if (c && c.by) return json({ error: 'This check-in is already on' }, 409, cors);
+    const sub = UUID.test(String(body.sub || '')) ? String(body.sub) : '', from = shortName(body.from, '');
+    const x = { label: shortName(body.label, 'Your family member'), kid: body.kid === true, req: { from, at: Date.now() }, helpers: sub ? { [sub]: { name: from, daily: false } } : {}, miss: 0 };
+    await env.PRO_KV.put(key, JSON.stringify(x), { expirationTtl: 30 * 86400 });
+    return json(checkinStatus(x), 200, cors);
+  }
   if (path === '/checkin') {
     if (body.on === false) { await env.PRO_KV.delete(key); return json({ ok: true, off: true }, 200, cors); }
     const tz = String(body.tz || ''); try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); } catch { return json({ error: 'Bad time zone' }, 400, cors); }
     const by = String(body.by || ''); if (!HHMM.test(by)) return json({ error: 'Bad time' }, 400, cors);
     const owner = UUID.test(String(body.sub || '')) ? String(body.sub) : (c && c.owner) || '';
-    return store({ ...(c || { helpers: {}, miss: 0 }), tz, by, grace: 60, label: shortName(body.label, 'Your family member'), owner, kid: body.kid === true });
+    const accepted = !!(c && !c.by && c.req);  // saying yes to a family member's link: keep the name they use
+    const label = accepted ? c.label : shortName(body.label, 'Your family member');
+    const res = await store({ ...(c || { helpers: {}, miss: 0 }), tz, by, grace: 60, label, owner, kid: accepted ? !!c.kid : body.kid === true });
+    if (accepted) await push(env, helperSubs(c, owner), { title: `${label} said yes to daily check-ins`, body: `You’ll see each day when ${label} checks in, and get one calm note if not by ${chkClock(by)}.`, url: CHK_URL, ttl: 24 * 3600 }).catch(() => 0);
+    return res;
   }
   if (!c) return json({ error: 'Not found' }, 404, cors);
   let now; try { now = localNow(c.tz); } catch { now = localNow('America/New_York'); }
@@ -635,6 +650,7 @@ export default {
       return json({ ok: true, on: true, at }, 200, cors);
     }
     if (url.pathname === '/checkin' || url.pathname.startsWith('/checkin/')) {
+      if (url.pathname === '/checkin/ask' && await limited(env, ip, 'cask', 12)) return json({ error: 'Too many requests. Try again in a minute.' }, 429, cors);
       if (url.pathname === '/checkin/email' && await limited(env, ip, 'cem', 3)) return json({ error: 'Too many requests. Try again in a minute.' }, 429, cors); const r = await checkinApi(env, url.pathname, req.method, body, cors); if (r) return r; }
     const fm = /^\/family\/([A-Za-z0-9_-]+)$/.exec(url.pathname);
     if (fm) {

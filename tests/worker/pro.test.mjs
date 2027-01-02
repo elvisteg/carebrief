@@ -248,6 +248,24 @@ console.log('checkin ok');
   console.log('daily all-good note ok');
 }
 
+// ---- Ask for check-ins: a family member sends a link; nothing runs until the person says yes ----
+{
+  const { runCheckins } = await import('../../pro/pro.js');
+  const cid = 'askTestCheckin_abcdefghijk', ASKER = '66666666-6666-4666-8666-666666666666', AUNT = '77777777-7777-4777-8777-777777777777';
+  let j = await (await call('/checkin/ask', 'POST', { cid, label: 'Aunt Rosa', kid: false, from: 'Ana', sub: ASKER })).json();
+  assert.equal(j.status, 'asked'); assert.equal(j.from, 'Ana'); assert.equal(j.label, 'Aunt Rosa');
+  j = await (await call('/checkin/' + cid)).json(); assert.equal(j.status, 'asked', 'the link shows who asked');
+  const old = globalThis.fetch, seen = [];
+  globalThis.fetch = async (url, opts = {}) => { if (String(url).startsWith('https://api.onesignal.com/')) { seen.push(JSON.parse(opts.body)); return new Response('{}'); } throw new Error('unexpected ' + url); };
+  await runCheckins(env, new Date('2027-01-05T20:00:00Z')); assert.ok(!seen.some((m) => m.include_subscription_ids.includes(ASKER)), 'no reminders or notes before yes'); seen.length = 0;
+  j = await (await call('/checkin', 'POST', { cid, tz: 'America/New_York', by: '10:00', label: 'Rosa', sub: AUNT })).json();
+  assert.equal(j.label, 'Aunt Rosa', 'keeps the name the family uses'); assert.notEqual(j.status, 'asked'); assert.equal(j.helpers, 1);
+  assert.equal(seen.length, 1); assert.deepEqual(seen[0].include_subscription_ids, [ASKER]); assert.match(seen[0].headings.en, /Aunt Rosa said yes/);
+  const again = await call('/checkin/ask', 'POST', { cid, label: 'X', from: 'Bob' }); assert.equal(again.status, 409, 'an active check-in cannot be re-asked');
+  globalThis.fetch = old;
+  console.log('ask for check-ins ok');
+}
+
 // ---- A child's check-in: kid-friendly note to family ----
 {
   const { runCheckins } = await import('../../pro/pro.js');
