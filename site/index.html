@@ -1491,7 +1491,7 @@ html.ret.onhome #tick,html.ret.onhome #chkhome,html.ret.onhome #ptabtop,html.ret
 .hm-pic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 12%,var(--card));color:var(--pc)}.hm-pic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 [data-theme=dark] .hm-pic{filter:none!important;background:color-mix(in srgb,var(--pc) 30%,var(--card));color:#fff}
 .hm-pt{flex:1;min-width:0;display:flex;flex-direction:column}.hm-pt b{font-size:17px}.hm-pt span{font-size:14.5px;color:var(--muted)}.hm-pt span.bad{color:#B3261E}.hm-pt span b{font-size:inherit}
-.fxpanel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px 16px;margin:0 0 20px}.fxpanel .hm-hd{align-items:center}.fxpanel [data-fxdone]{flex:none;width:auto!important;min-width:0;padding:9px 20px;font-size:16px}.fxpanel .fxh{margin:0}.fxph{font-size:17px;margin:0 0 6px}.fxpb+.fxpb{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.fxpanel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px 16px;margin:0 0 20px}.fxset .fxl{border:0;border-radius:0;background:none}.fxset .fxd>summary{padding:14px 0}.fxset .fxb{padding:0 0 16px}.fxpanel .hm-hd{align-items:center}.fxpanel [data-fxdone]{flex:none;width:auto!important;min-width:0;padding:9px 20px;font-size:16px}.fxpanel .fxh{margin:0}.fxph{font-size:17px;margin:0 0 6px}.fxpb+.fxpb{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
 .fxpanel .dchk,[data-theme=dark] .fxpanel .dchk{border:0;background:none;border-radius:0;padding:10px 0 0;margin:0}.fxpanel .dchk+.dchk{border-top:1px solid var(--line);margin-top:12px}.fxpanel .chkadd{margin:14px 0 0}.fxpanel .chkadd .btn.alt{background:var(--card)!important;color:var(--brand)!important;border:1.5px solid var(--brand);box-shadow:none}
 .famx:empty{display:none}html:not(.onhome) #famx{display:none!important}.famx{margin:18px 0 14px}.fxh{font-size:20px;margin:0 0 10px}.fxl{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
 .fxd+.fxd{border-top:1px solid var(--line)}.fxd>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;min-height:48px}.fxd>summary::-webkit-details-marker{display:none}
@@ -3484,7 +3484,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v196';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v197';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -6901,21 +6901,23 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     // Check-ins and people live in Your circle on Home; their settings open here only when asked for (Manage)
     var circ = fxOpen.chk || fxOpen.ppl ? '<section class="fxpanel" aria-labelledby="fx-cp-h"><div class="hm-hd"><h2 id="fx-cp-h" class="fxh">Manage your circle</h2><button type="button" class="btn sm" data-fxdone="1">Done</button></div>' +
       '<div id="fx-chk" class="fxpb"><h3 class="fxph">Daily check-ins</h3>' + checkinHtml(h) + '</div><div id="fx-ppl" class="fxpb"><h3 class="fxph">People</h3>' + peopleBodyHtml(h) + '</div></section>' : '';
-    return circ + '<h2 id="famx-h" class="fxh">Settings</h2><div class="fxl">' +
+    if (!(fxOpen.set || fxOpen.fam || fxOpen.al)) return circ;  // Settings open from the account menu, like any app with accounts
+    return circ + '<section class="fxpanel fxset" aria-labelledby="famx-h"><div class="hm-hd"><h2 id="famx-h" class="fxh">Settings</h2><button type="button" class="btn sm" data-fxdone="set">Done</button></div><div class="fxl">' +
       row('fam', '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>', fam ? 'Shared with your family' : 'Invite family', fam ? 'Backed up · same list on every phone' : 'Same list on every phone, plus a backup', proPanelsHtml(h, 'share')) +
-      row('al', '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>', 'Phone alerts', on ? 'On' : 'Off · early warnings, recalls and reminders', proPanelsHtml(h, 'alerts')) + '</div>';
+      row('al', '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>', 'Phone alerts', on ? 'On' : 'Off · early warnings, recalls and reminders', proPanelsHtml(h, 'alerts')) + '</div></section>';
   }
   document.addEventListener('toggle', function (e) { var d = e.target; if (d && d.dataset && d.dataset.fx) fxOpen[d.dataset.fx] = d.open; }, true);
   document.addEventListener('click', function (e) {
-    if (!(e.target.closest && e.target.closest('[data-fxdone]'))) return;
+    var d = e.target.closest && e.target.closest('[data-fxdone]'); if (!d) return;
+    if (d.dataset.fxdone === 'set') { fxOpen.set = fxOpen.fam = fxOpen.al = false; hhPaint(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     fxOpen.chk = fxOpen.ppl = false; chk.ask = false; chk.edit = false; hhPaint();
     var c = $('hm-c'); if (c) c.closest('section').scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
   function famGo(k, focusId) {
-    famOpen = true; if (k) fxOpen[k] = true;
+    famOpen = true; if (k) fxOpen[k] = true; else fxOpen.set = true;
     try { if (dstack.length) closeDetail(); } catch (x) {}
     if (state.cat !== 'All' || state.q) { state.cat = 'All'; state.q = ''; renderTabs(); renderMain(); } else hhPaint();
-    var n = 0; (function go() { var el = k === 'chk' ? document.querySelector('.fxpanel') : $(k ? 'fx-' + k : 'famx'); if (el && el.offsetParent) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (focusId) setTimeout(function () { var f = $(focusId); if (f) try { f.focus({ preventScroll: true }); } catch (x) {} }, 300); } else if (++n < 25) setTimeout(go, 120); })();
+    var n = 0; (function go() { var el = k === 'chk' ? document.querySelector('.fxpanel') : !k ? document.querySelector('.fxset') : $('fx-' + k); if (el && el.offsetParent) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (focusId) setTimeout(function () { var f = $(focusId); if (f) try { f.focus({ preventScroll: true }); } catch (x) {} }, 300); } else if (++n < 25) setTimeout(go, 120); })();
   }
   document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-famgo]'); if (t) famGo(t.dataset.famgo === '1' ? '' : t.dataset.famgo); });
   function hhPaintBg() { hhPaint(true); }  // background refreshes must never wipe what someone is typing
@@ -7130,7 +7132,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var nm = myName();
     return '<div class="am-h am-me">' + acctAv('lg') + '<div><b>' + (nm ? esc(nm) : 'Your account') + '</b><button type="button" class="linkbtn" data-amname="1">' + (nm ? 'Edit your name' : 'Add your name') + '</button>' +
       '<span>Your family: ' + esc(ppl.slice(0, 4).join(', ')) + (ppl.length > 4 ? '…' : '') + ' · ' + n + (n === 1 ? ' thing' : ' things') + ' watched</span></div></div>' +
-      '<button type="button" role="menuitem" data-famgo="1" data-amclose="1">' + hwSvg('fam') + 'Family and settings</button>' +
+      '<button type="button" role="menuitem" data-famgo="1" data-amclose="1">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>' + 'Settings</button>' +
       '<button type="button" role="menuitem" data-cat="Check" data-amclose="1">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg>' + 'Things we watch</button>' +
       '<button type="button" role="menuitem" data-chk="askgo" data-amclose="1">' + '<svg viewBox="0 0 24 24" aria-hidden="true">' + CHKI.heart + '</svg>' + 'Ask family for check-ins</button>' +
       '<button type="button" role="menuitem" data-signout="1">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg>' + 'Sign out on this phone</button>';
