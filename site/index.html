@@ -1471,7 +1471,7 @@ html.onhome #seo{display:none!important}
 .fxb .dchk,[data-theme=dark] .fxb .dchk{border:0;background:none;border-radius:0;padding:14px 0 0;margin:0}.fxb .dchk+.dchk{border-top:1px solid var(--line);margin-top:14px}
 .fxb .chkadd{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}.fxb .chkadd .btn.alt{background:var(--card)!important;color:var(--brand)!important;border:1.5px solid var(--brand);box-shadow:none}
 html.ret .p-scan .recex{display:none}
-.famx:empty{display:none}html:not(.onhome) #famx{display:none!important}.famx{margin:18px 0 14px}.fxh{font-size:20px;margin:0 0 10px}.fxl{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.acct-st .linkbtn{color:inherit!important;font-weight:700;text-decoration:underline;padding:0;min-height:0}.famx:empty{display:none}html:not(.onhome) #famx{display:none!important}.famx{margin:18px 0 14px}.fxh{font-size:20px;margin:0 0 10px}.fxl{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
 .fxd+.fxd{border-top:1px solid var(--line)}.fxd>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;min-height:48px}.fxd>summary::-webkit-details-marker{display:none}
 .fxic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#E6F4F7}.fxic svg{width:22px;height:22px;fill:none;stroke:#0E7490;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 [data-theme=dark] .fxic{background:#123640;filter:none!important}[data-theme=dark] .fxic svg{stroke:#7DD3E5}
@@ -3462,7 +3462,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v191';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v192';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -3729,7 +3729,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   }
   function paintToday() {  // "Health alerts where you live": state picker, today's alerts and the 2-week outlook, on the Alerts page
     var td = $('today'); if (!td) return;
-    var on = (state.cat === 'Alerts' || (state.cat === 'All' && p3Ret())) && !state.q && !state.country;
+    var on = state.cat === 'Alerts' && !state.q && !state.country;  // Home shows the count in the Your family card and the banner
     td.hidden = !on; if (on) { td.innerHTML = todayHtml(); try { fillToday(); } catch (x) {} }
   }
   function renderStrip() {
@@ -7211,7 +7211,9 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
     var need = bits.length;
     var acct = '<div class="acct"><div class="acct-top"><div><span class="acct-hi">' + hi + (myName() ? ', ' + esc(myName()) : '') + '</span><h2 id="hhst-h">Your family</h2></div></div>' +
       '<ul class="acct-ppl">' + ppl + '</ul>' +
-      '<p class="acct-st ' + (need ? 'bad' : 'ok') + '">' + (need ? hwSvg('warn') + '<span>Needs you: ' + bits.join(' · ') + '</span>' : hwSvg('check') + '<span>All clear today. We’re watching ' + n + (n === 1 ? ' thing' : ' things') + (st0 ? ' and ' + esc(st0) : '') + ' for you.</span>') + '</p></div>';
+      '<p class="acct-st ' + (need ? 'bad' : 'ok') + '">' + (need ? hwSvg('warn') + '<span>Needs you: ' + bits.join(' · ') + (al0 && al0.hi ? ' <button type="button" class="linkbtn" data-cat="Alerts">See alerts</button>' : '') + '</span>'
+        : al0 && al0.n && st0 ? hwSvg('check') + '<span>Nothing urgent. ' + al0.n + (al0.n === 1 ? ' health alert' : ' health alerts') + ' in ' + esc(st0) + ' today. <button type="button" class="linkbtn" data-cat="Alerts">See alerts</button></span>'
+        : hwSvg('check') + '<span>All clear today. We’re watching ' + n + (n === 1 ? ' thing' : ' things') + (st0 ? ' and ' + esc(st0) : '') + ' for you.</span>') + '</p></div>';
     el.innerHTML = acct + '<div class="wcard"><div class="whd"><h3 class="wh3">Things we watch</h3><button type="button" class="linkbtn" data-cat="Check">' + (n ? 'See all' + (n > 6 ? ' ' + n : '') : 'Add') + '</button></div>' +
       (n ? '<ul class="wlist">' + rows + '</ul><p class="meta" style="margin:8px 0 0">Checked for recalls twice a day.</p>'
          : '<p class="meta">Save a medicine, food, car, car seat or toy and we’ll check it for recalls twice a day.</p><button type="button" class="p3go" data-cat="Check" style="--pc:#0B7263">Save something to watch</button>') + '</div>';
