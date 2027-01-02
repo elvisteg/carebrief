@@ -1478,7 +1478,7 @@ html.ret.onhome #tick,html.ret.onhome #chkhome,html.ret.onhome #ptabtop,html.ret
 .hm-act>svg:first-child{flex:none;width:22px;height:22px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke:#B45309}.hm-act.bad>svg:first-child{stroke:#B3261E}
 .hm-act>span{flex:1;min-width:0;display:flex;flex-direction:column}.hm-act b{font-size:13.5px;color:var(--muted);font-weight:700}.hm-act span span{font-size:16px;font-weight:600;line-height:1.35}
 .hm-chev{flex:none;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.hm-more{color:#fff!important;margin-top:8px}
-.hm-ok{display:flex;gap:10px;align-items:flex-start;margin:0;background:rgba(255,255,255,.14);border-radius:14px;padding:12px;line-height:1.45}.hm-ok svg{flex:none;width:20px;height:20px;margin-top:2px}
+.hm-ok{display:flex;gap:10px;align-items:flex-start;margin:0;background:rgba(255,255,255,.14);border-radius:14px;padding:12px;line-height:1.45}.hm-ok,.hm-ok span,[data-theme=dark] .hm-ok{color:#fff!important}.hm-ok svg{flex:none;width:20px;height:20px;margin-top:2px;fill:none!important;stroke:#fff!important;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.hm-hero .acct-hi{color:#fff;opacity:.92}
 .hm-sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;margin:0 0 12px}.hm-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}.hm-hd h3{margin:0;font-size:18px}
 .hm-faces{list-style:none;margin:0 -14px;padding:2px 14px 4px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.hm-faces::-webkit-scrollbar{display:none}.hm-faces li{flex:none}
 .hm-face{width:72px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:4px 0;font:inherit;color:var(--ink);cursor:pointer;border-radius:12px}
@@ -3482,7 +3482,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v194';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v195';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
