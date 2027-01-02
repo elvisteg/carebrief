@@ -1491,6 +1491,8 @@ html.ret.onhome #tick,html.ret.onhome #chkhome,html.ret.onhome #ptabtop,html.ret
 .hm-pic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 12%,var(--card));color:var(--pc)}.hm-pic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 [data-theme=dark] .hm-pic{filter:none!important;background:color-mix(in srgb,var(--pc) 30%,var(--card));color:#fff}
 .hm-pt{flex:1;min-width:0;display:flex;flex-direction:column}.hm-pt b{font-size:17px}.hm-pt span{font-size:14.5px;color:var(--muted)}.hm-pt span.bad{color:#B3261E}.hm-pt span b{font-size:inherit}
+.fxpanel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px 16px;margin:0 0 20px}.fxpanel .hm-hd{align-items:center}.fxpanel [data-fxdone]{flex:none;width:auto!important;min-width:0;padding:9px 20px;font-size:16px}.fxpanel .fxh{margin:0}.fxph{font-size:17px;margin:0 0 6px}.fxpb+.fxpb{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.fxpanel .dchk,[data-theme=dark] .fxpanel .dchk{border:0;background:none;border-radius:0;padding:10px 0 0;margin:0}.fxpanel .dchk+.dchk{border-top:1px solid var(--line);margin-top:12px}.fxpanel .chkadd{margin:14px 0 0}.fxpanel .chkadd .btn.alt{background:var(--card)!important;color:var(--brand)!important;border:1.5px solid var(--brand);box-shadow:none}
 .famx:empty{display:none}html:not(.onhome) #famx{display:none!important}.famx{margin:18px 0 14px}.fxh{font-size:20px;margin:0 0 10px}.fxl{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
 .fxd+.fxd{border-top:1px solid var(--line)}.fxd>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;min-height:48px}.fxd>summary::-webkit-details-marker{display:none}
 .fxic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#E6F4F7}.fxic svg{width:22px;height:22px;fill:none;stroke:#0E7490;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -3482,7 +3484,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
   if ('serviceWorker' in navigator && !PROXY && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(ROOT + 'sw.js').catch(function () {}); });
     // ---------- "New version" bar: the worker tells open pages which version it serves ----------
-    var APP_V = 'sanivius-v195';  // bumped together with CACHE in sw.js on every release
+    var APP_V = 'sanivius-v196';  // bumped together with CACHE in sw.js on every release
     navigator.serviceWorker.addEventListener('message', function (e) {
       var vn = function (v) { var m = /(\d+)$/.exec(v || ''); return m ? +m[1] : 0; };
       if (e.data && e.data.sanivius === 'version' && vn(e.data.v) > vn(APP_V)) showUpdateBar();  // only when the worker is newer than this page
@@ -6896,18 +6898,24 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       return '<details class="fxd" id="fx-' + k + '" data-fx="' + k + '"' + (fxOpen[k] ? ' open' : '') + '><summary><span class="fxic">' + fxSvg(ic) + '</span><span class="fxt"><b>' + title + '</b><span>' + sum + '</span></span>' +
         '<svg class="fxch" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="fxb">' + body + '</div></details>';
     };
-    return '<h2 id="famx-h" class="fxh">Family and settings</h2><div class="fxl">' +
-      row('chk', CHKI.heart, 'Daily check-ins', chkSum, checkinHtml(h)) +
-      row('ppl', '<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/>', 'People', h.people.map(esc).join(', '), peopleBodyHtml(h)) +
+    // Check-ins and people live in Your circle on Home; their settings open here only when asked for (Manage)
+    var circ = fxOpen.chk || fxOpen.ppl ? '<section class="fxpanel" aria-labelledby="fx-cp-h"><div class="hm-hd"><h2 id="fx-cp-h" class="fxh">Manage your circle</h2><button type="button" class="btn sm" data-fxdone="1">Done</button></div>' +
+      '<div id="fx-chk" class="fxpb"><h3 class="fxph">Daily check-ins</h3>' + checkinHtml(h) + '</div><div id="fx-ppl" class="fxpb"><h3 class="fxph">People</h3>' + peopleBodyHtml(h) + '</div></section>' : '';
+    return circ + '<h2 id="famx-h" class="fxh">Settings</h2><div class="fxl">' +
       row('fam', '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>', fam ? 'Shared with your family' : 'Invite family', fam ? 'Backed up · same list on every phone' : 'Same list on every phone, plus a backup', proPanelsHtml(h, 'share')) +
       row('al', '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>', 'Phone alerts', on ? 'On' : 'Off · early warnings, recalls and reminders', proPanelsHtml(h, 'alerts')) + '</div>';
   }
   document.addEventListener('toggle', function (e) { var d = e.target; if (d && d.dataset && d.dataset.fx) fxOpen[d.dataset.fx] = d.open; }, true);
+  document.addEventListener('click', function (e) {
+    if (!(e.target.closest && e.target.closest('[data-fxdone]'))) return;
+    fxOpen.chk = fxOpen.ppl = false; chk.ask = false; chk.edit = false; hhPaint();
+    var c = $('hm-c'); if (c) c.closest('section').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
   function famGo(k, focusId) {
     famOpen = true; if (k) fxOpen[k] = true;
     try { if (dstack.length) closeDetail(); } catch (x) {}
     if (state.cat !== 'All' || state.q) { state.cat = 'All'; state.q = ''; renderTabs(); renderMain(); } else hhPaint();
-    var n = 0; (function go() { var el = $(k ? 'fx-' + k : 'famx'); if (el && el.offsetParent) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (focusId) setTimeout(function () { var f = $(focusId); if (f) try { f.focus({ preventScroll: true }); } catch (x) {} }, 300); } else if (++n < 25) setTimeout(go, 120); })();
+    var n = 0; (function go() { var el = k === 'chk' ? document.querySelector('.fxpanel') : $(k ? 'fx-' + k : 'famx'); if (el && el.offsetParent) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (focusId) setTimeout(function () { var f = $(focusId); if (f) try { f.focus({ preventScroll: true }); } catch (x) {} }, 300); } else if (++n < 25) setTimeout(go, 120); })();
   }
   document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-famgo]'); if (t) famGo(t.dataset.famgo === '1' ? '' : t.dataset.famgo); });
   function hhPaintBg() { hhPaint(true); }  // background refreshes must never wipe what someone is typing
@@ -7246,7 +7254,7 @@ html.hhwait.onhome main.wrap,html.hhwait.onhome .sfoot{visibility:hidden}
       if (!f.c && !f.me) cap = 'Ask for check-in';
       return '<li><button type="button" class="hm-face" ' + go + ' aria-label="' + esc(f.label + ': ' + cap) + '"><span class="av r-' + ring + '" style="background:' + AVC[k % AVC.length] + '">' + esc(String(f.n).charAt(0).toUpperCase()) + '</span><b>' + esc(f.label) + '</b><span class="cap ' + ring + '">' + esc(cap) + '</span></button></li>';
     }).join('') + '<li><button type="button" class="hm-face add" data-chk="askgo" aria-label="Ask someone for a daily check-in"><span class="av">+</span><b>Add</b><span class="cap">Check-in</span></button></li>';
-    var circ = '<section class="hm-sec" aria-labelledby="hm-c"><div class="hm-hd"><h3 id="hm-c">Your circle</h3><button type="button" class="linkbtn" data-famgo="chk">Check-ins</button></div><ul class="hm-faces">' + faces + '</ul></section>';
+    var circ = '<section class="hm-sec" aria-labelledby="hm-c"><div class="hm-hd"><h3 id="hm-c">Your circle</h3><button type="button" class="linkbtn" data-famgo="chk">Manage</button></div><ul class="hm-faces">' + faces + '</ul></section>';
     // One row per product, each with its live status
     var prow = function (cat, col, ic, title, sub, tone) { return '<li><button type="button" class="hm-prow" data-cat="' + cat + '"><span class="hm-pic" style="--pc:' + col + '">' + p3Icon(ic) + '</span><span class="hm-pt"><b>' + title + '</b><span class="' + (tone || '') + '">' + sub + '</span></span><svg class="hm-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>'; };
     var alSub = !al0 ? 'Checking today’s alerts…' : al0.hi ? al0.hi + ' high-risk ' + (al0.hi === 1 ? 'alert' : 'alerts') + (st0 ? ' in ' + esc(st0) : '') + ' today' : al0.n ? al0.n + (al0.n === 1 ? ' health alert' : ' health alerts') + (st0 ? ' in ' + esc(st0) : '') + ' today' : 'No new alerts' + (st0 ? ' in ' + esc(st0) : '') + ' today';
